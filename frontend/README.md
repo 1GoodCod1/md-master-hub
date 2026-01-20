@@ -1,77 +1,65 @@
 # MoldMasters Frontend 🎨🇲🇩
 
-Клиентская часть платформы MoldMasters, построенная на современном стеке React.
-Partea de client a platformei MoldMasters, construită pe un stack modern React.
+The client-facing application for the MoldMasters platform, built with React and Vite.
 
 ---
 
-## 🇷🇺 Описание (RU)
+## 📖 Overview
 
-Этот проект представляет собой SPA (Single Page Application), оптимизированное для работы с мастерами и клиентами. Интерфейс разработан с акцентом на скорость работы и удобство пользователя (UX).
+This is a modern **Single Page Application (SPA)** designed for both clients and professionals. The interface focuses on performance, accessibility, and high-quality User Experience (UX).
 
-### 🚀 Технологический стек
+### 🚀 Tech Stack
 - **Framework:** React 18
 - **Build Tool:** Vite
-- **State Management:** Redux Toolkit + RTK Query (для работы с API)
-- **Styling:** CSS Modules / Styled Components
-- **Icons:** Lucide React / React Icons
-- **Forms:** React Hook Form + Zod
-- **Networking:** Axios / RTK Query
+- **State Management:** Redux Toolkit (RTK)
+- **API Interfacing:** RTK Query (auto-synced with Backend)
+- **Styling:** CSS Modules / TailwindCSS
+- **Real-time:** Socket.io-client
+- **Validation:** Zod + React Hook Form
 
-### 🛠 Особенности реализации
-- **Автогенерация API**: Хуки данных синхронизированы с Backend Swagger.
-- **Ролевая модель**: Динамическое меню и маршруты для Клиентов, Мастеров и Админов.
-- **Real-time**: Интеграция с Socket.io для получения мгновенных уведомлений.
-
----
-
-## 🇷🇴 Descrierea (RO)
-
-Acest proiect este o aplicație de tip SPA (Single Page Application), optimizată pentru interacțiunea dintre meșteri și clienți. Interfața este dezvoltată cu accent pe viteză și experiența utilizatorului (UX).
-
-### 🚀 Stack Tehnologic
-- **Framework:** React 18
-- **Build Tool:** Vite
-- **State Management:** Redux Toolkit + RTK Query
-- **Styling:** CSS Modules / Styled Components
-- **Networking:** Axios / RTK Query
+### 🛠 Key Features
+- **Auto-generated API Hooks**: Data fetching logic is decoupled and stays in sync with Swagger docs.
+- **Role-Based Access Control (RBAC)**: Personalized dashboards for Clients, Masters, and Admins.
+- **Responsive Design**: Tailored for both desktop discovery and mobile "on-the-go" usage.
+- **Micro-interactions**: Smooth transitions and live notification updates.
 
 ---
 
-## 🏗 Запуск (Setup)
+## 🏗 Development Setup
 
-### 🐳 Docker
-Если запущен общий `docker-compose` в корне проекта, фронтенд доступен по адресу:
+### 🐳 Running with Docker
+If you are using the root `docker-compose` setup from the backend folder, the frontend is available at:
 - `http://localhost:3000`
 
-### 💻 Локально (Local)
-1. Установите зависимости:
+### 💻 Local Execution
+1. Install dependencies:
    ```bash
    npm install
    ```
-2. Настройте `.env`:
+2. Configure environmental variables:
    ```bash
+   # Create .env and set:
    VITE_API_URL=http://localhost:4000
    VITE_WS_URL=ws://localhost:4000
    ```
-3. Запустите в режиме разработки:
+3. Start the dev server:
    ```bash
    npm run dev
    ```
 
 ---
 
-## 📂 Структура маршрутов (Routes)
+## 📂 Navigation Map
 
-| Путь | Доступ | Описание |
+| Path | Access Level | Description |
 | :--- | :--- | :--- |
-| `/` | Публичный | Главная страница и поиск. |
-| `/masters/:id` | Публичный | Профиль конкретного мастера. |
-| `/login` / `/register` | Публичный | Авторизация. |
-| `/dashboard/*` | Мастер | Кабинет мастера (статистика, профиль). |
-| `/admin/*` | Админ | Панель управления системой. |
+| `/` | Public | Landing page and professional search. |
+| `/masters/:id` | Public | Master profile and portfolio view. |
+| `/login` / `/register` | Public | Authentication portal. |
+| `/dashboard/*` | Master | Professional workspace (stats, leads management). |
+| `/admin/*` | Admin | Internal management and system control. |
 
 ---
 
-## 📜 Лицензия
-Private / MoldMasters Team.
+## 📜 License
+Private / MoldMasters Team © 2026

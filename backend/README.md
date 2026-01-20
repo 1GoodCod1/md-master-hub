@@ -1,105 +1,75 @@
 # MoldMasters API 🛠️🇲🇩
 
-Бэкенд-платформа для маркетплейса мастеров и услуг в Молдове.
-Platforma backend pentru marketplace-ul de meșteri și servicii din Moldova.
+Backend platform for the MoldMasters marketplace, connecting service professionals and clients in Moldova.
 
 ---
 
-## 🇷🇺 Описание проекта (RU)
+## 📖 Description
 
-**MoldMasters** — это высокопроизводительное API на базе NestJS, спроектированное для обеспечения взаимодействия между клиентами и мастерами. Проект следует принципам **S.O.L.I.D** и использует паттерн **Coordinator** для декомпозиции бизнес-логики.
+**MoldMasters API** is a high-performance system built with NestJS. It follows **S.O.L.I.D** principles and utilizes the **Coordinator** pattern to maintain a clean and scalable architecture.
 
-### 🚀 Технологический стек
+### 🚀 Tech Stack
 - **Framework:** NestJS (Node.js 22)
-- **Database:** PostgreSQL + Prisma ORM
-- **Caching:** Redis + Specialized CacheService
-- **Queues:** Bull (Redis-based)
+- **ORM:** Prisma
+- **Database:** PostgreSQL
+- **Caching:** Redis (with specialized CacheService)
+- **Task Queues:** Bull (Redis-based)
 - **Real-time:** Socket.io (Websockets)
-- **Auth:** JWT + Passport (Access & Refresh tokens)
-- **Logging:** Winston + Daily Rotate File
-- **Documentation:** Swagger (OpenAPI)
+- **Security:** JWT (Access/Refresh Tokens), Passport, Helmet, Rate Limiting
+- **Logging:** Winston (with Daily Rotation)
+- **API Docs:** Swagger (OpenAPI 3.0)
 
-### 🛠 Архитектура
-Мы используем декомпозицию для обеспечения SRP (Single Responsibility Principle):
-- **Query Services:** Только для чтения данных (оптимизировано).
-- **Action Services:** Для изменения состояния и сложной бизнес-логики.
-- **Service Coordinators:** Оркестрация вызовов между специализированными сервисами.
-- **Events:** Асинхронное взаимодействие между модулями (EventEmitter2) для устранения циклических зависимостей.
+### 🏗 Architecture
+The system is decomposed to ensure **Single Responsibility Principle (SRP)**:
+- **Query Services:** Optimized for read-only operations and data fetching.
+- **Action Services:** Focused on state mutations and complex business logic.
+- **Service Coordinators:** Orchestrate calls between specialized sub-services.
+- **Event-Driven:** Uses `EventEmitter2` for decoupled communication between modules (resolving circular dependencies).
 
 ---
 
-## 🇷🇴 Descrierea Proiectului (RO)
+## 🛠 Setup and Execution
 
-**MoldMasters** este un API performant bazat pe NestJS, proiectat pentru a asigura interacțiunea dintre clienți și meșteri. Proiectul urmează principiile **S.O.L.I.D** și utilizează modelul **Coordinator** pentru descompunerea logicii de business.
-
-### 🚀 Stack Tehnologic
-- **Framework:** NestJS (Node.js 22)
-- **Baza de date:** PostgreSQL + Prisma ORM
-- **Caching:** Redis + Service Cache specializat
-- **Cozi (Queues):** Bull (bazat pe Redis)
-- **Real-time:** Socket.io (Websockets)
-- **Autentificare:** JWT + Passport (Tokens Access & Refresh)
-- **Logging:** Winston + Daily Rotate File
-- **Documentație:** Swagger (OpenAPI)
-
----
-
-## 🏗 Настройка и запуск (Setup)
-
-### 🐳 С использованием Docker (Рекомендуется)
-1. Убедитесь, что у вас установлен Docker и Docker Compose.
-2. Скопируйте `.env.example` в `.env` и заполните переменные.
-3. Запустите окружение:
+### 🐳 Via Docker (Recommended)
+1. Ensure Docker and Docker Compose are installed.
+2. Initialize environment variables:
+   ```bash
+   cp .env.example .env
+   ```
+3. Boot up the environment:
    ```bash
    docker-compose -f docker-compose.dev.yml up -d
    ```
 
-### 💻 Локальный запуск (Local)
-1. Установите зависимости:
+### 💻 Local Development
+1. Install dependencies:
    ```bash
    npm install
    ```
-2. Сгенерируйте Prisma Client:
+2. Generate Prisma client:
    ```bash
    npx prisma generate
    ```
-3. Запустите в режиме разработки:
+3. Start in watch mode:
    ```bash
    npm run start:dev
    ```
 
 ---
 
-## 📖 Документация (API Docs)
+## 📂 Module Map
 
-После запуска API, документация Swagger доступна по адресу:
-- **Local:** `http://localhost:4000/docs`
-- **Docker:** `http://localhost:4000/docs`
-
----
-
-## 🛠 Полезные команды (Useful Commands)
-
-- `docker-compose -f docker-compose.dev.yml logs -f api` — Просмотр логов API.
-- `docker exec -it moldmasters-api-dev npm run seed` — Запуск сидирования базы данных.
-- `docker exec -it moldmasters-api-dev npx prisma studio` — Визуальный интерфейс БД (доступен на порту 5555).
-- `npm run lint` — Проверка кода линтером.
-
----
-
-## 🏗 Структура модулей (Module Structure)
-
-| Модуль | Описание |
+| Module | Description |
 | :--- | :--- |
-| `Users` | Управление пользователями, профилями и верификацией. |
-| `Masters` | Каталог мастеров, поиск, фильтрация и портфолио. |
-| `Leads` | Система управления заявками между клиентом и мастером. |
-| `Notifications` | Отправка уведомлений (SMS, Telegram, Email, WS). |
-| `Websocket` | Real-time коммуникации и уведомления. |
-| `Analytics` | Сбор и отображение статистики производительности. |
-| `Recommendations` | AI-based система рекомендаций для пользователей. |
+| `Users` | User management, identity verification, and profile handling. |
+| `Masters` | Professional catalog, discovery, filters, and portfolio management. |
+| `Leads` | The core matching system between clients and service providers. |
+| `Notifications` | Multichannel alerts (SMS, Telegram, Email, WebSockets). |
+| `Websocket` | Real-time signaling and live status updates. |
+| `Analytics` | Performance tracking, conversion metrics, and system stats. |
+| `Recommendations` | Behavior-based suggestion engine. |
 
 ---
 
-## 📜 Лицензия
-Private / MoldMasters Team.
+## 📜 License
+Private / MoldMasters Team © 2026

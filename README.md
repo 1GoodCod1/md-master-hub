@@ -1,45 +1,52 @@
 # MoldMasters Project ⚒️🇲🇩
 
-Комплексная платформа для поиска и управления услугами мастеров в Молдове.
-Platformă complexă pentru căutarea și gestionarea serviciilor oferite de meșteri în Moldova.
+A comprehensive platform designed for searching and managing service professionals (masters) in Moldova.
 
 ---
 
-## 🏗 Структура проекта (Project Structure)
+## 🏗 Project Structure
 
-*   **[`/backend`](./backend)** — NestJS API, PostgreSQL, Prisma, Redis, Bull, Websockets.
-*   **[`/frontend`](./frontend)** — React приложение на Vite.
+The project is organized as a **Monorepo**, separating the system into two main parts for better scalability and deployment flexibility.
+
+*   **[`/backend`](./backend)** — NestJS API, PostgreSQL, Prisma ORM, Redis, Bull Queues, and Websockets.
+*   **[`/frontend`](./frontend)** — React application powered by Vite, RTK Query, and TailwindCSS.
 
 ---
 
-## 🇷🇺 Быстрый старт (RU)
+## 🚀 Quick Start
 
-### 1. Настройка окружения (.env)
-Скопируйте пример конфига в папке `backend` и заполните ключевые переменные:
+### 1. Environment Setup (.env)
+Navigate to the `backend` directory, copy the example configuration, and fill in the required variables:
 ```bash
 cd backend
-cp .env.example .env # Если файла нет, создайте его на основе .env
+cp .env.example .env
 ```
-**Минимальные настройки для запуска:**
-- `DATABASE_URL`: URL базы данных (в Docker: `postgresql://{your_username_postgres}:{your_password}@postgres:5432/project3`).
-- `JWT_ACCESS_SECRET`: Любая длинная строка.
-- `ID_ENCRYPTION_SECRET`: Секрет для маскировки ID (32 символа).
+**Minimum required settings:**
+- `DATABASE_URL`: Database connection string.
+  *(Docker default: `postgresql://{user}:{password}@postgres:5432/project3`)*
+- `JWT_ACCESS_SECRET`: A long random string for token security.
+- `ID_ENCRYPTION_SECRET`: A 32-character secret for ID masking.
 
-### 2. Запуск через Docker (Рекомендуется) 🐳
+### 2. Launch with Docker (Recommended) 🐳
+The easiest way to start the entire stack (API, Frontend, DB, Redis) is using Docker Compose:
 ```bash
-docker-compose -f docker-compose.dev.yml up -d
+cd backend
+docker-compose -f docker-compose.dev.yml up -d --build
 ```
 
-### 3. Работа с базой данных (Миграции и Seed)
-**Через Docker:**
+### 3. Database Operations (Migrations & Seeding)
+After the containers are running, you need to prepare the database.
+
+**Using Docker:**
 ```bash
-# Применить миграции
+# Apply database migrations
 docker exec -it moldmasters-api-dev npx prisma migrate dev
-# Заполнить базу тестовыми данными
+
+# Populate the database with test data (masters, categories, etc.)
 docker exec -it moldmasters-api-dev npm run seed
 ```
 
-**Локально (без Docker):**
+**Local (Manual):**
 ```bash
 cd backend
 npm run prisma:migrate
@@ -48,30 +55,13 @@ npm run seed
 
 ---
 
-## 🇷🇴 Start Rapid (RO)
+## 🛠 System Components
 
-### 1. Configurarea mediului (.env)
-Copiați exemplul de configurare în folderul `backend` și completați variabilele cheie:
-```bash
-cd backend
-# Creați fișierul .env conform necesităților
-```
-**Setări minime pentru pornire:**
-- `DATABASE_URL`: URL-ul bazei de date (în Docker: `postgresql://postgres:bacardi@postgres:5432/project3`).
-- `JWT_ACCESS_SECRET`: Orice șir de caractere lung.
-- `ID_ENCRYPTION_SECRET`: Secret pentru mascare ID (32 caractere).
-
-### 2. Pornire via Docker (Recomandat) 🐳
-```bash
-docker-compose -f docker-compose.dev.yml up -d
-```
-
-## 🛠 Компоненты / Componente
-- **API Doc:** `http://localhost:4000/docs`
-- **Frontend:** `http://localhost:3000`
-- **Prisma Studio:** `npx prisma studio` (локально) или контейнер на порту `5555`.
+- **API Documentation:** `http://localhost:4000/docs` (Swagger)
+- **Frontend Application:** `http://localhost:3000`
+- **Database Management:** `npx prisma studio` (accessible locally or via container on port `5555`)
 
 ---
 
-## 📜 Контакты и Лицензия
+## 📜 Contacts & License
 **MoldMasters Team** | All rights reserved © 2026

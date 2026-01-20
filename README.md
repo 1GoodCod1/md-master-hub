@@ -7,58 +7,89 @@ Platformă complexă pentru căutarea și gestionarea serviciilor oferite de me�
 
 ## 🏗 Структура проекта (Project Structure)
 
-Проект организован как монорепозиторий (Monorepo) с разделением на Frontend и Backend части для удобства масштабирования и деплоя.
-
-*   **[`/backend`](./backend)** — NestJS API, база данных Prisma, Redis, очереди Bull и Websockets.
-*   **[`/frontend`](./frontend)** — React приложение на Vite с использованием RTK Query и TailwindCSS.
+*   **[`/backend`](./backend)** — NestJS API, PostgreSQL, Prisma, Redis, Bull, Websockets.
+*   **[`/frontend`](./frontend)** — React приложение на Vite.
 
 ---
 
 ## 🇷🇺 Быстрый старт (RU)
 
-### 🐳 С использованием Docker (Рекомендуется)
-Самый простой способ запустить весь проект (API, Frontend, DB, Redis) одной командой:
+### 1. Настройка окружения (.env)
+Скопируйте пример конфига в папке `backend` и заполните ключевые переменные:
+```bash
+cd backend
+cp .env.example .env # Если файла нет, создайте его на основе .env
+```
+**Минимальные настройки для запуска:**
+- `DATABASE_URL`: URL базы данных (в Docker: `postgresql://{your_username_postgres}:{your_password}@postgres:5432/project3`).
+- `JWT_ACCESS_SECRET`: Любая длинная строка.
+- `ID_ENCRYPTION_SECRET`: Секрет для маскировки ID (32 символа).
 
-1. Склонируйте репозиторий.
-2. Перейдите в папку `backend` и настройте файл `.env`.
-3. Запустите Docker Compose из папки `backend`:
-   ```bash
-   cd backend
-   docker-compose -f docker-compose.dev.yml up -d
-   ```
-4. **API:** `http://localhost:4000`
-5. **Frontend:** `http://localhost:3000`
-6. **Документация:** `http://localhost:4000/docs`
+### 2. Запуск через Docker (Рекомендуется) 🐳
+```bash
+docker-compose -f docker-compose.dev.yml up -d
+```
+
+### 3. Работа с базой данных (Миграции и Seed)
+**Через Docker:**
+```bash
+# Применить миграции
+docker exec -it moldmasters-api-dev npx prisma migrate dev
+# Заполнить базу тестовыми данными
+docker exec -it moldmasters-api-dev npm run seed
+```
+
+**Локально (без Docker):**
+```bash
+cd backend
+npm run prisma:migrate
+npm run seed
+```
 
 ---
 
 ## 🇷🇴 Start Rapid (RO)
 
-### 🐳 Utilizând Docker (Recomandat)
-Cea mai simplă metodă de a porni întregul proiect (API, Frontend, DB, Redis) cu o singură comandă:
+### 1. Configurarea mediului (.env)
+Copiați exemplul de configurare în folderul `backend` și completați variabilele cheie:
+```bash
+cd backend
+# Creați fișierul .env conform necesităților
+```
+**Setări minime pentru pornire:**
+- `DATABASE_URL`: URL-ul bazei de date (în Docker: `postgresql://postgres:bacardi@postgres:5432/project3`).
+- `JWT_ACCESS_SECRET`: Orice șir de caractere lung.
+- `ID_ENCRYPTION_SECRET`: Secret pentru mascare ID (32 caractere).
 
-1. Clonați depozitul.
-2. Accesați folderul `backend` și configurați fișierul `.env`.
-3. Porniți Docker Compose din folderul `backend`:
-   ```bash
-   cd backend
-   docker-compose -f docker-compose.dev.yml up -d
-   ```
-4. **API:** `http://localhost:4000`
-5. **Frontend:** `http://localhost:3000`
-6. **Documentație:** `http://localhost:4000/docs`
+### 2. Pornire via Docker (Recomandat) 🐳
+```bash
+docker-compose -f docker-compose.dev.yml up -d
+```
+
+### 3. Operațiuni cu Baza de Date (Migrări și Seed)
+**Prin Docker:**
+```bash
+# Aplicare migrări
+docker exec -it moldmasters-api-dev npx prisma migrate dev
+# Completare cu date de test
+docker exec -it moldmasters-api-dev npm run seed
+```
+
+**Local (fără Docker):**
+```bash
+cd backend
+npm run prisma:migrate
+npm run seed
+```
 
 ---
 
-## 🛠 Основные компоненты системы
-
-- **Authentication**: Система JWT с Access и Refresh токенами.
-- **Leads System**: Управление заявками и уведомления мастеров в реальном времени.
-- **Notifications**: Многоканальные уведомления (Telegram, SMS, Email, In-App).
-- **Analytics**: Система сбора статистики посещений и конверсий.
+## 🛠 Компоненты / Componente
+- **API Doc:** `http://localhost:4000/docs`
+- **Frontend:** `http://localhost:3000`
+- **Prisma Studio:** `npx prisma studio` (локально) или контейнер на порту `5555`.
 
 ---
 
 ## 📜 Контакты и Лицензия
-**MoldMasters Team**
-All rights reserved © 2024
+**MoldMasters Team** | All rights reserved © 2024

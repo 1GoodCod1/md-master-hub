@@ -9,8 +9,7 @@ import { connectSocket, disconnectSocket } from '@/services/socket';
 
 export function App() {
   const isAuthed = useAppSelector(selectIsAuthed);
-
-  // Используем refetchOnMountOrArgChange: false чтобы не перезапрашивать при быстром переходе
+  
   useAuthMeQuery(undefined, { 
     skip: !isAuthed,
     refetchOnMountOrArgChange: false 

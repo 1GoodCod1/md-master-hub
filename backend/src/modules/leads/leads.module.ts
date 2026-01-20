@@ -8,6 +8,8 @@ import { RecaptchaService } from '../../shared/utils/recaptcha.service';
 import { LeadsValidationService } from './services/leads-validation.service';
 import { LeadsSpamService } from './services/leads-spam.service';
 import { LeadsAnalyticsService } from './services/leads-analytics.service';
+import { LeadsQueryService } from './services/leads-query.service';
+import { LeadsActionsService } from './services/leads-actions.service';
 
 @Module({
   imports: [
@@ -22,6 +24,8 @@ import { LeadsAnalyticsService } from './services/leads-analytics.service';
     LeadsValidationService,
     LeadsSpamService,
     LeadsAnalyticsService,
+    LeadsQueryService,
+    LeadsActionsService,
   ],
   exports: [LeadsService],
 })

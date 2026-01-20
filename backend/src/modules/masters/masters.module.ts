@@ -7,6 +7,7 @@ import { RedisModule } from '../../shared/redis/redis.module';
 import { CacheModule } from '../../shared/cache/cache.module';
 import { SearchController } from './search.controller';
 import { MastersSearchService } from './services/masters-search.service';
+import { MastersSearchSqlService } from './services/masters-search-sql.service';
 import { MastersProfileService } from './services/masters-profile.service';
 import { MastersPhotosService } from './services/masters-photos.service';
 import { MastersStatsService } from './services/masters-stats.service';
@@ -23,6 +24,7 @@ import { MastersTariffService } from './services/masters-tariff.service';
     MastersService,
     MastersPinsService,
     MastersSearchService,
+    MastersSearchSqlService,
     MastersProfileService,
     MastersPhotosService,
     MastersStatsService,

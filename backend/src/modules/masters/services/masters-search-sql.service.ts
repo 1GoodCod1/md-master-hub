@@ -1,0 +1,167 @@
+import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../../../shared/database/prisma.service';
+
+/**
+ * Специализированный сервис для построения сложных SQL-запросов поиска мастеров.
+ * Выносит тяжелую логику ранжирования и фильтрации через Raw SQL.
+ */
+@Injectable()
+export class MastersSearchSqlService {
+    constructor(private readonly prisma: PrismaService) { }
+
+    async getRankedMasterIds(params: {
+        categoryId?: string;
+        cityId?: string;
+        tariffType?: 'BASIC' | 'VIP' | 'PREMIUM';
+        isFeatured?: boolean;
+        minRating?: number;
+        search?: string;
+        skip: number;
+        take: number;
+        sortBy: string;
+        sortOrder: string;
+    }) {
+        const {
+            categoryId,
+            cityId,
+            tariffType,
+            isFeatured,
+            minRating,
+            search,
+            skip,
+            take,
+            sortBy,
+            sortOrder,
+        } = params;
+
+        const now = new Date();
+
+        // Базовые условия фильтрации
+        const whereClauses: Prisma.Sql[] = [Prisma.sql`u."isBanned" = false`];
+
+        if (categoryId) whereClauses.push(Prisma.sql`m."categoryId" = ${categoryId}`);
+        if (cityId) whereClauses.push(Prisma.sql`m."cityId" = ${cityId}`);
+        if (isFeatured !== undefined) whereClauses.push(Prisma.sql`m."isFeatured" = ${isFeatured}`);
+        if (minRating !== undefined) whereClauses.push(Prisma.sql`m."rating" >= ${minRating}`);
+
+        if (search && search.trim()) {
+            const searchPattern = `%${search.trim()}%`;
+            whereClauses.push(Prisma.sql`(
+        m."firstName" ILIKE ${searchPattern} OR
+        m."lastName" ILIKE ${searchPattern} OR
+        m."description" ILIKE ${searchPattern} OR
+        m."slug" ILIKE ${searchPattern}
+      )`);
+        }
+
+        if (tariffType) {
+            whereClauses.push(Prisma.sql`m."tariffType" = ${tariffType}::"TariffType"`);
+            if (tariffType !== 'BASIC') {
+                whereClauses.push(Prisma.sql`m."tariffExpiresAt" > ${now}`);
+            }
+        }
+
+        const whereClause = whereClauses.length > 0
+            ? Prisma.sql`WHERE ${Prisma.join(whereClauses, ' AND ')}`
+            : Prisma.empty;
+
+        // Строим SQL для пинов
+        const pinRankSql = this.buildPinRankSql(now, categoryId, cityId);
+
+        // Строим SQL для тарифов
+        const tariffRankSql = this.buildTariffRankSql(now);
+
+        // Строим SQL для сортировки
+        const sortSql = this.buildSortSql(sortBy, sortOrder);
+
+        // Левый джойн для пинов (если есть активный пин для категории/города)
+        const pinJoinConditions: Prisma.Sql[] = [
+            Prisma.sql`mp."masterId" = m."id"`,
+            Prisma.sql`mp."startsAt" <= ${now}`,
+            Prisma.sql`mp."expiresAt" > ${now}`,
+        ];
+
+        if (categoryId) {
+            pinJoinConditions.push(Prisma.sql`(mp."categoryId" = ${categoryId} OR mp."categoryId" IS NULL)`);
+        }
+        if (cityId) {
+            pinJoinConditions.push(Prisma.sql`(mp."cityId" = ${cityId} OR mp."cityId" IS NULL)`);
+        }
+
+        const pinJoinClause = Prisma.sql`
+      LEFT JOIN "master_pins" mp ON ${Prisma.join(pinJoinConditions, ' AND ')}
+    `;
+
+        // Финальный запрос
+        const query = Prisma.sql`
+      SELECT m."id"
+      FROM "masters" m
+      INNER JOIN "users" u ON u."id" = m."userId"
+      ${pinJoinClause}
+      ${whereClause}
+      ORDER BY
+        (${pinRankSql}) DESC,
+        (${tariffRankSql}) DESC,
+        ${sortSql}
+      LIMIT ${take}
+      OFFSET ${skip}
+    `;
+
+        const result = await this.prisma.$queryRaw<Array<{ id: string }>>(query);
+        return result.map((r) => r.id);
+    }
+
+    private buildPinRankSql(now: Date, categoryId?: string, cityId?: string) {
+        return Prisma.sql`
+      CASE
+        WHEN mp."id" IS NOT NULL THEN 1000.0
+        ELSE 0.0
+      END
+    `;
+    }
+
+    private buildTariffRankSql(now: Date) {
+        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+        return Prisma.sql`
+      CASE
+        WHEN m."tariffType" = 'PREMIUM' AND m."tariffExpiresAt" IS NOT NULL AND m."tariffExpiresAt" > ${now} 
+          THEN 3.0 + LEAST(
+            COALESCE((
+              SELECT COUNT(*)::float * 0.3 
+              FROM "leads" l 
+              WHERE l."masterId" = m."id" 
+              AND l."createdAt" > ${sevenDaysAgo}
+            ), 0) +
+            COALESCE((
+              SELECT COUNT(*)::float * 0.2 
+              FROM "reviews" r 
+              WHERE r."masterId" = m."id" 
+              AND r."createdAt" > ${sevenDaysAgo}
+            ), 0) +
+            LEAST(COALESCE(m."views", 0)::float / 100.0, 1.0) * 0.1,
+            2.0
+          )
+        WHEN m."tariffType" = 'VIP'   AND m."tariffExpiresAt" IS NOT NULL AND m."tariffExpiresAt" > ${now} THEN 2.0
+        ELSE 1.0
+      END
+    `;
+    }
+
+    private buildSortSql(sortBy: string, sortOrder: string) {
+        const sortMap: Record<string, Prisma.Sql> = {
+            rating: Prisma.sql`m."rating"`,
+            reviews: Prisma.sql`m."totalReviews"`,
+            experience: Prisma.sql`m."experienceYears"`,
+            leads: Prisma.sql`m."leadsCount"`,
+            views: Prisma.sql`m."views"`,
+            createdAt: Prisma.sql`m."createdAt"`,
+        };
+
+        const sortField = sortMap[sortBy] || sortMap.rating;
+        const direction = sortOrder === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+
+        return Prisma.sql`${sortField} ${direction}`;
+    }
+}

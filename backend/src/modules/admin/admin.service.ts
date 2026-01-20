@@ -1,7 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AdminUsersService } from './services/admin-users.service';
 import { AdminMastersService } from './services/admin-masters.service';
-import { AdminContentService } from './services/admin-content.service';
+import { AdminLeadsService } from './services/admin-leads.service';
+import { AdminReviewsService } from './services/admin-reviews.service';
+import { AdminPaymentsService } from './services/admin-payments.service';
+import { AdminAuditService } from './services/admin-audit.service';
 import { AdminAnalyticsService } from './services/admin-analytics.service';
 import { AdminSystemService, SystemStats } from './services/admin-system.service';
 
@@ -16,7 +19,10 @@ export class AdminService {
   constructor(
     private readonly usersService: AdminUsersService,
     private readonly mastersService: AdminMastersService,
-    private readonly contentService: AdminContentService,
+    private readonly leadsService: AdminLeadsService,
+    private readonly reviewsService: AdminReviewsService,
+    private readonly paymentsService: AdminPaymentsService,
+    private readonly auditService: AdminAuditService,
     private readonly analyticsService: AdminAnalyticsService,
     private readonly systemService: AdminSystemService,
   ) { }
@@ -36,9 +42,9 @@ export class AdminService {
         this.systemService.getSystemStats(),
         this.usersService.getRecentUsers(),
         this.mastersService.getRecentMasters(),
-        this.contentService.getRecentLeads(),
-        this.contentService.getRecentPayments(),
-        this.contentService.getRecentActivity(),
+        this.leadsService.getRecentLeads(),
+        this.paymentsService.getRecentPayments(),
+        this.auditService.getRecentActivity(),
       ]);
 
       return {
@@ -110,7 +116,7 @@ export class AdminService {
     page?: number;
     limit?: number;
   }) {
-    return this.contentService.getLeads(filters);
+    return this.leadsService.getLeads(filters);
   }
 
   async getReviews(filters?: {
@@ -118,11 +124,11 @@ export class AdminService {
     page?: number;
     limit?: number;
   }) {
-    return this.contentService.getReviews(filters);
+    return this.reviewsService.getReviews(filters);
   }
 
   async moderateReview(reviewId: string, status: string, reason?: string) {
-    return this.contentService.moderateReview(reviewId, status, reason);
+    return this.reviewsService.moderateReview(reviewId, status, reason);
   }
 
   async getPayments(filters?: {
@@ -130,7 +136,7 @@ export class AdminService {
     page?: number;
     limit?: number;
   }) {
-    return this.contentService.getPayments(filters);
+    return this.paymentsService.getPayments(filters);
   }
 
   // ==================== АНАЛИТИКА ====================

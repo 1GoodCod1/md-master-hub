@@ -4,10 +4,12 @@ import { AdminService } from './admin.service';
 import { PrismaModule } from '../../shared/database/prisma.module';
 import { RedisModule } from '../../shared/redis/redis.module';
 import { CacheModule } from '../../shared/cache/cache.module';
-// Специализированные сервисы
 import { AdminUsersService } from './services/admin-users.service';
 import { AdminMastersService } from './services/admin-masters.service';
-import { AdminContentService } from './services/admin-content.service';
+import { AdminLeadsService } from './services/admin-leads.service';
+import { AdminReviewsService } from './services/admin-reviews.service';
+import { AdminPaymentsService } from './services/admin-payments.service';
+import { AdminAuditService } from './services/admin-audit.service';
 import { AdminAnalyticsService } from './services/admin-analytics.service';
 import { AdminSystemService } from './services/admin-system.service';
 
@@ -16,10 +18,12 @@ import { AdminSystemService } from './services/admin-system.service';
   controllers: [AdminController],
   providers: [
     AdminService,
-    // Специализированные сервисы
     AdminUsersService,
     AdminMastersService,
-    AdminContentService,
+    AdminLeadsService,
+    AdminReviewsService,
+    AdminPaymentsService,
+    AdminAuditService,
     AdminAnalyticsService,
     AdminSystemService,
   ],

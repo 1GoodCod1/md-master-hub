@@ -1,0 +1,126 @@
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Req,
+  BadRequestException,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
+import { BookingsService } from './bookings.service';
+import { CreateBookingDto } from './dto/create-booking.dto';
+import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
+
+@ApiTags('Bookings')
+@Controller('bookings')
+export class BookingsController {
+  constructor(private readonly bookingsService: BookingsService) {}
+
+  @Post()
+  @UseGuards(OptionalJwtAuthGuard)
+  @ApiOperation({ summary: 'Create booking (for clients)' })
+  @ApiResponse({ status: 201, description: 'Booking created' })
+  async create(
+    @Body() dto: CreateBookingDto & { clientPhone?: string; clientName?: string },
+    @Req() req: any,
+  ) {
+    let phone: string;
+    let name: string | undefined;
+
+    if (req.user) {
+      if (req.user.role === 'CLIENT') {
+        phone = req.user.phone;
+        name = req.user.firstName || dto.clientName;
+      } else {
+        throw new Error('Masters cannot create bookings');
+      }
+    } else {
+      phone = dto.clientPhone || '';
+      name = dto.clientName;
+    }
+
+    if (!phone) {
+      throw new Error('Client phone is required');
+    }
+
+    const { clientPhone, clientName, ...cleanDto } = dto;
+    return this.bookingsService.create(cleanDto, phone, name, req.user);
+  }
+
+  @Get('master/:masterId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get bookings for master' })
+  @ApiQuery({ name: 'status', required: false })
+  async findAllForMaster(
+    @Param('masterId') masterId: string,
+    @Query('status') status?: string,
+    @Req() req?: any,
+  ) {
+    if (req.user.role !== 'ADMIN') {
+      const master = req.user.masterProfile;
+      if (!master || master.id !== masterId) {
+        throw new Error('You can only view your own bookings');
+      }
+    }
+
+    return this.bookingsService.findAllForMaster(masterId, status);
+  }
+
+  @Get('my-bookings')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get my bookings (for clients)' })
+  async findAllForClient(@Req() req: any) {
+    if (!req.user) {
+      throw new BadRequestException('User not authenticated');
+    }
+    if (req.user.role !== 'CLIENT') {
+      throw new BadRequestException('This endpoint is only for clients');
+    }
+    const phone = req.user.phone || '';
+    return this.bookingsService.findAllForClient(req.user.id, phone);
+  }
+
+  @Get('master/:masterId/available-slots')
+  @ApiOperation({ summary: 'Get available booking slots for master on a date' })
+  @ApiQuery({ name: 'date', required: true, example: '2024-01-20' })
+  async getAvailableSlots(
+    @Param('masterId') masterId: string,
+    @Query('date') date: string,
+  ) {
+    return this.bookingsService.getAvailableSlots(masterId, date);
+  }
+
+  @Patch(':id/status')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update booking status' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateBookingStatusDto,
+    @Req() req: any,
+  ) {
+    const master = req.user.masterProfile;
+    if (!master) {
+      throw new Error('Master profile not found');
+    }
+    return this.bookingsService.updateStatus(id, master.id, dto);
+  }
+}

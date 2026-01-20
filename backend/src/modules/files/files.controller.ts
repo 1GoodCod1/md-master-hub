@@ -1,0 +1,53 @@
+import {
+  Controller,
+  Post,
+  UseInterceptors,
+  UploadedFile,
+  UseGuards,
+  Req,
+  UploadedFiles,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiConsumes,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
+import { FilesInterceptor } from '@nestjs/platform-express';
+import { FilesService } from './files.service';
+import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
+
+@ApiTags('Files')
+@Controller('files')
+export class FilesController {
+  constructor(private readonly filesService: FilesService) {}
+
+  @Post('upload')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(FileInterceptor('file'))
+  @ApiBearerAuth()
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload file' })
+  async uploadFile(
+    @UploadedFile() file: Express.Multer.File,
+    @Req() req: any,
+  ) {
+    return this.filesService.uploadFile(file, req.user.id);
+  }
+
+  @Post('upload-many')
+  @UseGuards(OptionalJwtAuthGuard)
+  @UseInterceptors(FilesInterceptor('files', 10))
+  @ApiConsumes('multipart/form-data')
+  @ApiOperation({ summary: 'Upload up to 10 files (guest allowed)' })
+  async uploadMany(
+    @UploadedFiles() files: Express.Multer.File[],
+    @Req() req: any,
+  ) {
+    // req.user может быть undefined (гость)
+    const userId = req.user?.id ?? null;
+    return this.filesService.uploadMany(files, userId);
+  }
+}

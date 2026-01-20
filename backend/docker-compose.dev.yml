@@ -1,0 +1,163 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:18
+    container_name: moldmasters-postgres
+    environment:
+      POSTGRES_DB: project3
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: bacardi
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./docker/backups:/backups
+    networks:
+      - moldmasters-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7
+    container_name: moldmasters-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+      - ./docker/redis.conf:/usr/local/etc/redis/redis.conf
+    command: redis-server /usr/local/etc/redis/redis.conf
+    networks:
+      - moldmasters-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: moldmasters-redis-commander
+    environment:
+      REDIS_HOSTS: local:redis:6379
+      HTTP_USER: admin
+      HTTP_PASSWORD: admin
+    ports:
+      - "8081:8081"
+    depends_on:
+      - redis
+    networks:
+      - moldmasters-network
+
+  prisma-studio:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: moldmasters-prisma-studio
+    ports:
+      - "5555:5555"
+    volumes:
+      - ./prisma:/app/prisma
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - moldmasters-network
+    environment:
+      HOST: "0.0.0.0" 
+    command: npx prisma studio --url="postgresql://postgres:bacardi@postgres:5432/project3" --port 5555 --browser none
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development 
+    container_name: moldmasters-api-dev
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: "postgresql://postgres:bacardi@postgres:5432/project3"
+      REDIS_URL: "redis://redis:6379"
+      REDIS_HOST: "redis"
+      REDIS_PORT: "6379"
+    volumes:
+      - ./src:/app/src  
+      - ./prisma:/app/prisma
+      - ./logs:/app/logs
+      - ./uploads:/app/uploads
+      - /app/node_modules 
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - moldmasters-network
+    command: npm run start:dev  
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      target: development 
+    container_name: moldmasters-frontend-dev
+    ports:
+      - "3000:3000"
+    environment:
+      VITE_API_URL: "http://localhost:4000"
+      VITE_WS_URL: "ws://localhost:4000"
+      VITE_ENV: "development"
+    volumes:
+      - ../frontend/src:/app/src 
+      - ../frontend/public:/app/public
+      - ../frontend/index.html:/app/index.html
+      - ../frontend/vite.config.ts:/app/vite.config.ts
+      - ../frontend/tsconfig.json:/app/tsconfig.json
+      - ../frontend/package.json:/app/package.json
+      - /app/node_modules 
+    networks:
+      - moldmasters-network
+    depends_on:
+      - api
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: moldmasters-prometheus-dev
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    networks:
+      - moldmasters-network
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: moldmasters-grafana-dev
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./docker/grafana/dashboards:/etc/grafana/provisioning/dashboards
+      - ./docker/grafana/datasources:/etc/grafana/provisioning/datasources
+    networks:
+      - moldmasters-network
+    restart: unless-stopped
+
+networks:
+  moldmasters-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:

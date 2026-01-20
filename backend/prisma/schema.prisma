@@ -1,0 +1,758 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "binary"
+  output     = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+
+enum UserRole {
+  CLIENT
+  MASTER
+  ADMIN
+}
+
+enum LeadStatus {
+  NEW
+  IN_PROGRESS
+  CLOSED
+  SPAM
+}
+
+enum FileType {
+  AVATAR
+  MASTER_PHOTOS
+  OTHER
+}
+
+enum NotificationType {
+  sms
+  telegram
+  email
+  push
+}
+
+enum NotificationStatus {
+  pending
+  sent
+  failed
+  delivered
+  read
+}
+
+enum ReviewStatus {
+  PENDING
+  VISIBLE
+  HIDDEN
+  REPORTED
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+enum TariffType {
+  BASIC
+  VIP
+  PREMIUM
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum ReportStatus {
+  PENDING
+  REVIEWED
+  RESOLVED
+  REJECTED
+}
+
+enum ReportAction {
+  BAN_CLIENT
+  BAN_MASTER
+  BAN_IP
+  WARNING_CLIENT
+  WARNING_MASTER
+  NO_ACTION
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  phone        String    @unique
+  password     String
+  role         UserRole  @default(CLIENT)
+  isVerified   Boolean   @default(false)
+  isBanned     Boolean   @default(false)
+  bannedAt     DateTime?
+  bannedReason String?
+  avatarFileId String?
+  lastLoginAt  DateTime?
+  phoneVerified Boolean  @default(false)
+  phoneVerifiedAt DateTime?
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret String?
+  suspiciousScore Int     @default(0)
+  warningsCount Int       @default(0)
+  lastWarningAt DateTime?
+  ipAddress     String?
+  deviceFingerprint String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  masterProfile Master?
+  avatarFile    File?     @relation(fields: [avatarFileId], references: [id], onDelete: SetNull)
+  auditLogs     AuditLog[]
+  notifications Notification[]
+  refreshToken  RefreshToken[]
+  favorites     Favorite[]
+  reports       Report[] 
+  reviews       Review[]
+  payments      Payment[]
+  passwordResetTokens PasswordResetToken[]
+  leads         Lead[]
+  bookings     Booking[]
+  clientPhotos  ClientPhoto[]
+  phoneVerifications PhoneVerification[]
+  loginHistory  LoginHistory[]
+  
+  @@index([avatarFileId])
+  @@index([phoneVerified])
+  @@index([twoFactorEnabled])
+  @@index([suspiciousScore])
+  @@index([ipAddress])
+  @@index([role, isBanned, isVerified])
+  @@index([isBanned, isVerified])
+  @@index([role, isBanned])
+  @@map("users")
+}
+
+model Master {
+  id             String      @id @default(uuid())
+  userId         String      @unique
+  firstName      String
+  lastName       String
+  slug           String?     @unique
+  description    String?
+  avatarFileId   String?
+  rating         Float       @default(0.0)
+  totalReviews   Int         @default(0)
+  experienceYears Int        @default(0)
+  cityId         String
+  categoryId     String
+  tariffExpiresAt DateTime?
+  pendingUpgradeTo TariffType?
+  pendingUpgradeCreatedAt DateTime?
+  isFeatured     Boolean     @default(false)
+  views          Int         @default(0)
+  leadsCount     Int         @default(0)
+  extraPhotosCount Int       @default(0)
+  profileLastEditedAt DateTime?
+  pendingVerification Boolean @default(false)
+  verificationSubmittedAt DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user           User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  avatarFile     File?       @relation(fields: [avatarFileId], references: [id], onDelete: SetNull)
+  city           City        @relation(fields: [cityId], references: [id])
+  category       Category    @relation(fields: [categoryId], references: [id])
+  tariffType     TariffType  @default(BASIC)
+  verification   MasterVerification?
+
+  leads          Lead[]
+  photos         MasterPhoto[]
+  reviews        Review[]
+  payments       Payment[]
+  analytics      MasterAnalytics[]
+  pins           MasterPin[]
+  favorites      Favorite[]
+  bookings       Booking[]
+  reports        Report[]
+
+  @@index([cityId])
+  @@index([categoryId])
+  @@index([rating])
+  @@index([avatarFileId])
+  @@index([tariffType])
+  @@index([isFeatured])
+  @@index([createdAt])
+  @@index([slug])
+  @@index([pendingVerification])
+  // Composite индексы для оптимизации частых запросов
+  @@index([categoryId, cityId, isFeatured, tariffType])
+  @@index([categoryId, cityId, rating])
+  @@index([tariffType, isFeatured, rating])
+  @@index([categoryId, tariffType, isFeatured])
+  @@map("masters")
+}
+
+model MasterPhoto {
+  id        String   @id @default(uuid())
+  masterId  String
+  fileId    String
+  order     Int @default(0)
+  createdAt DateTime @default(now())
+
+  master Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  file   File   @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([masterId, fileId])
+  @@index([masterId])
+  @@index([fileId]) 
+  @@index([order])
+  @@index([createdAt])
+  @@map("master_photos")
+}
+
+enum VerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model MasterVerification {
+  id              String            @id @default(uuid())
+  masterId        String            @unique
+  master          Master            @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  status          VerificationStatus @default(PENDING)
+  documentType    String        
+  documentNumber  String           
+  documentFrontId String?           
+  documentBackId  String?          
+  selfieId        String?        
+  phone           String            
+  phoneVerified   Boolean           @default(false)
+  notes           String?           
+  reviewedBy      String?           
+  reviewedAt      DateTime?
+  submittedAt     DateTime          @default(now())
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  documentFront   File?             @relation("VerificationDocumentFront", fields: [documentFrontId], references: [id], onDelete: SetNull)
+  documentBack    File?             @relation("VerificationDocumentBack", fields: [documentBackId], references: [id], onDelete: SetNull)
+  selfie          File?             @relation("VerificationSelfie", fields: [selfieId], references: [id], onDelete: SetNull)
+
+  @@index([masterId])
+  @@index([status])
+  @@index([submittedAt])
+  @@map("master_verifications")
+}
+
+model ClientPhoto {
+  id        String   @id @default(uuid())
+  userId    String
+  fileId    String
+  order     Int @default(0)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  file File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, fileId])
+  @@index([userId])
+  @@index([fileId]) 
+  @@index([order])
+  @@index([createdAt])
+  @@map("client_photos")
+}
+
+model File {
+  id          String   @id @default(uuid())
+  filename    String
+  path        String @unique
+  mimetype    String
+  size        Int
+  uploadedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  masters              Master[]
+  masterPhotos         MasterPhoto[]
+  clientPhotos         ClientPhoto[]
+  leadFiles            LeadFile[]
+  reviewFiles          ReviewFile[]
+  userAvatars          User[]
+  verificationDocFront MasterVerification[] @relation("VerificationDocumentFront")
+  verificationDocBack  MasterVerification[] @relation("VerificationDocumentBack")
+  verificationSelfie   MasterVerification[] @relation("VerificationSelfie")
+  
+  @@index([mimetype])
+  @@index([uploadedById])
+  @@index([createdAt])
+  @@index([size])
+  @@map("files")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  icon        String?
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  masters     Master[]
+  pins         MasterPin[]
+
+  @@map("categories")
+}
+
+model City {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  slug      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  masters   Master[]
+  pins       MasterPin[]
+
+  @@map("cities")
+}
+
+model Lead {
+  id          String     @id @default(uuid())
+  masterId    String
+  master      Master     @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  clientPhone String
+  clientName  String?
+  clientId    String?    
+  client      User?      @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  message     String
+  status      LeadStatus @default(NEW)
+  spamScore   Int        @default(0)
+  isPremium   Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  files       LeadFile[] 
+  reports     Report[]
+
+  @@index([masterId])
+  @@index([clientPhone])
+  @@index([clientId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([masterId, status, createdAt])
+  @@index([masterId, status])
+  @@index([clientId, status, createdAt])
+  @@map("leads")
+}
+
+model LeadFile {
+  id        String   @id @default(uuid())
+  leadId    String
+  fileId    String
+  createdAt DateTime @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  file File @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([leadId, fileId])
+  @@index([leadId])
+  @@index([fileId])
+  @@map("lead_files")
+}
+
+model Review {
+  id          String       @id @default(uuid())
+  masterId    String
+  master      Master       @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  clientPhone String
+  clientName  String?
+  clientId    String?     
+  client      User?        @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  rating      Int          
+  comment     String?
+  status      ReviewStatus @default(PENDING)
+  moderatedBy String?
+  moderatedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([masterId, clientPhone])
+  reviewCriteria ReviewCriteria[]
+  reviewFiles    ReviewFile[]
+
+  @@index([masterId])
+  @@index([clientPhone])
+  @@index([clientId])
+  @@index([rating])
+  @@index([status])
+  @@index([createdAt])
+  @@index([masterId, status, createdAt])
+  @@index([masterId, status])
+  @@index([masterId, rating, status])
+  @@map("reviews")
+}
+
+model ReviewFile {
+  id        String   @id @default(uuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  fileId    String
+  file      File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([reviewId, fileId])
+  @@index([reviewId])
+  @@index([fileId])
+  @@map("review_files")
+}
+
+model ReviewCriteria {
+  id        String   @id @default(uuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  criteria  String   // 'quality', 'speed', 'price', 'politeness'
+  rating    Int     
+  createdAt DateTime @default(now())
+
+  @@unique([reviewId, criteria])
+  @@index([reviewId])
+  @@index([criteria])
+  @@map("review_criteria")
+}
+
+model Payment {
+  id            String        @id @default(uuid())
+  masterId      String
+  master        Master        @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  amount        Decimal
+  currency      String        @default("MDL")
+  tariffType    TariffType
+  stripeId      String?       @unique
+  stripeSession String?       @unique
+  status        PaymentStatus @default(PENDING)
+  metadata      Json?
+  paidAt        DateTime?
+  expiresAt     DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([masterId])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([masterId, status, createdAt])
+  @@index([userId, status, createdAt])
+  @@index([masterId, status])
+  @@index([userId, status])
+  @@map("payments")
+}
+
+model MasterAnalytics {
+  id          String   @id @default(uuid())
+  masterId    String
+  master      Master   @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  date        DateTime @default(now())
+  leadsCount  Int      @default(0)
+  viewsCount  Int      @default(0)
+  reviewsCount Int     @default(0)
+  rating      Float    @default(0.0)
+  revenue     Decimal  @default(0)
+  createdAt   DateTime @default(now())
+
+  @@unique([masterId, date])
+  @@index([masterId])
+  @@index([date])
+  @@index([date, masterId])
+  @@map("master_analytics")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action      String
+  entityType  String?
+  entityId    String?
+  oldData     Json?
+  newData     Json?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model Notification {
+  id          String            @id @default(uuid())
+  userId      String?
+  user        User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        NotificationType
+  title       String?
+  message     String
+  status      NotificationStatus @default(pending)
+  sentAt      DateTime?
+  readAt      DateTime?
+  metadata    Json?
+  createdAt   DateTime          @default(now())
+
+  @@index([userId])
+  @@index([type])
+  @@index([status])
+  @@index([createdAt])
+  @@index([userId, status, createdAt])
+  @@index([userId, status])
+  @@index([userId, type, createdAt])
+  @@map("notifications")
+}
+
+model SystemAnalytics {
+  id          String   @id @default(uuid())
+  date        DateTime @default(now())
+  totalUsers  Int      @default(0)
+  totalMasters Int     @default(0)
+  totalLeads  Int      @default(0)
+  totalReviews Int     @default(0)
+  totalRevenue Decimal @default(0)
+  activeUsers Int      @default(0)
+  cpuUsage    Float    @default(0.0)
+  memoryUsage Float    @default(0.0)
+  redisKeys   Int      @default(0)
+  queueJobs   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@unique([date])
+  @@index([date])
+  @@map("system_analytics")
+}
+
+model RefreshToken {
+  id          String   @id @default(cuid())
+  token       String   @unique
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id          String   @id @default(uuid())
+  token       String   @unique
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  used        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model MasterPin {
+  id            String      @id @default(uuid())
+  masterId      String
+  master        Master      @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  categoryId    String?
+  category      Category?   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  cityId        String?
+  city          City?       @relation(fields: [cityId], references: [id], onDelete: Cascade)
+  expiresAt     DateTime
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([masterId])
+  @@index([categoryId])
+  @@index([cityId])
+  @@index([expiresAt])
+  @@map("master_pins")
+}
+
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  masterId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  master Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, masterId])
+  @@index([userId])
+  @@index([masterId])
+  @@index([userId, createdAt])
+  @@index([masterId, createdAt])
+  @@map("favorites")
+}
+
+model Booking {
+  id          String        @id @default(uuid())
+  masterId    String
+  master      Master        @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  clientPhone String
+  clientName  String?
+  clientId    String?     
+  client      User?         @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  startTime   DateTime
+  endTime     DateTime
+  status      BookingStatus @default(PENDING)
+  notes       String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([masterId])
+  @@index([clientPhone])
+  @@index([clientId])
+  @@index([startTime])
+  @@index([status])
+  @@index([createdAt])
+  @@index([masterId, status, startTime])
+  @@index([masterId, status, createdAt])
+  @@index([masterId, startTime])
+  @@index([clientId, status, createdAt])
+  @@map("bookings")
+}
+
+
+model Report {
+  id          String       @id @default(uuid())
+  clientId    String
+  client      User         @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  masterId    String
+  master      Master       @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  leadId      String?   
+  lead        Lead?        @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  reason      String     
+  description String     
+  evidence    String?   
+  status      ReportStatus @default(PENDING)
+  action      ReportAction?
+  reviewedBy  String?      
+  reviewedAt  DateTime?
+  notes       String?    
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([clientId])
+  @@index([masterId])
+  @@index([leadId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("reports")
+}
+
+model PhoneVerification {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone       String
+  code        String
+  expiresAt   DateTime
+  verified    Boolean  @default(false)
+  verifiedAt  DateTime?
+  attempts    Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([phone])
+  @@index([code])
+  @@index([expiresAt])
+  @@map("phone_verifications")
+}
+
+model LoginHistory {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress   String?
+  userAgent   String?
+  deviceFingerprint String?
+  location    String?
+  success     Boolean  @default(true)
+  failReason  String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([ipAddress])
+  @@index([createdAt])
+  @@map("login_history")
+}
+
+model IpBlacklist {
+  id          String   @id @default(uuid())
+  ipAddress   String   @unique
+  reason      String
+  blockedBy   String? 
+  expiresAt   DateTime?
+  permanent   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  @@index([ipAddress])
+  @@index([expiresAt])
+  @@map("ip_blacklist")
+}
+
+model UserActivity {
+  id         String   @id @default(uuid())
+  userId     String?  
+  sessionId  String?  
+  action     String   // 'view', 'favorite', 'lead', 'booking', 'search'
+  masterId   String?
+  categoryId String?
+  cityId     String?
+  searchQuery String? 
+  metadata   Json?  
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([sessionId])
+  @@index([action])
+  @@index([masterId])
+  @@index([categoryId])
+  @@index([createdAt])
+  @@map("user_activities")
+}
+
+model Tariff {
+  id           String     @id @default(uuid())
+  name         String     
+  type         TariffType 
+  price        String    
+  amount       Decimal  
+  days         Int        @default(30)
+  stripePriceId String?   
+  description  String?    
+  features     Json      
+  isActive     Boolean    @default(true)
+  sortOrder    Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([type]) 
+  @@index([type])
+  @@index([isActive])
+  @@index([sortOrder])
+  @@map("tariffs")
+}

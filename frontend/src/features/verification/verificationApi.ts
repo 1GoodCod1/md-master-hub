@@ -1,0 +1,129 @@
+import { api } from '@/services/api';
+
+export interface SubmitVerificationDto {
+  documentType: string;
+  documentNumber: string;
+  documentFrontId: string;
+  documentBackId?: string;
+  selfieId?: string;
+  phone: string;
+}
+
+export interface VerificationStatus {
+  isVerified: boolean;
+  pendingVerification: boolean;
+  verification?: {
+    id: string;
+    status: 'PENDING' | 'APPROVED' | 'REJECTED';
+    documentType: string;
+    documentNumber: string;
+    phone: string;
+    phoneVerified: boolean;
+    submittedAt: string;
+    reviewedAt?: string;
+    notes?: string;
+    documentFront?: { id: string; path: string; url?: string };
+    documentBack?: { id: string; path: string; url?: string };
+    selfie?: { id: string; path: string; url?: string };
+  };
+}
+
+export interface VerificationDetail {
+  id: string;
+  masterId: string;
+  status: 'PENDING' | 'APPROVED' | 'REJECTED';
+  documentType: string;
+  documentNumber: string;
+  phone: string;
+  phoneVerified: boolean;
+  submittedAt: string;
+  reviewedAt?: string;
+  notes?: string;
+  master: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    user: {
+      id: string;
+      email: string;
+      phone: string;
+      phoneVerified: boolean;
+    };
+    city: { name: string };
+    category: { name: string };
+  };
+  documentFront?: { id: string; path: string; url: string };
+  documentBack?: { id: string; path: string; url: string };
+  selfie?: { id: string; path: string; url: string };
+}
+
+export interface ReviewVerificationDto {
+  decision: 'APPROVE' | 'REJECT';
+  notes?: string;
+}
+
+export const verificationApi = api.injectEndpoints({
+  endpoints: (build) => ({
+    // Submit verification request (Master only)
+    submitVerification: build.mutation<{ message: string; verificationId: string }, SubmitVerificationDto>({
+      query: (body) => ({
+        url: '/verification/submit',
+        method: 'POST',
+        data: body,
+      }),
+      invalidatesTags: ['Me', 'Verification'],
+      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+        try {
+          await queryFulfilled;
+          
+          // Сразу делаем реальный запрос для получения обновленных данных
+          await dispatch(
+            verificationApi.endpoints.getMyVerificationStatus.initiate(undefined, { forceRefetch: true })
+          ).unwrap();
+        } catch {
+   
+        }
+      },
+    }),
+
+    // Get my verification status (Master only)
+    getMyVerificationStatus: build.query<VerificationStatus, void>({
+      query: () => ({ url: '/verification/my-status', method: 'GET' }),
+      providesTags: ['Me', 'Verification'],
+    }),
+
+    // Get pending verifications (Admin only)
+    getPendingVerifications: build.query<{ verifications: VerificationDetail[]; meta: any }, { page?: number; limit?: number }>({
+      query: (params) => ({
+        url: '/verification/pending',
+        method: 'GET',
+        params,
+      }),
+      providesTags: ['Admin'],
+    }),
+
+    // Get verification details (Admin only)
+    getVerificationDetails: build.query<VerificationDetail, string>({
+      query: (id) => ({ url: `/verification/${id}`, method: 'GET' }),
+      providesTags: ['Admin'],
+    }),
+
+    // Review verification (Admin only)
+    reviewVerification: build.mutation<{ message: string }, { id: string; decision: 'APPROVE' | 'REJECT'; notes?: string }>({
+      query: ({ id, ...body }) => ({
+        url: `/verification/${id}/review`,
+        method: 'POST',
+        data: body,
+      }),
+      invalidatesTags: ['Admin', 'Me', 'Verification'],
+    }),
+  }),
+});
+
+export const {
+  useSubmitVerificationMutation,
+  useGetMyVerificationStatusQuery,
+  useGetPendingVerificationsQuery,
+  useGetVerificationDetailsQuery,
+  useReviewVerificationMutation,
+} = verificationApi;

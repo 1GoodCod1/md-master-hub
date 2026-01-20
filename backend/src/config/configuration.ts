@@ -1,0 +1,86 @@
+export default () => ({
+  nodeEnv: process.env.NODE_ENV || 'development',
+  port: parseInt(process.env.PORT || '4000', 10),
+  apiUrl: process.env.API_URL || 'http://localhost:4000',
+  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:3000',
+  
+  database: {
+    url: process.env.DATABASE_URL || 'postgresql://postgres:password@localhost:5432/moldmasters',
+  },
+  
+  redis: {
+    host: process.env.REDIS_HOST || 'localhost',
+    port: parseInt(process.env.REDIS_PORT || '6379', 10),
+    password: process.env.REDIS_PASSWORD || '',
+  },
+  
+  jwt: {
+    accessSecret: process.env.JWT_ACCESS_SECRET || '',
+    refreshSecret: process.env.JWT_REFRESH_SECRET || '',
+    accessExpiry: process.env.JWT_ACCESS_EXPIRY || '3d',
+  },
+
+  idEncryption: {
+    secret: process.env.ID_ENCRYPTION_SECRET || '',
+  },
+
+  stripe: {
+    secretKey: process.env.STRIPE_SECRET_KEY || '',
+    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
+    priceBasic: process.env.STRIPE_PRICE_BASIC || '',
+    priceVip: process.env.STRIPE_PRICE_VIP || '',
+    pricePremium: process.env.STRIPE_PRICE_PREMIUM || '',
+  },
+  
+  twilio: {
+    accountSid: process.env.TWILIO_ACCOUNT_SID || '',
+    authToken: process.env.TWILIO_AUTH_TOKEN || '',
+    phoneNumber: process.env.TWILIO_PHONE_NUMBER || '',
+  },
+  
+  telegram: {
+    botToken: process.env.TELEGRAM_BOT_TOKEN || '',
+    chatId: process.env.TELEGRAM_CHAT_ID || '',
+  },
+  
+  aws: {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
+    region: process.env.AWS_REGION || 'eu-central-1',
+    s3Bucket: process.env.AWS_S3_BUCKET || 'moldmasters-uploads',
+  },
+
+  sms: {
+    enabled: process.env.SMS_ENABLED !== 'false', 
+    provider: process.env.SMS_PROVIDER || 'twilio', 
+    httpProvider: {
+      url: process.env.SMS_HTTP_PROVIDER_URL,
+      apiKey: process.env.SMS_HTTP_PROVIDER_API_KEY,
+      apiId: process.env.SMS_HTTP_PROVIDER_API_ID,
+    },
+  },
+  
+  notifications: {
+    telegramEnabled: 'true',
+    smsEnabled: 'true',
+    quietHoursStart: 23, // 23:00
+    quietHoursEnd: 8,    // 08:00
+  },
+
+  email: {
+    enabled: process.env.EMAIL_ENABLED !== 'false',
+    from: process.env.EMAIL_FROM || 'noreply@moldmasters.md',
+    smtp: {
+      host: process.env.SMTP_HOST || '',
+      port: parseInt(process.env.SMTP_PORT || '587', 10),
+      secure: process.env.SMTP_SECURE === 'true',
+      user: process.env.SMTP_USER || '',
+      pass: process.env.SMTP_PASS || '',
+    },
+  },
+  
+  rateLimit: {
+    ttl: parseInt(process.env.RATE_LIMIT_WINDOW || '900000', 10),
+    limit: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
+  },
+});

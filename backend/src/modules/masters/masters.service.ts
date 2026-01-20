@@ -1,0 +1,195 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { SearchMastersDto } from './dto/search-masters.dto';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { ActivityEvent } from '../recommendations/events/activity.events';
+import { MastersSearchService } from './services/masters-search.service';
+import { MastersProfileService } from './services/masters-profile.service';
+import { MastersPhotosService } from './services/masters-photos.service';
+import { MastersStatsService } from './services/masters-stats.service';
+import { MastersTariffService } from './services/masters-tariff.service';
+import { MastersPinsService } from './services/masters-pins.service';
+import { decodeId } from '../../shared/utils/id-encoder';
+
+/**
+ * Главный сервис мастеров - координатор для специализированных сервисов.
+ * Делегирует вызовы соответствующим сервисам, обрабатывая валидацию и права доступа.
+ */
+@Injectable()
+export class MastersService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly searchService: MastersSearchService,
+    private readonly profileService: MastersProfileService,
+    private readonly photosService: MastersPhotosService,
+    private readonly statsService: MastersStatsService,
+    private readonly tariffService: MastersTariffService,
+    private readonly pinsService: MastersPinsService,
+    private readonly eventEmitter: EventEmitter2,
+  ) { }
+
+  // ==================== ПОИСК И ФИЛЬТРАЦИЯ ====================
+
+  async findAll(searchDto: SearchMastersDto) {
+    return this.searchService.findAll(searchDto);
+  }
+
+  async getSearchFilters() {
+    return this.searchService.getSearchFilters();
+  }
+
+  async getPopularMasters(limit: number = 10) {
+    return this.searchService.getPopularMasters(limit);
+  }
+
+  async getNewMasters(limit: number = 10) {
+    return this.searchService.getNewMasters(limit);
+  }
+
+  // ==================== ПРОФИЛИ ====================
+
+  /**
+   * Публичный профиль мастера по slug или encodedId
+   */
+  async findOne(
+    slugOrId: string,
+    req: any,
+    incrementViews = false,
+  ) {
+    const decodedId = decodeId(slugOrId);
+    const identifier = decodedId || slugOrId;
+
+    const userId = req.user?.id;
+    const sessionId = req.sessionID || req.headers['x-session-id'];
+    const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection?.remoteAddress;
+    const userAgent = req.headers['user-agent'];
+
+    return this.profileService.findOne(
+      identifier,
+      incrementViews,
+      userId,
+      sessionId,
+      ipAddress,
+      userAgent,
+      undefined,
+      undefined,
+      this.handleViewIncrement.bind(this),
+    );
+  }
+
+  async getProfile(userId: string) {
+    return this.profileService.getProfile(userId);
+  }
+
+  async updateProfile(userId: string, updateDto: any) {
+    return this.profileService.updateProfile(userId, updateDto);
+  }
+
+  // ==================== ФОТОГРАФИИ ====================
+
+  async getMasterPhotos(masterIdOrSlug: string, limit = 15) {
+    const decodedId = decodeId(masterIdOrSlug);
+    const identifier = decodedId || masterIdOrSlug;
+    return this.photosService.getMasterPhotos(identifier, limit);
+  }
+
+  async getMyPhotos(userId: string) {
+    return this.photosService.getMyPhotos(userId);
+  }
+
+  async removeMyPhoto(userId: string, fileId: string) {
+    return this.photosService.removeMyPhoto(
+      userId,
+      fileId,
+      this.invalidateMasterCache.bind(this),
+    );
+  }
+
+  async setMyAvatar(userId: string, fileId: string) {
+    return this.photosService.setMyAvatar(
+      userId,
+      fileId,
+      this.invalidateMasterCache.bind(this),
+    );
+  }
+
+  // ==================== СТАТИСТИКА ====================
+
+  async getStats(userId: string) {
+    const master = await this.profileService.getProfile(userId);
+    return this.statsService.getStats(master.id);
+  }
+
+  // ==================== ТАРИФЫ ====================
+
+  async getTariff(userId: string) {
+    return this.tariffService.getTariff(userId);
+  }
+
+  async updateTariff(masterId: string, tariffTypeStr: string, days: number) {
+    return this.tariffService.updateTariff(
+      masterId,
+      tariffTypeStr,
+      days,
+      this.invalidateMasterCache.bind(this),
+    );
+  }
+
+  // ==================== ПИНИ (ЗАКРЕПЛЕНИЯ) ====================
+
+  async getMyPins(userId: string) {
+    return this.pinsService.getMyPins(userId);
+  }
+
+  async getPinStats(userId: string) {
+    return this.pinsService.getPinStats(userId);
+  }
+
+  async createPin(userId: string, createPinDto: any) {
+    const master = await this.profileService.getProfile(userId);
+    return this.pinsService.createPin(master.id, createPinDto);
+  }
+
+  async deletePin(userId: string, pinId: string) {
+    return this.pinsService.deletePin(userId, pinId);
+  }
+
+  // ==================== ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ====================
+
+  /**
+   * Обработка инкремента просмотров с отслеживанием активности
+   */
+  private async handleViewIncrement(
+    masterId: string,
+    userId?: string,
+    sessionId?: string,
+    ipAddress?: string,
+    userAgent?: string,
+    categoryId?: string,
+    cityId?: string,
+  ) {
+    await this.prisma.master.update({
+      where: { id: masterId },
+      data: { views: { increment: 1 } },
+    });
+
+    // Излучаем событие активности вместо прямого вызова RecommendationsService
+    this.eventEmitter.emit(ActivityEvent.TRACKED, {
+      userId,
+      sessionId,
+      action: 'view',
+      masterId,
+      categoryId,
+      cityId,
+      ipAddress,
+      userAgent,
+    });
+  }
+
+  /**
+   * Инвалидация кеша мастера
+   */
+  private async invalidateMasterCache(masterId: string, slug?: string | null) {
+    await this.profileService.invalidateMasterCache(masterId, slug, slug);
+  }
+}

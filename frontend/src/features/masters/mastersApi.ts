@@ -1,0 +1,67 @@
+import { api } from '@/services/api';
+import type { UpdateMasterDto } from '@/types';
+
+export type MastersQuery = {
+  categoryId?: string;
+  cityId?: string;
+  search?: string;
+  tariffType?: 'BASIC' | 'VIP' | 'PREMIUM';
+  isFeatured?: boolean;
+  minRating?: number;
+  page?: number;
+  limit?: number;
+  sortBy?: 'rating' | 'createdAt' | 'views' | 'leadsCount';
+  sortOrder?: 'asc' | 'desc';
+};
+
+export const mastersApi = api.injectEndpoints({
+  endpoints: (build) => ({
+    searchSimple: build.query<any, { category?: string; city?: string; rating?: number; experience?: number } | void>({
+      query: (params) => ({ url: '/search/masters', method: 'GET', params: params ?? {} }),
+    }),
+    mastersSearch: build.query<any, MastersQuery | void>({
+      query: (params) => ({ url: '/masters', method: 'GET', params: params ?? {} }),
+      providesTags: ['Masters'],
+    }),
+    mastersFilters: build.query<any, void>({
+      query: () => ({ url: '/masters/filters', method: 'GET' }),
+    }),
+    mastersPopular: build.query<any, { limit?: number } | void>({
+      query: (params) => ({ url: '/masters/popular', method: 'GET', params: params ?? {} }),
+    }),
+    mastersNew: build.query<any, { limit?: number } | void>({
+      query: (params) => ({ url: '/masters/new', method: 'GET', params: params ?? {} }),
+    }),
+    mastersById: build.query<any, { id: string }>({
+      query: ({ id }) => ({ url: `/masters/${id}`, method: 'GET' }),
+      providesTags: (_r, _e, a) => [{ type: 'Master', id: a.id }],
+    }),
+    mastersMyProfile: build.query<any, void>({
+      query: () => ({ url: '/masters/profile/me', method: 'GET' }),
+      providesTags: ['Master'],
+    }),
+    mastersUpdateMyProfile: build.mutation<any, UpdateMasterDto>({
+      query: (body) => ({ url: '/masters/profile/me', method: 'PUT', data: body }),
+      invalidatesTags: ['Master', 'Masters'],
+    }),
+    mastersMyTariff: build.query<any, void>({
+      query: () => ({ url: '/masters/tariff/me', method: 'GET' }),
+    }),
+    mastersMyStats: build.query<any, void>({
+      query: () => ({ url: '/masters/stats/me', method: 'GET' }),
+    }),
+  }),
+});
+
+export const {
+  useMastersSearchQuery,
+  useMastersFiltersQuery,
+  useMastersPopularQuery,
+  useMastersNewQuery,
+  useMastersByIdQuery,
+  useMastersMyProfileQuery,
+  useMastersUpdateMyProfileMutation,
+  useMastersMyTariffQuery,
+  useMastersMyStatsQuery,
+  useSearchSimpleQuery,
+} = mastersApi;

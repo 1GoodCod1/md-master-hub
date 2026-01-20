@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="icon" type="image/x-icon" href="/brand/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
+    <link rel="manifest" href="/brand/site.webmanifest" />
+    <title>Masters Hub</title>
+    <script>
+      (function() {
+        const STORAGE_KEY = 'mm_color_mode';
+        let isDark = false;
+        
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored === 'dark') {
+          isDark = true;
+        } else if (stored === 'light') {
+          isDark = false;
+        } else {
+          isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        document.documentElement.style.backgroundColor = isDark ? '#1a1a1a' : '#fafafa';
+        if (document.body) document.body.style.backgroundColor = isDark ? '#1a1a1a' : '#fafafa';
+        var root = document.getElementById('root');
+        if (root) root.style.backgroundColor = isDark ? '#1a1a1a' : '#fafafa';
+      })();
+    </script>
+    <style>
+      html, body, #root {
+        transition: background-color 0.2s ease;
+      }
+      html[data-theme="dark"], html[data-theme="dark"] body, html[data-theme="dark"] #root {
+        background-color: #1a1a1a !important;
+      }
+      html[data-theme="light"], html[data-theme="light"] body, html[data-theme="light"] #root {
+        background-color: #fafafa !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

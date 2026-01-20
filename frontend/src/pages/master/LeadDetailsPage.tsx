@@ -1,0 +1,349 @@
+import { Box, Button, Divider, Stack, Typography, Chip, Grid, Card, CardMedia, Paper, Container } from '@mui/material';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import PersonIcon from '@mui/icons-material/Person';
+import PhoneIcon from '@mui/icons-material/Phone';
+import MessageIcon from '@mui/icons-material/Message';
+import AttachFileIcon from '@mui/icons-material/AttachFile';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { useParams, Link as RouterLink } from 'react-router-dom';
+import toast from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { useLeadsByIdQuery } from '@/features/leads/leadsApi';
+import { LoadingState, ErrorState } from '@/components/common/States';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { StatusChip } from '@/components/ui/StatusChip';
+
+// если у тебя уже есть mediaUrl — используй её, чтобы подставлять API_BASE
+import { mediaUrl } from '@/utils/media';
+
+function unwrapLead(data: any) {
+  return data?.data ?? data;
+}
+
+import { decodeId } from '@/utils/id-encoder';
+
+export default function LeadDetailsPage() {
+  const { t } = useTranslation();
+  const { id } = useParams<{ id: string }>();
+  const encodedId = id ?? '';
+  
+  // Декодируем ID из URL (поддерживаем и старые UUID для обратной совместимости)
+  const decodedId = decodeId(encodedId);
+  const leadId = decodedId || encodedId;
+  
+  const isUuid =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(leadId);
+  const isValidId = isUuid || decodedId !== null;
+
+  const q = useLeadsByIdQuery({ id: leadId }, { skip: !isValidId });
+
+  if (!leadId || !isValidId) return <ErrorState error={{ message: 'Invalid lead id' } as any} onRetry={() => {}} />;
+  if (q.isLoading) return <LoadingState label="Loading lead..." />;
+  if (q.isError) return <ErrorState error={q.error as any} onRetry={q.refetch} />;
+
+  const lead: any = unwrapLead(q.data);
+
+  const files = Array.isArray(lead?.files) ? lead.files : [];
+
+  return (
+    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
+      <PageHeader
+        title={`Lead #${String(lead?.id ?? '').slice(0, 8)}`}
+        subtitle={lead?.createdAt ? new Date(lead.createdAt).toLocaleString() : ''}
+        crumbs={[
+          { label: 'Dashboard', to: '/dashboard' },
+          { label: 'Leads', to: '/dashboard/leads' },
+          { label: 'Details' },
+        ]}
+        actions={
+          <Button 
+            component={RouterLink} 
+            to="/dashboard/leads" 
+            variant="outlined"
+            startIcon={<ArrowBackIcon />}
+            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+          >
+            {t('common.back', { defaultValue: 'Back' })}
+          </Button>
+        }
+      />
+
+      <Grid container spacing={3}>
+        <Grid item xs={12} md={8}>
+          {/* Client Card */}
+          <Paper
+            elevation={0}
+            sx={{
+              borderRadius: 4,
+              border: '1px solid',
+              borderColor: 'divider',
+              overflow: 'hidden',
+              bgcolor: 'background.paper',
+              boxShadow: (theme) => theme.palette.mode === 'dark' 
+                ? '0 4px 20px rgba(0,0,0,0.3)' 
+                : '0 4px 20px rgba(0,0,0,0.08)',
+              mb: 3,
+            }}
+          >
+            <Box
+              sx={{
+                px: { xs: 3, sm: 4 },
+                py: 3,
+                background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
+              <PersonIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
+              <Box>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                  {t('leads.client', { defaultValue: 'Client' })}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
+                  {t('leads.contactDetails', { defaultValue: 'Contact details' })}
+                </Typography>
+              </Box>
+            </Box>
+            
+            <Box sx={{ px: { xs: 3, sm: 4 }, py: 3 }}>
+              <Stack spacing={2.5}>
+                <Box>
+                  <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
+                    {lead?.clientName || '—'}
+                  </Typography>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <PhoneIcon sx={{ fontSize: 18, color: 'text.secondary', opacity: 0.7 }} />
+                    <Typography variant="body1" color="text.secondary">
+                      {lead?.clientPhone || '—'}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                <Divider />
+
+                <Stack direction="row" spacing={1.5} flexWrap="wrap" sx={{ gap: 1 }}>
+                  <StatusChip kind="lead" value={lead?.status} />
+                  {typeof lead?.spamScore === 'number' ? (
+                    <Chip 
+                      size="small" 
+                      label={`Spam: ${lead.spamScore}`}
+                      sx={{ fontWeight: 600 }}
+                    />
+                  ) : null}
+                </Stack>
+              </Stack>
+            </Box>
+          </Paper>
+
+          {/* Message Card */}
+          <Paper
+            elevation={0}
+            sx={{
+              borderRadius: 4,
+              border: '1px solid',
+              borderColor: 'divider',
+              overflow: 'hidden',
+              bgcolor: 'background.paper',
+              boxShadow: (theme) => theme.palette.mode === 'dark' 
+                ? '0 4px 20px rgba(0,0,0,0.3)' 
+                : '0 4px 20px rgba(0,0,0,0.08)',
+              mb: 3,
+            }}
+          >
+            <Box
+              sx={{
+                px: { xs: 3, sm: 4 },
+                py: 3,
+                background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
+              <MessageIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
+              <Box>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                  {t('leads.message', { defaultValue: 'Message' })}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
+                  {t('leads.clientRequest', { defaultValue: 'Client request' })}
+                </Typography>
+              </Box>
+            </Box>
+            
+            <Box sx={{ px: { xs: 3, sm: 4 }, py: 3 }}>
+              <Box
+                sx={{
+                  p: 2.5,
+                  borderRadius: 2,
+                  backgroundColor: 'action.hover',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                }}
+              >
+                <Typography variant="body1" sx={{ fontWeight: 500, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
+                  {lead?.message || '—'}
+                </Typography>
+              </Box>
+            </Box>
+          </Paper>
+
+          {/* Files Card */}
+          <Paper
+            elevation={0}
+            sx={{
+              borderRadius: 4,
+              border: '1px solid',
+              borderColor: 'divider',
+              overflow: 'hidden',
+              bgcolor: 'background.paper',
+              boxShadow: (theme) => theme.palette.mode === 'dark' 
+                ? '0 4px 20px rgba(0,0,0,0.3)' 
+                : '0 4px 20px rgba(0,0,0,0.08)',
+            }}
+          >
+            <Box
+              sx={{
+                px: { xs: 3, sm: 4 },
+                py: 3,
+                background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
+                borderBottom: '1px solid',
+                borderColor: 'divider',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+              }}
+            >
+              <AttachFileIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
+              <Box>
+                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                  {t('leads.files', { defaultValue: 'Files' })}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
+                  {t('leads.attachments', { defaultValue: `Attachments (${files.length}/10)` })}
+                </Typography>
+              </Box>
+            </Box>
+            
+            <Box sx={{ px: { xs: 3, sm: 4 }, py: 3 }}>
+              {!files.length ? (
+                <Typography color="text.secondary" sx={{ fontStyle: 'italic' }}>
+                  {t('leads.noFilesAttached', { defaultValue: 'No files attached' })}
+                </Typography>
+              ) : (
+                <Grid container spacing={2}>
+                  {files.map((x: any) => {
+                    const f = x?.file ?? x;
+                    const url = mediaUrl(f?.path);
+
+                    const isImage =
+                      typeof f?.mimetype === 'string' 
+                        ? f.mimetype.startsWith('image/') 
+                        : /\.(png|jpe?g|webp|gif)$/i.test(String(f?.path));
+
+                    return (
+                      <Grid item xs={12} sm={6} md={4} key={f?.id ?? x?.id}>
+                        <Card 
+                          variant="outlined" 
+                          sx={{ 
+                            borderRadius: 3, 
+                            overflow: 'hidden',
+                            transition: 'all 0.2s ease',
+                            '&:hover': {
+                              boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+                              transform: 'translateY(-2px)',
+                            },
+                          }}
+                        >
+                          {isImage ? (
+                            <CardMedia
+                              component="img"
+                              height={180}
+                              image={url}
+                              alt={f?.filename ?? 'file'}
+                              sx={{ 
+                                objectFit: 'cover', 
+                                cursor: 'pointer',
+                                transition: 'transform 0.2s ease',
+                                '&:hover': {
+                                  transform: 'scale(1.05)',
+                                },
+                              }}
+                              onClick={() => window.open(url, '_blank')}
+                            />
+                          ) : (
+                            <Box
+                              sx={{
+                                height: 180,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                bgcolor: 'action.hover',
+                                cursor: 'pointer',
+                                transition: 'background-color 0.2s ease',
+                                '&:hover': {
+                                  bgcolor: 'action.selected',
+                                },
+                              }}
+                              onClick={() => window.open(url, '_blank')}
+                            >
+                              <Stack spacing={1} alignItems="center">
+                                <AttachFileIcon sx={{ fontSize: 40, color: 'text.secondary', opacity: 0.5 }} />
+                                <Typography variant="caption" color="text.secondary" sx={{ maxWidth: 220 }} noWrap title={f?.filename}>
+                                  {f?.filename ?? 'Attachment'}
+                                </Typography>
+                              </Stack>
+                            </Box>
+                          )}
+
+                          <Box sx={{ p: 2 }}>
+                            <Typography variant="body2" fontWeight={700} noWrap title={f?.filename} sx={{ mb: 0.5 }}>
+                              {f?.filename ?? 'Attachment'}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{ mb: 1.5, display: 'block' }}>
+                              {typeof f?.size === 'number' ? `${Math.round(f.size / 1024)} KB` : '—'}
+                            </Typography>
+
+                            <Stack direction="row" spacing={1}>
+                              <Button 
+                                size="small" 
+                                variant="outlined" 
+                                startIcon={<OpenInNewIcon />}
+                                onClick={() => window.open(url, '_blank')}
+                                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                              >
+                                {t('common.open', { defaultValue: 'Open' })}
+                              </Button>
+                              <Button
+                                size="small"
+                                variant="text"
+                                startIcon={<ContentCopyIcon />}
+                                onClick={() => {
+                                  navigator.clipboard.writeText(url);
+                                  toast.success(t('common.copied', { defaultValue: 'Copied!' }));
+                                }}
+                                sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+                              >
+                                {t('common.copyLink', { defaultValue: 'Copy link' })}
+                              </Button>
+                            </Stack>
+                          </Box>
+                        </Card>
+                      </Grid>
+                    );
+                  })}
+                </Grid>
+              )}
+            </Box>
+          </Paper>
+        </Grid>
+      </Grid>
+    </Container>
+  );
+}

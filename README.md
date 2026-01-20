@@ -66,24 +66,6 @@ cd backend
 docker-compose -f docker-compose.dev.yml up -d
 ```
 
-### 3. Operațiuni cu Baza de Date (Migrări și Seed)
-**Prin Docker:**
-```bash
-# Aplicare migrări
-docker exec -it moldmasters-api-dev npx prisma migrate dev
-# Completare cu date de test
-docker exec -it moldmasters-api-dev npm run seed
-```
-
-**Local (fără Docker):**
-```bash
-cd backend
-npm run prisma:migrate
-npm run seed
-```
-
----
-
 ## 🛠 Компоненты / Componente
 - **API Doc:** `http://localhost:4000/docs`
 - **Frontend:** `http://localhost:3000`
@@ -92,4 +74,4 @@ npm run seed
 ---
 
 ## 📜 Контакты и Лицензия
-**MoldMasters Team** | All rights reserved © 2024
+**MoldMasters Team** | All rights reserved © 2026

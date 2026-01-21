@@ -49,7 +49,9 @@ docker exec -it moldmasters-api-dev npm run seed
 **Local (Manual):**
 ```bash
 cd backend
+npm install
 npm run prisma:migrate
+npx prisma generate
 npm run seed
 ```
 

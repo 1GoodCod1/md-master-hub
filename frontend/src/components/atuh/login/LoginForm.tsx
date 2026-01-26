@@ -14,7 +14,7 @@ export default function LoginForm({ isSubmitting }: LoginFormProps) {
   const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Stack spacing={2.5} component="form" noValidate>
+    <Stack spacing={2.5}>
       <FormikTextField
         name="email"
         label={t('auth.login.email')}

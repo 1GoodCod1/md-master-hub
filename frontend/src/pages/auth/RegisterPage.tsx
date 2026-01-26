@@ -24,11 +24,10 @@ export default function RegisterPage() {
   const form = useRegistrationForm(selectedRole);
 
   useEffect(() => {
-    if (!isAuthed) return;
+    if (!isAuthed || !role) return;
     if (role === 'ADMIN') navigate('/admin', { replace: true });
     else if (role === 'MASTER') navigate('/dashboard', { replace: true });
     else if (role === 'CLIENT') navigate('/client-dashboard', { replace: true });
-    else navigate('/', { replace: true });
   }, [isAuthed, role, navigate]);
 
   if (restoring) {
@@ -72,14 +71,23 @@ export default function RegisterPage() {
             onSubmit={form.onSubmit}
             enableReinitialize
           >
-            {() => (
-              <RegisterForm
-                isClient={selectedRole === 'CLIENT'}
-                isSubmitting={form.isSubmitting}
-                optionsLoading={form.optionsLoading}
-                cities={form.cities}
-                categories={form.categories}
-              />
+            {({ handleSubmit }) => (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSubmit(e);
+                }}
+                method="post"
+                noValidate
+              >
+                <RegisterForm
+                  isClient={selectedRole === 'CLIENT'}
+                  isSubmitting={form.isSubmitting}
+                  optionsLoading={form.optionsLoading}
+                  cities={form.cities}
+                  categories={form.categories}
+                />
+              </form>
             )}
           </Formik>
         </Box>

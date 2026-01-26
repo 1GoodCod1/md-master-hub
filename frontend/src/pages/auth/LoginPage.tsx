@@ -22,18 +22,16 @@ export default function LoginPage() {
   const form = useLoginForm();
 
   useEffect(() => {
-    if (!isAuthed) return;
+    if (!isAuthed || !role) return;
     if (role === 'ADMIN') navigate('/admin', { replace: true });
     else if (role === 'MASTER') navigate('/dashboard', { replace: true });
     else if (role === 'CLIENT') navigate('/client-dashboard', { replace: true });
-    else navigate('/', { replace: true });
   }, [isAuthed, role, navigate]);
 
-  if (isAuthed) {
+  if (isAuthed && role) {
     if (role === 'ADMIN') return <Navigate to="/admin" replace />;
     if (role === 'MASTER') return <Navigate to="/dashboard" replace />;
     if (role === 'CLIENT') return <Navigate to="/client-dashboard" replace />;
-    return <Navigate to="/" replace />;
   }
 
   if (restoring) {
@@ -87,7 +85,14 @@ export default function LoginPage() {
             enableReinitialize
           >
             {({ handleSubmit }) => (
-              <form onSubmit={handleSubmit}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSubmit(e);
+                }}
+                method="post"
+                noValidate
+              >
                 <LoginForm isSubmitting={form.isSubmitting} />
               </form>
             )}

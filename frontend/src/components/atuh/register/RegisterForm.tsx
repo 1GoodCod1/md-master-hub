@@ -21,7 +21,7 @@ export default function RegisterForm({
   const { t } = useTranslation();
 
   return (
-    <Stack spacing={3} component="form" noValidate>
+    <Stack spacing={3}>
       <FormikTextField name="email" label={t('Email')} type="email" autoComplete="email" fullWidth />
       <FormikTextField name="phone" label={t('Phone')} autoComplete="tel" fullWidth />
       <FormikTextField

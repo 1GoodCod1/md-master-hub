@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Server } from 'socket.io';
-import { RedisService } from '../../../shared/redis/redis.service';
+import { RedisService } from '../../shared/redis/redis.service';
 import { WebsocketConnectionService } from './websocket-connection.service';
 
 @Injectable()

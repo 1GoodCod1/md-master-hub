@@ -3,7 +3,7 @@ import { Job } from 'bull';
 import { NotificationsQueryService } from './services/notifications-query.service';
 import { NotificationsActionService, SaveNotificationParams } from './services/notifications-action.service';
 import { NotificationsSenderService } from './services/notifications-sender.service';
-import { SMSJobData, TelegramJobData } from '../../shared/types/notification.types';
+import { SMSJobData, TelegramJobData } from '../shared/types/notification.types';
 
 /**
  * NotificationsService — координатор модуля уведомлений.

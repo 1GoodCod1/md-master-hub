@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ReportsService } from './reports.service';
 import { ReportsController } from './reports.controller';
-import { PrismaModule } from '../../shared/database/prisma.module';
+import { PrismaModule } from '../shared/database/prisma.module';
 
 // Специализированные сервисы
 import { ReportsValidationService } from './services/reports-validation.service';

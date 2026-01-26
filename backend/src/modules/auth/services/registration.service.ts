@@ -1,6 +1,6 @@
 import { Injectable, ConflictException, BadRequestException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { PrismaService } from '../../../shared/database/prisma.service';
+import { PrismaService } from '../../shared/database/prisma.service';
 import { RegisterDto } from '../dto/register.dto';
 import { TokenService } from './token.service';
 
@@ -127,7 +127,7 @@ export class RegistrationService {
     }
 
     private async generateSlug(tx: any, firstName: string, lastName: string): Promise<string> {
-        const { generateUniqueSlug } = await import('../../../shared/utils/slug.js');
+        const { generateUniqueSlug } = await import('../../shared/utils/slug.js');
         const fullName = `${firstName} ${lastName}`.trim();
 
         const masters = await tx.master.findMany({

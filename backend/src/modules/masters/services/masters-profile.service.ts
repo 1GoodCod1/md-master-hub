@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { CacheService } from '../../../shared/cache/cache.service';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { CacheService } from '../../shared/cache/cache.service';
 import { sanitizePublicMaster } from '../../../common/helpers/plans';
 
 @Injectable()
@@ -170,7 +170,7 @@ export class MastersProfileService {
 
         // Если обновляется имя, генерируем новый slug
         if (updateDto.firstName || updateDto.lastName) {
-            const { generateUniqueSlug } = await import('../../../shared/utils/slug.js');
+            const { generateUniqueSlug } = await import('../../shared/utils/slug.js');
             const newFirstName = updateDto.firstName ?? master.firstName;
             const newLastName = updateDto.lastName ?? master.lastName;
             const fullName = `${newFirstName} ${newLastName}`.trim();

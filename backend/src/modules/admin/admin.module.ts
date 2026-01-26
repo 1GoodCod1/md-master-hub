@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
-import { PrismaModule } from '../../shared/database/prisma.module';
-import { RedisModule } from '../../shared/redis/redis.module';
-import { CacheModule } from '../../shared/cache/cache.module';
+import { PrismaModule } from '../shared/database/prisma.module';
+import { RedisModule } from '../shared/redis/redis.module';
+import { CacheModule } from '../shared/cache/cache.module';
 import { AdminUsersService } from './services/admin-users.service';
 import { AdminMastersService } from './services/admin-masters.service';
 import { AdminLeadsService } from './services/admin-leads.service';

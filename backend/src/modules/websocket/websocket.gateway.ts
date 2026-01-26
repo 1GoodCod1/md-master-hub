@@ -13,7 +13,7 @@ import { Logger, UseGuards } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import { WsJwtGuard } from '../../common/guards/ws-jwt.guard';
 import { WebsocketService } from './websocket.service';
-import { PrismaService } from '../../shared/database/prisma.service';
+import { PrismaService } from '../shared/database/prisma.service';
 
 @NestWebSocketGateway({
   cors: {

@@ -1,8 +1,8 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PrismaService } from '../../shared/database/prisma.service';
-import { EncryptionService } from '../../shared/utils/encryption.service';
-import { CacheService } from '../../shared/cache/cache.service';
+import { PrismaService } from '../shared/database/prisma.service';
+import { EncryptionService } from '../shared/utils/encryption.service';
+import { CacheService } from '../shared/cache/cache.service';
 import { Twilio } from 'twilio';
 
 @Injectable()

@@ -8,7 +8,7 @@ import * as multerS3 from 'multer-s3';
 import * as AWS from 'aws-sdk';
 import { FilesService } from './files.service';
 import { FilesController } from './files.controller';
-import { PrismaModule } from 'src/shared/database/prisma.module';
+import { PrismaModule } from 'src/modules/shared/database/prisma.module';
 
 @Module({
   imports: [

@@ -12,9 +12,9 @@ import { APP_GUARD } from '@nestjs/core';
 import configuration from './config/configuration';
 
 // Shared modules
-import { PrismaModule } from './shared/database/prisma.module';
-import { RedisModule } from './shared/redis/redis.module';
-import { CacheModule } from './shared/cache/cache.module';
+import { PrismaModule } from './modules/shared/database/prisma.module';
+import { RedisModule } from './modules/shared/redis/redis.module';
+import { CacheModule } from './modules/shared/cache/cache.module';
 
 // Feature modules
 import { AuthModule } from './modules/auth/auth.module';

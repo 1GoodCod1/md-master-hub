@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { PaymentsService } from './payments.service';
 import { PaymentsController } from './payments.controller';
-import { PrismaModule } from '../../shared/database/prisma.module';
+import { PrismaModule } from '../shared/database/prisma.module';
 import { MastersModule } from '../masters/masters.module';
 import { TariffsModule } from '../tariffs/tariffs.module';
 

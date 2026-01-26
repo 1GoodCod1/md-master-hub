@@ -5,8 +5,8 @@ import {
   MemoryHealthIndicator,
   DiskHealthIndicator,
 } from '@nestjs/terminus';
-import { PrismaService } from '../../shared/database/prisma.service';
-import { RedisService } from '../../shared/redis/redis.service';
+import { PrismaService } from '../shared/database/prisma.service';
+import { RedisService } from '../shared/redis/redis.service';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 
 interface DatabaseConnection {

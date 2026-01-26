@@ -5,8 +5,8 @@ import { NotificationsService } from './notifications.service';
 import { SmsProcessor } from './proccessor/sms.processor';
 import { TelegramProcessor } from './proccessor/telegram.processor';
 import { NotificationsController } from './notifications.controller';
-import { PrismaModule } from '../../shared/database/prisma.module';
-import { RedisModule } from '../../shared/redis/redis.module';
+import { PrismaModule } from '../shared/database/prisma.module';
+import { RedisModule } from '../shared/redis/redis.module';
 
 // Специализированные сервисы
 import { NotificationsQueryService } from './services/notifications-query.service';

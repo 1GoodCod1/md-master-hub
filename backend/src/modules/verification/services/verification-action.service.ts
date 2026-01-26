@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { CacheService } from '../../../shared/cache/cache.service';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { CacheService } from '../../shared/cache/cache.service';
 import { SubmitVerificationDto } from '../dto/submit-verification.dto';
 import { ReviewVerificationDto, VerificationDecision } from '../dto/review-verification.dto';
 

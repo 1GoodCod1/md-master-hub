@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
 import { TasksService } from './tasks.service';
-import { PrismaModule } from '../../shared/database/prisma.module';
-import { RedisModule } from '../../shared/redis/redis.module';
+import { PrismaModule } from '../shared/database/prisma.module';
+import { RedisModule } from '../shared/redis/redis.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 
 // Специализированные сервисы

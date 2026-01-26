@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Stripe from 'stripe';
-import { PrismaService } from '../../../shared/database/prisma.service';
+import { PrismaService } from '../../shared/database/prisma.service';
 import { TariffsService } from '../../tariffs/tariffs.service';
 import { CreatePaymentDto } from '../dto/create-payment.dto';
 import { CreatePinPaymentDto } from '../dto/create-pin-payment.dto';

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { decimalToNumber } from '../../../shared/utils/decimal.utils';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { decimalToNumber } from '../../shared/utils/decimal.utils';
 import {
     MasterAnalyticsItem,
     FilledAnalyticsItem,
@@ -11,7 +11,7 @@ import {
     TrendAnalysis,
     ComparisonData,
     ForecastData,
-} from '../../../shared/types/analytics.types';
+} from '../../shared/types/analytics.types';
 
 @Injectable()
 export class AnalyticsMasterService {

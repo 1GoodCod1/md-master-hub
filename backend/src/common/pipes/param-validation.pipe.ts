@@ -1,5 +1,5 @@
 import { PipeTransform, Injectable, BadRequestException } from '@nestjs/common';
-import { validateSlug, validateId } from '../../shared/utils/slug-validator.util';
+import { validateSlug, validateId } from '../../modules/shared/utils/slug-validator.util';
 
 /**
  * Pipe для валидации slug параметров из URL

@@ -1,6 +1,6 @@
 import { Injectable, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
-import { RedisService } from '../shared/redis/redis.service';
+import { RedisService } from '../modules/shared/redis/redis.service';
 
 @Injectable()
 export class RateLimitMiddleware implements NestMiddleware {

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../shared/database/prisma.service';
+import { PrismaService } from '../shared/database/prisma.service';
 import { SearchMastersDto } from './dto/search-masters.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ActivityEvent } from '../recommendations/events/activity.events';
@@ -9,7 +9,7 @@ import { MastersPhotosService } from './services/masters-photos.service';
 import { MastersStatsService } from './services/masters-stats.service';
 import { MastersTariffService } from './services/masters-tariff.service';
 import { MastersPinsService } from './services/masters-pins.service';
-import { decodeId } from '../../shared/utils/id-encoder';
+import { decodeId } from '../shared/utils/id-encoder';
 
 /**
  * Главный сервис мастеров - координатор для специализированных сервисов.

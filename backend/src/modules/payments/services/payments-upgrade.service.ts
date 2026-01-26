@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
+import { PrismaService } from '../../shared/database/prisma.service';
 import { PaymentsStripeService } from './payments-stripe.service';
 import { getEffectiveTariff } from '../../../common/helpers/plans';
 

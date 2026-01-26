@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { SecurityService } from './security.service';
 import { SecurityController } from './security.controller';
-import { PrismaModule } from '../../shared/database/prisma.module';
-import { RedisModule } from '../../shared/redis/redis.module';
+import { PrismaModule } from '../shared/database/prisma.module';
+import { RedisModule } from '../shared/redis/redis.module';
 import { AuditModule } from '../audit/audit.module';
 
 // Специализированные сервисы

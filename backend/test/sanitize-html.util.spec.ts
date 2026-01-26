@@ -1,4 +1,4 @@
-import { sanitizeStrict, sanitizeBasic, sanitizeArray, sanitizeObject } from '../src/shared/utils/sanitize-html.util';
+import { sanitizeStrict, sanitizeBasic, sanitizeArray, sanitizeObject } from '../src/modules/shared/utils/sanitize-html.util';
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 

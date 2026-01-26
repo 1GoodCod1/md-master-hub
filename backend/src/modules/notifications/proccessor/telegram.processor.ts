@@ -2,7 +2,7 @@ import { Processor, Process } from '@nestjs/bull';
 import type { Job } from 'bull';
 import { Logger } from '@nestjs/common';
 import { NotificationsService } from '../notifications.service';
-import { TelegramJobData } from '../../../shared/types/notification.types';
+import { TelegramJobData } from '../../shared/types/notification.types';
 
 @Processor('telegram')
 export class TelegramProcessor {

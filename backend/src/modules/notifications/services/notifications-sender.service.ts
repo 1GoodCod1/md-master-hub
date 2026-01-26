@@ -5,7 +5,7 @@ import type { Queue, Job } from 'bull';
 import Twilio from 'twilio';
 import axios from 'axios';
 import { NotificationType, NotificationStatus } from '@prisma/client';
-import { SMSJobData, TelegramJobData } from '../../../shared/types/notification.types';
+import { SMSJobData, TelegramJobData } from '../../shared/types/notification.types';
 import { NotificationsActionService } from './notifications-action.service';
 
 interface SMSProviderConfig {

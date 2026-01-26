@@ -3,7 +3,7 @@ import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcrypt';
 import * as dotenv from 'dotenv';
-import { generateUniqueSlug } from '../src/shared/utils/slug';
+import { generateUniqueSlug } from '../src/modules/shared/utils/slug';
 
 // Загружаем переменные окружения
 dotenv.config();

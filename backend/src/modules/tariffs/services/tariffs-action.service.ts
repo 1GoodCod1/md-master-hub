@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { CacheService } from '../../../shared/cache/cache.service';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { CacheService } from '../../shared/cache/cache.service';
 import { CreateTariffDto } from '../dto/create-tariff.dto';
 import { UpdateTariffDto } from '../dto/update-tariff.dto';
 import { Decimal } from '@prisma/client-runtime-utils';

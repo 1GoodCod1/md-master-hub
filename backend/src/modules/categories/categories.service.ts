@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
-import { PrismaService } from '../../shared/database/prisma.service';
-import { CacheService } from '../../shared/cache/cache.service';
+import { PrismaService } from '../shared/database/prisma.service';
+import { CacheService } from '../shared/cache/cache.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { Category } from '@prisma/client';

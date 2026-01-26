@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import Stripe from 'stripe';
-import { PrismaService } from '../../../shared/database/prisma.service';
+import { PrismaService } from '../../shared/database/prisma.service';
 import { MastersPinsService } from '../../masters/services/masters-pins.service';
 import { TariffType } from '@prisma/client';
 

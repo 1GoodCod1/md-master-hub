@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { RedisService } from '../../../shared/redis/redis.service';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { RedisService } from '../../shared/redis/redis.service';
 import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';

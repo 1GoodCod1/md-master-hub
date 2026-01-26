@@ -3,7 +3,7 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
-import { PrismaService } from '../../shared/database/prisma.service';
+import { PrismaService } from '../shared/database/prisma.service';
 import { getEffectiveTariff } from '../../common/helpers/plans';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';

@@ -1,8 +1,8 @@
 import { Injectable, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PrismaService } from '../../shared/database/prisma.service';
+import { PrismaService } from '../shared/database/prisma.service';
 import { getEffectiveTariff } from '../../common/helpers/plans';
-import { validateFileMagic, unlinkIfExists } from '../../shared/utils/file-magic';
+import { validateFileMagic, unlinkIfExists } from '../shared/utils/file-magic';
 
 type UploadFileResult = Awaited<ReturnType<FilesService['uploadFile']>>;
 type UploadedDto = UploadFileResult extends { data: infer D } ? D : UploadFileResult;

@@ -1,5 +1,5 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
-import { PrismaService } from '../../shared/database/prisma.service';
+import { PrismaService } from '../shared/database/prisma.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ActivityEvent } from '../recommendations/events/activity.events';
 

@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { RedisService } from '../../../shared/redis/redis.service';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { RedisService } from '../../shared/redis/redis.service';
 import { NotificationsService } from '../../notifications/notifications.service';
 
 @Injectable()

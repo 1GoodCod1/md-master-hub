@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { CacheWarmingService } from './cache-warming.service';
 import { CacheWarmingController } from './cache-warming.controller';
-import { CacheModule } from '../../shared/cache/cache.module';
+import { CacheModule } from '../shared/cache/cache.module';
 import { MastersModule } from '../masters/masters.module';
 import { CategoriesModule } from '../categories/categories.module';
 import { CitiesModule } from '../cities/cities.module';

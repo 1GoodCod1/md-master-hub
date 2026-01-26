@@ -1,9 +1,9 @@
 import { Injectable, UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
-import { PrismaService } from '../../../shared/database/prisma.service';
+import { PrismaService } from '../../shared/database/prisma.service';
 import { LoginDto } from '../dto/login.dto';
 import { TokenService } from './token.service';
-import { CacheService } from '../../../shared/cache/cache.service';
+import { CacheService } from '../../shared/cache/cache.service';
 
 @Injectable()
 export class LoginService {

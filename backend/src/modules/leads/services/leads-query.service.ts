@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { CacheService } from '../../../shared/cache/cache.service';
-import { decodeId } from '../../../shared/utils/id-encoder';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { CacheService } from '../../shared/cache/cache.service';
+import { decodeId } from '../../shared/utils/id-encoder';
 
 /**
  * Сервис для получения данных по лидам (Query-часть)

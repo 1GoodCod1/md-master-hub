@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { WebsocketConnectionService } from './services/websocket-connection.service';
 import { WebsocketMessagingService } from './services/websocket-messaging.service';
-import { RedisService } from '../../shared/redis/redis.service';
+import { RedisService } from '../shared/redis/redis.service';
 import { Server, Socket } from 'socket.io';
 
 /**

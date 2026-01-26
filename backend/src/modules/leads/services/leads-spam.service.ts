@@ -1,6 +1,6 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
-import { RedisService } from '../../../shared/redis/redis.service';
-import { RecaptchaService } from '../../../shared/utils/recaptcha.service';
+import { RedisService } from '../../shared/redis/redis.service';
+import { RecaptchaService } from '../../shared/utils/recaptcha.service';
 import { CreateLeadDto } from '../dto/create-lead.dto';
 
 @Injectable()

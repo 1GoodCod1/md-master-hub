@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { PrismaService } from '../shared/database/prisma.service';
-import { RedisService } from '../shared/redis/redis.service';
+import { PrismaService } from '../modules/shared/database/prisma.service';
+import { RedisService } from '../modules/shared/redis/redis.service';
 
 interface ServiceStatus {
   name: string;

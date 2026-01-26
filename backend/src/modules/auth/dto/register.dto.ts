@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsString, MinLength, MaxLength, IsEnum, IsNotEmpty, Matches, IsOptional } from 'class-validator';
 import { Transform } from 'class-transformer';
 import { UserRole } from '@prisma/client';
-import { sanitizeStrict } from '../../../shared/utils/sanitize-html.util';
+import { sanitizeStrict } from '../../shared/utils/sanitize-html.util';
 
 export class RegisterDto {
   @ApiProperty({ example: 'user@example.com' })

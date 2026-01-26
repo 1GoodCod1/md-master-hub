@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../../../shared/database/prisma.service';
-import { CacheService } from '../../../shared/cache/cache.service';
+import { PrismaService } from '../../shared/database/prisma.service';
+import { CacheService } from '../../shared/cache/cache.service';
 import { SearchMastersDto } from '../dto/search-masters.dto';
 import { sanitizePublicMaster, getEffectiveTariff } from '../../../common/helpers/plans';
 import { MastersSearchSqlService } from './masters-search-sql.service';

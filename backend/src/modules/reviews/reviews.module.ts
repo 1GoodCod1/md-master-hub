@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ReviewsService } from './reviews.service';
 import { ReviewsController } from './reviews.controller';
-import { PrismaModule } from '../../shared/database/prisma.module';
-import { RedisModule } from '../../shared/redis/redis.module';
+import { PrismaModule } from '../shared/database/prisma.module';
+import { RedisModule } from '../shared/redis/redis.module';
 
 // Специализированные сервисы
 import { ReviewsActionService } from './services/reviews-action.service';

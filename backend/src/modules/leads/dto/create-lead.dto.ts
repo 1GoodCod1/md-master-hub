@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, IsOptional, Matches, MaxLength, IsArray, ArrayMaxSize } from 'class-validator';
 import { Transform } from 'class-transformer';
-import { sanitizeStrict } from '../../../shared/utils/sanitize-html.util';
+import { sanitizeStrict } from '../../shared/utils/sanitize-html.util';
 
 export class CreateLeadDto {
   @ApiProperty()

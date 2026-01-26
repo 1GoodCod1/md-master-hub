@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { FavoritesService } from './favorites.service';
 import { FavoritesController } from './favorites.controller';
-import { PrismaModule } from '../../shared/database/prisma.module';
+import { PrismaModule } from '../shared/database/prisma.module';
 
 @Module({
   imports: [PrismaModule],

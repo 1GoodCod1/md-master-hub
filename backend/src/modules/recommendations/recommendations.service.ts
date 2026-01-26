@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { RedisService } from '../../shared/redis/redis.service';
+import { RedisService } from '../shared/redis/redis.service';
 import { RecommendationsEngineService } from './services/recommendations-engine.service';
 import { RecommendationsTrackerService } from './services/recommendations-tracker.service';
 import { RecommendationsHistoryService } from './services/recommendations-history.service';

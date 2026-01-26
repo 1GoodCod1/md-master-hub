@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, IsNumber, Min, Max, Matches, IsOptional, IsArray, ValidateNested, ArrayMaxSize } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 import { ReviewCriteriaDto } from './review-criteria.dto';
-import { sanitizeStrict } from '../../../shared/utils/sanitize-html.util';
+import { sanitizeStrict } from '../../shared/utils/sanitize-html.util';
 
 export class CreateReviewDto {
   @ApiProperty()

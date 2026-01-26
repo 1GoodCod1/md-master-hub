@@ -41,55 +41,12 @@ import AttachFileIcon from '@mui/icons-material/AttachFile';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { Link as RouterLink } from 'react-router-dom';
 import { encodeId } from '@/utils/id-encoder';
+import { extractItems } from '@/utils/extractItems';
+import { getLeadStatusColor, getLeadStatusBgColor } from '@/utils/statusColors';
 
 const STATUS_OPTIONS = ['NEW', 'IN_PROGRESS', 'CLOSED', 'SPAM'] as const;
 type Status = (typeof STATUS_OPTIONS)[number];
 type FilterStatus = Status | 'ALL';
-
-function extractItems(resp: any): any[] {
-  if (!resp) return [];
-  // TransformInterceptor и типичная обёртка { data: T }
-  if (typeof resp === 'object' && Array.isArray(resp.data)) return resp.data;
-  const root = resp?.data ?? resp;
-  if (!root) return [];
-  if (Array.isArray(root)) return root;
-  if (Array.isArray(root.items)) return root.items;
-  if (Array.isArray(root.rows)) return root.rows;
-  const nested = root?.data ?? root?.result ?? null;
-  if (Array.isArray(nested)) return nested;
-  if (Array.isArray(nested?.items)) return nested.items;
-  return [];
-}
-
-const getStatusColor = (status: string, isDark: boolean) => {
-  switch (status) {
-    case 'NEW':
-      return isDark ? '#ff8a50' : '#4A90E2';
-    case 'IN_PROGRESS':
-      return isDark ? '#ffb74d' : '#FFA726';
-    case 'CLOSED':
-      return isDark ? '#81c784' : '#66BB6A';
-    case 'SPAM':
-      return isDark ? '#e57373' : '#EF5350';
-    default:
-      return isDark ? '#757575' : '#9E9E9E';
-  }
-};
-
-const getStatusBgColor = (status: string, isDark: boolean) => {
-  switch (status) {
-    case 'NEW':
-      return isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.1)';
-    case 'IN_PROGRESS':
-      return isDark ? 'rgba(255, 183, 77, 0.15)' : 'rgba(255, 167, 38, 0.1)';
-    case 'CLOSED':
-      return isDark ? 'rgba(129, 199, 132, 0.15)' : 'rgba(102, 187, 106, 0.1)';
-    case 'SPAM':
-      return isDark ? 'rgba(229, 115, 115, 0.15)' : 'rgba(239, 83, 80, 0.1)';
-    default:
-      return isDark ? 'rgba(117, 117, 117, 0.1)' : 'rgba(158, 158, 158, 0.1)';
-  }
-};
 
 type ReviewModalMaster = { id: string; firstName?: string; lastName?: string } | null;
 
@@ -281,8 +238,8 @@ export default function ClientLeadsPage() {
         <Grid container spacing={3}>
           {filteredItems.map((lead: any) => {
             const createdAt = new Date(lead.createdAt);
-            const statusColor = getStatusColor(lead.status, isDark);
-            const statusBgColor = getStatusBgColor(lead.status, isDark);
+            const statusColor = getLeadStatusColor(lead.status, isDark);
+            const statusBgColor = getLeadStatusBgColor(lead.status, isDark);
 
             return (
               <Grid item xs={12} key={lead.id}>

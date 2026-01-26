@@ -1,9 +1,9 @@
 import { useSearchParams } from 'react-router-dom';
 import { Box, Container, Card, CardContent } from '@mui/material';
 import { Formik } from 'formik';
-import ResetPasswordHeader from '@/components/atuh/reset-password/ResetPasswordHeader';
-import ResetPasswordForm from '@/components/atuh/reset-password/ResetPasswordForm';
-import InvalidTokenView from '@/components/atuh/reset-password/InvalidTokenView';
+import ResetPasswordHeader from '@/components/auth/reset-password/ResetPasswordHeader';
+import ResetPasswordForm from '@/components/auth/reset-password/ResetPasswordForm';
+import InvalidTokenView from '@/components/auth/reset-password/InvalidTokenView';
 import { useResetPasswordForm, type ResetPasswordFormValues } from '@/hooks/auth/reset-password/useResetPasswordForm';
 
 export default function ResetPasswordPage() {

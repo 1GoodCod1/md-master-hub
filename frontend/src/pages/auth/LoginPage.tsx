@@ -6,8 +6,8 @@ import { Formik } from 'formik';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed } from '@/features/auth/selectors';
-import LoginHeader from '@/components/atuh/login/LoginHeader';
-import LoginForm from '@/components/atuh/login/LoginForm';
+import LoginHeader from '@/components/auth/login/LoginHeader';
+import LoginForm from '@/components/auth/login/LoginForm';
 import { useLoginForm, type LoginFormValues } from '@/hooks/auth/login/useLoginForm';
 
 export default function LoginPage() {

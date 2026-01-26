@@ -6,9 +6,9 @@ import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed } from '@/features/auth/selectors';
 
 import { Formik } from 'formik';
-import RegisterHeader from '../../components/atuh/register/RegisterHeader';
-import RoleTabs from '../../components/atuh/register/RoleTabs';
-import RegisterForm from '../../components/atuh/register/RegisterForm';
+import RegisterHeader from '../../components/auth/register/RegisterHeader';
+import RoleTabs from '../../components/auth/register/RoleTabs';
+import RegisterForm from '../../components/auth/register/RegisterForm';
 import { useRegistrationForm, type RegisterRole, type RegisterFormValues } from '../../hooks/auth/register/useRegistrationForm';
 
 export default function RegisterPage() {

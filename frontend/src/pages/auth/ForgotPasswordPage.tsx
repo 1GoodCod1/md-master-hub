@@ -1,7 +1,7 @@
 import { Box, Container, useTheme } from '@mui/material';
 import { Formik } from 'formik';
-import ForgotPasswordHeader from '@/components/atuh/forgot-password/ForgotPasswordHeader';
-import ForgotPasswordForm from '@/components/atuh/forgot-password/ForgotPasswordForm';
+import ForgotPasswordHeader from '@/components/auth/forgot-password/ForgotPasswordHeader';
+import ForgotPasswordForm from '@/components/auth/forgot-password/ForgotPasswordForm';
 import { useForgotPasswordForm, type ForgotPasswordFormValues } from '@/hooks/auth/forgot-password/useForgotPasswordForm';
 
 export default function ForgotPasswordPage() {

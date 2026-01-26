@@ -11,7 +11,7 @@ export type PlanUI = {
   highlight: boolean;
   tariffType: PaidTariff | null;
   icon?: React.ReactNode;
-  minPlan?: PlanName; // если хочешь использовать для доступа
+  minPlan?: PlanName; 
 };
 
 export const plans: readonly PlanUI[] = [

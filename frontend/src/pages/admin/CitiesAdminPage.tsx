@@ -1,35 +1,16 @@
 import React from 'react';
-import {
-  Paper,
-  Stack,
-  Typography,
-  Button,
-  Switch,
-  FormControlLabel,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Divider,
-} from '@mui/material';
-import type { GridColDef, GridRowSelectionModel } from '@mui/x-data-grid';
-import toast from 'react-hot-toast';
-import { Formik } from 'formik';
-import * as Yup from 'yup';
+import { Paper, Stack, Typography } from '@mui/material';
+import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
-import { FormikTextField } from '@/components/ui/FormikTextField';
-import {
-  useCitiesListQuery,
-  useCitiesToggleMutation,
-  useCitiesDeleteMutation,
-  useCitiesCreateMutation,
-  useCitiesUpdateMutation,
-} from '@/features/cities/citiesApi';
-import type { CreateCityDto, UpdateCityDto } from '@/types';
+import { useAdminCities } from '@/hooks/admin/cities/useAdminCities';
+import CityUpsertDialog from '@/components/admin/cities/CityUpsertDialog';
+import BulkActions from '@/components/admin/common/BulkActions';
+import ActiveCell from '@/components/admin/common/ActiveCell';
+import ActionsCell from '@/components/admin/common/ActionsCell';
 
 type Row = {
   id: string;
@@ -39,100 +20,35 @@ type Row = {
   [k: string]: any;
 };
 
-const Schema = Yup.object({
-  name: Yup.string().trim().required('Required'),
-  slug: Yup.string().trim().required('Required'),
-  isActive: Yup.boolean().optional(),
-});
-
-function UpsertDialog(props: {
-  open: boolean;
-  mode: 'create' | 'edit';
-  initial: CreateCityDto;
-  onClose: () => void;
-  onSubmit: (values: CreateCityDto) => Promise<void>;
-}) {
-  const { open, mode, initial, onClose, onSubmit } = props;
-
-  return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ fontWeight: 800 }}>{mode === 'create' ? 'Create city' : 'Edit city'}</DialogTitle>
-      <Formik
-        initialValues={initial}
-        enableReinitialize
-        validationSchema={Schema}
-        onSubmit={async (values, helpers) => {
-          try {
-            await onSubmit(values);
-            helpers.setSubmitting(false);
-            onClose();
-          } catch {
-            helpers.setSubmitting(false);
-          }
-        }}
-      >
-        {({ values, isSubmitting, submitForm, setFieldValue }) => (
-          <>
-            <DialogContent sx={{ pt: 2 }}>
-              <Stack gap={2}>
-                <FormikTextField label="Name" name="name" placeholder="Chișinău" />
-                <FormikTextField label="Slug" name="slug" placeholder="chisinau" />
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={Boolean(values.isActive)}
-                      onChange={(e) => setFieldValue('isActive', e.target.checked)}
-                    />
-                  }
-                  label="Active"
-                />
-              </Stack>
-            </DialogContent>
-            <DialogActions sx={{ px: 3, pb: 2 }}>
-              <Button onClick={onClose} disabled={isSubmitting}>
-                Cancel
-              </Button>
-              <Button onClick={submitForm} variant="contained" disabled={isSubmitting}>
-                {mode === 'create' ? 'Create' : 'Save'}
-              </Button>
-            </DialogActions>
-          </>
-        )}
-      </Formik>
-    </Dialog>
-  );
-}
-
 export default function CitiesAdminPage() {
-  const q = useCitiesListQuery();
-  const [toggle] = useCitiesToggleMutation();
-  const [del] = useCitiesDeleteMutation();
-  const [create] = useCitiesCreateMutation();
-  const [update] = useCitiesUpdateMutation();
-
-  const [selection, setSelection] = React.useState<GridRowSelectionModel>([]);
-  const [createOpen, setCreateOpen] = React.useState(false);
-  const [editRow, setEditRow] = React.useState<Row | null>(null);
-
-  const [confirmOpen, setConfirmOpen] = React.useState(false);
-  const [confirmTitle, setConfirmTitle] = React.useState('');
-  const [confirmDesc, setConfirmDesc] = React.useState<string | undefined>(undefined);
-  const [confirmColor, setConfirmColor] = React.useState<'primary' | 'error'>('primary');
-  const confirmActionRef = React.useRef<null | (() => Promise<void>)>(null);
-  const [confirmLoading, setConfirmLoading] = React.useState(false);
-
-  const openConfirm = (opts: {
-    title: string;
-    description?: string;
-    color?: 'primary' | 'error';
-    action: () => Promise<void>;
-  }) => {
-    setConfirmTitle(opts.title);
-    setConfirmDesc(opts.description);
-    setConfirmColor(opts.color ?? 'primary');
-    confirmActionRef.current = opts.action;
-    setConfirmOpen(true);
-  };
+  const {
+    data,
+    isLoading,
+    isError,
+    error,
+    isFetching,
+    refetch,
+    selection,
+    setSelection,
+    createOpen,
+    setCreateOpen,
+    editRow,
+    setEditRow,
+    confirmOpen,
+    confirmTitle,
+    confirmDesc,
+    confirmColor,
+    confirmLoading,
+    bulkIds,
+    handleCloseConfirm,
+    handleConfirm,
+    handleToggle,
+    handleDelete,
+    handleCreate,
+    handleUpdate,
+    bulkToggle,
+    bulkDelete,
+  } = useAdminCities();
 
   const columns = React.useMemo<GridColDef<Row>[]>(() => {
     const base: GridColDef<Row>[] = [
@@ -146,26 +62,7 @@ export default function CitiesAdminPage() {
         renderCell: (p) => {
           const id = p.row?.id;
           const checked = Boolean(p.row?.isActive);
-          if (!id) return <span />;
-          return (
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={checked}
-                  onChange={async () => {
-                    try {
-                      await toggle({ id: String(id) }).unwrap();
-                      toast.success('Updated');
-                      q.refetch();
-                    } catch {
-                      toast.error('Update failed');
-                    }
-                  }}
-                />
-              }
-              label=""
-            />
-          );
+          return <ActiveCell id={String(id ?? '')} checked={checked} onToggle={handleToggle} />;
         },
       },
       {
@@ -176,76 +73,23 @@ export default function CitiesAdminPage() {
         filterable: false,
         renderCell: (p) => {
           const id = p.row?.id;
-          if (!id) return <span />;
+          const name = p.row?.name;
           return (
-            <Stack direction="row" gap={1}>
-              <Button size="small" onClick={() => setEditRow(p.row as any)}>
-                Edit
-              </Button>
-              <Button
-                size="small"
-                color="error"
-                onClick={() => {
-                  openConfirm({
-                    title: `Delete city “${String((p.row as any)?.name ?? id)}”?`,
-                    description: 'This action cannot be undone.',
-                    color: 'error',
-                    action: async () => {
-                      await del({ id: String(id) }).unwrap();
-                      toast.success('Deleted');
-                      q.refetch();
-                    },
-                  });
-                }}
-              >
-                Delete
-              </Button>
-            </Stack>
+            <ActionsCell
+              id={String(id ?? '')}
+              name={name}
+              onEdit={() => setEditRow(p.row as any)}
+              onDelete={() => handleDelete(p.row as any)}
+            />
           );
         },
       },
     ];
     return base;
-  }, [del, toggle]);
+  }, [handleToggle, handleDelete, setEditRow]);
 
-  const bulkIds = React.useMemo(() => selection.map((x) => String(x)), [selection]);
-
-  if (q.isLoading) return <LoadingState />;
-  if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
-
-  const bulkToggle = async () => {
-    if (!bulkIds.length) return;
-    const t = toast.loading(`Toggling ${bulkIds.length}...`);
-    try {
-      for (const id of bulkIds) await toggle({ id }).unwrap();
-      toast.success('Bulk toggled', { id: t });
-      setSelection([]);
-      q.refetch();
-    } catch {
-      toast.error('Bulk toggle failed', { id: t });
-    }
-  };
-
-  const bulkDelete = () => {
-    if (!bulkIds.length) return;
-    openConfirm({
-      title: `Delete ${bulkIds.length} cities?`,
-      description: 'This action cannot be undone.',
-      color: 'error',
-      action: async () => {
-        const t = toast.loading(`Deleting ${bulkIds.length}...`);
-        try {
-          for (const id of bulkIds) await del({ id }).unwrap();
-          toast.success('Bulk deleted', { id: t });
-          setSelection([]);
-          q.refetch();
-        } catch {
-          toast.error('Bulk delete failed', { id: t });
-          throw new Error('bulk delete failed');
-        }
-      },
-    });
-  };
+  if (isLoading) return <LoadingState />;
+  if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
     <>
@@ -259,24 +103,18 @@ export default function CitiesAdminPage() {
             justifyContent="space-between"
           >
             <Typography variant="subtitle1">List</Typography>
-            <Stack direction="row" gap={1} flexWrap="wrap">
-              <Button variant="contained" onClick={() => setCreateOpen(true)}>
-                Create
-              </Button>
-              <Divider flexItem orientation="vertical" sx={{ display: { xs: 'none', sm: 'block' } }} />
-              <Button onClick={bulkToggle} disabled={!bulkIds.length}>
-                Toggle selected
-              </Button>
-              <Button color="error" onClick={bulkDelete} disabled={!bulkIds.length}>
-                Delete selected
-              </Button>
-            </Stack>
+            <BulkActions
+              bulkIdsLength={bulkIds.length}
+              onCreate={() => setCreateOpen(true)}
+              onToggle={bulkToggle}
+              onDelete={bulkDelete}
+            />
           </Stack>
 
           <PaginatedDataGrid
-            data={q.data}
-            loading={q.isFetching}
-            error={q.error}
+            data={data}
+            loading={isFetching}
+            error={error}
             page={1}
             limit={100}
             columns={columns as any}
@@ -291,19 +129,15 @@ export default function CitiesAdminPage() {
           />
         </Paper>
 
-        <UpsertDialog
+        <CityUpsertDialog
           open={createOpen}
           mode="create"
           initial={{ name: '', slug: '', isActive: true }}
           onClose={() => setCreateOpen(false)}
-          onSubmit={async (values) => {
-            await create(values).unwrap();
-            toast.success('Created');
-            q.refetch();
-          }}
+          onSubmit={handleCreate}
         />
 
-        <UpsertDialog
+        <CityUpsertDialog
           open={Boolean(editRow)}
           mode="edit"
           initial={{
@@ -312,14 +146,7 @@ export default function CitiesAdminPage() {
             isActive: Boolean(editRow?.isActive),
           }}
           onClose={() => setEditRow(null)}
-          onSubmit={async (values) => {
-            if (!editRow?.id) return;
-            const body: UpdateCityDto = { ...values };
-            await update({ id: String(editRow.id), body }).unwrap();
-            toast.success('Saved');
-            q.refetch();
-            setEditRow(null);
-          }}
+          onSubmit={handleUpdate}
         />
 
         <ConfirmDialog
@@ -329,23 +156,8 @@ export default function CitiesAdminPage() {
           confirmColor={confirmColor}
           confirmText={confirmColor === 'error' ? 'Delete' : 'Confirm'}
           isLoading={confirmLoading}
-          onClose={() => {
-            if (confirmLoading) return;
-            setConfirmOpen(false);
-          }}
-          onConfirm={async () => {
-            const act = confirmActionRef.current;
-            if (!act) return;
-            setConfirmLoading(true);
-            try {
-              await act();
-              setConfirmOpen(false);
-            } catch {
-              // errors toasted in action
-            } finally {
-              setConfirmLoading(false);
-            }
-          }}
+          onClose={handleCloseConfirm}
+          onConfirm={handleConfirm}
         />
       </SectionCard>
     </>

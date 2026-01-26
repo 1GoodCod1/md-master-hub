@@ -1,7 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, IsNumber, Min, Max, Matches, IsOptional, IsArray, ValidateNested, ArrayMaxSize } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Type, Transform } from 'class-transformer';
 import { ReviewCriteriaDto } from './review-criteria.dto';
+import { sanitizeStrict } from '../../../shared/utils/sanitize-html.util';
 
 export class CreateReviewDto {
   @ApiProperty()
@@ -18,6 +19,7 @@ export class CreateReviewDto {
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
   clientName?: string;
 
   @ApiProperty({ minimum: 1, maximum: 5 })
@@ -29,6 +31,7 @@ export class CreateReviewDto {
   @ApiProperty({ required: false, maxLength: 1000 })
   @IsString()
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
   comment?: string;
 
   @ApiProperty({ 

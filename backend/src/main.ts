@@ -71,7 +71,7 @@ async function bootstrap() {
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
-          styleSrc: ["'self'", "'unsafe-inline'"],
+          styleSrc: ["'self'"], // Убрали 'unsafe-inline' для лучшей безопасности
           imgSrc: ["'self'", "data:", "https:"],
           connectSrc: ["'self'", "https://api.stripe.com", "wss:", "ws:"],
           frameSrc: ["https://js.stripe.com", "https://hooks.stripe.com"],
@@ -80,9 +80,11 @@ async function bootstrap() {
           baseUri: ["'self'"],
           formAction: ["'self'"],
           frameAncestors: ["'self'"],
+          upgradeInsecureRequests: isProd ? [] : null, // В prod автоматически обновлять http на https
         },
       },
-      strictTransportSecurity: isProd ? { maxAge: 31536000, includeSubDomains: true } : false,
+      strictTransportSecurity: isProd ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
     }),
   );
   app.use(compression());

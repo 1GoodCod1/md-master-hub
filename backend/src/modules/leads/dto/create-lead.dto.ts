@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, IsOptional, Matches, MaxLength, IsArray, ArrayMaxSize } from 'class-validator';
 import { Transform } from 'class-transformer';
+import { sanitizeStrict } from '../../../shared/utils/sanitize-html.util';
 
 export class CreateLeadDto {
   @ApiProperty()
@@ -17,12 +18,14 @@ export class CreateLeadDto {
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
   clientName?: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
   @MaxLength(1000)
+  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
   message: string;
 
   @ApiProperty({ required: false, type: [String], maxItems: 10 })

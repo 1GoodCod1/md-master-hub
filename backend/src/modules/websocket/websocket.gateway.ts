@@ -10,8 +10,10 @@ import {
   MessageBody,
 } from '@nestjs/websockets';
 import { Logger, UseGuards } from '@nestjs/common';
+import { WsException } from '@nestjs/websockets';
 import { WsJwtGuard } from '../../common/guards/ws-jwt.guard';
 import { WebsocketService } from './websocket.service';
+import { PrismaService } from '../../shared/database/prisma.service';
 
 @NestWebSocketGateway({
   cors: {
@@ -29,6 +31,7 @@ export class WebsocketGateway
 
   constructor(
     private readonly websocketService: WebsocketService,
+    private readonly prisma: PrismaService,
   ) { }
 
   afterInit(server: Server) {
@@ -62,11 +65,35 @@ export class WebsocketGateway
 
   @SubscribeMessage('subscribe:master')
   @UseGuards(WsJwtGuard)
-  handleSubscribeToMaster(
+  async handleSubscribeToMaster(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { masterId: string },
   ) {
+    const userId = client.data.userId;
+    
+    // ЗАЩИТА: Проверяем, что пользователь может подписаться на этого мастера
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { masterProfile: true },
+    });
+
+    if (!user) {
+      throw new WsException('User not found');
+    }
+
+    // Разрешаем подписку только если:
+    // 1. Это сам мастер подписывается на свои уведомления
+    // 2. Это админ
+    const isMasterOwner = user.role === 'MASTER' && user.masterProfile?.id === data.masterId;
+    const isAdmin = user.role === 'ADMIN';
+
+    if (!isMasterOwner && !isAdmin) {
+      this.logger.warn(`Unauthorized subscribe attempt: userId=${userId}, masterId=${data.masterId}`);
+      throw new WsException('Unauthorized to subscribe to this master');
+    }
+
     client.join(`master:${data.masterId}`);
+    this.logger.log(`User ${userId} subscribed to master:${data.masterId}`);
     return { success: true, masterId: data.masterId };
   }
 

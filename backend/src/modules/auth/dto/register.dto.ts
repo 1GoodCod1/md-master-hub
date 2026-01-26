@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsEmail, IsString, MinLength, MaxLength, IsEnum, IsNotEmpty, Matches, IsOptional } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { UserRole } from '@prisma/client';
+import { sanitizeStrict } from '../../../shared/utils/sanitize-html.util';
 
 export class RegisterDto {
   @ApiProperty({ example: 'user@example.com' })
@@ -16,12 +18,15 @@ export class RegisterDto {
   })
   phone: string;
 
-  @ApiProperty({ example: 'SecurePass1', description: '8–72 символа, минимум 1 буква и 1 цифра' })
+  @ApiProperty({ 
+    example: 'SecurePass1!', 
+    description: 'Минимум 10 символов: заглавная буква, строчная буква, цифра и спецсимвол' 
+  })
   @IsString()
-  @MinLength(8, { message: 'Password must be at least 8 characters' })
+  @MinLength(10, { message: 'Password must be at least 10 characters' })
   @MaxLength(72)
-  @Matches(/^(?=.*[A-Za-z])(?=.*\d)[\x20-\x7E]+$/, {
-    message: 'Password must contain at least one letter and one digit',
+  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{10,}$/, {
+    message: 'Password must contain at least: 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character (@$!%*?&#)',
   })
   password: string;
 
@@ -33,11 +38,13 @@ export class RegisterDto {
   @ApiProperty({ required: false, example: 'John' })
   @IsString()
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
   firstName?: string;
 
   @ApiProperty({ required: false, example: 'Doe' })
   @IsString()
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
   lastName?: string;
 
   @ApiProperty({ required: false, example: 'Кишинев' })
@@ -53,5 +60,6 @@ export class RegisterDto {
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
   description?: string;
 }

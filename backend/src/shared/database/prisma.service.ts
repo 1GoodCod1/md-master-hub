@@ -28,7 +28,15 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   }
 
   async onModuleInit() {
-    await this.$connect();
+    try {
+      await this.$connect();
+      console.log('✅ Database connected successfully');
+    } catch (error) {
+      console.error('❌ Failed to connect to database:', error.message);
+      if (process.env.NODE_ENV === 'production') {
+        throw error;
+      }
+    }
   }
 
   async onModuleDestroy() {

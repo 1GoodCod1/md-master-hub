@@ -22,15 +22,17 @@
     "seed": "ts-node prisma/seed.ts",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",
+    "docker:build": "docker-compose build",
     "docker:logs": "docker-compose logs -f api",
     "docker:dev:up": "docker-compose -f docker-compose.dev.yml up -d",
     "docker:dev:down": "docker-compose -f docker-compose.dev.yml down",
     "docker:dev:logs": "docker-compose -f docker-compose.dev.yml logs -f",
     "docker:dev:build": "docker-compose -f docker-compose.dev.yml build",
-    "docker:prod:up": "docker-compose -f docker-compose.prod.yml up -d --build",
+    "docker:prod:up": "docker-compose -f docker-compose.prod.yml up -d",
     "docker:prod:down": "docker-compose -f docker-compose.prod.yml down",
     "docker:prod:logs": "docker-compose -f docker-compose.prod.yml logs -f",
     "docker:prod:build": "docker-compose -f docker-compose.prod.yml build",
+    "docker:prod:rebuild": "docker-compose -f docker-compose.prod.yml up -d --build --force-recreate",
     "docker:seed": "docker exec moldmasters-api-dev npm run seed",
     "docker:seed:dev": "docker exec moldmasters-api-dev npm run seed",
     "docker:seed:prod": "docker exec moldmasters-api-prod npm run seed",
@@ -47,7 +49,8 @@
     "redis:flush": "docker exec moldmasters-redis redis-cli FLUSHDB",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "backup": "bash scripts/backup.sh",
-    "restore": "bash scripts/restore.sh"
+    "restore": "bash scripts/restore.sh",
+    "generate:secrets": "node scripts/generate-secrets.js"
   },
   "dependencies": {
     "@nestjs/bull": "^11.0.4",

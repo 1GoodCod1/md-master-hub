@@ -9,12 +9,20 @@ export class RedisService implements OnModuleDestroy {
 
   constructor(private configService: ConfigService) {
     const options: RedisOptions = {
-        host: this.configService.get<string>('redis.host', 'localhost'), // значение по умолчанию
+        host: this.configService.get<string>('redis.host', 'localhost'),
         port: this.configService.get<number>('redis.port', 6379),
         password: this.configService.get<string>('redis.password', ''),
+        connectTimeout: 10000, 
+        maxRetriesPerRequest: 3,
+        enableReadyCheck: true,
+        lazyConnect: false,
         retryStrategy: (times: number) => {
-        const delay = Math.min(times * 50, 2000);
-        return delay;
+          if (times > 10) {
+            this.logger.error('Redis retry limit exceeded');
+            return null; 
+          }
+          const delay = Math.min(times * 50, 2000);
+          return delay;
         },
     };
 
@@ -26,6 +34,14 @@ export class RedisService implements OnModuleDestroy {
 
     this.client.on('connect', () => {
       this.logger.log('Redis connected successfully');
+    });
+
+    this.client.on('ready', () => {
+      this.logger.log('Redis is ready to accept commands');
+    });
+
+    this.client.on('reconnecting', () => {
+      this.logger.warn('Redis reconnecting...');
     });
   }
 

@@ -20,19 +20,19 @@ export class CacheWarmingService implements OnModuleInit {
 
   /**
    * Выполняется при старте приложения
-   * Предзагружает критичные данные в кеш
+   * Предзагружает критичные данные в кеш (неблокирующий режим)
    */
-  async onModuleInit() {
-    this.logger.log('Starting initial cache warming...');
-    
-    try {
-      // Предзагружаем критичные данные при старте
-      await this.warmCriticalCache();
-      this.logger.log('Initial cache warming completed');
-    } catch (error) {
-      this.logger.error('Failed to warm initial cache', error);
-      // Не блокируем старт приложения при ошибке
-    }
+  onModuleInit() {
+    setImmediate(async () => {
+      this.logger.log('Starting initial cache warming...');
+      
+      try {
+        await this.warmCriticalCache();
+        this.logger.log('Initial cache warming completed');
+      } catch (error) {
+        this.logger.error('Failed to warm initial cache', error);
+      }
+    });
   }
 
   /**

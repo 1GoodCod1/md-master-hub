@@ -19,7 +19,10 @@ export class WebsocketService implements OnModuleInit {
     ) { }
 
     onModuleInit() {
-        this.setupRedisSubscriptions();
+        // Запускаем подписку на Redis в фоновом режиме, чтобы не блокировать старт приложения
+        setImmediate(() => {
+            this.setupRedisSubscriptions();
+        });
     }
 
     /**
@@ -118,40 +121,51 @@ export class WebsocketService implements OnModuleInit {
     // --- Redis Subscriptions ---
 
     private setupRedisSubscriptions() {
-        const redisSub = this.redis.getClient().duplicate();
+        try {
+            const redisSub = this.redis.getClient().duplicate();
 
-        const channels = [
-            'notifications:system',
-            'notifications:leads',
-            'notifications:payments',
-            'notifications:reviews'
-        ];
+            const channels = [
+                'notifications:system',
+                'notifications:leads',
+                'notifications:payments',
+                'notifications:reviews'
+            ];
 
-        channels.forEach(ch => redisSub.subscribe(ch));
+            // Обрабатываем ошибки подключения Redis subscriber
+            redisSub.on('error', (err) => {
+                this.logger.error(`Redis subscriber error: ${err.message}`);
+            });
 
-        redisSub.on('message', async (channel, message) => {
-            try {
-                const data = JSON.parse(message);
-                switch (channel) {
-                    case 'notifications:system':
-                        await this.handleSystemNotification(data);
-                        break;
-                    case 'notifications:leads':
-                        await this.sendNewLeadNotification(data.masterId, data.lead);
-                        break;
-                    case 'notifications:payments':
-                        await this.sendPaymentNotification(data.userId, data.payment);
-                        break;
-                    case 'notifications:reviews':
-                        await this.sendReviewNotification(data.masterId, data.review);
-                        break;
+            redisSub.on('ready', () => {
+                this.logger.log('Redis subscriber ready');
+                channels.forEach(ch => redisSub.subscribe(ch));
+                this.logger.log(`Подписка на Redis каналы оформлена: ${channels.join(', ')}`);
+            });
+
+            redisSub.on('message', async (channel, message) => {
+                try {
+                    const data = JSON.parse(message);
+                    switch (channel) {
+                        case 'notifications:system':
+                            await this.handleSystemNotification(data);
+                            break;
+                        case 'notifications:leads':
+                            await this.sendNewLeadNotification(data.masterId, data.lead);
+                            break;
+                        case 'notifications:payments':
+                            await this.sendPaymentNotification(data.userId, data.payment);
+                            break;
+                        case 'notifications:reviews':
+                            await this.sendReviewNotification(data.masterId, data.review);
+                            break;
+                    }
+                } catch (error) {
+                    this.logger.error(`Ошибка обработки Redis сообщения: ${error.message}`);
                 }
-            } catch (error) {
-                this.logger.error(`Ошибка обработки Redis сообщения: ${error.message}`);
-            }
-        });
-
-        this.logger.log(`Подписка на Redis каналы оформлена: ${channels.join(', ')}`);
+            });
+        } catch (error) {
+            this.logger.error(`Failed to setup Redis subscriptions: ${error.message}`);
+        }
     }
 
     private async handleSystemNotification(data: any) {

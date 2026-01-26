@@ -78,7 +78,6 @@ export class MastersSearchSqlService {
         // Левый джойн для пинов (если есть активный пин для категории/города)
         const pinJoinConditions: Prisma.Sql[] = [
             Prisma.sql`mp."masterId" = m."id"`,
-            Prisma.sql`mp."startsAt" <= ${now}`,
             Prisma.sql`mp."expiresAt" > ${now}`,
         ];
 
@@ -155,13 +154,14 @@ export class MastersSearchSqlService {
             reviews: Prisma.sql`m."totalReviews"`,
             experience: Prisma.sql`m."experienceYears"`,
             leads: Prisma.sql`m."leadsCount"`,
+            leadsCount: Prisma.sql`m."leadsCount"`,
             views: Prisma.sql`m."views"`,
             createdAt: Prisma.sql`m."createdAt"`,
         };
 
         const sortField = sortMap[sortBy] || sortMap.rating;
-        const direction = sortOrder === 'asc' ? Prisma.sql`ASC` : Prisma.sql`DESC`;
+        const normalizedOrder = (sortOrder?.toLowerCase() === 'asc') ? Prisma.sql`ASC` : Prisma.sql`DESC`;
 
-        return Prisma.sql`${sortField} ${direction}`;
+        return Prisma.sql`${sortField} ${normalizedOrder}`;
     }
 }

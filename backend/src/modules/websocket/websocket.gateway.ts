@@ -14,7 +14,9 @@ import { ModuleRef } from '@nestjs/core';
 import { WsException } from '@nestjs/websockets';
 import { WsJwtGuard } from '../../common/guards/ws-jwt.guard';
 import { WebsocketService } from './websocket.service';
+import { WebsocketErrorHandlerService } from './services/websocket-error-handler.service';
 import { PrismaService } from '../shared/database/prisma.service';
+import { sanitizeMasterId } from './utils/websocket-sanitizer.util';
 
 @NestWebSocketGateway({
   cors: {
@@ -36,6 +38,7 @@ export class WebsocketGateway
   constructor(
     private readonly websocketService: WebsocketService,
     private readonly moduleRef: ModuleRef,
+    private readonly errorHandler: WebsocketErrorHandlerService,
   ) {
     this.logger.log('Websocket Gateway constructor called');
   }
@@ -118,40 +121,65 @@ export class WebsocketGateway
     try {
       const userId = client.data.userId;
       
+      // Валидация и санитизация входных данных
+      this.errorHandler.validateInput(data, {
+        masterId: (value) => typeof value === 'string' && value.trim().length > 0,
+      }, 'handleSubscribeToMaster');
+
+      const sanitizedMasterId = sanitizeMasterId(data.masterId);
+      if (!sanitizedMasterId) {
+        throw this.errorHandler.handleError(
+          new Error('Invalid masterId format'),
+          'handleSubscribeToMaster',
+          userId,
+        );
+      }
+      
       // ЗАЩИТА: Проверяем, что пользователь может подписаться на этого мастера
       const prisma = await this.getPrismaService();
       if (!prisma) {
         this.logger.warn('PrismaService not available, skipping validation');
-        client.join(`master:${data.masterId}`);
-        return { success: true, masterId: data.masterId };
+        client.join(`master:${sanitizedMasterId}`);
+        return { success: true, masterId: sanitizedMasterId };
       }
       
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        include: { masterProfile: true },
-      });
+      const user = await this.errorHandler.handleAsyncError(
+        () => prisma.user.findUnique({
+          where: { id: userId },
+          include: { masterProfile: true },
+        }),
+        'handleSubscribeToMaster - findUser',
+        userId,
+      );
 
       if (!user) {
-        throw new WsException('User not found');
+        throw this.errorHandler.handleError(
+          new Error('User not found'),
+          'handleSubscribeToMaster',
+          userId,
+        );
       }
 
-      const isMasterOwner = user.role === 'MASTER' && user.masterProfile?.id === data.masterId;
+      const isMasterOwner = user.role === 'MASTER' && user.masterProfile?.id === sanitizedMasterId;
       const isAdmin = user.role === 'ADMIN';
 
       if (!isMasterOwner && !isAdmin) {
-        this.logger.warn(`Unauthorized subscribe attempt: userId=${userId}, masterId=${data.masterId}`);
-        throw new WsException('Unauthorized to subscribe to this master');
+        this.logger.warn(`Unauthorized subscribe attempt: userId=${userId}, masterId=${sanitizedMasterId}`);
+        throw this.errorHandler.handleError(
+          new Error('Unauthorized to subscribe to this master'),
+          'handleSubscribeToMaster',
+          userId,
+        );
       }
 
-      client.join(`master:${data.masterId}`);
-      this.logger.log(`User ${userId} subscribed to master:${data.masterId}`);
-      return { success: true, masterId: data.masterId };
+      client.join(`master:${sanitizedMasterId}`);
+      this.logger.log(`User ${userId} subscribed to master:${sanitizedMasterId}`);
+      return { success: true, masterId: sanitizedMasterId };
     } catch (error: any) {
-      this.logger.error(`Error in handleSubscribeToMaster: ${error?.message || 'Unknown error'}`);
       if (error instanceof WsException) {
         throw error;
       }
-      throw new WsException('Internal server error');
+      throw this.errorHandler.handleError(error, 'handleSubscribeToMaster', client.data.userId);
     }
   }
 

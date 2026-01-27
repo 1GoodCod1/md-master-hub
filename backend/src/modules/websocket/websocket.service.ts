@@ -1,8 +1,15 @@
 import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { WebsocketConnectionService } from './services/websocket-connection.service';
 import { WebsocketMessagingService } from './services/websocket-messaging.service';
+import { WebsocketErrorHandlerService } from './services/websocket-error-handler.service';
 import { RedisService } from '../shared/redis/redis.service';
 import { Server, Socket } from 'socket.io';
+import {
+  sanitizeNotificationData,
+  sanitizeLeadData,
+  sanitizePaymentData,
+  sanitizeReviewData,
+} from './utils/websocket-sanitizer.util';
 
 /**
  * WebsocketService — координатор модуля Real-time уведомлений.
@@ -17,6 +24,7 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
         private readonly connectionService: WebsocketConnectionService,
         private readonly messagingService: WebsocketMessagingService,
         private readonly redis: RedisService,
+        private readonly errorHandler: WebsocketErrorHandlerService,
     ) { }
 
     private initTimeout: NodeJS.Timeout | null = null;
@@ -63,19 +71,44 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
     // --- Методы отправки сообщений ---
 
     async sendToUser(userId: string, event: string, data: any) {
-        return this.messagingService.sendToUser(userId, event, data);
+        try {
+            // Санитизируем данные перед отправкой
+            const sanitizedData = sanitizeNotificationData(data);
+            return this.messagingService.sendToUser(userId, event, sanitizedData);
+        } catch (error) {
+            this.errorHandler.handleError(error, 'sendToUser', userId);
+            return false;
+        }
     }
 
     async sendToMaster(masterId: string, event: string, data: any) {
-        return this.messagingService.sendToMaster(masterId, event, data);
+        try {
+            // Санитизируем данные перед отправкой
+            const sanitizedData = sanitizeNotificationData(data);
+            return this.messagingService.sendToMaster(masterId, event, sanitizedData);
+        } catch (error) {
+            this.errorHandler.handleError(error, 'sendToMaster', masterId);
+        }
     }
 
     async sendToAdmins(event: string, data: any) {
-        return this.messagingService.sendToAdmins(event, data);
+        try {
+            // Санитизируем данные перед отправкой
+            const sanitizedData = sanitizeNotificationData(data);
+            return this.messagingService.sendToAdmins(event, sanitizedData);
+        } catch (error) {
+            this.errorHandler.handleError(error, 'sendToAdmins');
+        }
     }
 
     async sendToAll(event: string, data: any) {
-        return this.messagingService.sendToAll(event, data);
+        try {
+            // Санитизируем данные перед отправкой
+            const sanitizedData = sanitizeNotificationData(data);
+            return this.messagingService.sendToAll(event, sanitizedData);
+        } catch (error) {
+            this.errorHandler.handleError(error, 'sendToAll');
+        }
     }
 
     async getOfflineNotifications(userId: string) {
@@ -89,41 +122,62 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
     // --- Бизнес-уведомления ---
 
     async sendNewLeadNotification(masterId: string, leadData: any) {
-        const notification = {
-            type: 'NEW_LEAD',
-            title: 'Новая заявка',
-            message: `Новая заявка от ${leadData.clientName || 'клиента'}`,
-            data: leadData,
-            timestamp: new Date().toISOString(),
-            priority: 'high',
-        };
+        try {
+            // Санитизируем данные лида перед отправкой
+            const sanitizedLeadData = sanitizeLeadData(leadData);
+            
+            const notification = sanitizeNotificationData({
+                type: 'NEW_LEAD',
+                title: 'Новая заявка',
+                message: `Новая заявка от ${sanitizedLeadData.clientName || 'клиента'}`,
+                data: sanitizedLeadData,
+                timestamp: new Date().toISOString(),
+                priority: 'high',
+            });
 
-        await this.sendToMaster(masterId, 'notification', notification);
-        await this.sendToAdmins('admin:notification', { ...notification, masterId });
+            await this.sendToMaster(masterId, 'notification', notification);
+            await this.sendToAdmins('admin:notification', { ...notification, masterId });
+        } catch (error) {
+            this.errorHandler.handleError(error, 'sendNewLeadNotification', masterId);
+        }
     }
 
     async sendPaymentNotification(userId: string, paymentData: any) {
-        const notification = {
-            type: 'PAYMENT_SUCCESS',
-            title: 'Платеж успешен',
-            message: `Оплата тарифа ${paymentData.tariffType} прошла успешно`,
-            data: paymentData,
-            timestamp: new Date().toISOString(),
-        };
+        try {
+            // Санитизируем данные платежа перед отправкой
+            const sanitizedPaymentData = sanitizePaymentData(paymentData);
+            
+            const notification = sanitizeNotificationData({
+                type: 'PAYMENT_SUCCESS',
+                title: 'Платеж успешен',
+                message: `Оплата тарифа ${sanitizedPaymentData.tariffType} прошла успешно`,
+                data: sanitizedPaymentData,
+                timestamp: new Date().toISOString(),
+            });
 
-        await this.sendToUser(userId, 'notification', notification);
+            await this.sendToUser(userId, 'notification', notification);
+        } catch (error) {
+            this.errorHandler.handleError(error, 'sendPaymentNotification', userId);
+        }
     }
 
     async sendReviewNotification(masterId: string, reviewData: any) {
-        const notification = {
-            type: 'NEW_REVIEW',
-            title: 'Новый отзыв',
-            message: `Пользователь оставил отзыв с оценкой ${reviewData.rating}/5`,
-            data: reviewData,
-            timestamp: new Date().toISOString(),
-        };
+        try {
+            // Санитизируем данные отзыва перед отправкой
+            const sanitizedReviewData = sanitizeReviewData(reviewData);
+            
+            const notification = sanitizeNotificationData({
+                type: 'NEW_REVIEW',
+                title: 'Новый отзыв',
+                message: `Пользователь оставил отзыв с оценкой ${sanitizedReviewData.rating}/5`,
+                data: sanitizedReviewData,
+                timestamp: new Date().toISOString(),
+            });
 
-        await this.sendToMaster(masterId, 'notification', notification);
+            await this.sendToMaster(masterId, 'notification', notification);
+        } catch (error) {
+            this.errorHandler.handleError(error, 'sendReviewNotification', masterId);
+        }
     }
 
     // --- Redis Subscriptions ---
@@ -237,31 +291,56 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
 
             redisSub.on('message', async (channel, message) => {
                 try {
-                    const data = JSON.parse(message);
+                    // Безопасный парсинг JSON с обработкой ошибок
+                    const data = this.errorHandler.parseJSONSafely<any>(message, `Redis message from ${channel}`);
+                    if (!data || typeof data !== 'object') {
+                        this.logger.warn(`Failed to parse Redis message from ${channel}`);
+                        return;
+                    }
+
                     switch (channel) {
                         case 'notifications:system':
-                            await this.handleSystemNotification(data).catch(err => {
-                                this.logger.error(`Error handling system notification: ${err?.message || 'Unknown error'}`);
-                            });
+                            await this.errorHandler.handleAsyncError(
+                                () => this.handleSystemNotification(data),
+                                `handleSystemNotification from ${channel}`,
+                            );
                             break;
                         case 'notifications:leads':
-                            await this.sendNewLeadNotification(data.masterId, data.lead).catch(err => {
-                                this.logger.error(`Error sending lead notification: ${err?.message || 'Unknown error'}`);
-                            });
+                            if (data.masterId && data.lead) {
+                                await this.errorHandler.handleAsyncError(
+                                    () => this.sendNewLeadNotification(data.masterId, data.lead),
+                                    `sendNewLeadNotification from ${channel}`,
+                                    undefined,
+                                );
+                            } else {
+                                this.logger.warn(`Invalid lead notification data: missing masterId or lead`);
+                            }
                             break;
                         case 'notifications:payments':
-                            await this.sendPaymentNotification(data.userId, data.payment).catch(err => {
-                                this.logger.error(`Error sending payment notification: ${err?.message || 'Unknown error'}`);
-                            });
+                            if (data.userId && data.payment) {
+                                await this.errorHandler.handleAsyncError(
+                                    () => this.sendPaymentNotification(data.userId, data.payment),
+                                    `sendPaymentNotification from ${channel}`,
+                                    undefined,
+                                );
+                            } else {
+                                this.logger.warn(`Invalid payment notification data: missing userId or payment`);
+                            }
                             break;
                         case 'notifications:reviews':
-                            await this.sendReviewNotification(data.masterId, data.review).catch(err => {
-                                this.logger.error(`Error sending review notification: ${err?.message || 'Unknown error'}`);
-                            });
+                            if (data.masterId && data.review) {
+                                await this.errorHandler.handleAsyncError(
+                                    () => this.sendReviewNotification(data.masterId, data.review),
+                                    `sendReviewNotification from ${channel}`,
+                                    undefined,
+                                );
+                            } else {
+                                this.logger.warn(`Invalid review notification data: missing masterId or review`);
+                            }
                             break;
                     }
                 } catch (error: any) {
-                    this.logger.error(`Ошибка обработки Redis сообщения: ${error?.message || 'Unknown error'}`);
+                    this.errorHandler.handleError(error, `Redis message handler for ${channel}`);
                 }
             });
         } catch (error: any) {

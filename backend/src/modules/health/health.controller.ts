@@ -7,6 +7,7 @@ import {
 } from '@nestjs/terminus';
 import { PrismaService } from '../shared/database/prisma.service';
 import { RedisService } from '../shared/redis/redis.service';
+import { MemoryMonitorService } from './services/memory-monitor.service';
 import { ApiTags, ApiOperation } from '@nestjs/swagger';
 
 interface DatabaseConnection {
@@ -22,6 +23,7 @@ export class HealthController {
     private disk: DiskHealthIndicator,
     private prisma: PrismaService,
     private redis: RedisService,
+    private memoryMonitor: MemoryMonitorService,
   ) {}
 
   @Get()
@@ -45,8 +47,7 @@ export class HealthController {
 
   @Get('metrics')
   @ApiOperation({ summary: 'System metrics endpoint' })
-  // Заменим строки 65-71 на:
-async metrics() {
+  async metrics() {
   const redis = this.redis.getClient();
   
   const [
@@ -72,6 +73,14 @@ async metrics() {
     });
   }
 
+  // Получаем метрики памяти (если сервис включен)
+  let memoryMetrics: any = null;
+  try {
+    memoryMetrics = this.memoryMonitor.getMemoryMetrics();
+  } catch (error) {
+    // Сервис может быть отключен
+  }
+
   return {
     timestamp: new Date().toISOString(),
     database: {
@@ -84,8 +93,37 @@ async metrics() {
     },
     system: systemMemory,
     queues: queueStats,
+    memory: memoryMetrics,
+    note: memoryMetrics ? null : 'Memory monitor disabled. Use Prometheus /metrics endpoint for memory metrics.',
   };
 }
+
+  @Get('memory')
+  @ApiOperation({ summary: 'Detailed memory metrics endpoint' })
+  getMemoryMetrics() {
+    try {
+      return this.memoryMonitor.getMemoryMetrics();
+    } catch (error) {
+      return {
+        error: 'Memory monitor service is disabled',
+        note: 'Set MEMORY_MONITOR_ENABLED=true to enable, or use Prometheus /metrics endpoint',
+      };
+    }
+  }
+
+  @Get('memory/health')
+  @ApiOperation({ summary: 'Memory health check endpoint' })
+  checkMemoryHealth() {
+    try {
+      return this.memoryMonitor.checkMemoryHealth();
+    } catch (error) {
+      return {
+        status: 'unknown',
+        error: 'Memory monitor service is disabled',
+        note: 'Set MEMORY_MONITOR_ENABLED=true to enable',
+      };
+    }
+  }
 
   private async getSystemMetrics() {
     const os = await import('os');

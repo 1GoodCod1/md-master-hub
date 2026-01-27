@@ -7,6 +7,7 @@ import { PrismaModule } from '../shared/database/prisma.module';
 import { WebsocketService } from './websocket.service';
 import { WebsocketConnectionService } from './services/websocket-connection.service';
 import { WebsocketMessagingService } from './services/websocket-messaging.service';
+import { WebsocketErrorHandlerService } from './services/websocket-error-handler.service';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { WebsocketMessagingService } from './services/websocket-messaging.servic
     WebsocketService,
     WebsocketConnectionService,
     WebsocketMessagingService,
+    WebsocketErrorHandlerService,
   ],
   exports: [WebsocketService, WebsocketGateway],
 })

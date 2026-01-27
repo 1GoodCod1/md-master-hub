@@ -65,34 +65,63 @@ export class WebsocketMessagingService {
      * Сохранить уведомление для оффлайн пользователя
      */
     async saveOfflineNotification(userId: string, event: string, data: any) {
-        const notification = {
-            event,
-            data,
-            timestamp: new Date().toISOString(),
-        };
+        try {
+            const redisClient = this.redis.getClient();
+            if (redisClient.status !== 'ready' && redisClient.status !== 'connect') {
+                this.logger.warn(`Redis not ready, skipping offline notification for user ${userId}`);
+                return;
+            }
 
-        await this.redis.getClient().lpush(
-            `notifications:offline:${userId}`,
-            JSON.stringify(notification),
-        );
+            const notification = {
+                event,
+                data,
+                timestamp: new Date().toISOString(),
+            };
 
-        // Ограничиваем историю до 50 записей
-        await this.redis.getClient().ltrim(`notifications:offline:${userId}`, 0, 49);
+            await redisClient.lpush(
+                `notifications:offline:${userId}`,
+                JSON.stringify(notification),
+            );
+
+            // Ограничиваем историю до 50 записей
+            await redisClient.ltrim(`notifications:offline:${userId}`, 0, 49);
+        } catch (error) {
+            this.logger.warn(`Failed to save offline notification for user ${userId}:`, error.message);
+        }
     }
 
     /**
      * Получить и удалить накопленные оффлайн уведомления
      */
     async getOfflineNotifications(userId: string) {
-        const notifications = await this.redis.getClient().lrange(
-            `notifications:offline:${userId}`,
-            0,
-            -1,
-        );
+        try {
+            const redisClient = this.redis.getClient();
+            if (redisClient.status !== 'ready' && redisClient.status !== 'connect') {
+                this.logger.warn(`Redis not ready, returning empty notifications for user ${userId}`);
+                return [];
+            }
 
-        const parsed = notifications.map(n => JSON.parse(n));
-        await this.redis.getClient().del(`notifications:offline:${userId}`);
+            const notifications = await redisClient.lrange(
+                `notifications:offline:${userId}`,
+                0,
+                -1,
+            );
 
-        return parsed;
+            const parsed = notifications.map(n => {
+                try {
+                    return JSON.parse(n);
+                } catch (error) {
+                    this.logger.warn(`Failed to parse notification:`, error.message);
+                    return null;
+                }
+            }).filter(Boolean);
+
+            await redisClient.del(`notifications:offline:${userId}`);
+
+            return parsed;
+        } catch (error) {
+            this.logger.warn(`Failed to get offline notifications for user ${userId}:`, error.message);
+            return [];
+        }
     }
 }

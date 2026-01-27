@@ -15,12 +15,14 @@ export class MastersStatsService {
         return this.cache.getOrSet(
             cacheKey,
             async () => {
-                const [today, weekAgo, monthAgo] = await Promise.all([
+                const todayStart = new Date(new Date().setHours(0, 0, 0, 0));
+
+                const [today, weekAgo, monthAgo, viewsToday] = await Promise.all([
                     this.prisma.lead.count({
                         where: {
                             masterId,
                             createdAt: {
-                                gte: new Date(new Date().setHours(0, 0, 0, 0)),
+                                gte: todayStart,
                             },
                         },
                     }),
@@ -40,12 +42,23 @@ export class MastersStatsService {
                             },
                         },
                     }),
+                    // Get today's profile views from UserActivity (real-time)
+                    this.prisma.userActivity.count({
+                        where: {
+                            masterId,
+                            action: 'view',
+                            createdAt: {
+                                gte: todayStart,
+                            },
+                        },
+                    }),
                 ]);
 
                 return {
                     leadsToday: today,
                     leadsThisWeek: weekAgo,
                     leadsThisMonth: monthAgo,
+                    viewsToday: viewsToday,
                 };
             },
             this.cache.ttl.masterStats, // 5 minutes

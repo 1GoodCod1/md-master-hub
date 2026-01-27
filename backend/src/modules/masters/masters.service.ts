@@ -120,6 +120,52 @@ export class MastersService {
     return this.statsService.getStats(master.id);
   }
 
+  // ==================== ОНЛАЙН СТАТУС ====================
+
+  async updateOnlineStatus(userId: string, isOnline: boolean) {
+    const master = await this.profileService.getProfile(userId);
+    
+    const updated = await this.prisma.master.update({
+      where: { id: master.id },
+      data: { 
+        isOnline,
+        lastActivityAt: new Date(),
+      },
+      select: {
+        id: true,
+        isOnline: true,
+        lastActivityAt: true,
+      },
+    });
+
+    // Инвалидируем кеш профиля
+    await this.invalidateMasterCache(master.id, master.slug);
+
+    return {
+      success: true,
+      isOnline: updated.isOnline,
+      lastActivityAt: updated.lastActivityAt,
+    };
+  }
+
+  async updateLastActivity(userId: string) {
+    try {
+      const master = await this.prisma.master.findFirst({
+        where: { userId },
+        select: { id: true },
+      });
+
+      if (master) {
+        await this.prisma.master.update({
+          where: { id: master.id },
+          data: { lastActivityAt: new Date() },
+        });
+      }
+    } catch (error) {
+      // Игнорируем ошибки обновления активности
+    }
+  }
+
   // ==================== ТАРИФЫ ====================
 
   async getTariff(userId: string) {

@@ -23,6 +23,7 @@ import { UpdateMasterDto } from './dto/update-master.dto';
 import { SearchMastersDto } from './dto/search-masters.dto';
 import { SetMasterAvatarDto } from './dto/set-avatar.dto';
 import { CreatePinDto } from './dto/create-pin.dto';
+import { UpdateOnlineStatusDto } from './dto/update-online-status.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -134,6 +135,15 @@ export class MastersController {
   @ApiOperation({ summary: 'Get master statistics' })
   async getStats(@Req() req: any) {
     return this.mastersService.getStats(req.user.id);
+  }
+
+  @Patch('online-status/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update master online status' })
+  async updateOnlineStatus(@Req() req: any, @Body() dto: UpdateOnlineStatusDto) {
+    return this.mastersService.updateOnlineStatus(req.user.id, dto.isOnline);
   }
 
   @Get(':slug')

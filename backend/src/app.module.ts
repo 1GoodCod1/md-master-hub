@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { join } from 'path';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
@@ -10,6 +10,7 @@ import { TerminusModule } from '@nestjs/terminus';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import { APP_GUARD } from '@nestjs/core';
 import configuration from './config/configuration';
+import { ActivityTrackerMiddleware } from './middleware/activity-tracker.middleware';
 
 // Shared modules
 import { PrismaModule } from './modules/shared/database/prisma.module';
@@ -52,6 +53,7 @@ import { AppModule as AppRootModule } from './app/app.module';
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
     },
+    ActivityTrackerMiddleware,
   ],
   imports: [
     // Configuration
@@ -62,7 +64,10 @@ import { AppModule as AppRootModule } from './app/app.module';
 
     ServeStaticModule.forRoot({
       rootPath: join(process.cwd(), 'uploads'),
-      serveRoot: '/uploads'
+      serveRoot: '/uploads',
+      serveStaticOptions: {
+        fallthrough: true,
+      },
     }),
 
     // Shared modules
@@ -74,7 +79,7 @@ import { AppModule as AppRootModule } from './app/app.module';
     // System modules
     ScheduleModule.forRoot(),
 
-    // Rate limiting - FIXED
+    // Rate limiting
     ThrottlerModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -88,7 +93,6 @@ import { AppModule as AppRootModule } from './app/app.module';
       inject: [ConfigService],
     }),
 
-    // Bull queues
     BullModule.forRootAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -96,6 +100,14 @@ import { AppModule as AppRootModule } from './app/app.module';
           host: configService.get<string>('redis.host', 'localhost'),
           port: configService.get<number>('redis.port', 6379),
           password: configService.get<string>('redis.password', ''),
+          connectTimeout: 10000,
+          lazyConnect: true,
+          retryStrategy: (times: number) => {
+            if (times > 10) {
+              return null; 
+            }
+            return Math.min(times * 50, 2000);
+          },
         },
         defaultJobOptions: {
           removeOnComplete: true,
@@ -109,7 +121,7 @@ import { AppModule as AppRootModule } from './app/app.module';
       inject: [ConfigService],
     }),
 
-    // Monitoring
+    // Monitoring 
     PrometheusModule.register({
       defaultMetrics: {
         enabled: true,
@@ -131,10 +143,10 @@ import { AppModule as AppRootModule } from './app/app.module';
     PaymentsModule,
     AdminModule,
     AnalyticsModule,
-    NotificationsModule,
+    NotificationsModule, 
     AuditModule,
     HealthModule,
-    TasksModule,
+    TasksModule, 
     FilesModule,
     WebSocketModule,
     FavoritesModule,
@@ -150,4 +162,10 @@ import { AppModule as AppRootModule } from './app/app.module';
   ],
 
 })
-export class AppModule { }
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(ActivityTrackerMiddleware)
+      .forRoutes('*'); 
+  }
+}

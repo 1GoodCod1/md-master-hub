@@ -161,6 +161,8 @@ model Master {
   pendingVerification Boolean @default(false)
   verificationSubmittedAt DateTime?
   lifetimePremium Boolean    @default(false)
+  isOnline       Boolean     @default(false)
+  lastActivityAt DateTime?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
@@ -191,11 +193,13 @@ model Master {
   @@index([slug])
   @@index([pendingVerification])
   @@index([lifetimePremium])
-  // Composite индексы для оптимизации частых запросов
+  @@index([isOnline])
+  @@index([lastActivityAt])
   @@index([categoryId, cityId, isFeatured, tariffType])
   @@index([categoryId, cityId, rating])
   @@index([tariffType, isFeatured, rating])
   @@index([categoryId, tariffType, isFeatured])
+  @@index([isOnline, lastActivityAt])
   @@map("masters")
 }
 
@@ -718,7 +722,7 @@ model UserActivity {
   id         String   @id @default(uuid())
   userId     String?  
   sessionId  String?  
-  action     String   // 'view', 'favorite', 'lead', 'booking', 'search'
+  action     String   
   masterId   String?
   categoryId String?
   cityId     String?

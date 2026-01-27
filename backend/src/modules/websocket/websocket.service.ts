@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { WebsocketConnectionService } from './services/websocket-connection.service';
 import { WebsocketMessagingService } from './services/websocket-messaging.service';
 import { RedisService } from '../shared/redis/redis.service';
@@ -9,8 +9,9 @@ import { Server, Socket } from 'socket.io';
  * Управляет процессами обмена сообщениями, отслеживанием статусов и интеграцией с Redis.
  */
 @Injectable()
-export class WebsocketService implements OnModuleInit {
+export class WebsocketService implements OnModuleInit, OnModuleDestroy {
     private readonly logger = new Logger(WebsocketService.name);
+    private redisSubscriber: any = null;
 
     constructor(
         private readonly connectionService: WebsocketConnectionService,
@@ -19,10 +20,14 @@ export class WebsocketService implements OnModuleInit {
     ) { }
 
     onModuleInit() {
-        // Запускаем подписку на Redis в фоновом режиме, чтобы не блокировать старт приложения
-        setImmediate(() => {
-            this.setupRedisSubscriptions();
-        });
+        this.logger.log('WebsocketService onModuleInit called');
+        setTimeout(() => {
+            this.logger.log('Starting Redis subscriptions setup...');
+            this.setupRedisSubscriptions().catch((error: any) => {
+                const errorMessage = error?.message || error?.toString() || 'Unknown error';
+                this.logger.error(`Failed to setup Redis subscriptions: ${errorMessage}`);
+            });
+        }, 3000); 
     }
 
     /**
@@ -46,7 +51,6 @@ export class WebsocketService implements OnModuleInit {
     async handleDisconnect(client: Socket) {
         const result = await this.connectionService.handleDisconnect(client);
         if (result.userId && result.isLastConnection) {
-            // Уведомляем админов о выходе пользователя
             await this.messagingService.sendToAdmins('user:offline', { userId: result.userId });
         }
         return result;
@@ -120,9 +124,94 @@ export class WebsocketService implements OnModuleInit {
 
     // --- Redis Subscriptions ---
 
-    private setupRedisSubscriptions() {
+    private async setupRedisSubscriptions() {
         try {
-            const redisSub = this.redis.getClient().duplicate();
+            const redisClient = this.redis.getClient();
+            if (redisClient.status !== 'connect' && redisClient.status !== 'ready') {
+                this.logger.warn(`Redis not ready (status: ${redisClient.status}), waiting for connection...`);
+                try {
+                    await Promise.race([
+                        new Promise<void>((resolve, reject) => {
+                            let resolved = false;
+                            
+                            const readyHandler = () => {
+                                if (!resolved) {
+                                    resolved = true;
+                                    cleanup();
+                                    resolve();
+                                }
+                            };
+                            
+                            const errorHandler = (err?: Error | string) => {
+                                if (!resolved) {
+                                    resolved = true;
+                                    cleanup();
+                                    if (err instanceof Error) {
+                                        reject(err);
+                                    } else if (typeof err === 'string') {
+                                        reject(new Error(err));
+                                    } else {
+                                        reject(new Error('Redis connection error'));
+                                    }
+                                }
+                            };
+                            
+                            const cleanup = () => {
+                                redisClient.removeListener('ready', readyHandler);
+                                redisClient.removeListener('error', errorHandler);
+                            };
+                            
+                            // Проверяем статус сразу (может измениться между проверками)
+                            if (redisClient.status === 'connect' || redisClient.status === 'ready') {
+                                // Если уже подключен, ждем события 'ready' для полной готовности (если еще не ready)
+                                if (redisClient.status === 'ready') {
+                                    if (!resolved) {
+                                        resolved = true;
+                                        cleanup();
+                                        resolve();
+                                    }
+                                    return;
+                                }
+                                // Если connect, ждем ready
+                                redisClient.once('ready', readyHandler);
+                                redisClient.once('error', errorHandler);
+                                return;
+                            }
+                            
+                            // Подписываемся на события для подключения
+                            redisClient.once('ready', readyHandler);
+                            redisClient.once('error', errorHandler);
+                        }),
+                        new Promise<void>((_, reject) => {
+                            setTimeout(() => {
+                                reject(new Error('Redis connection timeout'));
+                            }, 10000); 
+                        }),
+                    ]).catch((error: any) => {
+                        if (error && error instanceof Error) {
+                            throw error;
+                        }
+                        throw new Error(error?.message || 'Unknown Redis connection error');
+                    });
+                } catch (error: any) {
+                    this.logger.warn(`Redis connection timeout, skipping subscriptions setup: ${error?.message || 'Unknown error'}`);
+                    return; 
+                }
+            }
+          
+            if (redisClient.status !== 'connect' && redisClient.status !== 'ready') {
+                this.logger.warn(`Redis still not connected (status: ${redisClient.status}), skipping duplicate creation`);
+                return;
+            }
+            
+            let redisSub;
+            try {
+                redisSub = redisClient.duplicate();
+                this.redisSubscriber = redisSub; 
+            } catch (error: any) {
+                this.logger.error(`Failed to create Redis duplicate: ${error?.message || 'Unknown error'}`);
+                return;
+            }
 
             const channels = [
                 'notifications:system',
@@ -147,24 +236,32 @@ export class WebsocketService implements OnModuleInit {
                     const data = JSON.parse(message);
                     switch (channel) {
                         case 'notifications:system':
-                            await this.handleSystemNotification(data);
+                            await this.handleSystemNotification(data).catch(err => {
+                                this.logger.error(`Error handling system notification: ${err?.message || 'Unknown error'}`);
+                            });
                             break;
                         case 'notifications:leads':
-                            await this.sendNewLeadNotification(data.masterId, data.lead);
+                            await this.sendNewLeadNotification(data.masterId, data.lead).catch(err => {
+                                this.logger.error(`Error sending lead notification: ${err?.message || 'Unknown error'}`);
+                            });
                             break;
                         case 'notifications:payments':
-                            await this.sendPaymentNotification(data.userId, data.payment);
+                            await this.sendPaymentNotification(data.userId, data.payment).catch(err => {
+                                this.logger.error(`Error sending payment notification: ${err?.message || 'Unknown error'}`);
+                            });
                             break;
                         case 'notifications:reviews':
-                            await this.sendReviewNotification(data.masterId, data.review);
+                            await this.sendReviewNotification(data.masterId, data.review).catch(err => {
+                                this.logger.error(`Error sending review notification: ${err?.message || 'Unknown error'}`);
+                            });
                             break;
                     }
-                } catch (error) {
-                    this.logger.error(`Ошибка обработки Redis сообщения: ${error.message}`);
+                } catch (error: any) {
+                    this.logger.error(`Ошибка обработки Redis сообщения: ${error?.message || 'Unknown error'}`);
                 }
             });
-        } catch (error) {
-            this.logger.error(`Failed to setup Redis subscriptions: ${error.message}`);
+        } catch (error: any) {
+            this.logger.error(`Failed to setup Redis subscriptions: ${error?.message || 'Unknown error'}`);
         }
     }
 
@@ -177,6 +274,18 @@ export class WebsocketService implements OnModuleInit {
                 data,
                 timestamp: new Date().toISOString(),
             });
+        }
+    }
+
+    async onModuleDestroy() {
+        if (this.redisSubscriber) {
+            try {
+                await this.redisSubscriber.quit().catch(() => {
+                });
+                this.logger.log('Redis subscriber closed');
+            } catch (error) {
+                this.logger.debug('Redis subscriber closed');
+            }
         }
     }
 }

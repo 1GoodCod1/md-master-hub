@@ -222,4 +222,10 @@ export class AdminController {
       timestamp: new Date().toISOString(),
     };
   }
+
+  @Get('masters/inactivity-stats')
+  @ApiOperation({ summary: 'Get masters inactivity statistics' })
+  async getInactivityStats() {
+    return this.adminService.getInactivityStats();
+  }
 }

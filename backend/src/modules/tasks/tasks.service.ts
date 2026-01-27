@@ -3,6 +3,7 @@ import { Cron, CronExpression } from '@nestjs/schedule';
 import { TasksTariffService } from './services/tasks-tariff.service';
 import { TasksAnalyticsService } from './services/tasks-analytics.service';
 import { TasksMaintenanceService } from './services/tasks-maintenance.service';
+import { TasksActivityService } from './services/tasks-activity.service';
 
 /**
  * TasksService — координатор фоновых задач системы.
@@ -16,6 +17,7 @@ export class TasksService {
     private readonly tariffTasks: TasksTariffService,
     private readonly analyticsTasks: TasksAnalyticsService,
     private readonly maintenanceTasks: TasksMaintenanceService,
+    private readonly activityTasks: TasksActivityService,
   ) { }
 
   /**
@@ -31,6 +33,7 @@ export class TasksService {
       this.analyticsTasks.aggregateAnalytics(),
       this.analyticsTasks.sendDailyReports(),
       this.maintenanceTasks.cleanupExpiredTokens(),
+      this.activityTasks.checkInactiveMasters(),
     ]);
 
     this.logger.log('Ежедневные задачи завершены');

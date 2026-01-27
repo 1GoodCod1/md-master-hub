@@ -9,7 +9,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_THIS_PASSWORD}
     ports:
-      - "5433:5432"  # Другой порт чтобы не конфликтовать с dev
+      - "5433:5432" 
     volumes:
       - postgres_prod_data:/var/lib/postgresql/data
       - ./docker/backups:/backups
@@ -26,7 +26,7 @@ services:
     image: redis:7
     container_name: moldmasters-redis-prod
     ports:
-      - "6380:6379"  # Другой порт чтобы не конфликтовать с dev
+      - "6380:6379" 
     volumes:
       - redis_prod_data:/data
       - ./docker/redis.conf:/usr/local/etc/redis/redis.conf
@@ -47,7 +47,7 @@ services:
       target: production
     container_name: moldmasters-api-prod
     ports:
-      - "4001:4000"  # Другой порт чтобы не конфликтовать с dev
+      - "4001:4000" 
     env_file:
       - .env.production
     volumes:
@@ -61,6 +61,7 @@ services:
     networks:
       - moldmasters-prod-network
     restart: unless-stopped
+    stop_grace_period: 15s 
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4000/health"]
       interval: 30s
@@ -72,7 +73,7 @@ services:
     image: prom/prometheus:latest
     container_name: moldmasters-prometheus-prod
     ports:
-      - "9091:9090"  # Другой порт
+      - "9091:9090" 
     volumes:
       - ./docker/prometheus.yml:/etc/prometheus/prometheus.yml
       - prometheus_prod_data:/prometheus
@@ -84,7 +85,7 @@ services:
     image: grafana/grafana:latest
     container_name: moldmasters-grafana-prod
     ports:
-      - "3002:3000"  # Другой порт
+      - "3002:3000"  
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-CHANGE_THIS_PASSWORD}
       GF_SERVER_ROOT_URL: https://monitoring.your-domain.com

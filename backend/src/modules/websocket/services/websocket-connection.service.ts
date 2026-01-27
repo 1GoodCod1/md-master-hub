@@ -50,12 +50,21 @@ export class WebsocketConnectionService {
                 client.join('admins');
             }
 
-            // Обновляем статус в Redis
-            await this.redis.getClient().sadd('online:users', userId);
-            await this.redis.getClient().hset(`user:${userId}:status`, {
-                online: 'true',
-                lastSeen: new Date().toISOString(),
-            });
+            // Обновляем статус в Redis (с защитой от ошибок)
+            try {
+                const redisClient = this.redis.getClient();
+                if (redisClient.status === 'ready' || redisClient.status === 'connect') {
+                    await redisClient.sadd('online:users', userId);
+                    await redisClient.hset(`user:${userId}:status`, {
+                        online: 'true',
+                        lastSeen: new Date().toISOString(),
+                    });
+                } else {
+                    this.logger.warn(`Redis not ready, skipping status update for user ${userId}`);
+                }
+            } catch (error) {
+                this.logger.warn(`Failed to update Redis status for user ${userId}:`, error.message);
+            }
 
             this.logger.log(`Пользователь подключен: ${userId} (Socket: ${client.id})`);
             return userId;
@@ -80,12 +89,19 @@ export class WebsocketConnectionService {
             if (updatedSockets.length === 0) {
                 this.userConnections.delete(userId);
 
-                // Обновляем статус оффлайн в Redis
-                await this.redis.getClient().srem('online:users', userId);
-                await this.redis.getClient().hset(`user:${userId}:status`, {
-                    online: 'false',
-                    lastSeen: new Date().toISOString(),
-                });
+                // Обновляем статус оффлайн в Redis (с защитой от ошибок)
+                try {
+                    const redisClient = this.redis.getClient();
+                    if (redisClient.status === 'ready' || redisClient.status === 'connect') {
+                        await redisClient.srem('online:users', userId);
+                        await redisClient.hset(`user:${userId}:status`, {
+                            online: 'false',
+                            lastSeen: new Date().toISOString(),
+                        });
+                    }
+                } catch (error) {
+                    this.logger.warn(`Failed to update Redis offline status for user ${userId}:`, error.message);
+                }
 
                 this.logger.log(`Пользователь полностью отключен (оффлайн): ${userId}`);
                 return { userId, isLastConnection: true };
@@ -109,16 +125,32 @@ export class WebsocketConnectionService {
      * Получить список всех онлайн пользователей с их статусами из Redis
      */
     async getOnlineUsers() {
-        const userIds = await this.redis.getClient().smembers('online:users');
+        try {
+            const redisClient = this.redis.getClient();
+            if (redisClient.status !== 'ready' && redisClient.status !== 'connect') {
+                this.logger.warn('Redis not ready, returning empty online users list');
+                return [];
+            }
 
-        const usersWithStatus = await Promise.all(
-            userIds.map(async (userId) => {
-                const status = await this.redis.getClient().hgetall(`user:${userId}:status`);
-                return { userId, ...status };
-            }),
-        );
+            const userIds = await redisClient.smembers('online:users');
 
-        return usersWithStatus;
+            const usersWithStatus = await Promise.all(
+                userIds.map(async (userId) => {
+                    try {
+                        const status = await redisClient.hgetall(`user:${userId}:status`);
+                        return { userId, ...status };
+                    } catch (error) {
+                        this.logger.warn(`Failed to get status for user ${userId}:`, error.message);
+                        return { userId };
+                    }
+                }),
+            );
+
+            return usersWithStatus;
+        } catch (error) {
+            this.logger.warn('Failed to get online users from Redis:', error.message);
+            return [];
+        }
     }
 
     private getTokenFromSocket(client: Socket): string | null {

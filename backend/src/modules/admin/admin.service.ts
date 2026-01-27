@@ -7,6 +7,7 @@ import { AdminPaymentsService } from './services/admin-payments.service';
 import { AdminAuditService } from './services/admin-audit.service';
 import { AdminAnalyticsService } from './services/admin-analytics.service';
 import { AdminSystemService, SystemStats } from './services/admin-system.service';
+import { TasksActivityService } from '../tasks/services/tasks-activity.service';
 
 /**
  * Главный сервис админки - координатор для специализированных сервисов
@@ -25,6 +26,7 @@ export class AdminService {
     private readonly auditService: AdminAuditService,
     private readonly analyticsService: AdminAnalyticsService,
     private readonly systemService: AdminSystemService,
+    private readonly activityService: TasksActivityService,
   ) { }
 
   // ==================== DASHBOARD ====================
@@ -157,5 +159,11 @@ export class AdminService {
 
   async getBackupPath(filename: string) {
     return this.systemService.getBackupPath(filename);
+  }
+
+  // ==================== СТАТИСТИКА АКТИВНОСТИ МАСТЕРОВ ====================
+
+  async getInactivityStats() {
+    return this.activityService.getInactivityStats();
   }
 }

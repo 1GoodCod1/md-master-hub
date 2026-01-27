@@ -4,6 +4,7 @@ import { AdminService } from './admin.service';
 import { PrismaModule } from '../shared/database/prisma.module';
 import { RedisModule } from '../shared/redis/redis.module';
 import { CacheModule } from '../shared/cache/cache.module';
+import { TasksModule } from '../tasks/tasks.module';
 import { AdminUsersService } from './services/admin-users.service';
 import { AdminMastersService } from './services/admin-masters.service';
 import { AdminLeadsService } from './services/admin-leads.service';
@@ -14,7 +15,7 @@ import { AdminAnalyticsService } from './services/admin-analytics.service';
 import { AdminSystemService } from './services/admin-system.service';
 
 @Module({
-  imports: [PrismaModule, RedisModule, CacheModule],
+  imports: [PrismaModule, RedisModule, CacheModule, TasksModule],
   controllers: [AdminController],
   providers: [
     AdminService,

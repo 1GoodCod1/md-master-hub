@@ -12,7 +12,7 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
       connectionString: process.env.DATABASE_URL,
       max: 20, 
       idleTimeoutMillis: 30000, 
-      connectionTimeoutMillis: 2000, 
+      connectionTimeoutMillis: 2000,
     });
 
     const adapter = new PrismaPg(pool);
@@ -29,19 +29,33 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
 
   async onModuleInit() {
     try {
-      await this.$connect();
-      console.log('✅ Database connected successfully');
+      const connectPromise = this.$connect();
+      const timeoutPromise = new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Database connection timeout')), 5000)
+      );
+      
+      await Promise.race([connectPromise, timeoutPromise]);
     } catch (error) {
-      console.error('❌ Failed to connect to database:', error.message);
       if (process.env.NODE_ENV === 'production') {
         throw error;
       }
+      console.warn('⚠️ Continuing without database connection (development mode)');
     }
   }
 
   async onModuleDestroy() {
-    await this.$disconnect();
-    await this.pool.end();
+    try {
+      await this.$disconnect();
+    } catch (error) {
+
+    }
+    if (this.pool) {
+      try {
+        await this.pool.end();
+      } catch (error) {
+
+      }
+    }
   }
 
   async cleanDatabase() {

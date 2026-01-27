@@ -7,8 +7,6 @@ import { TelegramProcessor } from './proccessor/telegram.processor';
 import { NotificationsController } from './notifications.controller';
 import { PrismaModule } from '../shared/database/prisma.module';
 import { RedisModule } from '../shared/redis/redis.module';
-
-// Специализированные сервисы
 import { NotificationsQueryService } from './services/notifications-query.service';
 import { NotificationsActionService } from './services/notifications-action.service';
 import { NotificationsSenderService } from './services/notifications-sender.service';
@@ -24,6 +22,12 @@ import { NotificationsSenderService } from './services/notifications-sender.serv
             host: configService.get('redis.host'),
             port: configService.get('redis.port'),
             password: configService.get('redis.password'),
+            connectTimeout: 10000,
+            lazyConnect: true, 
+            retryStrategy: (times: number) => {
+              if (times > 10) return null;
+              return Math.min(times * 50, 2000);
+            },
           },
         }),
         inject: [ConfigService],
@@ -36,6 +40,12 @@ import { NotificationsSenderService } from './services/notifications-sender.serv
             host: configService.get('redis.host'),
             port: configService.get('redis.port'),
             password: configService.get('redis.password'),
+            connectTimeout: 10000,
+            lazyConnect: true, 
+            retryStrategy: (times: number) => {
+              if (times > 10) return null;
+              return Math.min(times * 50, 2000);
+            },
           },
         }),
         inject: [ConfigService],

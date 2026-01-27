@@ -1,9 +1,9 @@
-import { Injectable, OnModuleDestroy, Logger } from '@nestjs/common';
+import { Injectable, OnModuleDestroy, OnModuleInit, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import Redis, { RedisOptions } from 'ioredis';
 
 @Injectable()
-export class RedisService implements OnModuleDestroy {
+export class RedisService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RedisService.name);
   private client: Redis;
 
@@ -15,7 +15,7 @@ export class RedisService implements OnModuleDestroy {
         connectTimeout: 10000, 
         maxRetriesPerRequest: 3,
         enableReadyCheck: true,
-        lazyConnect: false,
+        lazyConnect: true, 
         retryStrategy: (times: number) => {
           if (times > 10) {
             this.logger.error('Redis retry limit exceeded');
@@ -45,66 +45,122 @@ export class RedisService implements OnModuleDestroy {
     });
   }
 
+  async onModuleInit() {
+    try {
+      await Promise.race([
+        this.client.ping(),
+        new Promise((_, reject) => {
+          setTimeout(() => reject(new Error('Redis connection timeout')), 10000);
+        }),
+      ]);
+      this.logger.log('Redis connection initiated and verified');
+    } catch (error: any) {
+      this.logger.warn(`Redis connection failed: ${error?.message || 'Unknown error'}`);
+      this.logger.warn('Application will continue without Redis. Some features may be unavailable.');
+    }
+  }
+
   getClient(): Redis {
     return this.client;
   }
 
   async set(key: string, value: any, ttl?: number): Promise<void> {
-    const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
-    
-    if (ttl) {
-      await this.client.setex(key, ttl, stringValue);
-    } else {
-      await this.client.set(key, stringValue);
+    try {
+      const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+      
+      if (ttl) {
+        await this.client.setex(key, ttl, stringValue);
+      } else {
+        await this.client.set(key, stringValue);
+      }
+    } catch (error) {
+      this.logger.warn(`Redis set failed for key ${key}:`, error.message);
     }
   }
 
   async get<T = any>(key: string): Promise<T | null> {
-    const value = await this.client.get(key);
-    
-    if (!value) return null;
-    
     try {
-      return JSON.parse(value) as T;
-    } catch {
-      return value as T;
+      const value = await this.client.get(key);
+      
+      if (!value) return null;
+      
+      try {
+        return JSON.parse(value) as T;
+      } catch {
+        return value as T;
+      }
+    } catch (error) {
+      this.logger.warn(`Redis get failed for key ${key}:`, error.message);
+      return null;
     }
   }
 
   async del(key: string): Promise<void> {
-    await this.client.del(key);
+    try {
+      await this.client.del(key);
+    } catch (error) {
+      this.logger.warn(`Redis del failed for key ${key}:`, error.message);
+    }
   }
 
   async incr(key: string): Promise<number> {
-    return this.client.incr(key);
+    try {
+      return await this.client.incr(key);
+    } catch (error) {
+      this.logger.warn(`Redis incr failed for key ${key}:`, error.message);
+      return 0; 
+    }
   }
 
   async expire(key: string, ttl: number): Promise<void> {
-    await this.client.expire(key, ttl);
+    try {
+      await this.client.expire(key, ttl);
+    } catch (error) {
+      this.logger.warn(`Redis expire failed for key ${key}:`, error.message);
+    }
   }
 
   async keys(pattern: string): Promise<string[]> {
-    return this.client.keys(pattern);
+    try {
+      return await this.client.keys(pattern);
+    } catch (error) {
+      this.logger.warn(`Redis keys failed for pattern ${pattern}:`, error.message);
+      return [];
+    }
   }
 
   async hset(key: string, field: string, value: any): Promise<void> {
-    const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
-    await this.client.hset(key, field, stringValue);
+    try {
+      const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
+      await this.client.hset(key, field, stringValue);
+    } catch (error) {
+      this.logger.warn(`Redis hset failed for key ${key}, field ${field}:`, error.message);
+    }
   }
 
   async hget<T = any>(key: string, field: string): Promise<T | null> {
-    const value = await this.client.hget(key, field);
-    
-    if (!value) return null;
-    
     try {
-      return JSON.parse(value) as T;
-    } catch {
-      return value as T;
+      const value = await this.client.hget(key, field);
+      
+      if (!value) return null;
+      
+      try {
+        return JSON.parse(value) as T;
+      } catch {
+        return value as T;
+      }
+    } catch (error) {
+      this.logger.warn(`Redis hget failed for key ${key}, field ${field}:`, error.message);
+      return null; 
     }
   }
 
   async onModuleDestroy() {
-    await this.client.quit();
+    try {
+      await this.client.quit().catch(() => {
+      });
+    } catch (error) {
+      this.logger.debug('Redis connection closed');
+    }
   }
 }

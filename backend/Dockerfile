@@ -11,13 +11,9 @@ RUN npm install
 COPY . .
 RUN npm run prisma:generate
 
-# Копируем entrypoint скрипт
-COPY docker-entrypoint.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-
 EXPOSE 4000
 
-ENTRYPOINT ["tini", "-g", "--", "docker-entrypoint.sh"]
+ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["npm", "run", "start:dev"]
 
 # Production stage
@@ -37,11 +33,7 @@ COPY --from=development /app/dist ./dist
 COPY --from=development /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=development /app/prisma ./prisma
 
-# Копируем entrypoint скрипт
-COPY docker-entrypoint.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
-
 EXPOSE 4000
 
-ENTRYPOINT ["tini", "-g", "--", "docker-entrypoint.sh"]
+ENTRYPOINT ["/sbin/tini", "--"]
 CMD ["node", "dist/main"]

@@ -5,8 +5,6 @@ import { PaymentsController } from './payments.controller';
 import { PrismaModule } from '../shared/database/prisma.module';
 import { MastersModule } from '../masters/masters.module';
 import { TariffsModule } from '../tariffs/tariffs.module';
-
-// Новые специализированные сервисы
 import { PaymentsStripeService } from './services/payments-stripe.service';
 import { PaymentsWebhookService } from './services/payments-webhook.service';
 import { PaymentsQueryService } from './services/payments-query.service';

@@ -25,7 +25,7 @@ export class TasksAnalyticsService {
         const masters = await this.prisma.master.findMany({ select: { id: true } });
 
         for (const master of masters) {
-            const [leads, reviews, payments] = await Promise.all([
+            const [leads, reviews, payments, views] = await Promise.all([
                 this.prisma.lead.count({
                     where: {
                         masterId: master.id,
@@ -56,6 +56,16 @@ export class TasksAnalyticsService {
                     },
                     _sum: { amount: true },
                 }),
+                this.prisma.userActivity.count({
+                    where: {
+                        masterId: master.id,
+                        action: 'view',
+                        createdAt: {
+                            gte: yesterday,
+                            lt: new Date(yesterday.getTime() + 24 * 60 * 60 * 1000),
+                        },
+                    },
+                }),
             ]);
 
             await this.prisma.masterAnalytics.upsert({
@@ -64,6 +74,7 @@ export class TasksAnalyticsService {
                 },
                 update: {
                     leadsCount: leads,
+                    viewsCount: views,
                     reviewsCount: reviews,
                     revenue: payments._sum.amount || 0,
                 },
@@ -71,6 +82,7 @@ export class TasksAnalyticsService {
                     masterId: master.id,
                     date: yesterday,
                     leadsCount: leads,
+                    viewsCount: views,
                     reviewsCount: reviews,
                     revenue: payments._sum.amount || 0,
                 },

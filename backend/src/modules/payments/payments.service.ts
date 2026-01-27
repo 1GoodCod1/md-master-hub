@@ -8,8 +8,6 @@ import { CreatePaymentDto } from './dto/create-payment.dto';
 import { CreatePinPaymentDto } from './dto/create-pin-payment.dto';
 import { CreateExtraPhotosPaymentDto } from './dto/create-extra-photos-payment.dto';
 import { CreatePremiumLeadPaymentDto } from './dto/create-premium-lead-payment.dto';
-
-// Подгружаем специализированные сервисы
 import { PaymentsStripeService } from './services/payments-stripe.service';
 import { PaymentsWebhookService } from './services/payments-webhook.service';
 import { PaymentsQueryService } from './services/payments-query.service';

@@ -4,15 +4,14 @@ import { TasksService } from './tasks.service';
 import { PrismaModule } from '../shared/database/prisma.module';
 import { RedisModule } from '../shared/redis/redis.module';
 import { NotificationsModule } from '../notifications/notifications.module';
-
-// Специализированные сервисы
 import { TasksTariffService } from './services/tasks-tariff.service';
 import { TasksAnalyticsService } from './services/tasks-analytics.service';
 import { TasksMaintenanceService } from './services/tasks-maintenance.service';
+import { TasksActivityService } from './services/tasks-activity.service';
 
 @Module({
   imports: [
-    ScheduleModule.forRoot(),
+    ScheduleModule,
     PrismaModule,
     RedisModule,
     NotificationsModule,
@@ -22,7 +21,8 @@ import { TasksMaintenanceService } from './services/tasks-maintenance.service';
     TasksTariffService,
     TasksAnalyticsService,
     TasksMaintenanceService,
+    TasksActivityService,
   ],
-  exports: [TasksService],
+  exports: [TasksService, TasksActivityService],
 })
 export class TasksModule { }

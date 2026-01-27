@@ -46,17 +46,22 @@ function validateProductionSecrets(config: ConfigService): void {
 }
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    logger: false, // Временно отключаем логгер при создании, чтобы избежать дублей
-    bufferLogs: true,
-    rawBody: true,
-    cors: {
-      origin: getCorsOrigins(),
-      credentials: false,
-    },
-  });
+  console.log('[1] Starting application...');
+  try {
+    console.log('[2] Creating NestFactory...');
+    const startTime = Date.now();
+    const app = await NestFactory.create(AppModule, {
+      logger: false,
+      bufferLogs: true,
+      rawBody: true,
+      cors: {
+        origin: getCorsOrigins(),
+        credentials: false,
+      },
+    });
+    const createTime = Date.now() - startTime;
+    console.log(`[3] Application created successfully in ${createTime}ms`);
 
-  // Подключаем Winston принудительно как единственный логгер
   const nestLogger = WinstonModule.createLogger(winstonConfig);
   app.useLogger(nestLogger);
 
@@ -71,7 +76,7 @@ async function bootstrap() {
         directives: {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
-          styleSrc: ["'self'"], // Убрали 'unsafe-inline' для лучшей безопасности
+          styleSrc: ["'self'"],
           imgSrc: ["'self'", "data:", "https:"],
           connectSrc: ["'self'", "https://api.stripe.com", "wss:", "ws:"],
           frameSrc: ["https://js.stripe.com", "https://hooks.stripe.com"],
@@ -80,7 +85,7 @@ async function bootstrap() {
           baseUri: ["'self'"],
           formAction: ["'self'"],
           frameAncestors: ["'self'"],
-          upgradeInsecureRequests: isProd ? [] : null, // В prod автоматически обновлять http на https
+          upgradeInsecureRequests: isProd ? [] : null, 
         },
       },
       strictTransportSecurity: isProd ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
@@ -113,19 +118,69 @@ async function bootstrap() {
     SwaggerModule.setup('docs', app, document);
   }
 
-  const port = configService.get<number>('port', 4000);
-  await app.listen(port);
+    const port = configService.get<number>('port', 4000);
+    console.log(`[4] Starting server on port ${port}...`);
+    await app.listen(port);
 
-  const logger = new Logger('Bootstrap');
-  logger.log(`Приложение запущено на: http://localhost:${port}`);
-  if (process.env.NODE_ENV !== 'production') {
-    logger.log(`Swagger документация: http://localhost:${port}/docs`);
+    const logger = new Logger('Bootstrap');
+    logger.log(`[5] Приложение запущено на: http://localhost:${port}`);
+    if (process.env.NODE_ENV !== 'production') {
+      logger.log(`Swagger документация: http://localhost:${port}/docs`);
+    }
+    const shutdown = async (signal: string) => {
+      if (isShuttingDown) {
+        return;
+      }
+      isShuttingDown = true;
+      
+      const logger = new Logger('Shutdown');
+      logger.log(`Received ${signal}, starting graceful shutdown...`);
+      const shutdownTimeout = setTimeout(() => {
+        logger.error('Graceful shutdown timeout, forcing exit');
+        process.exit(1);
+      }, 10000);
+      
+      try {
+        await Promise.race([
+          app.close(),
+          new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('Shutdown timeout')), 8000);
+          }),
+        ]);
+        clearTimeout(shutdownTimeout);
+        logger.log('Application closed gracefully');
+        process.exit(0);
+      } catch (error: any) {
+        clearTimeout(shutdownTimeout);
+        logger.warn(`Error during shutdown: ${error?.message || 'Unknown error'}`);
+        logger.log('Application closed');
+        process.exit(0);
+      }
+    };
+    
+    process.on('SIGTERM', () => shutdown('SIGTERM'));
+    process.on('SIGINT', () => shutdown('SIGINT'));
+  } catch (error) {
+    console.error('[ERROR] Failed to start application:', error);
+    process.exit(1);
   }
-  const shutdown = () => {
-    app.close().then(() => process.exit(0)).catch(() => process.exit(1));
-  };
-  process.on('SIGTERM', shutdown);
-  process.on('SIGINT', shutdown);
 }
+
+let isShuttingDown = false;
+process.on('unhandledRejection', (reason, promise) => {
+  if (isShuttingDown && (reason === undefined || reason === null)) {
+    return;
+  }
+  console.error('[UNHANDLED REJECTION] Unhandled Promise Rejection:', reason);
+  console.error('Promise:', promise);
+  if (process.env.NODE_ENV === 'production' && !isShuttingDown) {
+    process.exit(1);
+  }
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('[UNCAUGHT EXCEPTION] Uncaught Exception:', error);
+  process.exit(1);
+});
 
 bootstrap();

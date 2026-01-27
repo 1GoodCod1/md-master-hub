@@ -29,6 +29,7 @@ export default function PlansPage() {
     tariffExpiresAt,
     isExpired,
     pendingUpgrade,
+    lifetimePremium,
     plansToShow,
     isLoading,
     checkoutLoading,
@@ -120,6 +121,7 @@ export default function PlansPage() {
             tariffExpiresAt={tariffExpiresAt}
             isExpired={isExpired}
             pendingUpgrade={pendingUpgrade}
+            lifetimePremium={lifetimePremium}
             confirmLoading={confirmLoading}
             cancelLoading={cancelLoading}
             onConfirmUpgrade={onConfirmPendingUpgrade}

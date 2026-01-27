@@ -9,7 +9,9 @@ import { Formik } from 'formik';
 import RegisterHeader from '../../components/auth/register/RegisterHeader';
 import RoleTabs from '../../components/auth/register/RoleTabs';
 import RegisterForm from '../../components/auth/register/RegisterForm';
+import EarlyBirdBanner from '../../components/auth/register/EarlyBirdBanner';
 import { useRegistrationForm, type RegisterRole, type RegisterFormValues } from '../../hooks/auth/register/useRegistrationForm';
+import { useEarlyBirdStatus } from '../../hooks/auth/useEarlyBirdStatus';
 
 export default function RegisterPage() {
   const theme = useTheme();
@@ -22,6 +24,7 @@ export default function RegisterPage() {
   const [selectedRole, setSelectedRole] = useState<RegisterRole>('CLIENT');
 
   const form = useRegistrationForm(selectedRole);
+  const { status: earlyBirdStatus } = useEarlyBirdStatus();
 
   useEffect(() => {
     if (!isAuthed || !role) return;
@@ -63,6 +66,10 @@ export default function RegisterPage() {
             value={selectedRole === 'CLIENT' ? 0 : 1}
             onChange={setSelectedRole}
           />
+
+          {selectedRole === 'MASTER' && earlyBirdStatus?.isActive && (
+            <EarlyBirdBanner remainingSlots={earlyBirdStatus.remainingSlots} />
+          )}
 
           <Formik<RegisterFormValues>
             key={selectedRole} // сбрасываем форму при смене роли

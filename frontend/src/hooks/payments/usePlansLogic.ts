@@ -40,6 +40,7 @@ export function usePlansLogic() {
     const tariffExpiresAt = tariffData?.tariffExpiresAt ? new Date(tariffData.tariffExpiresAt) : null;
     const isExpired = tariffData?.isExpired ?? (tariffExpiresAt ? tariffExpiresAt.getTime() <= Date.now() : false);
     const pendingUpgrade = tariffData?.pendingUpgrade;
+    const lifetimePremium = tariffData?.lifetimePremium ?? false;
 
     const effectivePlan: TariffPlan = isAuthed && myProfile.data
         ? effectivePlanFromMasterProfile((myProfile.data as any)?.data ?? (myProfile.data as any)?.master ?? myProfile.data)
@@ -156,6 +157,7 @@ export function usePlansLogic() {
         tariffExpiresAt,
         isExpired,
         pendingUpgrade,
+        lifetimePremium,
         plansToShow,
         isLoading: (isMaster && myProfile.isLoading) || tariffsLoading,
         checkoutLoading: checkoutState.isLoading,

@@ -45,6 +45,10 @@ export class RegistrationService {
 
                 const slug = await this.generateSlug(tx, registerDto.firstName!, registerDto.lastName!);
 
+                // Проверяем, является ли этот мастер одним из первых 50
+                const mastersCount = await tx.master.count();
+                const isEarlyBird = mastersCount < 50;
+
                 const newMaster = await tx.master.create({
                     data: {
                         userId: newUser.id,
@@ -57,7 +61,8 @@ export class RegistrationService {
                         rating: 0,
                         totalReviews: 0,
                         experienceYears: 0,
-                        tariffType: 'BASIC',
+                        tariffType: isEarlyBird ? 'PREMIUM' : 'BASIC',
+                        lifetimePremium: isEarlyBird,
                         isFeatured: true,
                         views: 0,
                         leadsCount: 0,

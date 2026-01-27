@@ -11,6 +11,12 @@ const PLAN_RANK: Record<TariffType, number> = {
 
 function getEffectivePlan(user: any): TariffType {
   const mp = user?.masterProfile;
+  
+  // Если у мастера пожизненный премиум, всегда возвращаем PREMIUM
+  if (mp?.lifetimePremium === true) {
+    return TariffType.PREMIUM;
+  }
+  
   const type = (mp?.tariffType as TariffType) ?? TariffType.BASIC;
   const exp = mp?.tariffExpiresAt ? new Date(mp.tariffExpiresAt) : null;
 

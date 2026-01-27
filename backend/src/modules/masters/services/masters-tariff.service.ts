@@ -14,6 +14,7 @@ export class MastersTariffService {
             select: {
                 tariffType: true,
                 tariffExpiresAt: true,
+                lifetimePremium: true,
                 pendingUpgradeTo: true,
                 pendingUpgradeCreatedAt: true,
                 payments: {
@@ -52,13 +53,25 @@ export class MastersTariffService {
         return {
             tariffType: master.tariffType,
             tariffExpiresAt: master.tariffExpiresAt,
-            isExpired,
+            lifetimePremium: master.lifetimePremium,
+            isExpired: master.lifetimePremium ? false : isExpired,
             pendingUpgrade,
             lastPayment: master.payments[0] || null,
         };
     }
 
     async updateTariff(masterId: string, tariffTypeStr: string, days: number, onCacheInvalidate?: (masterId: string, slug: string | null) => Promise<void>) {
+        // Проверяем, есть ли у мастера пожизненный премиум
+        const existingMaster = await this.prisma.master.findUnique({
+            where: { id: masterId },
+            select: { lifetimePremium: true, slug: true },
+        });
+
+        // Если у мастера пожизненный премиум, не обновляем тариф
+        if (existingMaster?.lifetimePremium) {
+            return existingMaster;
+        }
+
         const expiresAt = new Date();
         expiresAt.setDate(expiresAt.getDate() + days);
 

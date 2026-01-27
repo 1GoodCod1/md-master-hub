@@ -46,6 +46,12 @@ export class AuthController {
     return this.authService.getRegistrationOptions();
   }
 
+  @Get('early-bird-status')
+  @ApiOperation({ summary: 'Get early bird offer status' })
+  async getEarlyBirdStatus() {
+    return this.authService.getEarlyBirdStatus();
+  }
+
   @Post('login')
   @Throttle({ default: { limit: 5, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)

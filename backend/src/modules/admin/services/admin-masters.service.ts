@@ -61,8 +61,14 @@ export class AdminMastersService {
             this.prisma.master.count({ where }),
         ]);
 
+        // Добавляем информацию о lifetimePremium в ответ
+        const mastersWithLifetime = masters.map(master => ({
+            ...master,
+            lifetimePremium: master.lifetimePremium,
+        }));
+
         return {
-            masters,
+            masters: mastersWithLifetime,
             pagination: {
                 total,
                 page,

@@ -37,6 +37,16 @@ export class AuthService {
     return this.registrationService.getRegistrationOptions();
   }
 
+  async getEarlyBirdStatus() {
+    const mastersCount = await this.prisma.master.count();
+    const remainingSlots = Math.max(0, 50 - mastersCount);
+    return {
+      isActive: remainingSlots > 0,
+      remainingSlots,
+      totalSlots: 50,
+    };
+  }
+
   // ==================== АУТЕНТИФИКАЦИЯ ====================
 
   async login(loginDto: LoginDto, ipAddress?: string, userAgent?: string) {
@@ -96,6 +106,7 @@ export class AuthService {
                 lastName: true,
                 tariffType: true,
                 tariffExpiresAt: true,
+                lifetimePremium: true,
                 avatarFile: {
                   select: {
                     id: true,

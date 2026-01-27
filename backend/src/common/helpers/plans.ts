@@ -1,5 +1,11 @@
 export function getEffectiveTariff(master: any): 'BASIC' | 'VIP' | 'PREMIUM' {
     const type = (master?.tariffType ?? 'BASIC') as 'BASIC' | 'VIP' | 'PREMIUM';
+    
+    // Если у мастера пожизненный премиум, всегда возвращаем PREMIUM
+    if (master?.lifetimePremium === true) {
+        return 'PREMIUM';
+    }
+    
     if (type === 'BASIC') return 'BASIC';
 
     const expRaw = master?.tariffExpiresAt ?? null;

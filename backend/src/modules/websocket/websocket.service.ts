@@ -19,14 +19,18 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
         private readonly redis: RedisService,
     ) { }
 
+    private initTimeout: NodeJS.Timeout | null = null;
+
     onModuleInit() {
         this.logger.log('WebsocketService onModuleInit called');
-        setTimeout(() => {
+        // Используем сохранение ссылки на таймер для возможности отмены
+        this.initTimeout = setTimeout(() => {
             this.logger.log('Starting Redis subscriptions setup...');
             this.setupRedisSubscriptions().catch((error: any) => {
                 const errorMessage = error?.message || error?.toString() || 'Unknown error';
                 this.logger.error(`Failed to setup Redis subscriptions: ${errorMessage}`);
             });
+            this.initTimeout = null;
         }, 3000); 
     }
 
@@ -278,13 +282,24 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
     }
 
     async onModuleDestroy() {
+        // Отменяем таймер инициализации, если он еще не выполнился
+        if (this.initTimeout) {
+            clearTimeout(this.initTimeout);
+            this.initTimeout = null;
+            this.logger.log('Cancelled Redis subscriptions setup timeout');
+        }
+
         if (this.redisSubscriber) {
             try {
+                // Удаляем все обработчики событий перед закрытием для предотвращения утечек памяти
+                this.redisSubscriber.removeAllListeners();
                 await this.redisSubscriber.quit().catch(() => {
                 });
                 this.logger.log('Redis subscriber closed');
             } catch (error) {
                 this.logger.debug('Redis subscriber closed');
+            } finally {
+                this.redisSubscriber = null;
             }
         }
     }

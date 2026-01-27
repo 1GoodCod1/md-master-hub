@@ -50,10 +50,27 @@ export class CacheService {
 
   /**
    * Delete multiple keys by pattern
+   * WARNING: Использует SCAN вместо KEYS для избежания блокировки Redis в продакшене
    */
   async delByPattern(pattern: string): Promise<number> {
     try {
-      const keys = await this.redis.keys(pattern);
+      const client = this.redis.getClient();
+      const keys: string[] = [];
+      let cursor = '0';
+      
+      // Используем SCAN вместо KEYS для неблокирующей операции
+      do {
+        const [nextCursor, foundKeys] = await client.scan(
+          cursor,
+          'MATCH',
+          pattern,
+          'COUNT',
+          100
+        );
+        cursor = nextCursor;
+        keys.push(...foundKeys);
+      } while (cursor !== '0');
+      
       if (keys.length === 0) return 0;
       
       // Delete in batches of 100 to avoid blocking Redis

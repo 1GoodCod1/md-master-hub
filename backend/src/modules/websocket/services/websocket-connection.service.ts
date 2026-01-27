@@ -1,11 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { RedisService } from '../../shared/redis/redis.service';
 
 @Injectable()
-export class WebsocketConnectionService {
+export class WebsocketConnectionService implements OnModuleDestroy {
     private readonly logger = new Logger(WebsocketConnectionService.name);
     private userConnections = new Map<string, string[]>(); // userId -> socketIds
 
@@ -157,5 +157,11 @@ export class WebsocketConnectionService {
         const token = client.handshake.auth?.token ||
             client.handshake.headers?.authorization?.split(' ')[1];
         return token || null;
+    }
+
+    async onModuleDestroy() {
+        // Очищаем все соединения при уничтожении модуля для предотвращения утечек памяти
+        this.userConnections.clear();
+        this.logger.log('WebsocketConnectionService: cleared all user connections');
     }
 }

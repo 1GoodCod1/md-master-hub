@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Box, Grid } from '@mui/material';
+import { Box, Grid, Paper, Stack } from '@mui/material';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import { useMastersByIdQuery } from '@/features/masters/mastersApi';
@@ -18,6 +18,7 @@ import { MasterDetailsReviews } from '@/components/masters/MasterDetailsReviews'
 import { MasterDetailsLeadForm } from '@/components/masters/MasterDetailsLeadForm';
 import { SimilarMasters } from '@/components/recommendations/SimilarMasters';
 import { PremiumLeadPayment } from '@/components/leads/PremiumLeadPayment';
+import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 
 export default function MasterDetailsPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -96,6 +97,31 @@ export default function MasterDetailsPage() {
         favoriteAnimation={favorites.favoriteAnimation}
         isClient={isClient}
       />
+
+      {/* Online Status Banner */}
+      {(m?.isOnline || m?.lastActivityAt) && (
+        <Paper
+          elevation={0}
+          sx={{
+            mb: 2,
+            p: 2,
+            borderRadius: 2,
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.paper',
+          }}
+        >
+          <Stack direction="row" spacing={1} alignItems="center">
+            <OnlineStatusBadge
+              isOnline={m?.isOnline}
+              lastActivityAt={m?.lastActivityAt}
+              variant="text"
+              size="medium"
+              showLabel={true}
+            />
+          </Stack>
+        </Paper>
+      )}
 
       <Grid container spacing={2}>
         <Grid item xs={12} md={7}>

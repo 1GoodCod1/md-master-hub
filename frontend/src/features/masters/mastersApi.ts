@@ -50,6 +50,10 @@ export const mastersApi = api.injectEndpoints({
     mastersMyStats: build.query<any, void>({
       query: () => ({ url: '/masters/stats/me', method: 'GET' }),
     }),
+    mastersUpdateOnlineStatus: build.mutation<any, { isOnline: boolean }>({
+      query: (body) => ({ url: '/masters/online-status/me', method: 'PATCH', data: body }),
+      invalidatesTags: ['Master', 'Masters'],
+    }),
   }),
 });
 
@@ -63,5 +67,6 @@ export const {
   useMastersUpdateMyProfileMutation,
   useMastersMyTariffQuery,
   useMastersMyStatsQuery,
+  useMastersUpdateOnlineStatusMutation,
   useSearchSimpleQuery,
 } = mastersApi;

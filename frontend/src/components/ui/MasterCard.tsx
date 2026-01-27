@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { mediaUrl } from '@/utils/media';
 import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
 import { LazyImage } from '@/components/ui/LazyImage';
+import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { mastersApi } from '@/features/masters/mastersApi';
 import { useAppDispatch } from '@/app/hooks';
 
@@ -175,6 +176,24 @@ export function MasterCard({ master, compact = false, onlyAvatar = false,} : {
               <AvatarPlaceholder id={master?.id} name={firstName} height={80} variant={placeholderVariant} />
             </Box>
           )}
+
+          {/* Online status badge - positioned at bottom of avatar */}
+          <Box
+            sx={{
+              position: 'absolute',
+              bottom: -6,
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 2,
+            }}
+          >
+            <OnlineStatusBadge
+              isOnline={master?.isOnline}
+              lastActivityAt={master?.lastActivityAt}
+              variant="dot"
+              size="small"
+            />
+          </Box>
 
           {/* Badges positioned around avatar */}
           {isVip && (

@@ -1,5 +1,6 @@
-import { Grid, Paper, Box, Container, Typography } from '@mui/material';
+import { Grid, Paper, Box, Container, Typography, Button, Switch, Stack, Alert } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router-dom';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
 import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import MailIcon from '@mui/icons-material/Mail';
@@ -7,18 +8,37 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import BlockIcon from '@mui/icons-material/Block';
-import { useMastersMyStatsQuery } from '@/features/masters/mastersApi';
+import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import { useMastersMyStatsQuery, useMastersMyProfileQuery, useMastersUpdateOnlineStatusMutation } from '@/features/masters/mastersApi';
 import { useLeadsStatsQuery } from '@/features/leads/leadsApi';
 import { useAnalyticsMyQuery } from '@/features/analytics/analyticsApi';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatCard } from '@/components/ui/StatCard';
+import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
+import { useState } from 'react';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
   const stats = useMastersMyStatsQuery();
   const leadsStats = useLeadsStatsQuery();
   const analytics = useAnalyticsMyQuery({ days: 14 });
+  const profile = useMastersMyProfileQuery();
+  const [updateOnlineStatus, { isLoading: isUpdatingStatus }] = useMastersUpdateOnlineStatusMutation();
+  const [statusUpdateSuccess, setStatusUpdateSuccess] = useState(false);
+
+  const masterData = (profile.data as any)?.data || profile.data || {};
+  const isOnline = masterData?.isOnline || false;
+
+  const handleToggleOnlineStatus = async () => {
+    try {
+      await updateOnlineStatus({ isOnline: !isOnline }).unwrap();
+      setStatusUpdateSuccess(true);
+      setTimeout(() => setStatusUpdateSuccess(false), 3000);
+    } catch (error) {
+      console.error('Failed to update online status:', error);
+    }
+  };
 
   if (stats.isLoading || leadsStats.isLoading) {
     return <LoadingState label={t('dashboard.loading', { defaultValue: 'Loading dashboard...' })} />;
@@ -34,6 +54,7 @@ export default function DashboardPage() {
     leadsToday = 0,
     leadsThisWeek = 0,
     leadsThisMonth = 0,
+    viewsToday = 0,
   } = statsData;
 
   const {
@@ -76,6 +97,171 @@ export default function DashboardPage() {
   return (
     <Container maxWidth="xl" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
+
+      {/* Online Status Control */}
+      <Paper
+        elevation={0}
+        sx={{
+          borderRadius: 4,
+          border: '2px solid',
+          borderColor: isOnline ? 'success.main' : 'divider',
+          overflow: 'hidden',
+          bgcolor: 'background.paper',
+          boxShadow: (theme) => isOnline
+            ? (theme.palette.mode === 'dark' 
+              ? '0 8px 32px rgba(74, 222, 128, 0.3)' 
+              : '0 8px 32px rgba(34, 197, 94, 0.15)')
+            : (theme.palette.mode === 'dark' 
+              ? '0 4px 20px rgba(0,0,0,0.3)' 
+              : '0 4px 20px rgba(0,0,0,0.08)'),
+          mb: 3,
+          transition: 'all 0.3s ease',
+        }}
+      >
+        <Box
+          sx={{
+            px: { xs: 3, sm: 4 },
+            py: 3,
+            background: isOnline
+              ? 'linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(74, 222, 128, 0.12) 100%)'
+              : 'linear-gradient(135deg, rgba(156, 163, 175, 0.08) 0%, rgba(107, 114, 128, 0.08) 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 2,
+          }}
+        >
+          <Stack spacing={1.5}>
+            <Stack direction="row" spacing={2} alignItems="center">
+              <OnlineStatusBadge
+                isOnline={isOnline}
+                lastActivityAt={masterData?.lastActivityAt}
+                variant="chip"
+                size="medium"
+                showLabel={true}
+              />
+              <Switch
+                checked={isOnline}
+                onChange={handleToggleOnlineStatus}
+                disabled={isUpdatingStatus}
+                sx={{
+                  '& .MuiSwitch-switchBase.Mui-checked': {
+                    color: 'success.main',
+                  },
+                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
+                    backgroundColor: 'success.main',
+                  },
+                }}
+              />
+            </Stack>
+            <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 600 }}>
+              {isOnline
+                ? t('dashboard.onlineStatusDescription', { 
+                    defaultValue: '🟢 Вы онлайн! Клиенты видят, что вы доступны для быстрого ответа. Это повышает доверие и увеличивает количество обращений.' 
+                  })
+                : t('dashboard.offlineStatusDescription', { 
+                    defaultValue: '⚪ Вы не в сети. Включите статус "Онлайн", чтобы показать клиентам, что вы доступны прямо сейчас.' 
+                  })}
+            </Typography>
+            {statusUpdateSuccess && (
+              <Alert severity="success" sx={{ py: 0.5 }}>
+                {t('dashboard.statusUpdated', { defaultValue: 'Статус успешно обновлен' })}
+              </Alert>
+            )}
+          </Stack>
+        </Box>
+      </Paper>
+      
+      {/* Profile Views Today - Prominent Feature */}
+      <Paper
+        elevation={0}
+        sx={{
+          borderRadius: 4,
+          border: '2px solid',
+          borderColor: 'primary.main',
+          overflow: 'hidden',
+          bgcolor: 'background.paper',
+          boxShadow: (theme) => theme.palette.mode === 'dark' 
+            ? '0 8px 32px rgba(25, 118, 210, 0.3)' 
+            : '0 8px 32px rgba(25, 118, 210, 0.15)',
+          mb: 3,
+        }}
+      >
+        <Box
+          sx={{
+            px: { xs: 3, sm: 4 },
+            py: 3,
+            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.12) 0%, rgba(156, 39, 176, 0.12) 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: 2,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box
+              sx={{
+                width: 56,
+                height: 56,
+                borderRadius: 2,
+                background: 'linear-gradient(135deg, #1976d2 0%, #9c27b0 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(25, 118, 210, 0.3)',
+              }}
+            >
+              <VisibilityIcon sx={{ fontSize: 32, color: 'white' }} />
+            </Box>
+            <Box>
+              <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>
+                {viewsToday}
+              </Typography>
+              <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 500 }}>
+                {t('dashboard.profileViewsToday', { 
+                  defaultValue: 'Ваш профиль сегодня посмотрели {{count}} раз',
+                  count: viewsToday 
+                })}
+              </Typography>
+            </Box>
+          </Box>
+          <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
+            <Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 600, mb: 1 }}>
+              {t('dashboard.increaseReach', { defaultValue: '💡 Хотите больше просмотров?' })}
+            </Typography>
+            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
+              {t('dashboard.upgradeForMore', { 
+                defaultValue: 'Улучшите тариф для увеличения охвата' 
+              })}
+            </Typography>
+            <Button
+              component={RouterLink}
+              to="/plans"
+              variant="contained"
+              size="small"
+              startIcon={<RocketLaunchIcon />}
+              sx={{
+                background: 'linear-gradient(135deg, #1976d2 0%, #9c27b0 100%)',
+                color: 'white',
+                textTransform: 'none',
+                fontWeight: 600,
+                px: 2.5,
+                py: 1,
+                borderRadius: 2,
+                boxShadow: '0 4px 12px rgba(25, 118, 210, 0.3)',
+                '&:hover': {
+                  background: 'linear-gradient(135deg, #1565c0 0%, #7b1fa2 100%)',
+                  boxShadow: '0 6px 16px rgba(25, 118, 210, 0.4)',
+                },
+              }}
+            >
+              {t('dashboard.viewPlans', { defaultValue: 'Посмотреть тарифы' })}
+            </Button>
+          </Box>
+        </Box>
+      </Paper>
       
       {/* Key Metrics Section */}
       <Paper

@@ -38,6 +38,13 @@ export const authApi = api.injectEndpoints({
       query: () => ({ url: '/auth/registration-options', method: 'GET' }),
     }),
 
+    authEarlyBirdStatus: build.query<{ isActive: boolean; remainingSlots: number; totalSlots: number }, void>({
+      query: () => ({ url: '/auth/early-bird-status', method: 'GET' }),
+      transformResponse: (response: any) => {
+        return response?.data ?? response;
+      },
+    }),
+
     authLogin: build.mutation<any, LoginDto>({
       query: (body) => ({ url: '/auth/login', method: 'POST', data: body }),
       invalidatesTags: ['Me'],
@@ -152,6 +159,7 @@ export const authApi = api.injectEndpoints({
 export const {
   useAuthRegisterMutation,
   useAuthRegistrationOptionsQuery,
+  useAuthEarlyBirdStatusQuery,
   useAuthLoginMutation,
   useAuthRefreshMutation,
   useAuthLogoutMutation,

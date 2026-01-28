@@ -227,39 +227,71 @@ export default function DashboardPage() {
               </Typography>
             </Box>
           </Box>
-          <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-            <Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 600, mb: 1 }}>
-              {t('dashboard.increaseReach', { defaultValue: '💡 Хотите больше просмотров?' })}
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
-              {t('dashboard.upgradeForMore', { 
-                defaultValue: 'Улучшите тариф для увеличения охвата' 
-              })}
-            </Typography>
-            <Button
-              component={RouterLink}
-              to="/plans"
-              variant="contained"
-              size="small"
-              startIcon={<RocketLaunchIcon />}
-              sx={{
-                background: 'linear-gradient(135deg, #1976d2 0%, #9c27b0 100%)',
-                color: 'white',
-                textTransform: 'none',
-                fontWeight: 600,
-                px: 2.5,
-                py: 1,
-                borderRadius: 2,
-                boxShadow: '0 4px 12px rgba(25, 118, 210, 0.3)',
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #1565c0 0%, #7b1fa2 100%)',
-                  boxShadow: '0 6px 16px rgba(25, 118, 210, 0.4)',
-                },
-              }}
-            >
-              {t('dashboard.viewPlans', { defaultValue: 'Посмотреть тарифы' })}
-            </Button>
-          </Box>
+          {/* Показываем блок с кнопкой "Посмотреть тарифы" только для не-PREMIUM пользователей */}
+          {!masterData?.lifetimePremium && masterData?.tariffType !== 'PREMIUM' && (
+            <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
+              <Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 600, mb: 1 }}>
+                {t('dashboard.increaseReach', { defaultValue: '💡 Хотите больше просмотров?' })}
+              </Typography>
+              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
+                {t('dashboard.upgradeForMore', { 
+                  defaultValue: 'Улучшите тариф для увеличения охвата' 
+                })}
+              </Typography>
+              <Button
+                component={RouterLink}
+                to="/plans"
+                variant="contained"
+                size="small"
+                startIcon={<RocketLaunchIcon />}
+                sx={{
+                  background: 'linear-gradient(135deg, #1976d2 0%, #9c27b0 100%)',
+                  color: 'white',
+                  textTransform: 'none',
+                  fontWeight: 600,
+                  px: 2.5,
+                  py: 1,
+                  borderRadius: 2,
+                  boxShadow: '0 4px 12px rgba(25, 118, 210, 0.3)',
+                  '&:hover': {
+                    background: 'linear-gradient(135deg, #1565c0 0%, #7b1fa2 100%)',
+                    boxShadow: '0 6px 16px rgba(25, 118, 210, 0.4)',
+                  },
+                }}
+              >
+                {t('dashboard.viewPlans', { defaultValue: 'Посмотреть тарифы' })}
+              </Button>
+            </Box>
+          )}
+          {/* Показываем бейдж PREMIUM для пользователей с lifetimePremium */}
+          {(masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM') && (
+            <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
+              <Box
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  px: 3,
+                  py: 1.5,
+                  borderRadius: 2,
+                  background: 'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)',
+                  boxShadow: '0 4px 12px rgba(255, 215, 0, 0.4)',
+                }}
+              >
+                <RocketLaunchIcon sx={{ color: 'white', fontSize: 24 }} />
+                <Box>
+                  <Typography variant="body1" sx={{ color: 'white', fontWeight: 700 }}>
+                    PREMIUM
+                  </Typography>
+                  {masterData?.lifetimePremium && (
+                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.9)', fontWeight: 500 }}>
+                      Навсегда 🎉
+                    </Typography>
+                  )}
+                </Box>
+              </Box>
+            </Box>
+          )}
         </Box>
       </Paper>
       

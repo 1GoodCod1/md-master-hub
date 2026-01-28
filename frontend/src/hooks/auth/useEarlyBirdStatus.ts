@@ -1,31 +1,12 @@
-import { useState, useEffect } from 'react';
-import { api } from '@/services/api';
-
-interface EarlyBirdStatus {
-  isActive: boolean;
-  remainingSlots: number;
-  totalSlots: number;
-}
+import { useAuthEarlyBirdStatusQuery } from '@/features/auth/authApi';
 
 export function useEarlyBirdStatus() {
-  const [status, setStatus] = useState<EarlyBirdStatus | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading, error } = useAuthEarlyBirdStatusQuery();
 
-  useEffect(() => {
-    const fetchStatus = async () => {
-      try {
-        const response = await api.get<EarlyBirdStatus>('/auth/early-bird-status');
-        setStatus(response.data);
-      } catch (error) {
-        console.error('Failed to fetch early bird status:', error);
-        setStatus({ isActive: false, remainingSlots: 0, totalSlots: 50 });
-      } finally {
-        setLoading(false);
-      }
-    };
+  // Если ошибка, возвращаем fallback значения
+  const status = error 
+    ? { isActive: false, remainingSlots: 0, totalSlots: 50 }
+    : data ?? null;
 
-    fetchStatus();
-  }, []);
-
-  return { status, loading };
+  return { status, loading: isLoading };
 }

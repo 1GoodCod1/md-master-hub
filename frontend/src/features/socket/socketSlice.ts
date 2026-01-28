@@ -90,7 +90,7 @@ function shouldAutoPin(
 function makeMessage(type: SocketEventType, payload: any): string | undefined {
   if (type === 'new_lead') {
     const name = payload?.name ?? payload?.clientName;
-    const phone = payload?.phone ?? payload?.contact;
+    const phone = payload?.phone ?? payload?.clientPhone ?? payload?.contact;
     return [name, phone].filter(Boolean).join(' · ') || undefined;
   }
   if (type === 'new_review') {

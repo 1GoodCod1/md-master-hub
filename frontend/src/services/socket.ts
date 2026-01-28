@@ -24,8 +24,10 @@ export function connectSocket(store: Store) {
   }
 
   const token = selectAccessToken(store.getState() as any);
-  socket = io(env.wsUrl, {
-    transports: ['websocket'],
+  const wsBase = (env.wsUrl || '').replace(/\/$/, '');
+  const notificationsUrl = wsBase ? `${wsBase}/notifications` : '/notifications';
+  socket = io(notificationsUrl, {
+    transports: ['websocket', 'polling'],
     auth: token ? { token } : undefined,
     reconnection: true,
     reconnectionAttempts: 5,
@@ -39,21 +41,45 @@ export function connectSocket(store: Store) {
     store.dispatch(setConnected(false));
   });
 
-  // Keep UI in sync: store last event + invalidate related RTK Query caches
+  type MappedType = 'new_lead' | 'new_review' | 'lead_status_updated';
+  const backendTypeMap: Record<string, MappedType> = {
+    NEW_LEAD: 'new_lead',
+    NEW_REVIEW: 'new_review',
+    LEAD_STATUS_UPDATED: 'lead_status_updated',
+  };
+
+  const handleNotification = (p: any) => {
+    const rawType = p?.type ?? p?.data?.type;
+    const mapped = rawType ? backendTypeMap[String(rawType).toUpperCase()] : undefined;
+    if (!mapped) return;
+    const payload = p?.data ?? p;
+    store.dispatch(pushEvent({ type: mapped, payload }));
+    if (mapped === 'new_lead' || mapped === 'lead_status_updated') {
+      store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
+      toast(mapped === 'new_lead' ? 'New lead received' : 'Lead status updated');
+    } else if (mapped === 'new_review') {
+      store.dispatch(api.util.invalidateTags(['Reviews', 'Analytics']));
+      toast.success('New review received');
+    }
+  };
+
+  // Backend sends 'notification' to masters, 'admin:notification' to admins
+  socket.on('notification', handleNotification);
+  socket.on('admin:notification', handleNotification);
+
+  // Legacy event names (if backend ever sends them directly)
   socket.on('new_lead', (payload: any) => {
-    store.dispatch(pushEvent({ type: 'new_lead', payload }));
+    store.dispatch(pushEvent({ type: 'new_lead', payload: payload?.data ?? payload }));
     store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
     toast.success('New lead received');
   });
-
   socket.on('new_review', (payload: any) => {
-    store.dispatch(pushEvent({ type: 'new_review', payload }));
+    store.dispatch(pushEvent({ type: 'new_review', payload: payload?.data ?? payload }));
     store.dispatch(api.util.invalidateTags(['Reviews', 'Analytics']));
     toast.success('New review received');
   });
-
   socket.on('lead_status_updated', (payload: any) => {
-    store.dispatch(pushEvent({ type: 'lead_status_updated', payload }));
+    store.dispatch(pushEvent({ type: 'lead_status_updated', payload: payload?.data ?? payload }));
     store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
     toast('Lead status updated');
   });

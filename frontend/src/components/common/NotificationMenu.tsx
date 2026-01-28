@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { alpha } from '@mui/material/styles';
 import {
   Badge,
   Box,
@@ -8,8 +7,6 @@ import {
   ListItemText,
   Menu,
   MenuItem,
-  TextField,
-  InputAdornment,
   Stack,
   Typography,
   Button,
@@ -19,14 +16,13 @@ import {
   FormControlLabel,
 } from '@mui/material';
 import NotificationsNoneOutlinedIcon from '@mui/icons-material/NotificationsNoneOutlined';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 import { formatDistanceToNow, isToday, isYesterday } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { clearNotifications, markAllRead, markRead, setNotificationSettings, setPersistNotifications } from '@/features/socket/socketSlice';
+import { clearNotifications, markAllRead, markRead, setNotificationSettings } from '@/features/socket/socketSlice';
 
 type TabKey = 'all' | 'leads' | 'reviews';
 
@@ -42,38 +38,6 @@ function filterByTab(type: string, tab: TabKey) {
   if (tab === 'reviews') return type === 'new_review';
   return true;
 }
-
-function highlightText(text: string, q: string) {
-  if (!q.trim()) return text;
-  const esc = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(esc, 'ig');
-  const parts = text.split(re);
-  const matches = text.match(re) || [];
-  const out: React.ReactNode[] = [];
-  for (let i = 0; i < parts.length; i++) {
-    out.push(parts[i]);
-    if (i < matches.length) {
-      out.push(
-        <Box
-          key={`m-${i}`}
-          component="span"
-          sx={(t) => ({
-            px: 0.5,
-            borderRadius: 0.75,
-            bgcolor: alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.35 : 0.18),
-            color: 'text.primary',
-            fontWeight: 700,
-            border: `1px solid ${alpha(t.palette.primary.main, t.palette.mode === 'dark' ? 0.35 : 0.22)}`,
-          })}
-        >
-          {matches[i]}
-        </Box>
-      );
-    }
-  }
-  return <>{out}</>;
-}
-
 
 function tabWithBadge(label: string, count: number) {
   return (
@@ -94,7 +58,6 @@ export function NotificationMenu() {
   const unreadReviews = useAppSelector((s) => s.socket.unreadReviews);
   const notifications = useAppSelector((s) => s.socket.notifications);
   const settings = useAppSelector((s) => s.socket.notificationSettings);
-  const persistEnabled = useAppSelector((s) => s.socket.persistNotifications);
   const role = useAppSelector((s) => s.auth.role);
 
   const unread = unreadLeads + unreadReviews;
@@ -103,25 +66,17 @@ export function NotificationMenu() {
   const open = Boolean(anchorEl);
 
   const [tab, setTab] = useState<TabKey>('all');
-  const [q, setQ] = useState('');
+
+  const effectiveTab: TabKey = (role === 'CLIENT' && tab === 'reviews') ? 'all' : tab;
 
   const filtered = useMemo(() => {
-    const ql = q.trim().toLowerCase();
-    const base = notifications
-      .filter((n) => filterByTab(n.type, tab))
-      .filter((n) => {
-        if (!ql) return true;
-        const t = `${highlightText(n.title, q)} ${n.message ?? ''}`.toLowerCase();
-        return t.includes(ql);
-      });
-
+    const base = notifications.filter((n) => filterByTab(n.type, effectiveTab));
     base.sort((a, b) => {
       if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
       return b.createdAt - a.createdAt;
     });
-
     return base.slice(0, 80);
-  }, [notifications, tab, q]);
+  }, [notifications, effectiveTab]);
 
   const grouped = useMemo(() => {
     const pinned: typeof filtered = [];
@@ -191,26 +146,10 @@ export function NotificationMenu() {
               </Button>
             </Stack>
           </Stack>
-
-          <Box sx={{ mt: 1 }}>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={persistEnabled}
-                  onChange={(e) => dispatch(setPersistNotifications(e.target.checked))}
-                />
-              }
-              label={
-                <Typography variant="body2" color="text.secondary">
-                  {t('notifications.keepAfterRefresh')}
-                </Typography>
-              }
-              sx={{ m: 0 }}
-            />
-          </Box>
         </Box>
 
-        
+        {/* Auto-pin: only for MASTER (leads) and ADMIN (leads + reported reviews, spam) */}
+        {(role === 'ADMIN' || role === 'MASTER') && (
           <Box sx={{ mt: 1 }}>
             <Typography variant="caption" color="text.secondary">
               {t('notifications.autoPinRules')}
@@ -227,61 +166,51 @@ export function NotificationMenu() {
                 label={<Typography variant="body2" color="text.secondary">{t('notifications.pinLeadStatusUpdates')}</Typography>}
                 sx={{ m: 0 }}
               />
-              <FormControlLabel
-                control={
-                  <Switch
-                    size="small"
-                    checked={settings.autoPinSpamClosedOnly}
-                    disabled={!settings.autoPinLeadStatusUpdates}
-                    onChange={(e) => dispatch(setNotificationSettings({ autoPinSpamClosedOnly: e.target.checked }))}
+              {role === 'ADMIN' && (
+                <>
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        size="small"
+                        checked={settings.autoPinSpamClosedOnly}
+                        disabled={!settings.autoPinLeadStatusUpdates}
+                        onChange={(e) => dispatch(setNotificationSettings({ autoPinSpamClosedOnly: e.target.checked }))}
+                      />
+                    }
+                    label={<Typography variant="body2" color="text.secondary">{t('notifications.pinOnlySpamClosed')}</Typography>}
+                    sx={{ m: 0 }}
                   />
-                }
-                label={<Typography variant="body2" color="text.secondary">{t('notifications.pinOnlySpamClosed')}</Typography>}
-                sx={{ m: 0 }}
-              />
-              <FormControlLabel
-                control={
-                  <Switch
-                    size="small"
-                    checked={settings.autoPinReportedReviews}
-                    onChange={(e) => dispatch(setNotificationSettings({ autoPinReportedReviews: e.target.checked }))}
+                  <FormControlLabel
+                    control={
+                      <Switch
+                        size="small"
+                        checked={settings.autoPinReportedReviews}
+                        onChange={(e) => dispatch(setNotificationSettings({ autoPinReportedReviews: e.target.checked }))}
+                      />
+                    }
+                    label={<Typography variant="body2" color="text.secondary">{t('notifications.pinReportedReviews')}</Typography>}
+                    sx={{ m: 0 }}
                   />
-                }
-                label={<Typography variant="body2" color="text.secondary">{t('notifications.pinReportedReviews')}</Typography>}
-                sx={{ m: 0 }}
-              />
+                </>
+              )}
             </Stack>
           </Box>
-<Divider />
+        )}
+        <Divider />
 
         <Tabs
-          value={tab}
-          onChange={(_, v) => setTab(v)}
+          value={role === 'CLIENT' && tab === 'reviews' ? 'all' : tab}
+          onChange={(_, v) => setTab(v as TabKey)}
           variant="fullWidth"
           sx={{ borderBottom: 1, borderColor: 'divider', minHeight: 44 }}
         >
           <Tab value="all" label={tabWithBadge(t('notifications.all'), unread)} sx={{ minHeight: 44 }} />
           <Tab value="leads" label={tabWithBadge(t('notifications.leads'), unreadLeads)} sx={{ minHeight: 44 }} />
-          <Tab value="reviews" label={tabWithBadge(t('notifications.reviews'), unreadReviews)} sx={{ minHeight: 44 }} />
+          {(role === 'ADMIN' || role === 'MASTER') && (
+            <Tab value="reviews" label={tabWithBadge(t('notifications.reviews'), unreadReviews)} sx={{ minHeight: 44 }} />
+          )}
         </Tabs>
 
-
-        <Box sx={{ px: 2, py: 1.25 }}>
-          <TextField
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder={t('notifications.searchPlaceholder')}
-            size="small"
-            fullWidth
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SearchOutlinedIcon fontSize="small" />
-                </InputAdornment>
-              ),
-            }}
-          />
-        </Box>
         <Divider />
 
         {filtered.length === 0 ? (
@@ -319,7 +248,7 @@ export function NotificationMenu() {
                 primary={
                   <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
                     <Typography fontWeight={800} fontSize={14}>
-                      {highlightText(n.title, q)}
+                      {n.title}
                     </Typography>
                     <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
                       {formatDistanceToNow(new Date(n.createdAt), { addSuffix: true })}
@@ -329,7 +258,7 @@ export function NotificationMenu() {
                 secondary={
                   n.message ? (
                     <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-                      {highlightText(n.message, q)}
+                      {n.message}
                     </Typography>
                   ) : null
                 }

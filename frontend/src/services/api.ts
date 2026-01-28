@@ -1,11 +1,25 @@
 import { createApi } from '@reduxjs/toolkit/query/react';
 import type { BaseQueryFn } from '@reduxjs/toolkit/query';
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import toast from 'react-hot-toast';
 import { env } from '@/services/env';
 import type { RootState } from '@/app/store';
 import { clearAuth, setTokens } from '@/features/auth/authSlice';
 import { persistRefreshToken } from '@/features/auth/persist';
 import { getSessionId } from '@/utils/sessionId';
+
+const isNetworkOr5xx = (status: number | undefined) =>
+  status == null || status === 0 || (status >= 500 && status < 600);
+
+const toErrorMessage = (error: { status?: number; data?: any }): string => {
+  const d = error?.data;
+  if (d && typeof d === 'object' && typeof d.message === 'string') return d.message;
+  if (typeof d === 'string') return d;
+  if (error?.status === 502) return 'Сервер временно недоступен. Попробуйте позже.';
+  if (error?.status === 503) return 'Сервис перегружен. Попробуйте позже.';
+  if (error?.status && error.status >= 500) return 'Ошибка сервера. Попробуйте позже.';
+  return 'Нет соединения с интернетом. Проверьте сеть и повторите.';
+};
 
 export type AxiosBaseQueryArgs = {
   url: string;
@@ -130,6 +144,11 @@ export const baseQueryWithReauth =
         api.dispatch(clearAuth());
         persistRefreshToken(null);
       }
+    }
+
+    // Единая обработка 5xx и сетевых ошибок: тост с опцией повтора через refetch на экране
+    if (result.error && isNetworkOr5xx(result.error.status)) {
+      toast.error(toErrorMessage(result.error), { duration: 6000, id: 'api-error-toast' });
     }
 
     return result;

@@ -7,7 +7,7 @@ interface ActionsCellProps {
   onDelete: () => void;
 }
 
-export default function ActionsCell({ id, name, onEdit, onDelete }: ActionsCellProps) {
+export default function ActionsCell({ id, name: _name, onEdit, onDelete }: ActionsCellProps) {
   if (!id) return <span />;
   return (
     <Stack direction="row" gap={1}>

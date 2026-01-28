@@ -30,6 +30,7 @@ import { useGetMyVerificationStatusQuery, useSubmitVerificationMutation } from '
 import { useFilesUploadMutation } from '@/features/files/filesApi';
 import { useAuthMeQuery } from '@/features/auth/authApi';
 import { mediaUrl } from '@/utils/media';
+import { UnsavedChangesPrompt } from '@/hooks/useUnsavedChangesPrompt';
 
 const documentTypes = [
   { value: 'PASSPORT', label: 'Паспорт' },
@@ -400,8 +401,10 @@ export default function VerificationPage() {
             }
           }}
         >
-          {({ handleSubmit, values, handleChange, errors, touched }) => (
-            <form onSubmit={handleSubmit}>
+          {({ handleSubmit, values, handleChange, errors, touched, dirty }) => (
+            <>
+              <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm', { defaultValue: 'Есть несохранённые изменения. Уйти со страницы?' })} />
+              <form onSubmit={handleSubmit}>
               <Stack spacing={3}>
                 <Alert severity="info">
                   <Typography variant="body2">
@@ -561,6 +564,7 @@ export default function VerificationPage() {
                 </Button>
               </Stack>
             </form>
+            </>
           )}
         </Formik>
       </Paper>

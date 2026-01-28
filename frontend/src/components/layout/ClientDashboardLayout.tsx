@@ -21,6 +21,7 @@ import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import PersonIcon from '@mui/icons-material/Person';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
 
 const drawerWidth = 268;
 
@@ -124,6 +125,7 @@ export function ClientDashboardLayout() {
           </Box>
         )}
         <Box sx={{ flex: 1, overflow: 'auto', px: { xs: 2, md: 0 } }}>
+          <AppBreadcrumbs />
           <Outlet />
         </Box>
       </Box>

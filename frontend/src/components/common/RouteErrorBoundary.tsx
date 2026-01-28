@@ -23,10 +23,8 @@ export function RouteErrorBoundary() {
     console.error('Route Error:', error);
 
     let errorMessage = t('common.errors.unexpected', 'An unexpected error occurred');
-    let errorStatus = 500;
 
     if (isRouteErrorResponse(error)) {
-        errorStatus = error.status;
         errorMessage = error.statusText || error.data?.message || errorMessage;
     } else if (error instanceof Error) {
         errorMessage = error.message;

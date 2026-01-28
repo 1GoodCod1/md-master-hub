@@ -1,5 +1,4 @@
 import { Box, Grid, Stack, Typography, useTheme, SvgIconProps } from '@mui/material';
-import { useTranslation } from 'react-i18next';
 import { MasterCard } from '@/components/ui/MasterCard';
 import { CardsSkeleton } from '@/components/common/Skeletons';
 import { ErrorState } from '@/components/common/States';
@@ -27,7 +26,6 @@ export const MastersGridSection = ({
     icon: Icon,
     iconBgColor,
 }: MastersGridSectionProps) => {
-    const { t } = useTranslation();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 

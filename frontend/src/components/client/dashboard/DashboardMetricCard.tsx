@@ -1,4 +1,4 @@
-import { Card, CardContent, Stack, Box, Typography, useTheme } from '@mui/material';
+import { Card, CardContent, Stack, Box, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { ReactNode } from 'react';
 
@@ -27,9 +27,6 @@ export default function DashboardMetricCard({
   hoverBorderColor,
   hoverBoxShadow,
 }: DashboardMetricCardProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   return (
     <Card
       elevation={0}

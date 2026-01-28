@@ -14,6 +14,7 @@ import {
 } from '@mui/material';
 import { useAppSelector } from '@/app/hooks';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
 import { useTheme } from '@mui/material/styles';
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined';
@@ -140,6 +141,7 @@ export function AdminLayout() {
       </Box>
 
       <Box sx={{ flex: 1, minWidth: 0, py: { xs: 2, md: 3 }, px: { xs: 2, md: 0 } }}>
+        <AppBreadcrumbs />
         <Outlet />
       </Box>
     </Box>

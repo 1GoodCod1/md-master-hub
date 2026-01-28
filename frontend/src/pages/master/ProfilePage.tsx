@@ -16,6 +16,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { FormikTextField } from '@/components/ui/FormikTextField';
 import { FormikSelect } from '@/components/ui/FormikSelect';
 import { unwrapList } from '@/utils/unwrapList';
+import { UnsavedChangesPrompt } from '@/hooks/useUnsavedChangesPrompt';
 
 const schema = yup.object({
   firstName: yup.string().optional(),
@@ -142,8 +143,10 @@ export default function ProfilePage() {
               }
             }}
           >
-            {({ handleSubmit }) => (
-              <form onSubmit={handleSubmit}>
+            {({ handleSubmit, dirty }) => (
+              <>
+                <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm', { defaultValue: 'Есть несохранённые изменения. Уйти со страницы?' })} />
+                <form onSubmit={handleSubmit}>
                 <Stack spacing={3.5}>
                   {/* Personal Information Section */}
                   <Box>
@@ -270,6 +273,7 @@ export default function ProfilePage() {
                   </Box>
                 </Stack>
               </form>
+              </>
             )}
           </Formik>
         </Box>

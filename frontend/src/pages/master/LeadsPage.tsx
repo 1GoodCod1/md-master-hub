@@ -26,7 +26,7 @@ import { useNavigate } from 'react-router-dom';
 import { encodeId } from '@/utils/id-encoder';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { clearUnreadLeads, RECENT_TTL } from '@/features/socket/socketSlice';
-import { useLeadsMyListQuery, useLeadsUpdateStatusMutation } from '@/features/leads/leadsApi';
+import { leadsApi, useLeadsMyListQuery, useLeadsUpdateStatusMutation } from '@/features/leads/leadsApi';
 import { useMastersMyProfileQuery } from '@/features/masters/mastersApi';
 import { selectPlan } from '@/features/auth/selectors';
 import { exportService } from '@/features/export/exportApi';
@@ -209,6 +209,11 @@ export default function LeadsPage() {
                 <Card
                   key={lead.id}
                   elevation={0}
+                  onMouseEnter={() => {
+                    if (lead?.id) {
+                      dispatch(leadsApi.util.prefetch('leadsById', { id: String(lead.id) }, { force: false }));
+                    }
+                  }}
                   sx={{
                     borderRadius: 3,
                     border: '1px solid',

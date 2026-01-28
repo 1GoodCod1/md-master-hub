@@ -7,6 +7,7 @@ import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { ClientDashboardLayout } from '@/components/layout/ClientDashboardLayout';
 import { LoadingState } from '@/components/common/States';
+import { RouteErrorBoundary } from '@/components/common/RouteErrorBoundary';
 
 // Public pages
 const HomePage = lazy(() => import('@/pages/public/HomePage'));
@@ -76,6 +77,7 @@ export const router = createBrowserRouter([
   {
     path: '/',
     element: <AppShell />,
+    errorElement: <RouteErrorBoundary />,
     children: [
       { index: true, element: <LazyPage><HomePage /></LazyPage> },
       { path: 'masters', element: <LazyPage><MastersPage /></LazyPage> },

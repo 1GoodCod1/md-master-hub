@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import {
@@ -11,6 +11,7 @@ export function useMasterFavorites(masterId: string | undefined, isClient: boole
     const { t } = useTranslation();
     const [favoriteAnimation, setFavoriteAnimation] = useState(false);
     const [localFavoriteState, setLocalFavoriteState] = useState<boolean | null>(null);
+    const animationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const favoriteCheck = useFavoritesCheckQuery(
         { masterId: masterId! },
@@ -30,6 +31,12 @@ export function useMasterFavorites(masterId: string | undefined, isClient: boole
         }
     }, [favoriteCheck.data?.isFavorite]);
 
+    useEffect(() => {
+        return () => {
+            if (animationTimeoutRef.current) clearTimeout(animationTimeoutRef.current);
+        };
+    }, []);
+
     const toggleFavorite = async () => {
         if (!isClient || !masterId) {
             toast.error(t('favorites.loginRequired', { defaultValue: 'Please login to add to favorites' }));
@@ -41,7 +48,8 @@ export function useMasterFavorites(masterId: string | undefined, isClient: boole
 
         if (newFavoriteState) {
             setFavoriteAnimation(true);
-            setTimeout(() => setFavoriteAnimation(false), 600);
+            if (animationTimeoutRef.current) clearTimeout(animationTimeoutRef.current);
+            animationTimeoutRef.current = setTimeout(() => setFavoriteAnimation(false), 600);
         }
 
         try {

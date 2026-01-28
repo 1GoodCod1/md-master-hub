@@ -16,7 +16,7 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatCard } from '@/components/ui/StatCard';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
@@ -26,6 +26,13 @@ export default function DashboardPage() {
   const profile = useMastersMyProfileQuery();
   const [updateOnlineStatus, { isLoading: isUpdatingStatus }] = useMastersUpdateOnlineStatusMutation();
   const [statusUpdateSuccess, setStatusUpdateSuccess] = useState(false);
+  const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (successTimeoutRef.current) clearTimeout(successTimeoutRef.current);
+    };
+  }, []);
 
   const masterData = (profile.data as any)?.data || profile.data || {};
   const isOnline = masterData?.isOnline || false;
@@ -34,7 +41,8 @@ export default function DashboardPage() {
     try {
       await updateOnlineStatus({ isOnline: !isOnline }).unwrap();
       setStatusUpdateSuccess(true);
-      setTimeout(() => setStatusUpdateSuccess(false), 3000);
+      if (successTimeoutRef.current) clearTimeout(successTimeoutRef.current);
+      successTimeoutRef.current = setTimeout(() => setStatusUpdateSuccess(false), 3000);
     } catch (error) {
       console.error('Failed to update online status:', error);
     }

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Alert, Button, TextField, Box, Typography, CircularProgress } from '@mui/material';
 import {
   usePhoneVerificationSendCodeMutation,
@@ -16,9 +16,16 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<Date | null>(null);
+  const verifiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [sendCodeMutation, { isLoading: isSending }] = usePhoneVerificationSendCodeMutation();
   const [verifyCodeMutation, { isLoading: isVerifying }] = usePhoneVerificationVerifyMutation();
+
+  useEffect(() => {
+    return () => {
+      if (verifiedTimeoutRef.current) clearTimeout(verifiedTimeoutRef.current);
+    };
+  }, []);
 
   const loading = isSending || isVerifying;
 
@@ -52,7 +59,8 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
     try {
       await verifyCodeMutation({ code }).unwrap();
       setSuccess('Телефон успешно подтвержден!');
-      setTimeout(() => {
+      if (verifiedTimeoutRef.current) clearTimeout(verifiedTimeoutRef.current);
+      verifiedTimeoutRef.current = setTimeout(() => {
         onVerified?.();
       }, 1500);
     } catch (err: any) {

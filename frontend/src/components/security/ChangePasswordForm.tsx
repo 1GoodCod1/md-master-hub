@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import {
   Stack,
   Button,
@@ -33,6 +33,13 @@ export const ChangePasswordForm: React.FC = () => {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [success, setSuccess] = useState(false);
+  const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (successTimeoutRef.current) clearTimeout(successTimeoutRef.current);
+    };
+  }, []);
 
   return (
     <Formik
@@ -52,7 +59,8 @@ export const ChangePasswordForm: React.FC = () => {
           toast.success(t('security.passwordChanged', { defaultValue: 'Password changed successfully' }));
           setSuccess(true);
           resetForm();
-          setTimeout(() => setSuccess(false), 5000);
+          if (successTimeoutRef.current) clearTimeout(successTimeoutRef.current);
+          successTimeoutRef.current = setTimeout(() => setSuccess(false), 5000);
         } catch (error: any) {
           toast.error(
             error?.data?.message || 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 declare global {
   interface Window {
@@ -10,8 +10,10 @@ const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
 
 export const useRecaptcha = () => {
   const [isLoaded, setIsLoaded] = useState(false);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     if (!RECAPTCHA_SITE_KEY) {
       console.warn('reCAPTCHA site key not configured');
       return;
@@ -21,11 +23,14 @@ export const useRecaptcha = () => {
     script.src = `https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`;
     script.async = true;
     script.defer = true;
-    script.onload = () => setIsLoaded(true);
+    script.onload = () => {
+      if (mountedRef.current) setIsLoaded(true);
+    };
     document.head.appendChild(script);
 
     return () => {
-      document.head.removeChild(script);
+      mountedRef.current = false;
+      if (script.parentNode) script.parentNode.removeChild(script);
     };
   }, []);
 

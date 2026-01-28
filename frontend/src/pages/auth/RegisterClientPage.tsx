@@ -46,8 +46,8 @@ export default function RegisterClientPage() {
 
   useEffect(() => {
     if (role === 'ADMIN') nav('/admin', { replace: true });
-    if (role === 'MASTER') nav('/dashboard', { replace: true });
-    if (role === 'CLIENT') nav('/client-dashboard', { replace: true });
+    else if (role === 'MASTER') nav('/dashboard', { replace: true });
+    else if (role === 'CLIENT') nav('/client-dashboard', { replace: true });
   }, [role, nav]);
 
   return (

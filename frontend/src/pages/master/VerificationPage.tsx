@@ -76,31 +76,27 @@ export default function VerificationPage() {
   };
 
   // Извлекаем данные статуса (даже если еще загружаются)
-  // ВАЖНО: данные могут быть в обертке {success, data, ...} или напрямую
   const statusData = statusQuery.data as any;
-  const actualData = statusData?.data || statusData; // Извлекаем данные из обертки если есть
+  const actualData = statusData?.data || statusData;
   const isVerified = actualData?.isVerified || false;
   const pendingVerification = actualData?.pendingVerification || false;
   const verification = actualData?.verification;  
 
-  // Автоматически обновляем статус каждые 10 секунд, если заявка на рассмотрении
-  // ВАЖНО: useEffect должен быть до ранних возвратов!
   useEffect(() => {
     if (pendingVerification && verification?.status === 'PENDING') {
       const interval = setInterval(() => {
         statusQuery.refetch();
-      }, 10000); // 10 секунд
+      }, 10000); 
 
       return () => clearInterval(interval);
     }
-  }, [pendingVerification, verification?.status, statusQuery]);
+  }, [pendingVerification, verification?.status, statusQuery.refetch]);
 
   // Ранние возвраты после всех хуков
   if (statusQuery.isLoading) return <LoadingState />;
   if (statusQuery.isError) return <ErrorState error={statusQuery.error} onRetry={statusQuery.refetch} />;
 
-  // ЛОГИКА ОТОБРАЖЕНИЯ СТРАНИЦЫ:
-  // 1. Если master.isVerified === true → показываем экран "Verified" (ограничения сняты)
+
   if (isVerified && !pendingVerification) {
     return (
       <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
@@ -130,10 +126,6 @@ export default function VerificationPage() {
     );
   }
 
-  // 2. Если мастер отправил документы (pendingVerification === true) 
-  //    → показываем информационный блок с деталями заявки и статусом "Pending"
-  //    Страница автоматически обновляется каждые 10 секунд и после решения админа
-  // ВАЖНО: Проверяем только pendingVerification - verification может быть null при первой загрузке
   if (pendingVerification) {
     const docTypeLabel = verification?.documentType 
       ? (documentTypes.find(d => d.value === verification.documentType)?.label || verification.documentType)

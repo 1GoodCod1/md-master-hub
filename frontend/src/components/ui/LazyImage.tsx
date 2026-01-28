@@ -35,6 +35,11 @@ export function LazyImage({
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setIsLoaded(false);
+    setHasError(false);
+  }, [src]);
+
+  useEffect(() => {
     if (!containerRef.current) return;
 
     const observer = new IntersectionObserver(

@@ -15,6 +15,7 @@ import { TokenService } from './services/token.service';
 import { RegistrationService } from './services/registration.service';
 import { PasswordResetService } from './services/password-reset.service';
 import { LoginService } from './services/login.service';
+import { RefreshCookieService } from './services/refresh-cookie.service';
 
 @Module({
   imports: [
@@ -41,11 +42,11 @@ import { LoginService } from './services/login.service';
     AuthService,
     LocalSStrategy,
     JwtStrategy,
-
     TokenService,
     RegistrationService,
     PasswordResetService,
     LoginService,
+    RefreshCookieService,
   ],
   exports: [AuthService],
 })

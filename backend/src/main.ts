@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import compression from 'compression';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import { WinstonModule } from 'nest-winston';
 import { AppModule } from './app.module';
 import { winstonConfig } from './config/winston.config';
@@ -62,15 +63,21 @@ async function bootstrap() {
   try {
     console.log('[2] Creating NestFactory...');
     const startTime = Date.now();
+    // credentials: true needed when using httpOnly refresh cookie (dev only; uncomment for prod)
+    const useHttpOnlyCookie = process.env.NODE_ENV !== 'production';
+    // const useHttpOnlyCookie = process.env.NODE_ENV !== 'production' || process.env.USE_HTTPONLY_COOKIE === 'true'; // prod
     const app = await NestFactory.create(AppModule, {
       logger: false,
       bufferLogs: true,
       rawBody: true,
       cors: {
         origin: getCorsOrigins(),
-        credentials: false,
+        credentials: useHttpOnlyCookie,
       },
     });
+    if (useHttpOnlyCookie) {
+      app.use(cookieParser());
+    }
     const createTime = Date.now() - startTime;
     console.log(`[3] Application created successfully in ${createTime}ms`);
 

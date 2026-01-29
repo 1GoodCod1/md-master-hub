@@ -37,6 +37,7 @@ type AxiosBaseQueryError = {
 const axiosInstance = axios.create({
   baseURL: env.apiUrl,
   timeout: 30_000,
+  withCredentials: env.useHttpOnly,
 });
 
 export const axiosBaseQuery =
@@ -101,24 +102,23 @@ export const baseQueryWithReauth =
     if (result.error?.status === 401) {
       const state = api.getState() as RootState;
       const refreshToken = state.auth.tokens?.refreshToken;
+      const useHttpOnly = env.useHttpOnly;
 
-      if (!refreshToken) {
+      if (!useHttpOnly && !refreshToken) {
         api.dispatch(clearAuth());
         persistRefreshToken(null);
         return result;
       }
 
-      // Swagger: POST /auth/refresh { refreshToken }
+      // httpOnly: refresh via cookie (no body); else: POST /auth/refresh { refreshToken }
+      const refreshPayload = useHttpOnly ? {} : { refreshToken: refreshToken! };
       const refreshResult = await baseQuery(
-        { url: '/auth/refresh', method: 'POST', data: { refreshToken } },
+        { url: '/auth/refresh', method: 'POST', data: refreshPayload },
         api,
         extraOptions
       );
 
-
-      // Проверяем успешность refresh
       if (refreshResult.error) {
-        // Refresh token невалиден или удален - очищаем сессию
         api.dispatch(clearAuth());
         persistRefreshToken(null);
         return result;
@@ -127,20 +127,22 @@ export const baseQueryWithReauth =
       if (refreshResult.data && typeof refreshResult.data === 'object') {
         const raw = refreshResult.data as any;
         const rt = raw?.data ?? raw;
+        const accessToken = rt?.accessToken ? String(rt.accessToken) : null;
+        const newRefreshToken = rt?.refreshToken ? String(rt.refreshToken) : '';
 
-        if (rt?.accessToken && rt?.refreshToken) {
-          const tokens = { accessToken: String(rt.accessToken), refreshToken: String(rt.refreshToken) };
+        if (accessToken) {
+          const tokens = {
+            accessToken,
+            refreshToken: useHttpOnly ? newRefreshToken : (newRefreshToken || refreshToken || ''),
+          };
           api.dispatch(setTokens(tokens));
-          persistRefreshToken(tokens.refreshToken);
-          // Повторяем оригинальный запрос с новым токеном
+          if (newRefreshToken) persistRefreshToken(newRefreshToken);
           result = await baseQuery(args, api, extraOptions);
         } else {
-          // Некорректный ответ от сервера
           api.dispatch(clearAuth());
           persistRefreshToken(null);
         }
       } else {
-        // Некорректный формат ответа
         api.dispatch(clearAuth());
         persistRefreshToken(null);
       }

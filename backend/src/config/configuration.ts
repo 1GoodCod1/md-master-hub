@@ -20,6 +20,14 @@ export default () => ({
     accessExpiry: process.env.JWT_ACCESS_EXPIRY || '3d',
   },
 
+  // httpOnly cookie for refresh token: only in dev (prod: set USE_HTTPONLY_COOKIE=true when ready)
+  auth: {
+    useHttpOnlyCookie:
+      process.env.NODE_ENV !== 'production' || process.env.USE_HTTPONLY_COOKIE === 'true',
+    refreshCookieName: process.env.REFRESH_COOKIE_NAME || 'rt',
+    refreshCookieMaxAgeDays: Math.max(1, parseInt(process.env.REFRESH_COOKIE_MAX_AGE_DAYS || '7', 10) || 7),
+  },
+
   idEncryption: {
     secret: process.env.ID_ENCRYPTION_SECRET || '',
   },

@@ -2,6 +2,7 @@ export type AppEnv = {
   apiUrl: string;
   wsUrl: string;
   envName: string;
+  useHttpOnly: boolean;
 };
 
 function pick(...vals: Array<string | undefined | null>): string | undefined {
@@ -36,4 +37,5 @@ export const env: AppEnv = {
     pick(import.meta.env.VITE_API_URL, runtime?.apiUrl, fromWindow('__REACT_APP_API_URL__')) || 'http://localhost:4000',
   wsUrl: pick(import.meta.env.VITE_WS_URL, runtime?.wsUrl, fromWindow('__REACT_APP_WS_URL__')) || 'ws://localhost:4000',
   envName: pick(import.meta.env.VITE_ENV, runtime?.envName) || 'development',
+  useHttpOnly: import.meta.env.VITE_USE_HTTPONLY === 'true',
 };

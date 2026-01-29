@@ -112,10 +112,6 @@ services:
     container_name: moldmasters-frontend-dev
     ports:
       - "3000:3000"
-    environment:
-      VITE_API_URL: "http://localhost:4000"
-      VITE_WS_URL: "ws://localhost:4000"
-      VITE_ENV: "development"
     volumes:
       - ../frontend/src:/app/src 
       - ../frontend/public:/app/public
@@ -123,6 +119,7 @@ services:
       - ../frontend/vite.config.ts:/app/vite.config.ts
       - ../frontend/tsconfig.json:/app/tsconfig.json
       - ../frontend/package.json:/app/package.json
+      - ../frontend/.env.docker:/app/.env:ro
       - /app/node_modules 
     networks:
       - moldmasters-network

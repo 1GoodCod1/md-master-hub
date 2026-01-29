@@ -1,46 +1,58 @@
 import type { Store } from '@reduxjs/toolkit';
+import { env } from '@/services/env';
 import { loadPersistedRefreshToken, persistRefreshToken } from './persist';
 import { setTokens, clearAuth, setRestoring } from './authSlice';
 import { authApi } from './authApi';
 
 export async function bootstrapAuth(store: Store) {
+  const useHttpOnly = env.useHttpOnly;
   const rt = loadPersistedRefreshToken();
-  if (!rt) {
+
+  if (!useHttpOnly && !rt) {
     store.dispatch(setRestoring(false));
     return;
   }
 
+  if (useHttpOnly && !rt) {
+    store.dispatch(setRestoring(true));
+    try {
+      const result = await store.dispatch(
+        authApi.endpoints.authRefresh.initiate({} as any) as any
+      );
+      if (result.error && (result.error as any)?.status === 401) {
+        store.dispatch(clearAuth());
+      }
+    } catch {
+      store.dispatch(clearAuth());
+    } finally {
+      store.dispatch(setRestoring(false));
+    }
+    return;
+  }
+
   store.dispatch(setRestoring(true));
-  store.dispatch(setTokens({ accessToken: '', refreshToken: rt } as any));
+  store.dispatch(setTokens({ accessToken: '', refreshToken: rt! } as any));
 
   try {
     const result = await store.dispatch(
-      authApi.endpoints.authRefresh.initiate({ refreshToken: rt }) as any
+      authApi.endpoints.authRefresh.initiate({ refreshToken: rt! }) as any
     );
-    
+
     if (result.error) {
       const errorStatus = (result.error as any)?.status;
       if (errorStatus === 401 || errorStatus === 403) {
-        console.error('Bootstrap auth: Invalid refresh token', result.error);
         store.dispatch(clearAuth());
         persistRefreshToken(null);
       } else {
-        console.warn('Bootstrap auth: Temporary error, keeping session', result.error);
+        console.warn('Bootstrap auth: Temporary error', result.error);
       }
-    } else {
-      const state = store.getState() as any;
-      if (!state.auth.tokens?.accessToken) {
-        console.warn('Bootstrap auth: Tokens not set, but no error - backend might not be ready');
-      }
+    } else if (useHttpOnly) {
+      persistRefreshToken(null);
     }
   } catch (e: any) {
-    const errorStatus = e?.status || e?.response?.status;
-    if (errorStatus === 401 || errorStatus === 403) {
-      console.error('Bootstrap auth: Authentication error', e);
+    if (e?.status === 401 || e?.response?.status === 401) {
       store.dispatch(clearAuth());
       persistRefreshToken(null);
-    } else {
-      console.warn('Bootstrap auth: Network or temporary error, keeping session', e);
     }
   } finally {
     store.dispatch(setRestoring(false));

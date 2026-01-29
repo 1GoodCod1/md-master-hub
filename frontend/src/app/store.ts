@@ -1,5 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { api } from '@/services/api';
+import { env } from '@/services/env';
 import { persistRefreshToken } from '@/features/auth/persist';
 import { clearNotificationsStorage, saveNotifications } from '@/features/socket/persist';
 import authReducer from '@/features/auth/authSlice';
@@ -22,7 +23,11 @@ store.subscribe(() => {
   const st = store.getState();
   const current = st.auth.tokens?.refreshToken ?? null;
   if (current !== prevRefresh) {
-    persistRefreshToken(current);
+    if (env.useHttpOnly) {
+      if (current && current.trim()) persistRefreshToken(current);
+    } else {
+      persistRefreshToken(current);
+    }
     prevRefresh = current;
   }
 });

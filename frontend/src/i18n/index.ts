@@ -1,5 +1,7 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { prefsCookies } from '@/utils/prefsCookies';
+import { getCookieConsent } from '@/features/cookie-consent/storage';
 
 export type AppLanguage = 'en' | 'ru' | 'ro';
 
@@ -73,6 +75,11 @@ const resources = {
         older: 'Older',
       },
       theme: { dark: 'Dark mode', light: 'Light mode' },
+      cookieConsent: {
+        message: 'We use cookies for login and preferences. By continuing you accept our use of cookies.',
+        acceptAll: 'Accept all',
+        necessaryOnly: 'Necessary only',
+      },
       home: {
         title: 'MoldMasters',
         subtitle: 'Marketplace of verified specialists. Fast search, leads, reviews, and promotions.',
@@ -832,6 +839,11 @@ const resources = {
         older: 'Ранее',
       },
       theme: { dark: 'Тёмная тема', light: 'Светлая тема' },
+      cookieConsent: {
+        message: 'Мы используем куки для входа и настроек. Продолжая, вы соглашаетесь с их использованием.',
+        acceptAll: 'Принять все',
+        necessaryOnly: 'Только необходимые',
+      },
       home: {
         title: 'MoldMasters',
         subtitle: 'Маркетплейс проверенных специалистов. Быстрый поиск, лиды, отзывы и продвижение.',
@@ -1608,6 +1620,11 @@ const resources = {
         older: 'Mai vechi',
       },
       theme: { dark: 'Mod întunecat', light: 'Mod luminos' },
+      cookieConsent: {
+        message: 'Folosim cookie-uri pentru autentificare și preferințe. Continuând, acceptați utilizarea lor.',
+        acceptAll: 'Accept toate',
+        necessaryOnly: 'Doar necesare',
+      },
       home: {
         title: 'MoldMasters',
         subtitle: 'Piața specialiștilor verificați. Căutare rapidă, lead-uri, recenzii și promoții.',
@@ -2373,7 +2390,20 @@ function setStorageItem(key: string, value: string): void {
   }
 }
 
+function getLangFromCookie(): AppLanguage | null {
+  if (typeof document === 'undefined') return null;
+  try {
+    const v = prefsCookies.lang.get();
+    if (v && ['en', 'ru', 'ro'].includes(v)) return v as AppLanguage;
+  } catch {
+    //
+  }
+  return null;
+}
+
 export function getInitialLanguage(): AppLanguage {
+  const fromCookie = getLangFromCookie();
+  if (fromCookie) return fromCookie;
   const stored = getStorageItem(STORAGE_KEY) as AppLanguage | null;
   if (stored && ['en', 'ru', 'ro'].includes(stored)) {
     return stored;
@@ -2381,21 +2411,24 @@ export function getInitialLanguage(): AppLanguage {
   return 'ro';
 }
 
-
 export function setLanguage(lang: AppLanguage) {
   if (!['en', 'ru', 'ro'].includes(lang)) return;
 
   i18n.changeLanguage(lang);
   setStorageItem(STORAGE_KEY, lang);
+  try {
+    if (getCookieConsent() === 'all') prefsCookies.lang.set(lang);
+  } catch {
+    //
+  }
 }
-
 
 const lang = getInitialLanguage();
 
 i18n.use(initReactI18next).init({
   resources,
   lng: lang,
-  fallbackLng: 'en',
+  fallbackLng: 'ro',
   interpolation: { escapeValue: false },
 });
 

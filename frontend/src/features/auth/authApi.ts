@@ -1,4 +1,5 @@
 import { api } from '@/services/api';
+import { env } from '@/services/env';
 import type { LoginDto, RegisterDto, RefreshTokenDto, MeResponse } from '@/types';
 import { setMe, setTokens, clearAuth } from './authSlice';
 import { persistRefreshToken } from './persist';
@@ -24,9 +25,10 @@ export const authApi = api.injectEndpoints({
           const { data } = await queryFulfilled;
           const t = extractTokens(data);
 
-          if (t.accessToken && t.refreshToken) {
-            dispatch(setTokens({ accessToken: t.accessToken, refreshToken: t.refreshToken }));
-            persistRefreshToken(String(t.refreshToken));
+          if (t.accessToken) {
+            const refreshToken = env.useHttpOnly ? '' : (t.refreshToken ?? '');
+            dispatch(setTokens({ accessToken: t.accessToken, refreshToken }));
+            if (t.refreshToken) persistRefreshToken(String(t.refreshToken));
             await dispatch(authApi.endpoints.authMe.initiate(undefined, { forceRefetch: true }) as any).unwrap();
           }
         } catch {
@@ -53,38 +55,40 @@ export const authApi = api.injectEndpoints({
           const { data } = await queryFulfilled;
           const t = extractTokens(data);
 
-          if (t.accessToken && t.refreshToken) {
-            dispatch(setTokens({ accessToken: t.accessToken, refreshToken: t.refreshToken }));
-            persistRefreshToken(String(t.refreshToken));
+          if (t.accessToken) {
+            const refreshToken = env.useHttpOnly ? '' : (t.refreshToken ?? '');
+            dispatch(setTokens({ accessToken: t.accessToken, refreshToken }));
+            if (t.refreshToken) persistRefreshToken(String(t.refreshToken));
             try {
               await dispatch(authApi.endpoints.authMe.initiate(undefined, { forceRefetch: true }) as any);
             } catch (meError) {
-              console.error('Failed to fetch user profile after login:', meError);// todo
+              console.error('Failed to fetch user profile after login:', meError);
             }
           }
         } catch (error) {
           console.error('Login error:', error);
-          // noop
         }
       },
     }),
 
     authRefresh: build.mutation<any, RefreshTokenDto>({
-      query: (body) => ({ url: '/auth/refresh', method: 'POST', data: body }),
+      query: (body) => ({ url: '/auth/refresh', method: 'POST', data: body ?? {} }),
       invalidatesTags: ['Me'],
-      async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
+      async onQueryStarted(_arg, { dispatch, queryFulfilled, getState }) {
         try {
           const { data } = await queryFulfilled;
           const t = extractTokens(data);
 
-          if (t.accessToken && t.refreshToken) {
-            dispatch(setTokens({ accessToken: t.accessToken, refreshToken: t.refreshToken }));
-            persistRefreshToken(String(t.refreshToken));
-            
+          if (t.accessToken) {
+            const state = getState() as any;
+            const prevRefresh = state.auth.tokens?.refreshToken ?? '';
+            const refreshToken = env.useHttpOnly ? '' : (t.refreshToken ?? prevRefresh);
+            dispatch(setTokens({ accessToken: t.accessToken, refreshToken }));
+            if (t.refreshToken) persistRefreshToken(String(t.refreshToken));
+
             try {
               await dispatch(authApi.endpoints.authMe.initiate(undefined, { forceRefetch: true }) as any).unwrap();
             } catch (meError: any) {
-              // Если authMe падает с 401/403 - токены невалидны, очищаем всё
               const errStatus = meError?.status || meError?.originalStatus;
               if (errStatus === 401 || errStatus === 403) {
                 dispatch(clearAuth());
@@ -103,7 +107,7 @@ export const authApi = api.injectEndpoints({
     }),
 
     authLogout: build.mutation<any, RefreshTokenDto>({
-      query: (body) => ({ url: '/auth/logout', method: 'POST', data: body }),
+      query: (body) => ({ url: '/auth/logout', method: 'POST', data: body ?? {} }),
       async onQueryStarted(_arg, { dispatch, queryFulfilled }) {
         dispatch(api.util.resetApiState());
         dispatch(clearAuth());

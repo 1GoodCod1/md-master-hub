@@ -44,6 +44,7 @@ import { selectIsAuthed, selectRole, selectRefreshToken, selectRestoring } from 
 import { useAuthLogoutMutation, useAuthMeQuery } from '@/features/auth/authApi';
 import { toggleColorMode } from '@/features/ui/uiSlice';
 import { Footer } from './Footer';
+import { CookieConsentBanner } from '@/components/common/CookieConsentBanner';
 
 const NAV_DRAWER_WIDTH = 280;
 
@@ -401,6 +402,8 @@ export function AppShell() {
       </Fade>
 
       {/* Кнопка "Наверх" */}
+      <CookieConsentBanner />
+
       <Zoom in={showScrollTop}>
         <Fab
           onClick={scrollToTop}

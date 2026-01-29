@@ -70,10 +70,10 @@ export function Footer() {
               <Link component={RouterLink} to="/contact" color="text.secondary" underline="hover">
                 {t('footer.contact')}
               </Link>
-              <Link href="#" color="text.secondary" underline="hover">
+              <Link component={RouterLink} to="/privacy" color="text.secondary" underline="hover">
                 {t('footer.privacy')}
               </Link>
-              <Link href="#" color="text.secondary" underline="hover">
+              <Link component={RouterLink} to="/terms" color="text.secondary" underline="hover">
                 {t('footer.terms')}
               </Link>
             </Stack>

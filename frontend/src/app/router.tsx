@@ -18,6 +18,8 @@ const FAQPage = lazy(() => import('@/pages/public/FAQPage'));
 const HowItWorksPage = lazy(() => import('@/pages/public/HowItWorksPage'));
 const BookingPage = lazy(() => import('@/pages/public/BookingPage'));
 const ContactsPage = lazy(() => import('@/pages/public/ContactsPage'));
+const PrivacyPolicyPage = lazy(() => import('@/pages/public/PrivacyPolicyPage'));
+const TermsOfUsePage = lazy(() => import('@/pages/public/TermsOfUsePage'));
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'));
 
 // Auth pages
@@ -87,6 +89,8 @@ export const router = createBrowserRouter([
       { path: 'faq', element: <LazyPage><FAQPage /></LazyPage> },
       { path: 'how-it-works', element: <LazyPage><HowItWorksPage /></LazyPage> },
       { path: 'contact', element: <LazyPage><ContactsPage /></LazyPage> },
+      { path: 'privacy', element: <LazyPage><PrivacyPolicyPage /></LazyPage> },
+      { path: 'terms', element: <LazyPage><TermsOfUsePage /></LazyPage> },
 
       {
         element: <PublicRoute />,

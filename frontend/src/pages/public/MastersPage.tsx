@@ -75,6 +75,24 @@ export default function MastersPage() {
   const categories = unwrapList(f?.categories);
   const cities = unwrapList(f?.cities);
 
+  // Как при регистрации: переводим по slug через auth.register.categoryNames / cityNames
+  const getCategoryLabel = (c: any) => {
+    const slug = c?.slug ?? c?.value;
+    if (slug && t(`auth.register.categoryNames.${slug}`) !== `auth.register.categoryNames.${slug}`) {
+      return t(`auth.register.categoryNames.${slug}`);
+    }
+    return c?.name ?? c?.value ?? '';
+  };
+  const getCityLabel = (c: any) => {
+    const slug = c?.slug ?? c?.value;
+    if (slug && t(`auth.register.cityNames.${slug}`) !== `auth.register.cityNames.${slug}`) {
+      return t(`auth.register.cityNames.${slug}`);
+    }
+    return c?.name ?? c?.value ?? '';
+  };
+  const getCategoryValue = (c: any) => c?.value ?? c?.slug ?? c?.id ?? c?.name;
+  const getCityValue = (c: any) => c?.value ?? c?.slug ?? c?.id ?? c?.name;
+
   const searchArgs = useMemo(() => {
     const a: any = {
       page: query.page,
@@ -207,9 +225,9 @@ export default function MastersPage() {
             >
               <MenuItem value="">{t('common.all')}</MenuItem>
               {categories.map((c: any) => (
-                <MenuItem key={c.value ?? c.id ?? c.name} value={String(c.value ?? c.id ?? c.name)}>
+                <MenuItem key={c.id ?? c.slug ?? c.name} value={String(getCategoryValue(c))}>
                   {c.icon ? `${c.icon} ` : ''}
-                  {c.name ?? c.value}
+                  {getCategoryLabel(c)}
                 </MenuItem>
               ))}
             </TextField>
@@ -226,8 +244,8 @@ export default function MastersPage() {
             >
               <MenuItem value="">{t('common.all')}</MenuItem>
               {cities.map((c: any) => (
-                <MenuItem key={c.value ?? c.id ?? c.name} value={String(c.value ?? c.id ?? c.name)}>
-                  {c.name ?? c.value}
+                <MenuItem key={c.id ?? c.slug ?? c.name} value={String(getCityValue(c))}>
+                  {getCityLabel(c)}
                 </MenuItem>
               ))}
             </TextField>

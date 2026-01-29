@@ -31,6 +31,8 @@ import { favorites } from './favorites';
 import { export_ } from './export';
 import { loading } from './loading';
 import { footer } from './footer';
+import { privacy } from './privacy';
+import { terms } from './terms';
 import { verification } from './verification';
 import { security } from './security';
 import { unsaved } from './unsaved';
@@ -69,6 +71,8 @@ const modules = [
   export_,
   loading,
   footer,
+  privacy,
+  terms,
   verification,
   security,
   unsaved,

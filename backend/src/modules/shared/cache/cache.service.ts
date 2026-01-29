@@ -268,9 +268,9 @@ export class CacheService {
     newMasters: (limit: number) =>
       this.buildKey(['cache', 'masters', 'new', limit]),
 
-    // Search filters
+    // Search filters (v2: includes slug/value for i18n)
     searchFilters: () =>
-      this.buildKey(['cache', 'masters', 'search-filters']),
+      this.buildKey(['cache', 'masters', 'search-filters', 'v2']),
   };
 
   /**

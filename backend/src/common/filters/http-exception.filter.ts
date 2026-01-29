@@ -43,10 +43,20 @@ export class HttpExceptionFilter implements ExceptionFilter {
       ...safeMessage,
     };
 
-    this.logger.error(
-      `${request.method} ${request.url} - ${status} - ${JSON.stringify(message)}`,
-      exception instanceof Error ? exception.stack : '',
-    );
+    const isAuthClientError =
+      status === 401 &&
+      typeof request.url === 'string' &&
+      (request.url.includes('/auth/refresh') || request.url.includes('/auth/login'));
+    if (isAuthClientError) {
+      this.logger.warn(
+        `${request.method} ${request.url} - ${status} - ${JSON.stringify(message)}`,
+      );
+    } else {
+      this.logger.error(
+        `${request.method} ${request.url} - ${status} - ${JSON.stringify(message)}`,
+        exception instanceof Error ? exception.stack : '',
+      );
+    }
 
     response.status(status).json(errorResponse);
   }

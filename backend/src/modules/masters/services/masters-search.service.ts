@@ -13,10 +13,14 @@ export class MastersSearchService {
         private readonly sqlService: MastersSearchSqlService,
     ) { }
 
+    private static isUuid(s: string): boolean {
+        return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+    }
+
     async findAll(searchDto: SearchMastersDto) {
         const {
-            categoryId,
-            cityId,
+            categoryId: rawCategoryId,
+            cityId: rawCityId,
             tariffType,
             isFeatured,
             minRating,
@@ -26,6 +30,24 @@ export class MastersSearchService {
             sortBy = 'rating',
             sortOrder = 'desc',
         } = searchDto;
+
+        // Резолв slug → id (как при регистрации), чтобы фронт мог слать slug в URL
+        let categoryId: string | undefined = rawCategoryId;
+        let cityId: string | undefined = rawCityId;
+        if (rawCategoryId && !MastersSearchService.isUuid(rawCategoryId)) {
+            const cat = await this.prisma.category.findFirst({
+                where: { slug: { equals: rawCategoryId, mode: 'insensitive' }, isActive: true },
+                select: { id: true },
+            });
+            categoryId = cat?.id;
+        }
+        if (rawCityId && !MastersSearchService.isUuid(rawCityId)) {
+            const city = await this.prisma.city.findFirst({
+                where: { slug: { equals: rawCityId, mode: 'insensitive' }, isActive: true },
+                select: { id: true },
+            });
+            cityId = city?.id;
+        }
 
         // Строим ключ кеша
         const cacheKey = this.cache.keys.searchMasters({
@@ -176,13 +198,17 @@ export class MastersSearchService {
                 return {
                     categories: categories.map(cat => ({
                         id: cat.id,
+                        slug: cat.slug,
                         name: cat.name,
+                        value: cat.slug,
                         count: cat._count.masters,
                         icon: cat.icon,
                     })),
                     cities: cities.map(city => ({
                         id: city.id,
+                        slug: city.slug,
                         name: city.name,
+                        value: city.slug,
                         count: city._count.masters,
                     })),
                     tariffTypes: tariffStats.map(stat => ({

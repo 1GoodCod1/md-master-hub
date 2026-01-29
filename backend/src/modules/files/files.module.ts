@@ -7,6 +7,14 @@ import { v4 as uuidv4 } from 'uuid';
 import * as multerS3 from 'multer-s3';
 import * as AWS from 'aws-sdk';
 import { FilesService } from './files.service';
+
+/** Validate AWS region to mitigate GHSA-j965-2qgj-vjmq (region parameter). */
+function getValidAwsRegion(region: unknown): string {
+  if (typeof region !== 'string' || !region) return 'eu-central-1';
+  // AWS region format: xx-xxxx-n (e.g. eu-central-1, us-east-1)
+  if (!/^[a-z]{2}-[a-z]+-\d{1,2}$/.test(region)) return 'eu-central-1';
+  return region;
+}
 import { FilesController } from './files.controller';
 import { PrismaModule } from 'src/modules/shared/database/prisma.module';
 
@@ -23,7 +31,7 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
           const s3 = new AWS.S3({
             accessKeyId: configService.get('aws.accessKeyId'),
             secretAccessKey: configService.get('aws.secretAccessKey'),
-            region: configService.get('aws.region'),
+            region: getValidAwsRegion(configService.get('aws.region')),
           });
 
           return {

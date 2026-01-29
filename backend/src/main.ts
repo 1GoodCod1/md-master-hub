@@ -25,6 +25,18 @@ function getCorsOrigins(): string | string[] {
   return list.length ? list : 'http://localhost:3000';
 }
 
+/** CSP imgSrc: only self, data, blob, and allowed app origins (no blanket https:). */
+function getCspImgSrc(): string[] {
+  const base = ["'self'", 'data:', 'blob:'];
+  const apiUrl = process.env.API_URL || 'http://localhost:4000';
+  const frontendUrls = (process.env.FRONTEND_URL || 'http://localhost:3000')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const origins = [apiUrl, ...frontendUrls].filter((u) => u);
+  return [...base, ...origins];
+}
+
 function validateProductionSecrets(config: ConfigService): void {
   if (process.env.NODE_ENV !== 'production') return;
   const access = config.get<string>('jwt.accessSecret', '');
@@ -77,7 +89,7 @@ async function bootstrap() {
           defaultSrc: ["'self'"],
           scriptSrc: ["'self'"],
           styleSrc: ["'self'"],
-          imgSrc: ["'self'", "data:", "https:"],
+          imgSrc: getCspImgSrc(),
           connectSrc: ["'self'", "https://api.stripe.com", "wss:", "ws:"],
           frameSrc: ["https://js.stripe.com", "https://hooks.stripe.com"],
           fontSrc: ["'self'"],

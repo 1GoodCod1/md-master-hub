@@ -31,12 +31,12 @@ export function useReviewSubmission(masterId: string | undefined) {
                 fileIds: fileIds.length ? fileIds : undefined,
             }).unwrap();
 
-            toast.success(t('reviews.created', { defaultValue: 'Review submitted. Thank you!' }));
+            toast.success(t('reviews.created'));
             setReviewRating(5);
             setReviewComment('');
             setReviewPhotos([]);
         } catch (e: any) {
-            toast.error(e?.data?.message || e?.message || t('reviews.errorCreate', { defaultValue: 'Failed to submit review' }));
+            toast.error(e?.data?.message || e?.message || t('reviews.errorCreate'));
         }
     };
 

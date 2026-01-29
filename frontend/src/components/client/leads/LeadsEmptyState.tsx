@@ -26,12 +26,10 @@ export default function LeadsEmptyState() {
         }}
       />
       <Typography variant="h6" color="text.secondary" sx={{ mb: 1 }}>
-        {t('clientDashboard.noLeads', { defaultValue: 'No leads found' })}
+        {t('clientDashboard.noLeads')}
       </Typography>
       <Typography variant="body2" color="text.secondary">
-        {t('clientDashboard.noLeadsSubtitle', {
-          defaultValue: 'You haven\'t sent any leads yet. Browse masters and send your first lead!',
-        })}
+        {t('clientDashboard.noLeadsSubtitle')}
       </Typography>
     </Paper>
   );

@@ -32,9 +32,17 @@ export const PlanCard = ({
     const isCurrentPlan = isAuthed && plan.name === effectivePlan;
     const isPaid = plan.tariffType !== null && (plan.tariffType === 'VIP' || plan.tariffType === 'PREMIUM');
 
-    const features = plan.features && plan.features.length > 0
-        ? plan.features
-        : Object.values(t(`plans.${plan.name.toLowerCase()}.features`, { returnObjects: true }) as Record<string, string> || {});
+    const planKey = plan.name.toLowerCase();
+    const priceText = t(`plans.${planKey}.price`) !== `plans.${planKey}.price`
+        ? t(`plans.${planKey}.price`)
+        : plan.price;
+    const descriptionText = t(`plans.${planKey}.description`) !== `plans.${planKey}.description`
+        ? t(`plans.${planKey}.description`)
+        : (plan.description || '');
+    const featuresObj = t(`plans.${planKey}.features`, { returnObjects: true }) as Record<string, string> | string;
+    const features = typeof featuresObj === 'object' && featuresObj !== null && !Array.isArray(featuresObj)
+        ? Object.values(featuresObj)
+        : (plan.features && plan.features.length > 0 ? plan.features : []);
 
     return (
         <Paper
@@ -56,14 +64,14 @@ export const PlanCard = ({
             {isCurrentPlan && (
                 <Chip
                     color="primary"
-                    label={t('plans.current', 'Current')}
+                    label={t('plans.current')}
                     sx={{ position: 'absolute', top: 16, right: 16 }}
                 />
             )}
             {plan.highlight && !isAuthed && (
                 <Chip
                     color="warning"
-                    label={t('plans.mostPopular', 'Most Popular')}
+                    label={t('plans.mostPopular')}
                     sx={{ position: 'absolute', top: 16, right: 16 }}
                 />
             )}
@@ -77,11 +85,11 @@ export const PlanCard = ({
                 </Stack>
 
                 <Typography variant="h5" fontWeight={900}>
-                    {plan.price}
+                    {priceText}
                 </Typography>
 
                 <Typography color="text.secondary">
-                    {plan.description || t(`plans.${plan.name.toLowerCase()}.description`)}
+                    {descriptionText}
                 </Typography>
 
                 <Divider />
@@ -97,7 +105,7 @@ export const PlanCard = ({
 
                 {isCurrentPlan ? (
                     <Button variant="outlined" disabled fullWidth>
-                        {t('plans.currentPlan', 'Current Plan')}
+                        {t('plans.currentPlan')}
                     </Button>
                 ) : isUpgradeOption && isPaid && isMaster ? (
                     <Button
@@ -122,7 +130,7 @@ export const PlanCard = ({
                             },
                         }}
                     >
-                        {t('plans.upgradeTo', 'Upgrade to')} {t(`plans.${plan.name.toLowerCase()}.name`)}
+                        {t('plans.upgradeTo')} {t(`plans.${plan.name.toLowerCase()}.name`)}
                     </Button>
                 ) : isPaid && isMaster ? (
                     <Button
@@ -146,7 +154,7 @@ export const PlanCard = ({
                             },
                         }}
                     >
-                        {t('plans.buy', 'Buy')} {t(`plans.${plan.name.toLowerCase()}.name`)}
+                        {t('plans.buy')} {t(`plans.${plan.name.toLowerCase()}.name`)}
                     </Button>
                 ) : isPaid && !isMaster ? (
                     <Button
@@ -170,11 +178,11 @@ export const PlanCard = ({
                             },
                         }}
                     >
-                        {t('plans.registerToBuy', { defaultValue: 'Register as Master' })}
+                        {t('plans.registerToBuy')}
                     </Button>
                 ) : (
                     <Button variant="outlined" disabled fullWidth>
-                        {t('plans.free', 'Free')}
+                        {t('plans.free')}
                     </Button>
                 )}
             </Stack>

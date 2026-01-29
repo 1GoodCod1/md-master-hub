@@ -12,6 +12,7 @@ import {
   Typography,
   useMediaQuery,
 } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
@@ -36,24 +37,25 @@ import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 const drawerWidth = 286;
 
 const items = [
-  { key: 'dashboard', label: 'Dashboard', to: '/admin', icon: <DashboardOutlinedIcon /> },
-  { key: 'users', label: 'Users', to: '/admin/users', icon: <GroupOutlinedIcon /> },
-  { key: 'masters', label: 'Masters', to: '/admin/masters', icon: <EngineeringOutlinedIcon /> },
-  { key: 'leads', label: 'Leads', to: '/admin/leads', icon: <MailOutlineOutlinedIcon /> },
-  { key: 'reviews', label: 'Reviews', to: '/admin/reviews', icon: <RateReviewOutlinedIcon /> },
-  { key: 'reports', label: 'Reports', to: '/admin/reports', icon: <ReportProblemIcon /> },
-  { key: 'payments', label: 'Payments', to: '/admin/payments', icon: <PaidOutlinedIcon /> },
-  { key: 'categories', label: 'Categories', to: '/admin/categories', icon: <CategoryOutlinedIcon /> },
-  { key: 'cities', label: 'Cities', to: '/admin/cities', icon: <LocationCityOutlinedIcon /> },
-  { key: 'tariffs', label: 'Tariffs', to: '/admin/tariffs', icon: <AttachMoneyIcon /> },
-  { key: 'analytics', label: 'Analytics', to: '/admin/analytics', icon: <QueryStatsOutlinedIcon /> },
-  { key: 'verification-requests', label: 'Verification Requests', to: '/admin/verification-requests', icon: <VerifiedUserIcon /> },
-  { key: 'security', label: 'Security', to: '/admin/security', icon: <SecurityIcon /> },
-  { key: 'system', label: 'System', to: '/admin/system', icon: <SettingsSuggestOutlinedIcon /> },
-  { key: 'audit', label: 'Audit', to: '/admin/audit', icon: <PolicyOutlinedIcon /> },
+  { key: 'dashboard', to: '/admin', icon: <DashboardOutlinedIcon /> },
+  { key: 'users', to: '/admin/users', icon: <GroupOutlinedIcon /> },
+  { key: 'masters', to: '/admin/masters', icon: <EngineeringOutlinedIcon /> },
+  { key: 'leads', to: '/admin/leads', icon: <MailOutlineOutlinedIcon /> },
+  { key: 'reviews', to: '/admin/reviews', icon: <RateReviewOutlinedIcon /> },
+  { key: 'reports', to: '/admin/reports', icon: <ReportProblemIcon /> },
+  { key: 'payments', to: '/admin/payments', icon: <PaidOutlinedIcon /> },
+  { key: 'categories', to: '/admin/categories', icon: <CategoryOutlinedIcon /> },
+  { key: 'cities', to: '/admin/cities', icon: <LocationCityOutlinedIcon /> },
+  { key: 'tariffs', to: '/admin/tariffs', icon: <AttachMoneyIcon /> },
+  { key: 'analytics', to: '/admin/analytics', icon: <QueryStatsOutlinedIcon /> },
+  { key: 'verificationRequests', to: '/admin/verification-requests', icon: <VerifiedUserIcon /> },
+  { key: 'security', to: '/admin/security', icon: <SecurityIcon /> },
+  { key: 'system', to: '/admin/system', icon: <SettingsSuggestOutlinedIcon /> },
+  { key: 'audit', to: '/admin/audit', icon: <PolicyOutlinedIcon /> },
 ];
 
 export function AdminLayout() {
+  const { t } = useTranslation();
   const loc = useLocation();
   const nav = useNavigate();
   const theme = useTheme();
@@ -72,7 +74,7 @@ export function AdminLayout() {
   const content = (
     <Box sx={{ p: 2 }}>
       <Typography variant="overline" sx={{ opacity: 0.7, letterSpacing: 1 }}>
-        ADMIN
+        {t('nav.admin')}
       </Typography>
       <List sx={{ mt: 1 }}>
         {items.map((it) => {
@@ -99,7 +101,7 @@ export function AdminLayout() {
                   {it.icon}
                 </Badge>
               </ListItemIcon>
-              <ListItemText primary={it.label} />
+              <ListItemText primary={t(`admin.nav.${it.key}`)} />
             </ListItemButton>
           );
         })}
@@ -115,7 +117,7 @@ export function AdminLayout() {
             <MenuOutlinedIcon />
           </IconButton>
           <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.1rem' }}>
-            Admin
+            {t('nav.admin')}
           </Typography>
         </Stack>
       )}

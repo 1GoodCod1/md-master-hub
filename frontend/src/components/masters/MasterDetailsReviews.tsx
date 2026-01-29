@@ -59,7 +59,7 @@ export const MasterDetailsReviews = ({
                                 }}
                             >
                                 <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>
-                                    {t('reviews.leaveReview', { defaultValue: 'Leave a review' })}
+                                    {t('reviews.leaveReview')}
                                 </Typography>
                                 <Stack spacing={1.5}>
                                     <Stack direction="row" spacing={0.5} alignItems="center">
@@ -84,7 +84,7 @@ export const MasterDetailsReviews = ({
                                         size="small"
                                         multiline
                                         minRows={2}
-                                        placeholder={t('reviews.commentPlaceholder', { defaultValue: 'Your review (optional)' })}
+                                        placeholder={t('reviews.commentPlaceholder')}
                                         value={reviewComment}
                                         onChange={(e) => setReviewComment(e.target.value)}
                                         sx={{
@@ -107,7 +107,7 @@ export const MasterDetailsReviews = ({
                                                 '&:hover': { borderColor: isDark ? '#ff8a50' : '#4A90E2', bgcolor: isDark ? 'rgba(255,138,80,0.05)' : 'rgba(74,144,226,0.05)' },
                                             }}
                                         >
-                                            {t('reviews.addPhotos', { defaultValue: 'Add photos' })} ({reviewPhotos.length}/5)
+                                            {t('reviews.addPhotos')} ({reviewPhotos.length}/5)
                                             <input
                                                 hidden
                                                 type="file"
@@ -175,19 +175,19 @@ export const MasterDetailsReviews = ({
                                             '&:hover': { bgcolor: isDark ? '#ff9d6b' : '#357ABD' },
                                         }}
                                     >
-                                        {isSubmitting ? t('common.loading') : t('reviews.submit', { defaultValue: 'Submit' })}
+                                        {isSubmitting ? t('common.loading') : t('reviews.submit')}
                                     </Button>
                                 </Stack>
                             </Box>
                         )}
                         {canCreateReview.alreadyReviewed && (
                             <Alert severity="info" sx={{ py: 0.5 }}>
-                                {t('reviews.alreadyReviewed', { defaultValue: 'You have already reviewed this master.' })}
+                                {t('reviews.alreadyReviewed')}
                             </Alert>
                         )}
                         {canCreateReview.noClosedLead && (
                             <Alert severity="info" sx={{ py: 0.5 }}>
-                                {t('reviews.needClosedLead', { defaultValue: 'You can leave a review only after your lead is completed (status CLOSED).' })}
+                                {t('reviews.needClosedLead')}
                             </Alert>
                         )}
                     </>

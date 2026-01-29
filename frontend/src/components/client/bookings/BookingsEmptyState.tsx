@@ -26,12 +26,10 @@ export default function BookingsEmptyState() {
         }}
       />
       <Typography variant="h6" color="text.secondary" sx={{ mb: 1 }}>
-        {t('clientDashboard.noBookings', { defaultValue: 'No bookings found' })}
+        {t('clientDashboard.noBookings')}
       </Typography>
       <Typography variant="body2" color="text.secondary">
-        {t('clientDashboard.noBookingsSubtitle', {
-          defaultValue: 'You don\'t have any appointments yet. Book a master to get started!',
-        })}
+        {t('clientDashboard.noBookingsSubtitle')}
       </Typography>
     </Paper>
   );

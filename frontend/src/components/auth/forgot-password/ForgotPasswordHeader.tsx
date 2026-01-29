@@ -50,12 +50,10 @@ export default function ForgotPasswordHeader() {
           fontSize: { xs: '1.75rem', md: '2rem' },
         }}
       >
-        {t('auth.forgotPassword.title', { defaultValue: 'Forgot Password' })}
+        {t('auth.forgotPassword.title')}
       </Typography>
       <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 400 }}>
-        {t('auth.forgotPassword.subtitle', {
-          defaultValue: 'Enter your email address and we will send you a link to reset your password.',
-        })}
+        {t('auth.forgotPassword.subtitle')}
       </Typography>
     </Box>
   );

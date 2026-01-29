@@ -32,15 +32,11 @@ export function VerificationRequiredBanner({ role, isVerified }: VerificationReq
       }}
     >
       <AlertTitle sx={{ fontWeight: 700 }}>
-        {t('verificationBanner.title', { defaultValue: 'Verification required' })}
+        {t('verificationBanner.title')}
       </AlertTitle>
       <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, mt: 0.5 }}>
         <span>
-          {t(messageKey, {
-            defaultValue: role === 'MASTER'
-              ? 'Verify your account to add photos to your gallery and unlock all features.'
-              : 'Verify your phone to add photos to your gallery and unlock all features.',
-          })}
+          {t(messageKey)}
         </span>
         <Button
           component={RouterLink}
@@ -50,7 +46,7 @@ export function VerificationRequiredBanner({ role, isVerified }: VerificationReq
           color="warning"
           sx={{ fontWeight: 600, flexShrink: 0 }}
         >
-          {t('verificationBanner.verifyNow', { defaultValue: 'Verify now' })}
+          {t('verificationBanner.verifyNow')}
         </Button>
       </Box>
     </Alert>

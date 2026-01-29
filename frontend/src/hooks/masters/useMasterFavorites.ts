@@ -39,7 +39,7 @@ export function useMasterFavorites(masterId: string | undefined, isClient: boole
 
     const toggleFavorite = async () => {
         if (!isClient || !masterId) {
-            toast.error(t('favorites.loginRequired', { defaultValue: 'Please login to add to favorites' }));
+            toast.error(t('favorites.loginRequired'));
             return;
         }
 

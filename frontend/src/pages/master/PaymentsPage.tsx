@@ -63,7 +63,7 @@ export default function PaymentsPage() {
     return sorted;
   }, [allItems, statusFilter, sortOrder]);
 
-  if (q.isLoading) return <LoadingState label={t('payments.loading', { defaultValue: 'Loading payments...' })} />;
+  if (q.isLoading) return <LoadingState label={t('payments.loading')} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
 
   const formatAmount = (amount: string | number, currency: string = 'MDL') => {
@@ -72,7 +72,7 @@ export default function PaymentsPage() {
   };
 
   const getTariffTypeLabel = (type: string) => {
-    return t(`payments.tariff.${type.toLowerCase()}`, { defaultValue: type });
+    return t(`payments.tariff.${type.toLowerCase()}`);
   };
 
   return (
@@ -119,9 +119,9 @@ export default function PaymentsPage() {
           
           <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ gap: 2 }}>
             <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel>{t('payments.status', { defaultValue: 'Status' })}</InputLabel>
+              <InputLabel>{t('payments.status')}</InputLabel>
               <Select 
-                label={t('payments.status', { defaultValue: 'Status' })} 
+                label={t('payments.status')} 
                 value={statusFilter} 
                 onChange={(e) => setStatusFilter(e.target.value as FilterStatus)}
                 sx={{ borderRadius: 2 }}
@@ -129,22 +129,22 @@ export default function PaymentsPage() {
                 <MenuItem value="ALL">{t('common.all')}</MenuItem>
                 {STATUS_OPTIONS.map((s) => (
                   <MenuItem key={s} value={s}>
-                    {t(`payments.${s.toLowerCase()}`, { defaultValue: s })}
+                    {t(`payments.${s.toLowerCase()}`)}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
             
             <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel>{t('payments.sortBy', { defaultValue: 'Sort by' })}</InputLabel>
+              <InputLabel>{t('payments.sortBy')}</InputLabel>
               <Select 
-                label={t('payments.sortBy', { defaultValue: 'Sort by' })} 
+                label={t('payments.sortBy')} 
                 value={sortOrder} 
                 onChange={(e) => setSortOrder(e.target.value as SortOrder)}
                 sx={{ borderRadius: 2 }}
               >
-                <MenuItem value="newest">{t('payments.newest', { defaultValue: 'Newest first' })}</MenuItem>
-                <MenuItem value="oldest">{t('payments.oldest', { defaultValue: 'Oldest first' })}</MenuItem>
+                <MenuItem value="newest">{t('payments.newest')}</MenuItem>
+                <MenuItem value="oldest">{t('payments.oldest')}</MenuItem>
               </Select>
             </FormControl>
           </Stack>
@@ -215,7 +215,7 @@ export default function PaymentsPage() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <CalendarTodayIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
                             <Typography variant="body2" color="text.secondary">
-                              <strong>{t('payments.paidAt', { defaultValue: 'Paid' })}:</strong>{' '}
+                              <strong>{t('payments.paidAt')}:</strong>{' '}
                               {new Date(payment.paidAt).toLocaleString()}
                             </Typography>
                           </Box>
@@ -225,7 +225,7 @@ export default function PaymentsPage() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <CalendarTodayIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
                             <Typography variant="body2" color="text.secondary">
-                              <strong>{t('payments.expiresAt', { defaultValue: 'Expires' })}:</strong>{' '}
+                              <strong>{t('payments.expiresAt')}:</strong>{' '}
                               {new Date(payment.expiresAt).toLocaleString()}
                             </Typography>
                           </Box>
@@ -235,7 +235,7 @@ export default function PaymentsPage() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                             <AccessTimeIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
                             <Typography variant="body2" color="text.secondary">
-                              <strong>{t('payments.createdAt', { defaultValue: 'Created' })}:</strong>{' '}
+                              <strong>{t('payments.createdAt')}:</strong>{' '}
                               {new Date(payment.createdAt).toLocaleString()}
                             </Typography>
                           </Box>

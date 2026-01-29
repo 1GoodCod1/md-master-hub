@@ -50,7 +50,7 @@ export default function LoginForm({ isSubmitting }: LoginFormProps) {
             },
           }}
         >
-          {t('auth.login.forgotPassword', { defaultValue: 'Forgot password?' })}
+          {t('auth.login.forgotPassword')}
         </Button>
       </Box>
       <Button
@@ -92,7 +92,7 @@ export default function LoginForm({ isSubmitting }: LoginFormProps) {
         }}
       >
         <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
-          {t('auth.login.noAccount', { defaultValue: "Don't have an account?" })}
+          {t('auth.login.noAccount')}
         </Typography>
         <Button
           component={RouterLink}

@@ -19,8 +19,8 @@ export default function ClientDashboardPage() {
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader
-        title={t('clientDashboard.title', { defaultValue: 'Client Dashboard' })}
-        subtitle={t('clientDashboard.subtitle', { defaultValue: 'Overview of your activity' })}
+        title={t('clientDashboard.title')}
+        subtitle={t('clientDashboard.subtitle')}
       />
 
       <Grid container spacing={3}>
@@ -29,8 +29,8 @@ export default function ClientDashboardPage() {
             to="/client-dashboard/bookings"
             icon={<CalendarTodayIcon sx={{ fontSize: 28 }} />}
             value={bookingsCount}
-            label={t('clientDashboard.bookings', { defaultValue: 'Bookings' })}
-            description={t('clientDashboard.bookingsDescription', { defaultValue: 'Your appointments' })}
+            label={t('clientDashboard.bookings')}
+            description={t('clientDashboard.bookingsDescription')}
             iconBgColor={isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.1)'}
             iconColor={isDark ? '#ff8a50' : '#4A90E2'}
             iconBoxShadow={isDark ? '0 4px 12px rgba(255, 138, 80, 0.2)' : '0 4px 12px rgba(74, 144, 226, 0.15)'}
@@ -44,8 +44,8 @@ export default function ClientDashboardPage() {
             to="/client-dashboard/favorites"
             icon={<FavoriteIcon sx={{ fontSize: 28 }} />}
             value={favoritesCount}
-            label={t('clientDashboard.favorites', { defaultValue: 'Favorites' })}
-            description={t('clientDashboard.favoritesDescription', { defaultValue: 'Saved masters' })}
+            label={t('clientDashboard.favorites')}
+            description={t('clientDashboard.favoritesDescription')}
             iconBgColor="rgba(220, 20, 60, 0.15)"
             iconColor="#DC143C"
             iconBoxShadow="0 4px 12px rgba(220, 20, 60, 0.2)"
@@ -59,8 +59,8 @@ export default function ClientDashboardPage() {
             to="/client-dashboard/leads"
             icon={<MailOutlineOutlinedIcon sx={{ fontSize: 28 }} />}
             value={leadsCount}
-            label={t('clientDashboard.myLeads', { defaultValue: 'My Leads' })}
-            description={t('clientDashboard.leadsDescription', { defaultValue: 'Sent to masters' })}
+            label={t('clientDashboard.myLeads')}
+            description={t('clientDashboard.leadsDescription')}
             iconBgColor={isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.1)'}
             iconColor={isDark ? '#ff8a50' : '#4A90E2'}
             iconBoxShadow={isDark ? '0 4px 12px rgba(255, 138, 80, 0.2)' : '0 4px 12px rgba(74, 144, 226, 0.15)'}
@@ -74,8 +74,8 @@ export default function ClientDashboardPage() {
             to="/client-dashboard/reports"
             icon={<ReportProblemIcon sx={{ fontSize: 28 }} />}
             value="—"
-            label={t('clientDashboard.reports', { defaultValue: 'Reports' })}
-            description={t('clientDashboard.reportsDescription', { defaultValue: 'Issue reports' })}
+            label={t('clientDashboard.reports')}
+            description={t('clientDashboard.reportsDescription')}
             iconBgColor={isDark ? 'rgba(255, 183, 77, 0.15)' : 'rgba(255, 167, 38, 0.1)'}
             iconColor={isDark ? '#ffb74d' : '#FFA726'}
             iconBoxShadow={isDark ? '0 4px 12px rgba(255, 183, 77, 0.2)' : '0 4px 12px rgba(255, 167, 38, 0.15)'}

@@ -7,128 +7,128 @@ import NavigateNextIcon from '@mui/icons-material/NavigateNext';
 type Crumb = { label: string; to?: string };
 
 const pathToCrumbs: Record<string, (t: TFunction, lastSegment?: string) => Crumb[]> = {
-  '/admin': (t) => [{ label: t('nav.admin', { defaultValue: 'Admin' }) }],
+  '/admin': (t) => [{ label: t('nav.admin') }],
   '/admin/users': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.users', { defaultValue: 'Users' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.users.title') },
   ],
   '/admin/masters': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.masters', { defaultValue: 'Masters' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.masters.title') },
   ],
   '/admin/leads': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('leads.title', { defaultValue: 'Leads' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('leads.title') },
   ],
   '/admin/reviews': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.reviews', { defaultValue: 'Reviews' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.reviews.title') },
   ],
   '/admin/reports': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.reports', { defaultValue: 'Reports' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.reports.title') },
   ],
   '/admin/payments': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.payments', { defaultValue: 'Payments' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.payments.title') },
   ],
   '/admin/categories': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.categories', { defaultValue: 'Categories' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.categories.title') },
   ],
   '/admin/cities': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.cities', { defaultValue: 'Cities' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.cities.title') },
   ],
   '/admin/tariffs': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.tariffs', { defaultValue: 'Tariffs' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.tariffs.title') },
   ],
   '/admin/analytics': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('dashboard.analytics', { defaultValue: 'Analytics' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('dashboard.analytics') },
   ],
   '/admin/verification-requests': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('verification.requests', { defaultValue: 'Verification Requests' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('verification.requests') },
   ],
   '/admin/security': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('security.title', { defaultValue: 'Security' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('security.title') },
   ],
   '/admin/system': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.system', { defaultValue: 'System' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.system.title') },
   ],
   '/admin/audit': (t) => [
-    { label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' },
-    { label: t('admin.audit', { defaultValue: 'Audit' }) },
+    { label: t('nav.admin'), to: '/admin' },
+    { label: t('admin.audit.title') },
   ],
-  '/dashboard': (t) => [{ label: t('dashboard.title', { defaultValue: 'Dashboard' }) }],
+  '/dashboard': (t) => [{ label: t('dashboard.title') }],
   '/dashboard/profile': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.profile', { defaultValue: 'Profile' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.profile') },
   ],
   '/dashboard/leads': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('leads.title', { defaultValue: 'Leads' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('leads.title') },
   ],
   '/dashboard/reviews': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.reviews', { defaultValue: 'Reviews' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.reviews') },
   ],
   '/dashboard/payments': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.payments', { defaultValue: 'Payments' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.payments') },
   ],
   '/dashboard/analytics': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.analytics', { defaultValue: 'Analytics' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.analytics') },
   ],
   '/dashboard/pins': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.pins', { defaultValue: 'Pins' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.pins') },
   ],
   '/dashboard/bookings': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.bookings', { defaultValue: 'Bookings' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.bookings') },
   ],
   '/dashboard/files': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.files', { defaultValue: 'Files' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.files') },
   ],
   '/dashboard/security': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.security', { defaultValue: 'Security' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.security') },
   ],
   '/dashboard/verification': (t) => [
-    { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-    { label: t('dashboard.verification', { defaultValue: 'Verification' }) },
+    { label: t('dashboard.title'), to: '/dashboard' },
+    { label: t('dashboard.verification') },
   ],
-  '/client-dashboard': (t) => [{ label: t('nav.clientDashboard', { defaultValue: 'Client Dashboard' }) }],
+  '/client-dashboard': (t) => [{ label: t('nav.clientDashboard') }],
   '/client-dashboard/bookings': (t) => [
-    { label: t('nav.clientDashboard', { defaultValue: 'Client Dashboard' }), to: '/client-dashboard' },
-    { label: t('client.bookings', { defaultValue: 'Bookings' }) },
+    { label: t('nav.clientDashboard'), to: '/client-dashboard' },
+    { label: t('clientDashboard.bookings') },
   ],
   '/client-dashboard/leads': (t) => [
-    { label: t('nav.clientDashboard', { defaultValue: 'Client Dashboard' }), to: '/client-dashboard' },
-    { label: t('leads.title', { defaultValue: 'Leads' }) },
+    { label: t('nav.clientDashboard'), to: '/client-dashboard' },
+    { label: t('leads.title') },
   ],
   '/client-dashboard/favorites': (t) => [
-    { label: t('nav.clientDashboard', { defaultValue: 'Client Dashboard' }), to: '/client-dashboard' },
-    { label: t('favorites.title', { defaultValue: 'Favorites' }) },
+    { label: t('nav.clientDashboard'), to: '/client-dashboard' },
+    { label: t('favorites.title') },
   ],
   '/client-dashboard/reports': (t) => [
-    { label: t('nav.clientDashboard', { defaultValue: 'Client Dashboard' }), to: '/client-dashboard' },
-    { label: t('client.reports', { defaultValue: 'Reports' }) },
+    { label: t('nav.clientDashboard'), to: '/client-dashboard' },
+    { label: t('clientDashboard.reports') },
   ],
   '/client-dashboard/profile': (t) => [
-    { label: t('nav.clientDashboard', { defaultValue: 'Client Dashboard' }), to: '/client-dashboard' },
-    { label: t('dashboard.profile', { defaultValue: 'Profile' }) },
+    { label: t('nav.clientDashboard'), to: '/client-dashboard' },
+    { label: t('clientDashboard.profile') },
   ],
   '/client-dashboard/security': (t) => [
-    { label: t('nav.clientDashboard', { defaultValue: 'Client Dashboard' }), to: '/client-dashboard' },
-    { label: t('dashboard.security', { defaultValue: 'Security' }) },
+    { label: t('nav.clientDashboard'), to: '/client-dashboard' },
+    { label: t('dashboard.security') },
   ],
 };
 
@@ -139,14 +139,14 @@ function getCrumbsForPath(pathname: string, t: TFunction): Crumb[] {
 
   if (base.startsWith('/admin/masters/') || base.match(/^\/admin\/[^/]+\/[^/]+/)) {
     const parent = base.replace(/\/[^/]+$/, '');
-    const parentCrumbs = pathToCrumbs[parent]?.(t) ?? [{ label: t('nav.admin', { defaultValue: 'Admin' }), to: '/admin' }];
-    return [...parentCrumbs, { label: t('common.details', { defaultValue: 'Details' }) }];
+    const parentCrumbs = pathToCrumbs[parent]?.(t) ?? [{ label: t('nav.admin'), to: '/admin' }];
+    return [...parentCrumbs, { label: t('common.details') }];
   }
   if (base.startsWith('/dashboard/leads/')) {
     return [
-      { label: t('dashboard.title', { defaultValue: 'Dashboard' }), to: '/dashboard' },
-      { label: t('leads.title', { defaultValue: 'Leads' }), to: '/dashboard/leads' },
-      { label: t('common.details', { defaultValue: 'Details' }) },
+      { label: t('dashboard.title'), to: '/dashboard' },
+      { label: t('leads.title'), to: '/dashboard/leads' },
+      { label: t('common.details') },
     ];
   }
 

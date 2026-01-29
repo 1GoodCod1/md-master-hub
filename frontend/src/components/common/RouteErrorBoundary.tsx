@@ -22,7 +22,7 @@ export function RouteErrorBoundary() {
 
     console.error('Route Error:', error);
 
-    let errorMessage = t('common.errors.unexpected', 'An unexpected error occurred');
+    let errorMessage = t('common.errors.unexpected');
 
     if (isRouteErrorResponse(error)) {
         errorMessage = error.statusText || error.data?.message || errorMessage;
@@ -73,12 +73,12 @@ export function RouteErrorBoundary() {
                 </Box>
 
                 <Typography variant="h4" fontWeight={800} gutterBottom>
-                    {isChunkError ? t('common.errors.updateTitle', 'App Update Required') : t('common.errors.errorOccurred', 'Oops! Something went wrong')}
+                    {isChunkError ? t('common.errors.updateTitle') : t('common.errors.errorOccurred')}
                 </Typography>
 
                 <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
                     {isChunkError
-                        ? t('common.errors.updateMessage', 'A new version of the app is available or there was a network glitch. Please reload the page.')
+                        ? t('common.errors.updateMessage')
                         : errorMessage
                     }
                 </Typography>
@@ -104,7 +104,7 @@ export function RouteErrorBoundary() {
                             boxShadow: theme.shadows[4]
                         }}
                     >
-                        {t('common.reload', 'Reload Page')}
+                        {t('common.reload')}
                     </Button>
                     <Button
                         variant="outlined"
@@ -119,7 +119,7 @@ export function RouteErrorBoundary() {
                             textTransform: 'none'
                         }}
                     >
-                        {t('common.goHome', 'Back to Home')}
+                        {t('common.goHome')}
                     </Button>
                 </Stack>
             </Paper>

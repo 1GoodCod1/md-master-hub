@@ -80,12 +80,10 @@ export default function PhotoGallerySection({
           <PhotoLibraryIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2', opacity: 0.8 }} />
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-              {t('clientProfile.myGallery', { defaultValue: 'My Photo Gallery' })}
+              {t('clientProfile.myGallery')}
             </Typography>
             <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-              {t('clientProfile.gallerySubtitle', {
-                defaultValue: `Manage your photos (${photoItems.length}/${photoLimit})`,
-              })}
+              {t('clientProfile.gallerySubtitle')}
             </Typography>
           </Box>
         </Box>
@@ -118,36 +116,32 @@ export default function PhotoGallerySection({
             }}
           >
             {!isVerified
-              ? t('clientProfile.uploadDisabledVerification', { defaultValue: 'Verify your phone to add photos to gallery.' })
+              ? t('clientProfile.uploadDisabledVerification')
               : reachedLimit
-                ? t('clientProfile.limitReached', { defaultValue: `Limit reached (${photoItems.length}/${photoLimit})` })
+                ? t('clientProfile.limitReached')
                 : uploadLoading
-                  ? t('clientProfile.uploading', { defaultValue: 'Uploading...' })
-                  : t('clientProfile.uploadPhoto', 'Upload Photo')}
+                  ? t('clientProfile.uploading')
+                  : t('clientProfile.uploadPhoto')}
           </Button>
         </label>
       </Box>
       
       <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
         {photosLoading ? (
-          <LoadingState label={t('clientProfile.loadingGallery', { defaultValue: 'Loading gallery...' })} />
+          <LoadingState label={t('clientProfile.loadingGallery')} />
         ) : photosError ? (
           <ErrorState error={photosError as any} onRetry={onPhotosRefetch} />
         ) : !photoItems.length ? (
           <EmptyState
-            title={t('clientProfile.noPhotosYet', { defaultValue: 'No photos yet' })}
-            description={t('clientProfile.noPhotosDescription', { 
-              defaultValue: `Upload your first photo to get started. Maximum ${photoLimit} photos allowed.` 
-            })}
+            title={t('clientProfile.noPhotosYet')}
+            description={t('clientProfile.noPhotosDescription', { limit: photoLimit })}
             icon="🖼️"
           />
         ) : (
           <>
             {reachedLimit && (
               <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-                {t('clientProfile.limitReachedAlert', { 
-                  defaultValue: `You have reached the photo limit (${photoLimit} photos). Remove some photos to upload new ones.` 
-                })}
+                {t('clientProfile.limitReachedAlert')}
               </Alert>
             )}
             <MasterGalleryGrid

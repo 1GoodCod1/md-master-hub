@@ -36,8 +36,8 @@ export const MasterDetailsHeader = ({
             title={title}
             subtitle={subtitle}
             crumbs={[
-                { label: 'Home', to: '/' },
-                { label: 'Masters', to: '/masters' },
+                { label: t('nav.home'), to: '/' },
+                { label: t('nav.masters'), to: '/masters' },
                 { label: title },
             ]}
             actions={
@@ -110,7 +110,7 @@ export const MasterDetailsHeader = ({
                             },
                         }}
                     >
-                        {t('masterDetails.bookAppointment', { defaultValue: 'Book Appointment' })}
+                        {t('masterDetails.bookAppointment')}
                     </Button>
                     <Button
                         component={RouterLink}
@@ -125,7 +125,7 @@ export const MasterDetailsHeader = ({
                             },
                         }}
                     >
-                        {t('common.back', { defaultValue: 'Back' })}
+                        {t('common.back')}
                     </Button>
                 </Stack>
             }

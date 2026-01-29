@@ -1,8 +1,10 @@
+import { useTranslation } from 'react-i18next';
 import { Container, Typography, Button, Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import HomeIcon from '@mui/icons-material/Home';
 
 export default function NotFoundPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
@@ -11,10 +13,10 @@ export default function NotFoundPage() {
         404
       </Typography>
       <Typography variant="h4" gutterBottom sx={{ mt: 2 }}>
-        Page Not Found
+        {t('common.notFound.title')}
       </Typography>
       <Typography variant="body1" color="text.secondary" sx={{ mt: 2, mb: 4 }}>
-        The page you are looking for does not exist or has been moved.
+        {t('common.notFound.description')}
       </Typography>
       <Box>
         <Button
@@ -23,7 +25,7 @@ export default function NotFoundPage() {
           startIcon={<HomeIcon />}
           onClick={() => navigate('/')}
         >
-          Go to Homepage
+          {t('common.notFound.goHome')}
         </Button>
       </Box>
     </Container>

@@ -1,0 +1,94 @@
+import { mergeTranslationSlices } from '../utils';
+import { app } from './app';
+import { nav } from './nav';
+import { common } from './common';
+import { notifications } from './notifications';
+import { theme } from './theme';
+import { cookieConsent } from './cookieConsent';
+import { verificationBanner } from './verificationBanner';
+import { home } from './home';
+import { faq } from './faq';
+import { contact } from './contact';
+import { howItWorks } from './howItWorks';
+import { auth } from './auth';
+import { masters } from './masters';
+import { masterDetails } from './masterDetails';
+import { dashboard } from './dashboard';
+import { pins } from './pins';
+import { profile } from './profile';
+import { leads } from './leads';
+import { reviews } from './reviews';
+import { payments } from './payments';
+import { analyticsPage } from './analyticsPage';
+import { files } from './files';
+import { plans } from './plans';
+import { admin } from './admin';
+import { bookings } from './bookings';
+import { clientDashboard } from './clientDashboard';
+import { clientProfile } from './clientProfile';
+import { reports } from './reports';
+import { favorites } from './favorites';
+import { export_ } from './export';
+import { loading } from './loading';
+import { footer } from './footer';
+import { verification } from './verification';
+import { security } from './security';
+import { unsaved } from './unsaved';
+import { master } from './master';
+
+const modules = [
+  app,
+  nav,
+  common,
+  notifications,
+  theme,
+  cookieConsent,
+  verificationBanner,
+  home,
+  faq,
+  contact,
+  howItWorks,
+  auth,
+  masters,
+  masterDetails,
+  dashboard,
+  pins,
+  profile,
+  leads,
+  reviews,
+  payments,
+  analyticsPage,
+  files,
+  plans,
+  admin,
+  bookings,
+  clientDashboard,
+  clientProfile,
+  reports,
+  favorites,
+  export_,
+  loading,
+  footer,
+  verification,
+  security,
+  unsaved,
+  master,
+];
+
+export const resources = {
+  en: {
+    translation: mergeTranslationSlices(
+      ...modules.map((m) => m.en as Record<string, unknown>)
+    ),
+  },
+  ru: {
+    translation: mergeTranslationSlices(
+      ...modules.map((m) => m.ru as Record<string, unknown>)
+    ),
+  },
+  ro: {
+    translation: mergeTranslationSlices(
+      ...modules.map((m) => m.ro as Record<string, unknown>)
+    ),
+  },
+};

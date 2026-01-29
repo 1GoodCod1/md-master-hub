@@ -17,12 +17,12 @@ export default function LeadsStatusFilter({ status, onChange }: LeadsStatusFilte
     <Box sx={{ mb: 3 }}>
       <FormControl size="small" sx={{ minWidth: 200 }}>
         <InputLabel id="status-filter-label">
-          {t('clientDashboard.filterByStatus', { defaultValue: 'Filter by Status' })}
+          {t('clientDashboard.filterByStatus')}
         </InputLabel>
         <Select
           labelId="status-filter-label"
           value={status}
-          label={t('clientDashboard.filterByStatus', { defaultValue: 'Filter by Status' })}
+          label={t('clientDashboard.filterByStatus')}
           onChange={(e) => onChange(e.target.value as FilterStatus)}
           startAdornment={<FilterListIcon sx={{ mr: 1, color: 'text.secondary' }} />}
           sx={{
@@ -35,10 +35,11 @@ export default function LeadsStatusFilter({ status, onChange }: LeadsStatusFilte
             },
           }}
         >
-          <MenuItem value="ALL">{t('common.all', 'All')}</MenuItem>
+          <MenuItem value="ALL">{t('common.all')}</MenuItem>
+          // ADD FILTER  filter((s)  s !== 'ALL')
           {STATUS_OPTIONS.map((s) => (
             <MenuItem key={s} value={s}>
-              {t(`leads.status.${s}`, s)}
+              {t(`leads.${s.toLowerCase()}`)}
             </MenuItem>
           ))}
         </Select>

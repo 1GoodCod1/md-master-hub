@@ -45,8 +45,8 @@ export default function RoleTabs({ value, onChange }: RoleTabsProps) {
           },
         }}
       >
-        <Tab icon={<PersonAddIcon />} iconPosition="start" label={t('CLIENT')} />
-        <Tab icon={<BusinessIcon />} iconPosition="start" label={t('MASTER')} />
+        <Tab icon={<PersonAddIcon />} iconPosition="start" label={t('auth.registerClient.title')} />
+        <Tab icon={<BusinessIcon />} iconPosition="start" label={t('auth.register.masterTitle')} />
       </Tabs>
     </Box>
   );

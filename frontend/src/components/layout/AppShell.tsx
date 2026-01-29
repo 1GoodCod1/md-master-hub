@@ -220,7 +220,7 @@ export function AppShell() {
                     </Button>
                   </>
                 )}
-                <Tooltip title={t('nav.settings', { defaultValue: 'Settings' })}>
+                <Tooltip title={t('nav.settings')}>
                   <IconButton size="small" onClick={(e) => setSettingsAnchorEl(e.currentTarget)} sx={{ ml: 0.5, '&:hover': { bgcolor: 'action.hover' } }}>
                     <SettingsIcon />
                   </IconButton>
@@ -232,7 +232,7 @@ export function AppShell() {
             {isMobile && (
               <>
                 {isAuthed && <NotificationMenu />}
-                <IconButton aria-label={t('nav.settings', { defaultValue: 'Menu' })} onClick={() => setMobileNavOpen(true)} sx={{ minWidth: 44, minHeight: 44, '&:hover': { bgcolor: 'action.hover' } }}>
+                <IconButton aria-label={t('nav.settings')} onClick={() => setMobileNavOpen(true)} sx={{ minWidth: 44, minHeight: 44, '&:hover': { bgcolor: 'action.hover' } }}>
                   <MenuIcon />
                 </IconButton>
               </>
@@ -263,7 +263,7 @@ export function AppShell() {
                 <ListItemIcon>
                   <LanguageIcon fontSize="small" />
                 </ListItemIcon>
-                <ListItemText primary={t('nav.language', { defaultValue: 'Language' })} />
+                <ListItemText primary={t('nav.language')} />
               </MenuItem>
               <MenuItem onClick={() => handleLanguageChange('en')} selected={i18n.language === 'en'}>
                 <ListItemText inset primary="English" />
@@ -360,7 +360,7 @@ export function AppShell() {
               </ListItemButton>
               <ListItemButton disabled sx={{ borderRadius: 2, py: 1.5 }}>
                 <ListItemIcon sx={{ minWidth: 44 }}><LanguageIcon /></ListItemIcon>
-                <ListItemText primary={t('nav.language', { defaultValue: 'Language' })} />
+                <ListItemText primary={t('nav.language')} />
               </ListItemButton>
               <ListItemButton onClick={() => { handleLanguageChange('en'); closeMobileNav(); }} sx={{ pl: 5, py: 1, borderRadius: 2 }}>
                 <ListItemText primary="English" secondary={i18n.language === 'en' ? '✓' : undefined} />

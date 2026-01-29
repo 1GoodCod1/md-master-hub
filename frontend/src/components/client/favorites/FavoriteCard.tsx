@@ -149,7 +149,7 @@ export default function FavoriteCard({ favorite, onRemove }: FavoriteCardProps) 
                   },
                 }}
               >
-                {t('common.view', { defaultValue: 'View' })}
+                {t('common.view')}
               </Button>
               <Button
                 variant="outlined"

@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Box,
   Typography,
@@ -18,6 +19,7 @@ interface SimilarMastersProps {
 }
 
 export const SimilarMasters: React.FC<SimilarMastersProps> = ({ masterId, limit = 4 }) => {
+  const { t } = useTranslation();
   const { data, isLoading } = useRecommendationsSimilarQuery({ masterId, limit });
   
   // Безопасно извлекаем массив мастеров
@@ -33,7 +35,7 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({ masterId, limit 
     return (
       <Box sx={{ py: 3 }}>
         <Typography variant="h6" gutterBottom>
-          Похожие мастера
+          {t('masterDetails.similarMasters')}
         </Typography>
         <Grid container spacing={2}>
           {Array.from({ length: 4 }).map((_, index) => (
@@ -85,7 +87,7 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({ masterId, limit 
               fontSize: { xs: '1.25rem', md: '1.5rem' },
             }}
           >
-            Похожие мастера
+            {t('masterDetails.similarMasters')}
           </Typography>
         </Stack>
         <Typography
@@ -96,7 +98,7 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({ masterId, limit 
             ml: 6,
           }}
         >
-          Другие мастера из той же категории с высоким рейтингом
+          {t('masterDetails.similarMastersSubtitle')}
         </Typography>
       </Box>
 

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { Box, Container } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed } from '@/features/auth/selectors';
 
@@ -14,6 +15,7 @@ import { useRegistrationForm, type RegisterRole, type RegisterFormValues } from 
 import { useEarlyBirdStatus } from '../../hooks/auth/useEarlyBirdStatus';
 
 export default function RegisterPage() {
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
 
@@ -38,7 +40,7 @@ export default function RegisterPage() {
       <Box minHeight="100vh" bgcolor="background.default" py={{ xs: 6, md: 12 }}>
         <Container maxWidth="sm">
           <Box p={5} borderRadius={3} border={1} borderColor="divider" bgcolor="background.paper">
-            <div>Загрузка сессии...</div>
+            <div>{t('auth.register.restoring')}</div>
           </Box>
         </Container>
       </Box>
@@ -72,7 +74,7 @@ export default function RegisterPage() {
           )}
 
           <Formik<RegisterFormValues>
-            key={selectedRole} // сбрасываем форму при смене роли
+            key={`${selectedRole}-${i18n.language}`}
             initialValues={form.initialValues}
             validationSchema={form.validationSchema}
             onSubmit={form.onSubmit}

@@ -48,7 +48,7 @@ export const PlansAlerts = ({
                     icon={<Sparkles size={24} />}
                 >
                     <Typography variant="body2" fontWeight="bold">
-                        {t('plans.lifetimePremium', 'Вы один из первых 50 мастеров! У вас PREMIUM-аккаунт навсегда! 🎉')}
+                        {t('plans.lifetimePremium')}
                     </Typography>
                 </Alert>
             )}
@@ -57,7 +57,7 @@ export const PlansAlerts = ({
                 <Alert severity="warning" sx={{ borderRadius: 2 }}>
                     <Stack spacing={2}>
                         <Typography variant="body2">
-                            <strong>{t('plans.pendingUpgradeTitle', 'Pending Upgrade')}:</strong> {t('plans.pendingUpgradeMessage', 'You have a pending upgrade to {{tariff}}. Please confirm within {{hours}} hours.', {
+                            <strong>{t('plans.pendingUpgradeTitle')}:</strong> {t('plans.pendingUpgradeMessage', {
                                 tariff: pendingUpgrade.to,
                                 hours: Math.ceil(pendingUpgrade.hoursRemaining || 0)
                             })}
@@ -70,7 +70,7 @@ export const PlansAlerts = ({
                                 disabled={confirmLoading}
                                 onClick={onConfirmUpgrade}
                             >
-                                {t('plans.confirmUpgrade', 'Confirm & Pay')}
+                                {t('plans.confirmUpgrade')}
                             </Button>
                             <Button
                                 variant="outlined"
@@ -78,7 +78,7 @@ export const PlansAlerts = ({
                                 disabled={cancelLoading}
                                 onClick={onCancelUpgrade}
                             >
-                                {t('plans.cancelUpgrade', 'Cancel')}
+                                {t('plans.cancelUpgrade')}
                             </Button>
                         </Stack>
                     </Stack>
@@ -88,9 +88,9 @@ export const PlansAlerts = ({
             {effectivePlan !== 'BASIC' && tariffExpiresAt && !isExpired && !pendingUpgrade && !lifetimePremium && (
                 <Alert severity="info" sx={{ borderRadius: 2 }}>
                     <Typography variant="body2">
-                        <strong>{t('plans.currentPlan', 'Current Plan')}:</strong> {t(`plans.${effectivePlan.toLowerCase()}.name`)}
+                        <strong>{t('plans.currentPlan')}:</strong> {t(`plans.${effectivePlan.toLowerCase()}.name`)}
                         <br />
-                        <strong>{t('plans.expiresAt', 'Expires')}:</strong> {tariffExpiresAt.toLocaleDateString()}
+                        <strong>{t('plans.expiresAt')}:</strong> {tariffExpiresAt.toLocaleDateString()}
                     </Typography>
                 </Alert>
             )}
@@ -98,7 +98,7 @@ export const PlansAlerts = ({
             {isExpired && effectivePlan === 'BASIC' && (
                 <Alert severity="warning" sx={{ borderRadius: 2 }}>
                     <Typography variant="body2">
-                        {t('plans.tariffExpired', 'Your tariff has expired. Upgrade to continue using premium features.')}
+                        {t('plans.tariffExpired')}
                     </Typography>
                 </Alert>
             )}

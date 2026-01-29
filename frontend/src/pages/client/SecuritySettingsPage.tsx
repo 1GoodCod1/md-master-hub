@@ -16,8 +16,8 @@ export default function SecuritySettingsPage() {
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader
-        title={t('security.title', { defaultValue: 'Security Settings' })}
-        subtitle={t('security.subtitle', { defaultValue: 'Manage your account security and login history' })}
+        title={t('security.settingsTitle')}
+        subtitle={t('security.subtitle')}
       />
 
       <Grid container spacing={3}>
@@ -26,12 +26,10 @@ export default function SecuritySettingsPage() {
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
-                {t('security.changePassword', { defaultValue: 'Change Password' })}
+                {t('security.changePassword')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {t('security.changePasswordDescription', { 
-                  defaultValue: 'Update your password to keep your account secure' 
-                })}
+                {t('security.changePasswordDescription')}
               </Typography>
               <ChangePasswordForm />
             </CardContent>
@@ -43,12 +41,10 @@ export default function SecuritySettingsPage() {
           <Card>
             <CardContent>
               <Typography variant="h6" gutterBottom>
-                {t('security.loginHistory', { defaultValue: 'Login History' })}
+                {t('security.loginHistory')}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {t('security.loginHistoryDescription', { 
-                  defaultValue: 'View your recent login attempts and sessions' 
-                })}
+                {t('security.loginHistoryDescription')}
               </Typography>
               <LoginHistory />
             </CardContent>

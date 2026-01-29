@@ -285,7 +285,7 @@ export default function MastersPage() {
                 color: isDark ? '#ff8a50' : '#4A90E2',
               }}
             >
-              {t('masters.found', { count: total, defaultValue: `Found ${total} masters` })}
+              {t('masters.found', { count: total })}
             </Typography>
           </Box>
           <Grid container spacing={3}>
@@ -347,7 +347,7 @@ export default function MastersPage() {
                   fontSize: { xs: '0.875rem', md: '1rem' },
                 }}
               >
-                {t('common.page')} {query.page} {totalPages > 0 && `of ${totalPages}`}
+                {t('common.page')} {query.page} {totalPages > 0 && t('common.pageOf', { total: totalPages })}
               </Box>
               <Button 
                 variant="outlined"

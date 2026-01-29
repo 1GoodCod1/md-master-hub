@@ -58,13 +58,13 @@ export function usePlansLogic() {
             return;
         }
         if (!myMasterId) {
-            toast.error(t('plans.profileNotLoaded', 'Profile not loaded'));
+            toast.error(t('plans.profileNotLoaded'));
             return;
         }
         try {
             const res = await createCheckout({ masterId: myMasterId, tariffType }).unwrap();
             if ((res as any)?.pendingUpgrade) {
-                toast.success(t('plans.pendingUpgradeCreated', 'Upgrade request created. Please confirm within 12 hours.'));
+                toast.success(t('plans.pendingUpgradeCreated'));
                 myTariff.refetch();
                 return;
             }
@@ -73,9 +73,9 @@ export function usePlansLogic() {
                 window.location.href = url;
                 return;
             }
-            toast.error(t('plans.noCheckoutUrl', 'No checkout URL'));
+            toast.error(t('plans.noCheckoutUrl'));
         } catch (e: any) {
-            toast.error(e?.data?.message || e?.message || t('plans.checkoutFailed', 'Checkout failed'));
+            toast.error(e?.data?.message || e?.message || t('plans.checkoutFailed'));
         }
     };
 
@@ -86,20 +86,20 @@ export function usePlansLogic() {
             if (url) {
                 window.location.href = url;
             } else {
-                toast.error(t('plans.noCheckoutUrl', 'No checkout URL'));
+                toast.error(t('plans.noCheckoutUrl'));
             }
         } catch (e: any) {
-            toast.error(e?.data?.message || e?.message || t('plans.confirmFailed', 'Failed to confirm upgrade'));
+            toast.error(e?.data?.message || e?.message || t('plans.confirmFailed'));
         }
     };
 
     const onCancelPendingUpgrade = async () => {
         try {
             await cancelPendingUpgrade().unwrap();
-            toast.success(t('plans.upgradeCancelled', 'Upgrade request cancelled'));
+            toast.success(t('plans.upgradeCancelled'));
             myTariff.refetch();
         } catch (e: any) {
-            toast.error(e?.data?.message || e?.message || t('plans.cancelFailed', 'Failed to cancel upgrade'));
+            toast.error(e?.data?.message || e?.message || t('plans.cancelFailed'));
         }
     };
 

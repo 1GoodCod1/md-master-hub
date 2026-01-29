@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Grid, Paper, Typography, Box, Stack, useTheme } from '@mui/material';
 import WorkIcon from '@mui/icons-material/Work';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
@@ -17,6 +18,7 @@ export default function StatisticsCards({
   featuredMasters,
   avgRating,
 }: StatisticsCardsProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -61,7 +63,7 @@ export default function StatisticsCards({
                 {totalMasters}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Total Masters
+                {t('admin.masters.totalMasters')}
               </Typography>
             </Box>
           </Stack>
@@ -107,7 +109,7 @@ export default function StatisticsCards({
                 {verifiedMasters}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Verified
+                {t('admin.masters.verifiedMasters')}
               </Typography>
             </Box>
           </Stack>
@@ -153,7 +155,7 @@ export default function StatisticsCards({
                 {avgRating}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Avg Rating
+                {t('admin.masters.avgRating')}
               </Typography>
             </Box>
           </Stack>
@@ -199,7 +201,7 @@ export default function StatisticsCards({
                 {featuredMasters}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Featured
+                {t('admin.masters.featuredMasters')}
               </Typography>
             </Box>
           </Stack>

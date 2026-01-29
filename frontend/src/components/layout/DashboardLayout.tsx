@@ -50,11 +50,11 @@ const getItems = (t: any): NavItem[] => [
   { key: 'reviews', label: t('dashboard.reviews'), to: '/dashboard/reviews', icon: <RateReviewOutlinedIcon />, minPlan: 'BASIC' },
   { key: 'payments', label: t('dashboard.payments'), to: '/dashboard/payments', icon: <PaidOutlinedIcon />, minPlan: 'BASIC' },
   { key: 'analytics', label: t('dashboard.analytics'), to: '/dashboard/analytics', icon: <QueryStatsOutlinedIcon />, minPlan: 'VIP' },
-  { key: 'pins', label: t('dashboard.pins', 'Закрепления'), to: '/dashboard/pins', icon: <PushPinIcon />, minPlan: 'BASIC' },
+  { key: 'pins', label: t('dashboard.pins'), to: '/dashboard/pins', icon: <PushPinIcon />, minPlan: 'BASIC' },
   { key: 'bookings', label: t('dashboard.bookings'), to: '/dashboard/bookings', icon: <CalendarTodayIcon />, minPlan: 'BASIC' },
   { key: 'files', label: t('dashboard.files'), to: '/dashboard/files', icon: <AttachFileOutlinedIcon />, minPlan: 'BASIC' },
-  { key: 'security', label: t('dashboard.security', { defaultValue: 'Security' }), to: '/dashboard/security', icon: <SecurityIcon />, minPlan: 'BASIC' },
-  { key: 'verification', label: t('dashboard.verification', { defaultValue: 'Verification' }), to: '/dashboard/verification', icon: <VerifiedUserIcon />, minPlan: 'BASIC' },
+  { key: 'security', label: t('dashboard.security'), to: '/dashboard/security', icon: <SecurityIcon />, minPlan: 'BASIC' },
+  { key: 'verification', label: t('dashboard.verification'), to: '/dashboard/verification', icon: <VerifiedUserIcon />, minPlan: 'BASIC' },
 ];
 
 
@@ -123,7 +123,7 @@ export function DashboardLayout() {
     <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 0, md: 2 }, height: '100%', minHeight: 0 }}>
       {!isMdUp && (
         <Stack direction="row" alignItems="center" spacing={1} sx={{ py: 1, px: 1, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
-          <IconButton onClick={() => setMobileOpen(true)} size="medium" aria-label={t('nav.settings', { defaultValue: 'Menu' })} sx={{ minWidth: 44, minHeight: 44 }}>
+          <IconButton onClick={() => setMobileOpen(true)} size="medium" aria-label={t('nav.settings')} sx={{ minWidth: 44, minHeight: 44 }}>
             <MenuOutlinedIcon />
           </IconButton>
           <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.1rem' }}>

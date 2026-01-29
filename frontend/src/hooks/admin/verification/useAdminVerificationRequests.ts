@@ -29,15 +29,13 @@ export function useAdminVerificationRequests() {
 
     try {
       await reviewVerification({ id: selectedId, decision, notes: notes || undefined }).unwrap();
-      toast.success(t('verification.reviewed', { defaultValue: 'Verification reviewed successfully' }));
+      toast.success(t('verification.reviewed'));
       setReviewDialogOpen(false);
       setSelectedId(null);
       setNotes('');
       q.refetch();
     } catch (error: any) {
-      toast.error(error?.data?.message || error?.message || t('verification.reviewError', { 
-        defaultValue: 'Failed to review verification' 
-      }));
+      toast.error(error?.data?.message || error?.message || t('verification.reviewError'));
     }
   };
 

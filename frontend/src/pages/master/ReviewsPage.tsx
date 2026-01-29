@@ -68,7 +68,7 @@ export default function ReviewsPage() {
     return sorted;
   }, [allItems, statusFilter, sortOrder]);
 
-  if (q.isLoading) return <LoadingState label={t('reviews.loading', { defaultValue: 'Loading reviews...' })} />;
+  if (q.isLoading) return <LoadingState label={t('reviews.loading')} />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
 
   return (
@@ -115,9 +115,9 @@ export default function ReviewsPage() {
           
           <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ gap: 2 }}>
             <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel>{t('reviews.status', { defaultValue: 'Status' })}</InputLabel>
+              <InputLabel>{t('reviews.status')}</InputLabel>
               <Select 
-                label={t('reviews.status', { defaultValue: 'Status' })} 
+                label={t('reviews.status')} 
                 value={statusFilter} 
                 onChange={(e) => setStatusFilter(e.target.value as FilterStatus)}
                 sx={{ borderRadius: 2 }}
@@ -125,22 +125,22 @@ export default function ReviewsPage() {
                 <MenuItem value="ALL">{t('common.all')}</MenuItem>
                 {STATUS_OPTIONS.map((s) => (
                   <MenuItem key={s} value={s}>
-                    {t(`reviews.${s.toLowerCase()}`, { defaultValue: s })}
+                    {t(`reviews.${s.toLowerCase()}`)}
                   </MenuItem>
                 ))}
               </Select>
             </FormControl>
             
             <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel>{t('reviews.sortBy', { defaultValue: 'Sort by' })}</InputLabel>
+              <InputLabel>{t('reviews.sortBy')}</InputLabel>
               <Select 
-                label={t('reviews.sortBy', { defaultValue: 'Sort by' })} 
+                label={t('reviews.sortBy')} 
                 value={sortOrder} 
                 onChange={(e) => setSortOrder(e.target.value as SortOrder)}
                 sx={{ borderRadius: 2 }}
               >
-                <MenuItem value="newest">{t('reviews.newest', { defaultValue: 'Newest first' })}</MenuItem>
-                <MenuItem value="oldest">{t('reviews.oldest', { defaultValue: 'Oldest first' })}</MenuItem>
+                <MenuItem value="newest">{t('reviews.newest')}</MenuItem>
+                <MenuItem value="oldest">{t('reviews.oldest')}</MenuItem>
               </Select>
             </FormControl>
           </Stack>
@@ -183,7 +183,7 @@ export default function ReviewsPage() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                             <PersonIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.7 }} />
                             <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                              {review?.clientName || t('reviews.client', { defaultValue: 'Client' })}
+                              {review?.clientName || t('reviews.client')}
                             </Typography>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                               <StarIcon sx={{ fontSize: 20, color: 'warning.main' }} />
@@ -231,7 +231,7 @@ export default function ReviewsPage() {
                                   }}
                                 >
                                   <Typography variant="body2" sx={{ fontWeight: 600, textTransform: 'capitalize' }}>
-                                    {t(`reviews.criteria.${crit.criteria}`, { defaultValue: crit.criteria })}
+                                    {t(`reviews.criteria.${crit.criteria}`)}
                                   </Typography>
                                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                     <StarIcon sx={{ fontSize: 16, color: 'warning.main' }} />

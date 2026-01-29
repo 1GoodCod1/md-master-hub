@@ -10,20 +10,25 @@ import {
   Alert,
 } from '@mui/material';
 import { CheckCircle, Cancel, Computer, CalendarToday } from '@mui/icons-material';
+import { useTranslation } from 'react-i18next';
 import { useSecurityLoginHistoryQuery } from '@/features/security/securityApi';
 
+const localeMap: Record<string, string> = { en: 'en-GB', ru: 'ru-RU', ro: 'ro-RO' };
+
 export const LoginHistory: React.FC = () => {
+  const { t, i18n } = useTranslation();
   const { data, isLoading: loading, error: queryError } = useSecurityLoginHistoryQuery();
   
   const history = Array.isArray(data) 
     ? data 
     : (data as any)?.data || [];
   
-  const error = queryError ? 'Ошибка загрузки истории' : null;
+  const error = queryError ? t('security.loadHistoryError') : null;
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    return date.toLocaleString('ru-RU', {
+    const locale = localeMap[i18n.language] || i18n.language;
+    return date.toLocaleString(locale, {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -34,12 +39,10 @@ export const LoginHistory: React.FC = () => {
 
   const getBrowserName = (userAgent: string | null) => {
     if (!userAgent) return 'Unknown';
-    
     if (userAgent.includes('Chrome')) return 'Chrome';
     if (userAgent.includes('Firefox')) return 'Firefox';
     if (userAgent.includes('Safari')) return 'Safari';
     if (userAgent.includes('Edge')) return 'Edge';
-    
     return 'Unknown';
   };
 
@@ -63,7 +66,7 @@ export const LoginHistory: React.FC = () => {
     <>
       {history.length === 0 ? (
         <Typography color="text.secondary">
-          История входов пуста
+          {t('security.loginHistoryEmpty')}
         </Typography>
       ) : (
         <List>
@@ -88,7 +91,7 @@ export const LoginHistory: React.FC = () => {
                       <Cancel color="error" fontSize="small" />
                     )}
                     <Chip
-                      label={record.success ? 'Успешно' : 'Неудача'}
+                      label={record.success ? t('security.success') : t('security.failure')}
                       color={record.success ? 'success' : 'error'}
                       size="small"
                     />
@@ -110,7 +113,7 @@ export const LoginHistory: React.FC = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
                       <Computer fontSize="small" sx={{ fontSize: 14 }} />
                       <Typography variant="caption">
-                        IP: {record.ipAddress || 'Unknown'} | Browser: {getBrowserName(record.userAgent)}
+                        {t('security.ipAddress')}: {record.ipAddress || '—'} | {t('security.browser')}: {getBrowserName(record.userAgent)}
                       </Typography>
                     </Box>
                   </Box>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Card, Grid, Typography, useTheme } from '@mui/material';
 import { SectionCard } from '@/components/ui/SectionCard';
 import { LazyImage } from '@/components/ui/LazyImage';
@@ -19,16 +20,17 @@ export const MasterDetailsGallery = ({
     error,
     onRetry,
 }: MasterDetailsGalleryProps) => {
+    const { t } = useTranslation();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 
     return (
         <SectionCard
-            title="Gallery"
-            subtitle={`Photos (${photos.length}/15)`}
+            title={t('masterDetails.gallery')}
+            subtitle={t('masterDetails.gallerySubtitle', { count: photos.length })}
         >
             {isLoading ? (
-                <Typography color="text.secondary">Loading photos...</Typography>
+                <Typography color="text.secondary">{t('masterDetails.loadingPhotos')}</Typography>
             ) : isError ? (
                 <ErrorState error={error} onRetry={onRetry} />
             ) : !photos.length ? (
@@ -43,7 +45,7 @@ export const MasterDetailsGallery = ({
                         opacity: 0.8,
                     }}
                 >
-                    <Typography color="text.secondary">No photos yet</Typography>
+                    <Typography color="text.secondary">{t('masterDetails.noPhotosYet')}</Typography>
                 </Box>
             ) : (
                 <Grid container spacing={2}>

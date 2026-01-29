@@ -75,13 +75,13 @@ export default function ReviewModal({
       }}
     >
       <DialogTitle sx={{ fontWeight: 700, pb: 0 }}>
-        {t('reviews.leaveReview', { defaultValue: 'Leave review' })} — {masterName}
+        {t('reviews.leaveReview')} — {masterName}
       </DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
           <Box>
             <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 0.5 }}>
-              {t('reviews.rating', { defaultValue: 'Rating' })}
+              {t('reviews.rating')}
             </Typography>
             <Stack direction="row" spacing={0.5}>
               {[1, 2, 3, 4, 5].map((v) => (
@@ -106,7 +106,7 @@ export default function ReviewModal({
             size="small"
             multiline
             minRows={3}
-            placeholder={t('reviews.commentPlaceholder', { defaultValue: 'Your review (optional)' })}
+            placeholder={t('reviews.commentPlaceholder')}
             value={comment}
             onChange={(e) => onCommentChange(e.target.value)}
             sx={{
@@ -129,7 +129,7 @@ export default function ReviewModal({
                 '&:hover': { borderColor: isDark ? '#ff8a50' : '#4A90E2', bgcolor: isDark ? 'rgba(255,138,80,0.05)' : 'rgba(74,144,226,0.05)' },
               }}
             >
-              {t('reviews.addPhotos', { defaultValue: 'Add photos' })} ({photos.length}/5)
+              {t('reviews.addPhotos')} ({photos.length}/5)
               <input
                 hidden
                 type="file"
@@ -184,7 +184,7 @@ export default function ReviewModal({
       </DialogContent>
       <DialogActions sx={{ px: 3, pb: 2, pt: 0 }}>
         <Button onClick={onClose} color="inherit">
-          {t('common.cancel', { defaultValue: 'Cancel' })}
+          {t('common.cancel')}
         </Button>
         <Button
           variant="contained"
@@ -196,7 +196,7 @@ export default function ReviewModal({
             '&:hover': { bgcolor: isDark ? '#ff9d6b' : '#357ABD' },
           }}
         >
-          {isLoading ? t('common.loading') : t('reviews.submit', { defaultValue: 'Submit' })}
+          {isLoading ? t('common.loading') : t('reviews.submit')}
         </Button>
       </DialogActions>
     </Dialog>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Box, Fade, useTheme } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -17,6 +18,7 @@ import CreatedAtCell from '@/components/admin/users/CreatedAtCell';
 import ActionsCell from '@/components/admin/users/ActionsCell';
 
 export default function UsersPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [selected, setSelected] = useState<any>(null);
@@ -86,21 +88,21 @@ export default function UsersPage() {
   const columns: GridColDef[] = [
     {
       field: 'email',
-      headerName: 'User',
+      headerName: t('admin.users.user'),
       flex: 1,
       minWidth: 250,
       renderCell: (params: any) => <UserCell user={params.row} />,
     },
     {
       field: 'role',
-      headerName: 'Role',
+      headerName: t('admin.users.role'),
       width: 140,
       cellClassName: 'role-cell',
       renderCell: (params: any) => <RoleCell role={params.value} />,
     },
     {
       field: 'isVerified',
-      headerName: 'Status',
+      headerName: t('admin.users.status'),
       width: 160,
       cellClassName: 'status-cell',
       renderCell: (params: any) => (
@@ -109,14 +111,14 @@ export default function UsersPage() {
     },
     {
       field: 'createdAt',
-      headerName: 'Created',
+      headerName: t('admin.users.created'),
       width: 180,
       renderCell: (params: any) => <CreatedAtCell createdAt={params?.row?.createdAt} />,
       sortable: false,
     },
     {
       field: 'actions',
-      headerName: 'Actions',
+      headerName: t('admin.users.actions'),
       width: 140,
       sortable: false,
       renderCell: (params: any) => (
@@ -135,7 +137,7 @@ export default function UsersPage() {
   return (
     <Fade in timeout={400}>
       <Box>
-        <PageHeader title="Users" subtitle="User management and access control" />
+        <PageHeader title={t('admin.users.title')} subtitle={t('admin.users.subtitle')} />
 
         <StatisticsCards
           totalUsers={statistics.totalUsers}
@@ -145,7 +147,7 @@ export default function UsersPage() {
         />
 
         <SectionCard
-          title="Filters"
+          title={t('admin.users.filters')}
           actions={
             <UsersFilters
               qText={qText}

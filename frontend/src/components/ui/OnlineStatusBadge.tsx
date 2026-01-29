@@ -29,31 +29,18 @@ export function OnlineStatusBadge({
   const effectiveOnline = isOnline && isRecentlyActive;
 
   const getStatusText = () => {
-    if (effectiveOnline) {
-      return t('master.status.online', { defaultValue: 'Онлайн' });
-    }
-    if (isRecentlyActive) {
-      return t('master.status.recentlyActive', { defaultValue: 'Был недавно' });
-    }
-    return t('master.status.offline', { defaultValue: 'Не в сети' });
+    if (effectiveOnline) return t('master.status.online');
+    if (isRecentlyActive) return t('master.status.recentlyActive');
+    return t('master.status.offline');
   };
 
   const getTooltipText = () => {
-    if (effectiveOnline) {
-      return t('master.status.onlineTooltip', { 
-        defaultValue: 'Мастер сейчас онлайн и может быстро ответить' 
-      });
-    }
+    if (effectiveOnline) return t('master.status.onlineTooltip');
     if (isRecentlyActive && lastActivityAt) {
       const minutes = Math.floor((new Date().getTime() - new Date(lastActivityAt).getTime()) / 60000);
-      return t('master.status.recentlyActiveTooltip', { 
-        defaultValue: `Был активен ${minutes} мин. назад`,
-        minutes 
-      });
+      return t('master.status.recentlyActiveTooltip', { minutes });
     }
-    return t('master.status.offlineTooltip', { 
-      defaultValue: 'Мастер не в сети' 
-    });
+    return t('master.status.offlineTooltip');
   };
 
   const getColor = () => {

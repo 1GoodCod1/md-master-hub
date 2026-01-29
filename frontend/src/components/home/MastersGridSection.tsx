@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Grid, Stack, Typography, useTheme, SvgIconProps } from '@mui/material';
 import { MasterCard } from '@/components/ui/MasterCard';
 import { CardsSkeleton } from '@/components/common/Skeletons';
@@ -26,6 +27,7 @@ export const MastersGridSection = ({
     icon: Icon,
     iconBgColor,
 }: MastersGridSectionProps) => {
+    const { t } = useTranslation();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 
@@ -85,7 +87,7 @@ export const MastersGridSection = ({
                             <MasterCard
                                 master={{
                                     ...m,
-                                    displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || 'Master',
+                                    displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
                                 }}
                                 compact
                             />

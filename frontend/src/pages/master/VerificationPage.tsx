@@ -70,9 +70,9 @@ export default function VerificationPage() {
       const fileId = fileData?.id || fileData?.fileId;
       setFileId(fileId);
       setPreview(fileData?.url || fileData?.path || '');
-      toast.success('Файл загружен');
+      toast.success(t('verification.fileUploaded'));
     } catch (error: any) {
-      toast.error(error?.data?.message || 'Ошибка загрузки файла');
+      toast.error(error?.data?.message || t('verification.fileUploadError'));
     }
   };
 
@@ -102,8 +102,8 @@ export default function VerificationPage() {
     return (
       <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
         <PageHeader
-          title={t('verification.title', { defaultValue: 'Verification' })}
-          subtitle={t('verification.verifiedSubtitle', { defaultValue: 'Your account is verified' })}
+          title={t('verification.title')}
+          subtitle={t('verification.verifiedSubtitle')}
         />
         <Paper
           sx={{
@@ -117,10 +117,10 @@ export default function VerificationPage() {
         >
           <CheckCircleIcon sx={{ fontSize: 80, color: 'success.main', mb: 2 }} />
           <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
-            {t('verification.verified', { defaultValue: 'Account Verified' })}
+            {t('verification.verified')}
           </Typography>
           <Typography variant="body1" color="text.secondary">
-            {t('verification.verifiedMessage', { defaultValue: 'Your account has been verified successfully.' })}
+            {t('verification.verifiedMessage')}
           </Typography>
         </Paper>
       </Container>
@@ -148,8 +148,8 @@ export default function VerificationPage() {
     return (
       <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
         <PageHeader
-          title={t('verification.title', { defaultValue: 'Verification' })}
-          subtitle={t('verification.pendingSubtitle', { defaultValue: 'Your verification request is under review' })}
+          title={t('verification.title')}
+          subtitle={t('verification.pendingSubtitle')}
         />
         
         <Paper
@@ -167,10 +167,10 @@ export default function VerificationPage() {
               <HourglassEmptyIcon sx={{ fontSize: 60, color: 'warning.main' }} />
               <Stack>
                 <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {t('verification.pending', { defaultValue: 'Verification Pending' })}
+                  {t('verification.pending')}
                 </Typography>
                 <Chip 
-                  label={t('verification.status.pending', { defaultValue: 'Under Review' })} 
+                  label={t('verification.status.pending')} 
                   color="warning" 
                   size="small"
                   sx={{ mt: 1 }}
@@ -180,9 +180,7 @@ export default function VerificationPage() {
 
             <Alert severity="info" sx={{ width: '100%' }}>
               <Typography variant="body2">
-                {t('verification.pendingMessage', { 
-                  defaultValue: 'Your verification request has been submitted and is being reviewed by our team. Please wait for approval.' 
-                })}
+                {t('verification.pendingMessage')}
               </Typography>
             </Alert>
 
@@ -191,14 +189,14 @@ export default function VerificationPage() {
             {/* Детали заявки */}
             <Stack spacing={2}>
               <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                {t('verification.requestDetails', { defaultValue: 'Request Details' })}
+                {t('verification.requestDetails')}
               </Typography>
 
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
                   <Stack spacing={0.5}>
                     <Typography variant="caption" color="text.secondary">
-                      {t('verification.documentType', { defaultValue: 'Document Type' })}
+                      {t('verification.documentType')}
                     </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500 }}>
                       {docTypeLabel}
@@ -209,7 +207,7 @@ export default function VerificationPage() {
                 <Grid item xs={12} sm={6}>
                   <Stack spacing={0.5}>
                     <Typography variant="caption" color="text.secondary">
-                      {t('verification.documentNumber', { defaultValue: 'Document Number' })}
+                      {t('verification.documentNumber')}
                     </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500 }}>
                       {verification?.documentNumber || '-'}
@@ -220,14 +218,14 @@ export default function VerificationPage() {
                 <Grid item xs={12} sm={6}>
                   <Stack spacing={0.5}>
                     <Typography variant="caption" color="text.secondary">
-                      {t('verification.phone', { defaultValue: 'Phone' })}
+                      {t('verification.phone')}
                     </Typography>
                     <Stack direction="row" spacing={1} alignItems="center">
                       <Typography variant="body1" sx={{ fontWeight: 500 }}>
                         {verification?.phone || '-'}
                       </Typography>
                       {verification?.phoneVerified && (
-                        <Chip label={t('verification.verified', { defaultValue: 'Verified' })} size="small" color="success" />
+                        <Chip label={t('verification.verifiedBadge')} size="small" color="success" />
                       )}
                     </Stack>
                   </Stack>
@@ -236,7 +234,7 @@ export default function VerificationPage() {
                 <Grid item xs={12} sm={6}>
                   <Stack spacing={0.5}>
                     <Typography variant="caption" color="text.secondary">
-                      {t('verification.submittedAt', { defaultValue: 'Submitted' })}
+                      {t('verification.submittedAt')}
                     </Typography>
                     <Typography variant="body1" sx={{ fontWeight: 500 }}>
                       {submittedDate}
@@ -250,7 +248,7 @@ export default function VerificationPage() {
               {/* Загруженные файлы */}
               <Stack spacing={2}>
                 <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                  {t('verification.uploadedDocuments', { defaultValue: 'Uploaded Documents' })}
+                  {t('verification.uploadedDocuments')}
                 </Typography>
 
                 <Grid container spacing={2}>
@@ -261,13 +259,13 @@ export default function VerificationPage() {
                           component="img"
                           height={200}
                           image={getImageUrl(verification.documentFront)}
-                          alt={t('verification.documentFront', { defaultValue: 'Document Front' })}
+                          alt={t('verification.documentFront')}
                           sx={{ objectFit: 'cover', cursor: 'pointer' }}
                           onClick={() => window.open(getImageUrl(verification.documentFront), '_blank')}
                         />
                         <Box sx={{ p: 1.5 }}>
                           <Typography variant="body2" fontWeight={600}>
-                            {t('verification.documentFront', { defaultValue: 'Document Front' })}
+                            {t('verification.documentFront')}
                           </Typography>
                         </Box>
                       </Card>
@@ -281,13 +279,13 @@ export default function VerificationPage() {
                           component="img"
                           height={200}
                           image={getImageUrl(verification.documentBack)}
-                          alt={t('verification.documentBack', { defaultValue: 'Document Back' })}
+                          alt={t('verification.documentBack')}
                           sx={{ objectFit: 'cover', cursor: 'pointer' }}
                           onClick={() => window.open(getImageUrl(verification.documentBack), '_blank')}
                         />
                         <Box sx={{ p: 1.5 }}>
                           <Typography variant="body2" fontWeight={600}>
-                            {t('verification.documentBack', { defaultValue: 'Document Back' })}
+                            {t('verification.documentBack')}
                           </Typography>
                         </Box>
                       </Card>
@@ -301,13 +299,13 @@ export default function VerificationPage() {
                           component="img"
                           height={200}
                           image={getImageUrl(verification.selfie)}
-                          alt={t('verification.selfie', { defaultValue: 'Selfie' })}
+                          alt={t('verification.selfie')}
                           sx={{ objectFit: 'cover', cursor: 'pointer' }}
                           onClick={() => window.open(getImageUrl(verification.selfie), '_blank')}
                         />
                         <Box sx={{ p: 1.5 }}>
                           <Typography variant="body2" fontWeight={600}>
-                            {t('verification.selfie', { defaultValue: 'Selfie with Document' })}
+                            {t('verification.selfie')}
                           </Typography>
                         </Box>
                       </Card>
@@ -318,9 +316,7 @@ export default function VerificationPage() {
 
               <Alert severity="warning" sx={{ width: '100%', mt: 2 }}>
                 <Typography variant="body2">
-                  {t('verification.restrictionsActive', { 
-                    defaultValue: 'Some features are still restricted until verification is approved.' 
-                  })}
+                  {t('verification.restrictionsActive')}
                 </Typography>
               </Alert>
             </Stack>
@@ -338,20 +334,18 @@ export default function VerificationPage() {
   return (
     <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader
-        title={t('verification.title', { defaultValue: 'Account Verification' })}
-        subtitle={t('verification.subtitle', { 
-          defaultValue: 'Complete verification to unlock all features' 
-        })}
+        title={t('verification.title')}
+        subtitle={t('verification.subtitle')}
       />
 
       {verification?.status === 'REJECTED' && (
         <Alert severity="error" sx={{ mb: 3 }}>
           <Typography variant="body2" fontWeight={600} gutterBottom>
-            {t('verification.rejected', { defaultValue: 'Verification Request Rejected' })}
+            {t('verification.rejected')}
           </Typography>
           {verification.notes && (
             <Typography variant="body2">
-              {t('verification.rejectionReason', { defaultValue: 'Reason' })}: {verification.notes}
+              {t('verification.rejectionReason')}: {verification.notes}
             </Typography>
           )}
         </Alert>
@@ -376,7 +370,7 @@ export default function VerificationPage() {
           enableReinitialize
           onSubmit={async (values) => {
             if (!documentFrontId) {
-              toast.error(t('verification.documentFrontRequired', { defaultValue: 'Document front side is required' }));
+              toast.error(t('verification.documentFrontRequired'));
               return;
             }
 
@@ -390,34 +384,30 @@ export default function VerificationPage() {
                 phone: values.phone,
               }).unwrap();
 
-              toast.success(t('verification.submitted', { defaultValue: 'Verification request submitted successfully' }));
+              toast.success(t('verification.submitted'));
               
               // Явно обновляем статус для гарантированного обновления UI
               await statusQuery.refetch();
             } catch (error: any) {
-              toast.error(error?.data?.message || error?.message || t('verification.submitError', { 
-                defaultValue: 'Failed to submit verification request' 
-              }));
+              toast.error(error?.data?.message || error?.message || t('verification.submitError'));
             }
           }}
         >
           {({ handleSubmit, values, handleChange, errors, touched, dirty }) => (
             <>
-              <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm', { defaultValue: 'Есть несохранённые изменения. Уйти со страницы?' })} />
+              <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm')} />
               <form onSubmit={handleSubmit}>
               <Stack spacing={3}>
                 <Alert severity="info">
                   <Typography variant="body2">
-                    {t('verification.info', { 
-                      defaultValue: 'Please upload clear photos of your identification document and a selfie with the document. This information will be reviewed by our team.' 
-                    })}
+                    {t('verification.info')}
                   </Typography>
                 </Alert>
 
                 {/* Phone */}
                 <TextField
                   name="phone"
-                  label={t('verification.phone', { defaultValue: 'Phone Number' })}
+                  label={t('verification.phone')}
                   value={values.phone}
                   onChange={handleChange}
                   error={!!(touched.phone && errors.phone)}
@@ -433,7 +423,7 @@ export default function VerificationPage() {
                 <TextField
                   select
                   name="documentType"
-                  label={t('verification.documentType', { defaultValue: 'Document Type' })}
+                  label={t('verification.documentType')}
                   value={values.documentType}
                   onChange={handleChange}
                   error={!!(touched.documentType && errors.documentType)}
@@ -454,7 +444,7 @@ export default function VerificationPage() {
                 {/* Document Number */}
                 <TextField
                   name="documentNumber"
-                  label={t('verification.documentNumber', { defaultValue: 'Document Number' })}
+                  label={t('verification.documentNumber')}
                   value={values.documentNumber}
                   onChange={handleChange}
                   error={!!(touched.documentNumber && errors.documentNumber)}
@@ -468,7 +458,7 @@ export default function VerificationPage() {
                 {/* Document Front Upload */}
                 <Box>
                   <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
-                    {t('verification.documentFront', { defaultValue: 'Document Front Side' })} *
+                    {t('verification.documentFrontSide')} *
                   </Typography>
                   <Stack direction="row" spacing={2} alignItems="center">
                     <Button
@@ -477,7 +467,7 @@ export default function VerificationPage() {
                       startIcon={<CloudUploadIcon />}
                       disabled={isUploading}
                     >
-                      {documentFrontId ? t('verification.changeFile', { defaultValue: 'Change' }) : t('verification.upload', { defaultValue: 'Upload' })}
+                      {documentFrontId ? t('verification.changeFile') : t('verification.upload')}
                       <input hidden type="file" accept="image/*" onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) handleFileUpload(file, setDocumentFrontPreview, setDocumentFrontId);
@@ -491,7 +481,7 @@ export default function VerificationPage() {
                   </Stack>
                   {!documentFrontId && (
                     <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
-                      {t('verification.documentFrontRequired', { defaultValue: 'Document front side is required' })}
+                      {t('verification.documentFrontRequired')}
                     </Typography>
                   )}
                 </Box>
@@ -499,7 +489,7 @@ export default function VerificationPage() {
                 {/* Document Back Upload (optional) */}
                 <Box>
                   <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
-                    {t('verification.documentBack', { defaultValue: 'Document Back Side' })} ({t('verification.optional', { defaultValue: 'Optional' })})
+                    {t('verification.documentBackSide')} ({t('verification.optional')})
                   </Typography>
                   <Stack direction="row" spacing={2} alignItems="center">
                     <Button
@@ -508,7 +498,7 @@ export default function VerificationPage() {
                       startIcon={<CloudUploadIcon />}
                       disabled={isUploading}
                     >
-                      {documentBackId ? t('verification.changeFile', { defaultValue: 'Change' }) : t('verification.upload', { defaultValue: 'Upload' })}
+                      {documentBackId ? t('verification.changeFile') : t('verification.upload')}
                       <input hidden type="file" accept="image/*" onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) handleFileUpload(file, setDocumentBackPreview, setDocumentBackId);
@@ -525,7 +515,7 @@ export default function VerificationPage() {
                 {/* Selfie Upload (optional) */}
                 <Box>
                   <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
-                    {t('verification.selfie', { defaultValue: 'Selfie with Document' })} ({t('verification.optional', { defaultValue: 'Optional' })})
+                    {t('verification.selfie')} ({t('verification.optional')})
                   </Typography>
                   <Stack direction="row" spacing={2} alignItems="center">
                     <Button
@@ -534,7 +524,7 @@ export default function VerificationPage() {
                       startIcon={<CloudUploadIcon />}
                       disabled={isUploading}
                     >
-                      {selfieId ? t('verification.changeFile', { defaultValue: 'Change' }) : t('verification.upload', { defaultValue: 'Upload' })}
+                      {selfieId ? t('verification.changeFile') : t('verification.upload')}
                       <input hidden type="file" accept="image/*" onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) handleFileUpload(file, setSelfiePreview, setSelfieId);
@@ -558,8 +548,8 @@ export default function VerificationPage() {
                   sx={{ py: 1.5 }}
                 >
                   {isSubmitting 
-                    ? t('verification.submitting', { defaultValue: 'Submitting...' })
-                    : t('verification.submit', { defaultValue: 'Submit Verification Request' })
+                    ? t('verification.submitting')
+                    : t('verification.submit')
                   }
                 </Button>
               </Stack>

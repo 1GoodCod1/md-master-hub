@@ -57,7 +57,7 @@ export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMast
                   {lead.master?.firstName} {lead.master?.lastName}
                 </Typography>
                 <Chip
-                  label={String(t(`leads.status.${lead.status}`, { defaultValue: lead.status }))}
+                  label={t(`leads.${lead.status.toLowerCase()}`)}
                   size="small"
                   sx={{
                     bgcolor: statusBgColor,
@@ -96,7 +96,7 @@ export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMast
                 }}
               />
               <Typography variant="body2" color="text.secondary">
-                <strong>{t('clientDashboard.clientName', { defaultValue: 'Name' })}:</strong>{' '}
+                <strong>{t('clientDashboard.clientName')}:</strong>{' '}
                 {lead.clientName || '—'}
               </Typography>
             </Stack>
@@ -109,7 +109,7 @@ export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMast
                 }}
               />
               <Typography variant="body2" color="text.secondary">
-                <strong>{t('clientDashboard.phone', { defaultValue: 'Phone' })}:</strong>{' '}
+                <strong>{t('clientDashboard.phone')}:</strong>{' '}
                 {lead.clientPhone || '—'}
               </Typography>
             </Stack>
@@ -149,7 +149,7 @@ export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMast
                   },
                 }}
               >
-                {t('clientDashboard.viewMaster', { defaultValue: 'View Master' })}
+                {t('clientDashboard.viewMaster')}
               </Button>
             </Box>
           )}

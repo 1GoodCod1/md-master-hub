@@ -46,14 +46,14 @@ export default function VerificationRequestsPage() {
   const columns: GridColDef[] = [
     {
       field: 'master',
-      headerName: 'Master',
+      headerName: t('admin.masters.master'),
       minWidth: 200,
       flex: 1,
       renderCell: (params) => <MasterCell master={params.row.master} />,
     },
     {
       field: 'email',
-      headerName: 'Email',
+      headerName: t('admin.users.email'),
       minWidth: 200,
       flex: 1,
       renderCell: (params) => (
@@ -62,7 +62,7 @@ export default function VerificationRequestsPage() {
     },
     {
       field: 'phone',
-      headerName: 'Phone',
+      headerName: t('verification.phone'),
       minWidth: 150,
       renderCell: (params) => (
         <PhoneCell phone={params.row.phone} />
@@ -70,7 +70,7 @@ export default function VerificationRequestsPage() {
     },
     {
       field: 'documentType',
-      headerName: 'Document Type',
+      headerName: t('verification.documentType'),
       minWidth: 150,
       renderCell: (params) => (
         <DocumentTypeCell documentType={params.row.documentType} />
@@ -78,7 +78,7 @@ export default function VerificationRequestsPage() {
     },
     {
       field: 'documentNumber',
-      headerName: 'Document Number',
+      headerName: t('verification.documentNumber'),
       minWidth: 150,
       renderCell: (params) => (
         <DocumentNumberCell documentNumber={params.row.documentNumber} />
@@ -86,7 +86,7 @@ export default function VerificationRequestsPage() {
     },
     {
       field: 'submittedAt',
-      headerName: 'Submitted',
+      headerName: t('verification.submittedAt'),
       minWidth: 180,
       renderCell: (params) => (
         <SubmittedAtCell submittedAt={params.row.submittedAt} />
@@ -94,7 +94,7 @@ export default function VerificationRequestsPage() {
     },
     {
       field: 'actions',
-      headerName: 'Actions',
+      headerName: t('admin.users.actions'),
       width: 150,
       sortable: false,
       renderCell: (params) => (
@@ -110,8 +110,8 @@ export default function VerificationRequestsPage() {
     <Fade in timeout={400}>
       <Box>
         <PageHeader 
-          title={t('verification.requestsTitle', { defaultValue: 'Verification Requests' })} 
-          subtitle={t('verification.requestsSubtitle', { defaultValue: 'Review and approve master verification requests' })}
+          title={t('verification.requestsTitle')} 
+          subtitle={t('verification.requestsSubtitle')}
         />
 
         <Paper

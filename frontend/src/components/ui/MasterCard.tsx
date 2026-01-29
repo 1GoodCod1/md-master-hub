@@ -2,6 +2,7 @@ import { Card, CardActionArea, CardContent, Chip, Stack, Typography, Box, useThe
 import StarIcon from '@mui/icons-material/Star';
 import PlaceIcon from '@mui/icons-material/Place';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { mediaUrl } from '@/utils/media';
 import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
 import { LazyImage } from '@/components/ui/LazyImage';
@@ -14,6 +15,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false,} : {
   compact?: boolean;
   onlyAvatar?: boolean;
 }) {
+  const { t } = useTranslation();
   const nav = useNavigate();
   const dispatch = useAppDispatch();
   const theme = useTheme();
@@ -26,7 +28,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false,} : {
     }
   };
 
-  const firstName = master?.firstName || master?.displayName?.split(' ')[0] || master?.name?.split(' ')[0] || 'Master';
+  const firstName = master?.firstName || master?.displayName?.split(' ')[0] || master?.name?.split(' ')[0] || t('common.masterCard.masterNameFallback');
   const city = master?.city?.name;
   const rating = master?.rating ?? master?.avgRating;
 
@@ -199,7 +201,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false,} : {
           {isVip && (
             <Chip
               size="small"
-              label="VIP"
+              label={t('common.masterCard.vip')}
               sx={{
                 position: 'absolute',
                 top: -8,
@@ -217,7 +219,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false,} : {
           {isPremium && (
             <Chip
               size="small"
-              label="PREMIUM"
+              label={t('common.masterCard.premium')}
               sx={{
                 position: 'absolute',
                 top: -8,
@@ -256,7 +258,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false,} : {
           ) : master?.user?.role === 'MASTER' ? (
             <Chip
               size="small"
-              label="Not Verified"
+              label={t('common.masterCard.notVerified')}
               sx={{
                 position: 'absolute',
                 top: -8,

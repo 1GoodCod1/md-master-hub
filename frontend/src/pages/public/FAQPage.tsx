@@ -88,7 +88,7 @@ export default function FAQPage() {
                     >
                       {t('footer.contact')}
                     </Link>{' '}
-                    {t('faq.q7.linkSuffix', { defaultValue: 'page for more details and working hours.' })}
+                    {t('faq.q7.linkSuffix')}
                   </>
                 )}
               </Typography>

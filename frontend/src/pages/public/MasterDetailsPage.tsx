@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Box, Grid, Paper, Stack } from '@mui/material';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
@@ -21,6 +22,7 @@ import { PremiumLeadPayment } from '@/components/leads/PremiumLeadPayment';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 
 export default function MasterDetailsPage() {
+  const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const slugOrId = slug ?? '';
   const [searchParams, setSearchParams] = useSearchParams();
@@ -55,25 +57,25 @@ export default function MasterDetailsPage() {
   useEffect(() => {
     if (searchParams.get('review') !== '1' || !masterId) return;
     if (isClient && canCreateReviewQuery.isLoading) return;
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       reviewsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const next = new URLSearchParams(searchParams);
       next.delete('review');
       setSearchParams(next, { replace: true });
     }, 200);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [searchParams, masterId, isClient, canCreateReviewQuery.isLoading, setSearchParams]);
 
-  if (!slugOrId) return <ErrorState error={{ message: 'Invalid master identifier' } as any} onRetry={() => { }} />;
+  if (!slugOrId) return <ErrorState error={{ message: t('masterDetails.invalidId') } as any} onRetry={() => { }} />;
   if (masterQuery.isError) return <ErrorState error={masterQuery.error as any} onRetry={masterQuery.refetch} />;
 
   const hasCachedData = masterQuery.data && !masterQuery.isLoading;
   const isLoadingWithoutCache = masterQuery.isLoading && !hasCachedData;
   if (isLoadingWithoutCache) return <DetailSkeleton />;
-  if (!m) return <ErrorState error={{ message: 'Master not found' } as any} onRetry={masterQuery.refetch} />;
+  if (!m) return <ErrorState error={{ message: t('masterDetails.notFound') } as any} onRetry={masterQuery.refetch} />;
 
   const fullName = [m?.firstName, m?.lastName].filter(Boolean).join(' ').trim();
-  const title = fullName || m?.displayName || m?.name || 'Master';
+  const title = fullName || m?.displayName || m?.name || t('masterDetails.masterLabel');
   const subtitle = `${m?.category?.name ?? ''}${m?.city?.name ? ' • ' + m.city.name : ''}`;
   const photos = Array.isArray(galleryQuery.data?.items) ? galleryQuery.data.items.slice(0, 15) : [];
 

@@ -73,7 +73,7 @@ export default function ReviewDialog({
       <DialogTitle>
         <Stack direction="row" alignItems="center" justifyContent="space-between">
           <Typography variant="h6">
-            {t('verification.reviewRequest', { defaultValue: 'Review Verification Request' })}
+            {t('verification.reviewRequest')}
           </Typography>
           <IconButton onClick={onClose} size="small">
             <CloseIcon />
@@ -90,12 +90,12 @@ export default function ReviewDialog({
             {/* Master Info */}
             <Box>
               <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
-                {t('verification.masterInfo', { defaultValue: 'Master Information' })}
+                {t('verification.masterInfo')}
               </Typography>
               <Grid container spacing={2} sx={{ mt: 1 }}>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('verification.name', { defaultValue: 'Name' })}
+                    {t('verification.name')}
                   </Typography>
                   <Typography variant="body1">
                     {detail.master?.firstName} {detail.master?.lastName}
@@ -103,13 +103,13 @@ export default function ReviewDialog({
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('verification.email', { defaultValue: 'Email' })}
+                    {t('verification.email')}
                   </Typography>
                   <Typography variant="body1">{detail.master?.user?.email}</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('verification.phone', { defaultValue: 'Phone' })}
+                    {t('verification.phone')}
                   </Typography>
                   <Typography variant="body1">{detail.phone}</Typography>
                   <Chip
@@ -121,13 +121,13 @@ export default function ReviewDialog({
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('verification.category', { defaultValue: 'Category' })}
+                    {t('verification.category')}
                   </Typography>
                   <Typography variant="body1">{detail.master?.category?.name || '-'}</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('verification.city', { defaultValue: 'City' })}
+                    {t('verification.city')}
                   </Typography>
                   <Typography variant="body1">{detail.master?.city?.name || '-'}</Typography>
                 </Grid>
@@ -139,18 +139,18 @@ export default function ReviewDialog({
             {/* Document Info */}
             <Box>
               <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
-                {t('verification.documentInfo', { defaultValue: 'Document Information' })}
+                {t('verification.documentInfo')}
               </Typography>
               <Grid container spacing={2} sx={{ mt: 1 }}>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('verification.documentType', { defaultValue: 'Document Type' })}
+                    {t('verification.documentType')}
                   </Typography>
                   <Typography variant="body1">{detail.documentType}</Typography>
                 </Grid>
                 <Grid item xs={12} sm={6}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('verification.documentNumber', { defaultValue: 'Document Number' })}
+                    {t('verification.documentNumber')}
                   </Typography>
                   <Typography variant="body1">{detail.documentNumber}</Typography>
                 </Grid>
@@ -162,13 +162,13 @@ export default function ReviewDialog({
             {/* Documents */}
             <Box>
               <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
-                {t('verification.documents', { defaultValue: 'Uploaded Documents' })}
+                {t('verification.documents')}
               </Typography>
               <Grid container spacing={2} sx={{ mt: 1 }}>
                 {detail.documentFront && (
                   <Grid item xs={12} sm={6}>
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                      {t('verification.documentFront', { defaultValue: 'Document Front' })}
+                      {t('verification.documentFront')}
                     </Typography>
                     <Box
                       component="img"
@@ -190,7 +190,7 @@ export default function ReviewDialog({
                 {detail.documentBack && (
                   <Grid item xs={12} sm={6}>
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                      {t('verification.documentBack', { defaultValue: 'Document Back' })}
+                      {t('verification.documentBack')}
                     </Typography>
                     <Box
                       component="img"
@@ -212,7 +212,7 @@ export default function ReviewDialog({
                 {detail.selfie && (
                   <Grid item xs={12} sm={6}>
                     <Typography variant="body2" color="text.secondary" gutterBottom>
-                      {t('verification.selfie', { defaultValue: 'Selfie with Document' })}
+                      {t('verification.selfie')}
                     </Typography>
                     <Box
                       component="img"
@@ -239,7 +239,7 @@ export default function ReviewDialog({
             {/* Review Section */}
             <Box>
               <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
-                {t('verification.review', { defaultValue: 'Review Decision' })}
+                {t('verification.review')}
               </Typography>
               <Stack spacing={2} sx={{ mt: 1 }}>
                 <Stack direction="row" spacing={2}>
@@ -250,7 +250,7 @@ export default function ReviewDialog({
                     onClick={() => onDecisionChange('APPROVE')}
                     startIcon={<CheckCircleIcon />}
                   >
-                    {t('verification.approve', { defaultValue: 'Approve' })}
+                    {t('verification.approve')}
                   </Button>
                   <Button
                     variant={decision === 'REJECT' ? 'contained' : 'outlined'}
@@ -259,12 +259,12 @@ export default function ReviewDialog({
                     onClick={() => onDecisionChange('REJECT')}
                     startIcon={<CancelIcon />}
                   >
-                    {t('verification.reject', { defaultValue: 'Reject' })}
+                    {t('verification.reject')}
                   </Button>
                 </Stack>
                 {decision === 'REJECT' && (
                   <TextField
-                    label={t('verification.rejectionReason', { defaultValue: 'Reason for rejection' })}
+                    label={t('verification.rejectionReason')}
                     value={notes}
                     onChange={(e) => onNotesChange(e.target.value)}
                     multiline
@@ -280,7 +280,7 @@ export default function ReviewDialog({
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>
-          {t('common.cancel', { defaultValue: 'Cancel' })}
+          {t('common.cancel')}
         </Button>
         <Button
           onClick={onReview}
@@ -289,10 +289,10 @@ export default function ReviewDialog({
           disabled={isReviewing || (decision === 'REJECT' && !notes.trim())}
         >
           {isReviewing
-            ? t('verification.reviewing', { defaultValue: 'Processing...' })
+            ? t('verification.reviewing')
             : decision === 'APPROVE'
-            ? t('verification.approve', { defaultValue: 'Approve' })
-            : t('verification.reject', { defaultValue: 'Reject' })}
+            ? t('verification.approve')
+            : t('verification.reject')}
         </Button>
       </DialogActions>
     </Dialog>

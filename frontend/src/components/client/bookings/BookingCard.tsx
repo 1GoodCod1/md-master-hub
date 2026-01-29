@@ -53,7 +53,7 @@ export default function BookingCard({ booking }: BookingCardProps) {
                   {startTime.toLocaleDateString()} {startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - {endTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
                 </Typography>
                 <Chip
-                  label={(t(`bookings.status.${booking.status}`, { defaultValue: booking.status }) as string)}
+                  label={t(`bookings.status.${booking.status}`)}
                   size="small"
                   sx={{
                     bgcolor: statusBgColor,
@@ -81,7 +81,7 @@ export default function BookingCard({ booking }: BookingCardProps) {
                 }}
               />
               <Typography variant="body2" color="text.secondary">
-                <strong>{t('clientDashboard.master', { defaultValue: 'Master' })}:</strong>{' '}
+                <strong>{t('clientDashboard.master')}:</strong>{' '}
                 {booking.master?.firstName} {booking.master?.lastName || '—'}
               </Typography>
             </Stack>
@@ -95,7 +95,7 @@ export default function BookingCard({ booking }: BookingCardProps) {
               />
               <Typography variant="body2" color="text.secondary">
                 {endTime.getTime() - startTime.getTime() > 0
-                  ? `${Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))} ${t('bookings.minutes', { defaultValue: 'minutes' })}`
+                  ? `${Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))} ${t('bookings.minutes')}`
                   : '—'}
               </Typography>
             </Stack>
@@ -113,7 +113,7 @@ export default function BookingCard({ booking }: BookingCardProps) {
                   }}
                 />
                 <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-                  <strong>{t('bookings.notes', { defaultValue: 'Notes' })}:</strong> {booking.notes}
+                  <strong>{t('bookings.notes')}:</strong> {booking.notes}
                 </Typography>
               </Stack>
             </>

@@ -36,7 +36,7 @@ export default function ClientLeadsPage() {
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader
         title={t('clientDashboard.myLeads')}
-        subtitle={t('clientDashboard.leadsSubtitle', { defaultValue: 'View and manage your leads sent to masters' })}
+        subtitle={t('clientDashboard.leadsSubtitle')}
       />
 
       <LeadsStatusFilter status={status} onChange={setStatus} />

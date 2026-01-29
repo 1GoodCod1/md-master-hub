@@ -315,7 +315,7 @@ export default function LeadsPage() {
                             startIcon={<ContentCopyIcon />}
                             onClick={() => {
                               navigator.clipboard.writeText(String(lead.id));
-                              toast.success(t('common.copied', { defaultValue: 'Copied!' }));
+                              toast.success(t('common.copied'));
                             }}
                             sx={{
                               borderRadius: 2,

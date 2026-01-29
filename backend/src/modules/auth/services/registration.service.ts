@@ -121,18 +121,30 @@ export class RegistrationService {
         }
     }
 
-    private async prepareMasterRequiredData(cityName: string, categoryName: string) {
+    private async prepareMasterRequiredData(citySlugOrName: string, categorySlugOrName: string) {
         const [foundCity, foundCategory] = await Promise.all([
             this.prisma.city.findFirst({
-                where: { name: { equals: cityName, mode: 'insensitive' }, isActive: true },
+                where: {
+                    isActive: true,
+                    OR: [
+                        { slug: { equals: citySlugOrName, mode: 'insensitive' } },
+                        { name: { equals: citySlugOrName, mode: 'insensitive' } },
+                    ],
+                },
             }),
             this.prisma.category.findFirst({
-                where: { name: { equals: categoryName, mode: 'insensitive' }, isActive: true },
+                where: {
+                    isActive: true,
+                    OR: [
+                        { slug: { equals: categorySlugOrName, mode: 'insensitive' } },
+                        { name: { equals: categorySlugOrName, mode: 'insensitive' } },
+                    ],
+                },
             }),
         ]);
 
-        if (!foundCity) throw new BadRequestException(`City "${cityName}" not found.`);
-        if (!foundCategory) throw new BadRequestException(`Category "${categoryName}" not found.`);
+        if (!foundCity) throw new BadRequestException(`City "${citySlugOrName}" not found.`);
+        if (!foundCategory) throw new BadRequestException(`Category "${categorySlugOrName}" not found.`);
 
         return { cityId: foundCity.id, categoryId: foundCategory.id };
     }
@@ -205,11 +217,12 @@ export class RegistrationService {
         ]);
 
         return {
-            cities: cities.map(city => ({ name: city.name, value: city.name })),
+            cities: cities.map(city => ({ name: city.name, slug: city.slug, value: city.slug })),
             categories: categories.map(cat => ({
                 name: cat.name,
+                slug: cat.slug,
                 icon: cat.icon,
-                value: cat.name,
+                value: cat.slug,
             })),
         };
     }

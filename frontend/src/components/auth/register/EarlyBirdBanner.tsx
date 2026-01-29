@@ -1,11 +1,13 @@
 import { Box, Typography, Chip } from '@mui/material';
 import { Sparkles } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface EarlyBirdBannerProps {
   remainingSlots: number;
 }
 
 export default function EarlyBirdBanner({ remainingSlots }: EarlyBirdBannerProps) {
+  const { t } = useTranslation();
   if (remainingSlots <= 0) return null;
 
   return (
@@ -48,17 +50,18 @@ export default function EarlyBirdBanner({ remainingSlots }: EarlyBirdBannerProps
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
           <Sparkles size={24} />
           <Typography variant="h6" fontWeight="bold">
-            Специальное предложение!
+            {t('auth.earlyBird.title')}
           </Typography>
         </Box>
 
         <Typography variant="body1" sx={{ mb: 1.5, fontWeight: 500 }}>
-          Первые 50 мастеров получают <strong>PREMIUM-аккаунт НАВСЕГДА</strong>
+          {t('auth.earlyBird.description')}
+          <strong>{t('auth.earlyBird.descriptionBold')}</strong>
         </Typography>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Typography variant="body2" sx={{ opacity: 0.95 }}>
-            Осталось мест:
+            {t('auth.earlyBird.remainingSlots')}
           </Typography>
           <Chip
             label={remainingSlots}

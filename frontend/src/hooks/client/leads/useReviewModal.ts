@@ -51,7 +51,7 @@ export function useReviewModal() {
         const items = uploadResult?.data?.items ?? uploadResult?.items ?? [];
         fileIds = items.map((x: any) => x.id).filter(Boolean);
       } catch (e: any) {
-        toast.error(e?.data?.message || e?.message || t('reviews.errorCreate', { defaultValue: 'Failed to upload photos' }));
+        toast.error(e?.data?.message || e?.message || t('reviews.errorCreate'));
         return;
       }
     }
@@ -64,10 +64,10 @@ export function useReviewModal() {
         fileIds: fileIds.length ? fileIds : undefined,
       }).unwrap();
       setSubmittedMasterIds((s) => new Set(s).add(master.id));
-      toast.success(t('reviews.created', { defaultValue: 'Review submitted. Thank you!' }));
+      toast.success(t('reviews.created'));
       closeModal();
     } catch (e: any) {
-      toast.error(e?.data?.message || e?.message || t('reviews.errorCreate', { defaultValue: 'Failed to submit review' }));
+      toast.error(e?.data?.message || e?.message || t('reviews.errorCreate'));
     }
   };
 

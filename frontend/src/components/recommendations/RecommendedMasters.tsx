@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Box,
   Typography,
@@ -21,10 +22,12 @@ interface RecommendedMastersProps {
 
 export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
   limit = 6,
-  title = 'Рекомендуем для вас',
+  title,
   showReasons = true,
 }) => {
+  const { t } = useTranslation();
   const { data, isLoading } = useRecommendationsPersonalizedQuery({ limit });
+  const sectionTitle = title ?? t('home.recommendedForYou');
   
   // Безопасно извлекаем массив мастеров
   const masters = useMemo(() => {
@@ -39,7 +42,7 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
     return (
       <Box sx={{ py: 4 }}>
         <Typography variant="h5" gutterBottom sx={{ mb: 3, fontWeight: 600 }}>
-          {title}
+          {sectionTitle}
         </Typography>
         <Grid container spacing={3}>
           {Array.from({ length: limit }).map((_, index) => (
@@ -91,7 +94,7 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
               fontSize: { xs: '1.5rem', md: '1.75rem' },
             }}
           >
-            {title}
+            {sectionTitle}
           </Typography>
         </Stack>
         <Typography
@@ -102,7 +105,7 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
             ml: 6,
           }}
         >
-          На основе ваших предпочтений и активности
+          {t('home.recommendedSubtitle')}
         </Typography>
       </Box>
 
@@ -127,10 +130,15 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
                     zIndex: 10,
                   }}
                 >
-                  {master.reasons.slice(0, 2).map((reason: string, idx: number) => (
+                  {master.reasons.slice(0, 2).map((reason: string, idx: number) => {
+                  const reasonKey = String(reason);
+                  const reasonLabel = /^[a-z_]+$/.test(reasonKey)
+                    ? t(`home.recommendationReasons.${reasonKey}`)
+                    : reasonKey;
+                  return (
                     <Chip
                       key={idx}
-                      label={reason}
+                      label={reasonLabel}
                       size="small"
                       icon={<Star sx={{ fontSize: 14 }} />}
                       sx={{
@@ -145,7 +153,8 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
                         },
                       }}
                     />
-                  ))}
+                  );
+                  })}
                 </Stack>
               )}
             </Box>

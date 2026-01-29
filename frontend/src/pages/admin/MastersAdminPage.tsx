@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Fade, useTheme } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -19,6 +20,7 @@ import StatusCell from '@/components/admin/masters/StatusCell';
 import CreatedAtCell from '@/components/admin/masters/CreatedAtCell';
 
 export default function MastersAdminPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -51,14 +53,14 @@ export default function MastersAdminPage() {
   const columns: GridColDef[] = [
     {
       field: 'fullName',
-      headerName: 'Master',
+      headerName: t('admin.masters.master'),
       flex: 1,
       minWidth: 280,
       renderCell: (params: any) => <MasterCell master={params.row} />,
     },
     {
       field: 'category',
-      headerName: 'Category',
+      headerName: t('admin.masters.category'),
       width: 180,
       renderCell: (params: any) => (
         <CategoryCell category={params.row?.category} categoryName={params.row?.categoryName} />
@@ -66,7 +68,7 @@ export default function MastersAdminPage() {
     },
     {
       field: 'city',
-      headerName: 'City',
+      headerName: t('admin.masters.city'),
       width: 160,
       renderCell: (params: any) => (
         <CityCell city={params.row?.city} cityName={params.row?.cityName} />
@@ -74,13 +76,13 @@ export default function MastersAdminPage() {
     },
     {
       field: 'tariff',
-      headerName: 'Tariff',
+      headerName: t('admin.masters.tariff'),
       width: 120,
       renderCell: (params: any) => <TariffCell master={params.row} />,
     },
     {
       field: 'rating',
-      headerName: 'Rating',
+      headerName: t('admin.masters.rating'),
       width: 130,
       cellClassName: 'rating-cell',
       renderCell: (params: any) => (
@@ -92,14 +94,14 @@ export default function MastersAdminPage() {
     },
     {
       field: 'views',
-      headerName: 'Views',
+      headerName: t('admin.masters.views'),
       width: 110,
       cellClassName: 'views-cell',
       renderCell: (params: any) => <ViewsCell views={params.row?.views} />,
     },
     {
       field: 'isVerified',
-      headerName: 'Status',
+      headerName: t('admin.masters.status'),
       width: 140,
       cellClassName: 'status-cell',
       renderCell: (params: any) => (
@@ -108,7 +110,7 @@ export default function MastersAdminPage() {
     },
     {
       field: 'createdAt',
-      headerName: 'Created',
+      headerName: t('admin.masters.created'),
       width: 180,
       renderCell: (params: any) => <CreatedAtCell createdAt={params.row?.createdAt} />,
       sortable: false,
@@ -123,7 +125,7 @@ export default function MastersAdminPage() {
   return (
     <Fade in timeout={400}>
       <Box>
-        <PageHeader title="Masters" subtitle="Master profiles management" />
+        <PageHeader title={t('admin.masters.title')} subtitle={t('admin.masters.subtitle')} />
 
         <StatisticsCards
           totalMasters={statistics.totalMasters}
@@ -133,7 +135,7 @@ export default function MastersAdminPage() {
         />
 
         <SectionCard
-          title="Filters & Search"
+          title={t('admin.masters.filtersSearch')}
           actions={
             <MastersFilters
               qText={qText}

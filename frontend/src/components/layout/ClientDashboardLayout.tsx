@@ -41,8 +41,8 @@ const getItems = (t: any): NavItem[] => [
   { key: 'leads', label: t('clientDashboard.myLeads'), to: '/client-dashboard/leads', icon: <MailOutlineOutlinedIcon /> },
   { key: 'favorites', label: t('clientDashboard.favorites'), to: '/client-dashboard/favorites', icon: <FavoriteIcon /> },
   { key: 'reports', label: t('clientDashboard.reports'), to: '/client-dashboard/reports', icon: <ReportProblemIcon /> },
-  { key: 'profile', label: t('clientDashboard.profile', 'Profile'), to: '/client-dashboard/profile', icon: <PersonIcon /> },
-  { key: 'security', label: 'Security', to: '/client-dashboard/security', icon: <SecurityIcon /> },
+  { key: 'profile', label: t('clientDashboard.profile'), to: '/client-dashboard/profile', icon: <PersonIcon /> },
+  { key: 'security', label: t('dashboard.security'), to: '/client-dashboard/security', icon: <SecurityIcon /> },
 ];
 
 export function ClientDashboardLayout() {
@@ -124,7 +124,7 @@ export function ClientDashboardLayout() {
       <Box component="main" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         {!isMdUp && (
           <Box sx={{ py: 1, px: 1, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
-            <IconButton onClick={() => setMobileOpen(true)} size="medium" aria-label={t('nav.settings', { defaultValue: 'Menu' })} sx={{ minWidth: 44, minHeight: 44 }}>
+            <IconButton onClick={() => setMobileOpen(true)} size="medium" aria-label={t('nav.settings')} sx={{ minWidth: 44, minHeight: 44 }}>
               <MenuOutlinedIcon />
             </IconButton>
           </Box>

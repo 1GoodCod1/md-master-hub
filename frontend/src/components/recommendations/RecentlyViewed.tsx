@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Box,
   Typography,
@@ -18,6 +19,7 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({
   limit = 6,
   horizontal = false,
 }) => {
+  const { t } = useTranslation();
   const { data, isLoading } = useRecommendationsRecentlyViewedQuery({ limit });
   
   // Безопасно извлекаем массив мастеров
@@ -62,7 +64,7 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({
               fontSize: { xs: '1.5rem', md: '1.75rem' },
             }}
           >
-            Недавно просмотренные
+            {t('home.recentlyViewed')}
           </Typography>
         </Stack>
         <Typography
@@ -73,7 +75,7 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({
             ml: 6,
           }}
         >
-          Мастера, которых вы смотрели ранее
+          {t('home.recentlyViewedSubtitle')}
         </Typography>
       </Box>
 

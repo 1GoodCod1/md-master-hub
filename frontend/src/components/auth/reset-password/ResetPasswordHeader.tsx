@@ -31,10 +31,10 @@ export default function ResetPasswordHeader() {
           fontSize: { xs: '1.75rem', md: '2rem' },
         }}
       >
-        {t('auth.resetPassword.title', { defaultValue: 'Reset Password' })}
+        {t('auth.resetPassword.title')}
       </Typography>
       <Typography variant="body1" sx={{ color: '#666', fontWeight: 400 }}>
-        {t('auth.resetPassword.subtitle', { defaultValue: 'Enter your new password below.' })}
+        {t('auth.resetPassword.subtitle')}
       </Typography>
     </Box>
   );

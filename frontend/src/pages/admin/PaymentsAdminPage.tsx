@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Fade, useTheme } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -16,6 +17,7 @@ import StatusCell from '@/components/admin/payments/StatusCell';
 import CreatedAtCell from '@/components/admin/payments/CreatedAtCell';
 
 export default function PaymentsAdminPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -42,20 +44,20 @@ export default function PaymentsAdminPage() {
   const columns: GridColDef[] = [
     {
       field: 'master',
-      headerName: 'Master',
+      headerName: t('admin.payments.master'),
       flex: 1,
       minWidth: 220,
       renderCell: (params: any) => <MasterCell master={params.row?.master} />,
     },
     {
       field: 'tariffType',
-      headerName: 'Tariff',
+      headerName: t('admin.payments.tariff'),
       width: 120,
       renderCell: (params: any) => <TariffCell payment={params.row} />,
     },
     {
       field: 'amount',
-      headerName: 'Amount',
+      headerName: t('admin.payments.amount'),
       width: 140,
       cellClassName: 'amount-cell',
       renderCell: (params: any) => (
@@ -64,14 +66,14 @@ export default function PaymentsAdminPage() {
     },
     {
       field: 'status',
-      headerName: 'Status',
+      headerName: t('admin.payments.status'),
       width: 140,
       cellClassName: 'status-cell',
       renderCell: (params: any) => <StatusCell status={params.value} />,
     },
     {
       field: 'createdAt',
-      headerName: 'Created',
+      headerName: t('admin.payments.created'),
       width: 180,
       renderCell: (params: any) => <CreatedAtCell createdAt={params.row?.createdAt} />,
       sortable: false,
@@ -86,7 +88,7 @@ export default function PaymentsAdminPage() {
   return (
     <Fade in timeout={400}>
       <Box>
-        <PageHeader title="Payments" subtitle="Payments overview and statuses" />
+        <PageHeader title={t('admin.payments.title')} subtitle={t('admin.payments.subtitle')} />
 
         <StatisticsCards
           totalPayments={statistics.totalPayments}
@@ -97,7 +99,7 @@ export default function PaymentsAdminPage() {
         />
 
         <SectionCard
-          title="Filters & Search"
+          title={t('admin.payments.filtersSearch')}
           actions={
             <PaymentsFilters
               status={status}

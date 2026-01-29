@@ -64,7 +64,7 @@ export default function LeadDetailsPage() {
             startIcon={<ArrowBackIcon />}
             sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
           >
-            {t('common.back', { defaultValue: 'Back' })}
+            {t('common.back')}
           </Button>
         }
       />
@@ -101,10 +101,10 @@ export default function LeadDetailsPage() {
               <PersonIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-                  {t('leads.client', { defaultValue: 'Client' })}
+                  {t('leads.client')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-                  {t('leads.contactDetails', { defaultValue: 'Contact details' })}
+                  {t('leads.contactDetails')}
                 </Typography>
               </Box>
             </Box>
@@ -169,10 +169,10 @@ export default function LeadDetailsPage() {
               <MessageIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-                  {t('leads.message', { defaultValue: 'Message' })}
+                  {t('leads.message')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-                  {t('leads.clientRequest', { defaultValue: 'Client request' })}
+                  {t('leads.clientRequest')}
                 </Typography>
               </Box>
             </Box>
@@ -223,10 +223,10 @@ export default function LeadDetailsPage() {
               <AttachFileIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-                  {t('leads.files', { defaultValue: 'Files' })}
+                  {t('leads.files')}
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-                  {t('leads.attachments', { defaultValue: `Attachments (${files.length}/10)` })}
+                  {t('leads.attachmentsCount', { current: files.length, limit: 10 })}
                 </Typography>
               </Box>
             </Box>
@@ -234,7 +234,7 @@ export default function LeadDetailsPage() {
             <Box sx={{ px: { xs: 3, sm: 4 }, py: 3 }}>
               {!files.length ? (
                 <Typography color="text.secondary" sx={{ fontStyle: 'italic' }}>
-                  {t('leads.noFilesAttached', { defaultValue: 'No files attached' })}
+                  {t('leads.noFilesAttached')}
                 </Typography>
               ) : (
                 <Grid container spacing={2}>
@@ -318,7 +318,7 @@ export default function LeadDetailsPage() {
                                 onClick={() => window.open(url, '_blank')}
                                 sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
                               >
-                                {t('common.open', { defaultValue: 'Open' })}
+                                {t('common.open')}
                               </Button>
                               <Button
                                 size="small"
@@ -326,11 +326,11 @@ export default function LeadDetailsPage() {
                                 startIcon={<ContentCopyIcon />}
                                 onClick={() => {
                                   navigator.clipboard.writeText(url);
-                                  toast.success(t('common.copied', { defaultValue: 'Copied!' }));
+                                  toast.success(t('common.copied'));
                                 }}
                                 sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
                               >
-                                {t('common.copyLink', { defaultValue: 'Copy link' })}
+                                {t('common.copyLink')}
                               </Button>
                             </Stack>
                           </Box>

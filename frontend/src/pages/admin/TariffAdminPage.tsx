@@ -1,5 +1,8 @@
 import React from 'react';
-import { Paper } from '@mui/material';
+import { Button, Paper } from '@mui/material';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import { Link as RouterLink } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
@@ -20,6 +23,7 @@ type Row = Tariff & {
 };
 
 export default function TariffAdminPage() {
+  const { t } = useTranslation();
   const {
     q,
     selection,
@@ -44,27 +48,27 @@ export default function TariffAdminPage() {
 
   const columns = React.useMemo<GridColDef<Row>[]>(() => {
     const base: GridColDef<Row>[] = [
-      { field: 'id', headerName: 'ID', minWidth: 220, flex: 1 },
-      { field: 'name', headerName: 'Name', minWidth: 160, flex: 1 },
+      { field: 'id', headerName: t('admin.tariffs.id'), minWidth: 220, flex: 1 },
+      { field: 'name', headerName: t('admin.tariffs.name'), minWidth: 160, flex: 1 },
       {
         field: 'type',
-        headerName: 'Type',
+        headerName: t('admin.tariffs.type'),
         minWidth: 120,
         renderCell: (p) => <TypeCell type={p.row?.type} />,
       },
-      { field: 'price', headerName: 'Price', minWidth: 140 },
-      { field: 'amount', headerName: 'Amount', minWidth: 100, type: 'number' },
-      { field: 'days', headerName: 'Days', minWidth: 80, type: 'number' },
+      { field: 'price', headerName: t('admin.tariffs.price'), minWidth: 140 },
+      { field: 'amount', headerName: t('admin.tariffs.amount'), minWidth: 100, type: 'number' },
+      { field: 'days', headerName: t('admin.tariffs.days'), minWidth: 80, type: 'number' },
       {
         field: 'features',
-        headerName: 'Features',
+        headerName: t('admin.tariffs.features'),
         minWidth: 300,
         flex: 1,
         renderCell: (p) => <FeaturesCell features={p.row?.features} />,
       },
       {
         field: 'isActive',
-        headerName: 'Active',
+        headerName: t('admin.tariffs.active'),
         minWidth: 100,
         renderCell: (p) => {
           const id = p.row?.id;
@@ -72,10 +76,10 @@ export default function TariffAdminPage() {
           return <ActiveCell isActive={p.row?.isActive} />;
         },
       },
-      { field: 'sortOrder', headerName: 'Sort Order', minWidth: 100, type: 'number' },
+      { field: 'sortOrder', headerName: t('admin.tariffs.sortOrder'), minWidth: 100, type: 'number' },
       {
         field: 'actions',
-        headerName: 'Actions',
+        headerName: t('admin.tariffs.actions'),
         minWidth: 180,
         sortable: false,
         filterable: false,
@@ -95,15 +99,31 @@ export default function TariffAdminPage() {
       },
     ];
     return base;
-  }, [handleDelete, setEditRow]);
+  }, [handleDelete, setEditRow, t]);
 
   if (q.isLoading) return <LoadingState />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
 
   return (
     <>
-      <PageHeader title="Tariffs" subtitle="Manage tariff plans and pricing" />
-      <SectionCard title="Tariffs" subtitle="Create, edit, and delete tariff plans">
+      <PageHeader
+        title={t('admin.tariffs.title')}
+        subtitle={t('admin.tariffs.subtitle')}
+        actions={
+          <Button
+            component={RouterLink}
+            to="/plans"
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="outlined"
+            size="small"
+            startIcon={<OpenInNewIcon />}
+          >
+            {t('admin.tariffs.viewPublicPage')}
+          </Button>
+        }
+      />
+      <SectionCard title={t('admin.tariffs.title')} subtitle={t('admin.tariffs.subtitle')}>
         <Paper variant="outlined" sx={{ p: 2 }}>
           <BulkActions
             bulkIdsLength={bulkIds.length}
@@ -178,7 +198,7 @@ export default function TariffAdminPage() {
           title={confirmTitle}
           description={confirmDesc}
           confirmColor={confirmColor}
-          confirmText={confirmColor === 'error' ? 'Delete' : 'Confirm'}
+          confirmText={confirmColor === 'error' ? t('common.delete') : t('common.confirm')}
           isLoading={confirmLoading}
           onClose={() => {
             if (confirmLoading) return;

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Alert, Button, TextField, Box, Typography, CircularProgress } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import {
   usePhoneVerificationSendCodeMutation,
   usePhoneVerificationVerifyMutation,
@@ -11,6 +12,7 @@ interface PhoneVerificationProps {
 }
 
 export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified, onAlreadyVerified }) => {
+  const { t, i18n } = useTranslation();
   const [step, setStep] = useState<'initial' | 'code'>('initial');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -37,20 +39,20 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
       const response = await sendCodeMutation().unwrap();
       setExpiresAt(new Date(response.expiresAt));
       setStep('code');
-      setSuccess('Код отправлен на ваш телефон');
+      setSuccess(t('security.codeSent'));
     } catch (err: any) {
       const msg = String(err?.data?.message || err?.message || '');
       if (msg.toLowerCase().includes('already verified')) {
         onAlreadyVerified?.();
         return;
       }
-      setError(err?.data?.message || 'Ошибка отправки кода');
+      setError(err?.data?.message || t('security.sendCodeError'));
     }
   };
 
   const verifyCode = async () => {
     if (!code || code.length !== 6) {
-      setError('Введите 6-значный код');
+      setError(t('security.enterCodeError'));
       return;
     }
 
@@ -58,7 +60,7 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
 
     try {
       await verifyCodeMutation({ code }).unwrap();
-      setSuccess('Телефон успешно подтвержден!');
+      setSuccess(t('security.phoneVerified'));
       if (verifiedTimeoutRef.current) clearTimeout(verifiedTimeoutRef.current);
       verifiedTimeoutRef.current = setTimeout(() => {
         onVerified?.();
@@ -69,14 +71,14 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
         onAlreadyVerified?.();
         return;
       }
-      setError(err?.data?.message || 'Неверный код');
+      setError(err?.data?.message || t('security.invalidCode'));
     }
   };
 
   return (
     <Box sx={{ maxWidth: 400, mx: 'auto', mt: 4 }}>
       <Typography variant="h5" gutterBottom>
-        Верификация телефона
+        {t('security.phoneVerification')}
       </Typography>
 
       {error && (
@@ -94,7 +96,7 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
       {step === 'initial' && (
         <Box>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Мы отправим SMS-код на ваш номер телефона для подтверждения
+            {t('security.phoneVerificationDescription')}
           </Typography>
           <Button
             variant="contained"
@@ -102,7 +104,7 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
             onClick={sendCode}
             disabled={loading}
           >
-            {loading ? <CircularProgress size={24} /> : 'Отправить код'}
+            {loading ? <CircularProgress size={24} /> : t('security.sendCode')}
           </Button>
         </Box>
       )}
@@ -110,16 +112,16 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
       {step === 'code' && (
         <Box>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Введите 6-значный код, отправленный на ваш телефон
+            {t('security.enterCodeDescription')}
           </Typography>
           {expiresAt && (
             <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
-              Код действителен до {expiresAt.toLocaleTimeString()}
+              {t('security.codeValidUntil')} {expiresAt.toLocaleTimeString(i18n.language === 'ru' ? 'ru-RU' : i18n.language === 'ro' ? 'ro-RO' : 'en-GB')}
             </Typography>
           )}
           <TextField
             fullWidth
-            label="Код подтверждения"
+            label={t('security.codeLabel')}
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             placeholder="123456"
@@ -137,7 +139,7 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
             disabled={loading || code.length !== 6}
             sx={{ mb: 1 }}
           >
-            {loading ? <CircularProgress size={24} /> : 'Подтвердить'}
+            {loading ? <CircularProgress size={24} /> : t('security.verify')}
           </Button>
           <Button
             variant="text"
@@ -145,7 +147,7 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
             onClick={sendCode}
             disabled={loading}
           >
-            Отправить код повторно
+            {t('security.resendCode')}
           </Button>
         </Box>
       )}

@@ -13,24 +13,24 @@ export default function ContactsPage() {
   const contacts = [
     {
       icon: <EmailIcon sx={{ fontSize: 32, color: isDark ? '#ff8a50' : '#4A90E2' }} />,
-      title: t('contact.email', { defaultValue: 'Email' }),
+      title: t('contact.email'),
       value: 'support@moldmasters.md',
       link: 'mailto:support@moldmasters.md',
-      description: t('contact.emailDescription', { defaultValue: 'Send us an email anytime' }),
+      description: t('contact.emailDescription'),
     },
     {
       icon: <PhoneIcon sx={{ fontSize: 32, color: isDark ? '#ff8a50' : '#4A90E2' }} />,
-      title: t('contact.phone', { defaultValue: 'Phone' }),
+      title: t('contact.phone'),
       value: '+373 22 123 456',
       link: 'tel:+37322123456',
-      description: t('contact.phoneDescription', { defaultValue: 'Call us during business hours' }),
+      description: t('contact.phoneDescription'),
     },
     {
       icon: <TelegramIcon sx={{ fontSize: 32, color: isDark ? '#ff8a50' : '#4A90E2' }} />,
-      title: t('contact.telegram', { defaultValue: 'Telegram' }),
+      title: t('contact.telegram'),
       value: '@moldmasters_support',
       link: 'https://t.me/moldmasters_support',
-      description: t('contact.telegramDescription', { defaultValue: 'Chat with us on Telegram' }),
+      description: t('contact.telegramDescription'),
     },
   ];
 
@@ -50,7 +50,7 @@ export default function ContactsPage() {
               lineHeight: 1.2,
             }}
           >
-            {t('contact.title', { defaultValue: 'Contact Us' })}
+            {t('contact.title')}
           </Typography>
           <Typography
             variant="h6"
@@ -62,7 +62,7 @@ export default function ContactsPage() {
               lineHeight: 1.6,
             }}
           >
-            {t('contact.subtitle', { defaultValue: 'Get in touch with us. We are here to help.' })}
+            {t('contact.subtitle')}
           </Typography>
         </Box>
 
@@ -173,7 +173,7 @@ export default function ContactsPage() {
               fontSize: '1.1rem',
             }}
           >
-            {t('contact.workingHours', { defaultValue: 'Working Hours: Monday - Friday, 9:00 - 18:00' })}
+            {t('contact.workingHours')}
           </Typography>
           <Typography
             variant="body2"
@@ -181,7 +181,7 @@ export default function ContactsPage() {
               color: 'text.secondary',
             }}
           >
-            {t('contact.responseTime', { defaultValue: 'We typically respond within 24 hours' })}
+            {t('contact.responseTime')}
           </Typography>
         </Box>
       </Container>

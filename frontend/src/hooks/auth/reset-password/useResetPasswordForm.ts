@@ -27,13 +27,9 @@ export function useResetPasswordForm(token: string) {
           .string()
           .oneOf(
             [yup.ref('password')],
-            t('auth.resetPassword.passwordsMustMatch', { defaultValue: 'Passwords must match' })
+            t('auth.resetPassword.passwordsMustMatch')
           )
-          .required(
-            t('auth.resetPassword.confirmPasswordRequired', {
-              defaultValue: 'Please confirm your password',
-            })
-          ),
+          .required(t('auth.resetPassword.confirmPasswordRequired')),
       }),
     [t]
   );
@@ -52,15 +48,13 @@ export function useResetPasswordForm(token: string) {
   ) => {
     try {
       await resetPassword({ token, password: values.password }).unwrap();
-      toast.success(
-        t('auth.resetPassword.success', { defaultValue: 'Password has been reset successfully' })
-      );
+      toast.success(t('auth.resetPassword.success'));
       navigate('/login');
     } catch (e: any) {
       toast.error(
         e?.data?.message ||
           e?.message ||
-          t('auth.resetPassword.error', { defaultValue: 'Failed to reset password' })
+          t('auth.resetPassword.error')
       );
     } finally {
       helpers.setSubmitting(false);

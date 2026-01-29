@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Grid, Paper, Stack, Box, Typography, useTheme } from '@mui/material';
 import PeopleIcon from '@mui/icons-material/People';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
@@ -17,6 +18,7 @@ export default function StatisticsCards({
   pendingUsers,
   blockedUsers,
 }: StatisticsCardsProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -61,7 +63,7 @@ export default function StatisticsCards({
                 {totalUsers}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Total Users
+                {t('admin.users.totalUsers')}
               </Typography>
             </Box>
           </Stack>
@@ -107,7 +109,7 @@ export default function StatisticsCards({
                 {activeUsers}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Active
+                {t('admin.users.activeUsers')}
               </Typography>
             </Box>
           </Stack>
@@ -199,7 +201,7 @@ export default function StatisticsCards({
                 {blockedUsers}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Blocked
+                {t('admin.users.blockedUsers')}
               </Typography>
             </Box>
           </Stack>

@@ -14,14 +14,14 @@ export default function ResetPasswordForm({ isSubmitting }: ResetPasswordFormPro
     <Stack spacing={2.5} component="form" noValidate>
       <FormikTextField
         name="password"
-        label={t('auth.register.password', { defaultValue: 'New Password' })}
+        label={t('auth.register.password')}
         type="password"
         autoComplete="new-password"
         fullWidth
       />
       <FormikTextField
         name="confirmPassword"
-        label={t('auth.resetPassword.confirmPassword', { defaultValue: 'Confirm Password' })}
+        label={t('auth.resetPassword.confirmPassword')}
         type="password"
         autoComplete="new-password"
         fullWidth
@@ -53,7 +53,7 @@ export default function ResetPasswordForm({ isSubmitting }: ResetPasswordFormPro
       >
         {isSubmitting
           ? '...'
-          : t('auth.resetPassword.submit', { defaultValue: 'Reset Password' })}
+          : t('auth.resetPassword.submit')}
       </Button>
       <Box sx={{ textAlign: 'center', mt: 3, pt: 3, borderTop: '1px solid #e8e8e8' }}>
         <Button

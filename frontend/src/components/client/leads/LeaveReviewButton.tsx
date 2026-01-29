@@ -37,7 +37,7 @@ export default function LeaveReviewButton({
         '&:hover': { bgcolor: isDark ? '#ff9d6b' : '#357ABD' },
       }}
     >
-      {t('reviews.leaveReview', { defaultValue: 'Leave review' })}
+      {t('reviews.leaveReview')}
     </Button>
   );
 }

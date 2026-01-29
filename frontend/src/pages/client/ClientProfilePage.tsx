@@ -43,8 +43,8 @@ function ClientProfilePage() {
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader
-        title={t('clientProfile.title', 'My Profile')}
-        subtitle={t('clientProfile.subtitle', 'Manage your profile and avatar')}
+        title={t('clientProfile.title')}
+        subtitle={t('clientProfile.subtitle')}
       />
 
       <Grid container spacing={3}>

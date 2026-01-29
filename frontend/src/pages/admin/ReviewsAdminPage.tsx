@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Fade, useTheme } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -19,6 +20,7 @@ import CreatedAtCell from '@/components/admin/users/CreatedAtCell';
 import { StatusChip } from '@/components/ui/StatusChip';
 
 export default function ReviewsAdminPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -61,40 +63,40 @@ export default function ReviewsAdminPage() {
   const columns: GridColDef[] = [
     {
       field: 'clientName',
-      headerName: 'Client',
+      headerName: t('admin.reviews.client'),
       width: 200,
       renderCell: (params: any) => <ClientCell review={params.row} />,
     },
     {
       field: 'master',
-      headerName: 'Master',
+      headerName: t('admin.reviews.master'),
       width: 200,
       renderCell: (params: any) => <MasterCell master={params.row?.master} />,
     },
     {
       field: 'rating',
-      headerName: 'Rating',
+      headerName: t('admin.reviews.rating'),
       width: 140,
       cellClassName: 'rating-cell',
       renderCell: (params: any) => <RatingCell rating={params.row?.rating || 0} />,
     },
     {
       field: 'status',
-      headerName: 'Status',
+      headerName: t('admin.reviews.status'),
       width: 140,
       cellClassName: 'status-cell',
       renderCell: (params: any) => <StatusChip kind="review" value={String(params.value ?? '')} />,
     },
     {
       field: 'comment',
-      headerName: 'Comment',
+      headerName: t('admin.reviews.comment'),
       flex: 1,
       minWidth: 200,
       renderCell: (params: any) => <CommentCell comment={params.row?.comment} />,
     },
     {
       field: 'createdAt',
-      headerName: 'Created',
+      headerName: t('admin.reviews.created'),
       width: 180,
       renderCell: (params: any) => <CreatedAtCell createdAt={params?.row?.createdAt} />,
       sortable: false,
@@ -107,7 +109,7 @@ export default function ReviewsAdminPage() {
   return (
     <Fade in timeout={400}>
       <Box>
-        <PageHeader title="Reviews" subtitle="Moderate reviews and control visibility" />
+        <PageHeader title={t('admin.reviews.title')} subtitle={t('admin.reviews.subtitle')} />
 
         <StatisticsCards
           totalReviews={statistics.totalReviews}
@@ -118,7 +120,7 @@ export default function ReviewsAdminPage() {
         />
 
         <SectionCard
-          title="Filters & Actions"
+          title={t('admin.reviews.filtersActions')}
           actions={
             <ReviewsFilters
               statusFilter={statusFilter}
@@ -136,8 +138,8 @@ export default function ReviewsAdminPage() {
             onBulkStatusChange={setBulkStatus}
             onApplyBulkStatus={() =>
               openConfirm(
-                `Apply status to ${selection.length || 0} review(s)?`,
-                `Set selected reviews to: ${bulkStatus}.`,
+                t('admin.reviews.applyBulkStatusConfirm', { count: selection.length || 0 }),
+                t('admin.reviews.applyBulkStatusDesc', { status: bulkStatus }),
                 async () => {
                   await applyBulkStatus();
                 },
@@ -145,8 +147,8 @@ export default function ReviewsAdminPage() {
             }
             onApplyBulkModerate={() =>
               openConfirm(
-                `Moderate ${selection.length || 0} review(s)?`,
-                `This will call the moderation endpoint for selected reviews.`,
+                t('admin.reviews.moderateBulkConfirm', { count: selection.length || 0 }),
+                t('admin.reviews.moderateBulkDesc'),
                 async () => {
                   await applyBulkModerate();
                 },
@@ -250,7 +252,7 @@ export default function ReviewsAdminPage() {
             open={confirmOpen}
             title={confirmTitle}
             description={confirmDesc}
-            confirmText="Confirm"
+            confirmText={t('admin.reviews.confirm')}
             isLoading={confirmLoading}
             onClose={handleCloseConfirm}
             onConfirm={handleConfirm}

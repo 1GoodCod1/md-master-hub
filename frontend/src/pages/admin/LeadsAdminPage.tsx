@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Fade, useTheme } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -18,6 +19,7 @@ import MessageCell from '@/components/admin/leads/MessageCell';
 import CreatedAtCell from '@/components/admin/leads/CreatedAtCell';
 
 export default function LeadsAdminPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -57,20 +59,20 @@ export default function LeadsAdminPage() {
   const columns: GridColDef[] = [
     {
       field: 'clientName',
-      headerName: 'Client',
+      headerName: t('admin.leads.client'),
       flex: 1,
       minWidth: 220,
       renderCell: (params: any) => <ClientCell lead={params.row} />,
     },
     {
       field: 'master',
-      headerName: 'Master',
+      headerName: t('admin.leads.master'),
       width: 200,
       renderCell: (params: any) => <MasterCell master={params.row?.master} />,
     },
     {
       field: 'status',
-      headerName: 'Status',
+      headerName: t('admin.leads.status'),
       width: 140,
       cellClassName: 'status-cell',
       renderCell: (params: any) => (
@@ -79,7 +81,7 @@ export default function LeadsAdminPage() {
     },
     {
       field: 'message',
-      headerName: 'Message',
+      headerName: t('admin.leads.message'),
       flex: 1,
       minWidth: 200,
       renderCell: (params: any) => (
@@ -88,7 +90,7 @@ export default function LeadsAdminPage() {
     },
     {
       field: 'createdAt',
-      headerName: 'Created',
+      headerName: t('admin.leads.created'),
       width: 180,
       renderCell: (params: any) => <CreatedAtCell createdAt={params?.row?.createdAt} />,
       sortable: false,
@@ -103,7 +105,7 @@ export default function LeadsAdminPage() {
   return (
     <Fade in timeout={400}>
       <Box>
-        <PageHeader title="Leads" subtitle="Admin moderation and status management" />
+        <PageHeader title={t('admin.leads.title')} subtitle={t('admin.leads.subtitle')} />
 
         <StatisticsCards
           totalLeads={statistics.totalLeads}
@@ -114,7 +116,7 @@ export default function LeadsAdminPage() {
         />
 
         <SectionCard
-          title="Filters & Search"
+          title={t('admin.leads.filtersSearch')}
           actions={
             <LeadsFilters
               status={status}
@@ -230,9 +232,9 @@ export default function LeadsAdminPage() {
 
           <ConfirmDialog
             open={confirmOpen}
-            title={`Apply status to ${selection.length || 0} lead(s)?`}
-            description={`Set selected leads to: ${bulkStatus}. This will update statuses via API.`}
-            confirmText="Apply"
+            title={t('admin.leads.applyStatusConfirm', { count: selection.length || 0 })}
+            description={t('admin.leads.applyStatusDesc', { status: bulkStatus })}
+            confirmText={t('admin.leads.apply')}
             onClose={() => setConfirmOpen(false)}
             onConfirm={async () => {
               setConfirmOpen(false);

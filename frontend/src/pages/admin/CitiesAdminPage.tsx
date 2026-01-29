@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Paper, Stack, Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -21,6 +22,7 @@ type Row = {
 };
 
 export default function CitiesAdminPage() {
+  const { t } = useTranslation();
   const {
     data,
     isLoading,
@@ -52,12 +54,12 @@ export default function CitiesAdminPage() {
 
   const columns = React.useMemo<GridColDef<Row>[]>(() => {
     const base: GridColDef<Row>[] = [
-      { field: 'id', headerName: 'id', minWidth: 220, flex: 1 },
-      { field: 'name', headerName: 'name', minWidth: 200, flex: 1 },
-      { field: 'slug', headerName: 'slug', minWidth: 200, flex: 1 },
+      { field: 'id', headerName: t('admin.users.id'), minWidth: 220, flex: 1 },
+      { field: 'name', headerName: t('admin.cities.name'), minWidth: 200, flex: 1 },
+      { field: 'slug', headerName: t('admin.cities.slug'), minWidth: 200, flex: 1 },
       {
         field: 'isActive',
-        headerName: 'active',
+        headerName: t('admin.cities.active'),
         minWidth: 140,
         renderCell: (p) => {
           const id = p.row?.id;
@@ -67,7 +69,7 @@ export default function CitiesAdminPage() {
       },
       {
         field: 'actions',
-        headerName: 'actions',
+        headerName: t('admin.users.actions'),
         minWidth: 240,
         sortable: false,
         filterable: false,
@@ -86,15 +88,15 @@ export default function CitiesAdminPage() {
       },
     ];
     return base;
-  }, [handleToggle, handleDelete, setEditRow]);
+  }, [handleToggle, handleDelete, setEditRow, t]);
 
   if (isLoading) return <LoadingState />;
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
     <>
-      <PageHeader title="Cities" subtitle="Manage supported cities and visibility" />
-      <SectionCard title="Cities" subtitle="Create, edit, toggle and delete">
+      <PageHeader title={t('admin.cities.title')} subtitle={t('admin.cities.subtitle')} />
+      <SectionCard title={t('admin.cities.citiesList')} subtitle={t('admin.cities.citiesSubtitle')}>
         <Paper variant="outlined" sx={{ p: 2 }}>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
@@ -102,7 +104,7 @@ export default function CitiesAdminPage() {
             alignItems={{ sm: 'center' }}
             justifyContent="space-between"
           >
-            <Typography variant="subtitle1">List</Typography>
+            <Typography variant="subtitle1">{t('admin.cities.list')}</Typography>
             <BulkActions
               bulkIdsLength={bulkIds.length}
               onCreate={() => setCreateOpen(true)}
@@ -154,7 +156,7 @@ export default function CitiesAdminPage() {
           title={confirmTitle}
           description={confirmDesc}
           confirmColor={confirmColor}
-          confirmText={confirmColor === 'error' ? 'Delete' : 'Confirm'}
+          confirmText={confirmColor === 'error' ? t('common.delete') : t('common.confirm')}
           isLoading={confirmLoading}
           onClose={handleCloseConfirm}
           onConfirm={handleConfirm}

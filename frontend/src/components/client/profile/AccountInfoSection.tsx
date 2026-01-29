@@ -55,7 +55,7 @@ export default function AccountInfoSection({
           }}
         >
           <BadgeIcon sx={{ fontSize: 24, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-          {t('clientProfile.accountInfo', 'Account Information')}
+          {t('clientProfile.accountInfo')}
         </Typography>
 
         <Stack spacing={3}>
@@ -68,7 +68,7 @@ export default function AccountInfoSection({
                 }}
               />
             }
-            label={t('clientProfile.email', 'Email')}
+            label={t('clientProfile.email')}
             value={user?.email || '—'}
           />
 
@@ -83,7 +83,7 @@ export default function AccountInfoSection({
                 }}
               />
             }
-            label={t('clientProfile.phone', 'Phone')}
+            label={t('clientProfile.phone')}
             value={user?.phone || '—'}
             verified={phoneVerified}
             verificationComponent={
@@ -93,12 +93,12 @@ export default function AccountInfoSection({
                   icon={<VerifiedIcon />}
                   sx={{ mt: 2, pl: 4.5, borderRadius: 2 }}
                 >
-                  {t('clientProfile.youAreVerified', { defaultValue: 'Success! You are verified.' })}
+                  {t('clientProfile.youAreVerified')}
                 </Alert>
               ) : (
                 <Box sx={{ mt: 2, pl: 4.5 }}>
                   <Alert severity="warning" sx={{ mb: 2 }}>
-                    {t('clientProfile.phoneNotVerified', { defaultValue: 'Phone not verified. Verify for better security!' })}
+                    {t('clientProfile.phoneNotVerified')}
                   </Alert>
                   <PhoneVerification
                     onVerified={onPhoneVerified}
@@ -120,7 +120,7 @@ export default function AccountInfoSection({
                 }}
               />
             }
-            label={t('clientProfile.role', 'Role')}
+            label={t('clientProfile.role')}
             value={user?.role || 'CLIENT'}
           />
         </Stack>

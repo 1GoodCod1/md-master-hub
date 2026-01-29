@@ -49,7 +49,7 @@ export default function DashboardPage() {
   };
 
   if (stats.isLoading || leadsStats.isLoading) {
-    return <LoadingState label={t('dashboard.loading', { defaultValue: 'Loading dashboard...' })} />;
+    return <LoadingState label={t('dashboard.loading')} />;
   }
   if (stats.isError) return <ErrorState error={stats.error} onRetry={stats.refetch} />;
   if (leadsStats.isError) return <ErrorState error={leadsStats.error} onRetry={leadsStats.refetch} />;
@@ -165,16 +165,12 @@ export default function DashboardPage() {
             </Stack>
             <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 600 }}>
               {isOnline
-                ? t('dashboard.onlineStatusDescription', { 
-                    defaultValue: '🟢 Вы онлайн! Клиенты видят, что вы доступны для быстрого ответа. Это повышает доверие и увеличивает количество обращений.' 
-                  })
-                : t('dashboard.offlineStatusDescription', { 
-                    defaultValue: '⚪ Вы не в сети. Включите статус "Онлайн", чтобы показать клиентам, что вы доступны прямо сейчас.' 
-                  })}
+                ? t('dashboard.onlineStatusDescription')
+                : t('dashboard.offlineStatusDescription')}
             </Typography>
             {statusUpdateSuccess && (
               <Alert severity="success" sx={{ py: 0.5 }}>
-                {t('dashboard.statusUpdated', { defaultValue: 'Статус успешно обновлен' })}
+                {t('dashboard.statusUpdated')}
               </Alert>
             )}
           </Stack>
@@ -228,10 +224,7 @@ export default function DashboardPage() {
                 {viewsToday}
               </Typography>
               <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 500 }}>
-                {t('dashboard.profileViewsToday', { 
-                  defaultValue: 'Ваш профиль сегодня посмотрели {{count}} раз',
-                  count: viewsToday 
-                })}
+                {t('dashboard.profileViewsToday', { count: viewsToday })}
               </Typography>
             </Box>
           </Box>
@@ -239,12 +232,10 @@ export default function DashboardPage() {
           {!masterData?.lifetimePremium && masterData?.tariffType !== 'PREMIUM' && (
             <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
               <Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 600, mb: 1 }}>
-                {t('dashboard.increaseReach', { defaultValue: '💡 Хотите больше просмотров?' })}
+                {t('dashboard.increaseReach')}
               </Typography>
               <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
-                {t('dashboard.upgradeForMore', { 
-                  defaultValue: 'Улучшите тариф для увеличения охвата' 
-                })}
+                {t('dashboard.upgradeForMore')}
               </Typography>
               <Button
                 component={RouterLink}
@@ -267,7 +258,7 @@ export default function DashboardPage() {
                   },
                 }}
               >
-                {t('dashboard.viewPlans', { defaultValue: 'Посмотреть тарифы' })}
+                {t('dashboard.viewPlans')}
               </Button>
             </Box>
           )}
@@ -337,7 +328,7 @@ export default function DashboardPage() {
             {/* Leads Today */}
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title={t('dashboard.leadsToday', { defaultValue: 'Leads Today' })}
+                title={t('dashboard.leadsToday')}
                 value={leadsToday}
                 icon={<MailIcon sx={{ color: 'primary.main', opacity: 0.7 }} />}
               />
@@ -346,7 +337,7 @@ export default function DashboardPage() {
             {/* Leads This Week */}
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title={t('dashboard.leadsThisWeek', { defaultValue: 'Leads This Week' })}
+                title={t('dashboard.leadsThisWeek')}
                 value={leadsThisWeek}
                 icon={<MailIcon sx={{ color: 'info.main', opacity: 0.7 }} />}
               />
@@ -355,7 +346,7 @@ export default function DashboardPage() {
             {/* Leads This Month */}
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title={t('dashboard.leadsThisMonth', { defaultValue: 'Leads This Month' })}
+                title={t('dashboard.leadsThisMonth')}
                 value={leadsThisMonth}
                 icon={<MailIcon sx={{ color: 'success.main', opacity: 0.7 }} />}
               />
@@ -364,7 +355,7 @@ export default function DashboardPage() {
             {/* Total Leads */}
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title={t('dashboard.totalLeads', { defaultValue: 'Total Leads' })}
+                title={t('dashboard.totalLeads')}
                 value={total}
                 icon={<TrendingUpIcon sx={{ color: 'warning.main', opacity: 0.7 }} />}
               />
@@ -398,7 +389,7 @@ export default function DashboardPage() {
           }}
         >
           <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-            {t('dashboard.leadsByStatus', { defaultValue: 'Leads by Status' })}
+            {t('dashboard.leadsByStatus')}
           </Typography>
         </Box>
 
@@ -406,7 +397,7 @@ export default function DashboardPage() {
           <Grid container spacing={3}>
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title={t('dashboard.newLeads', { defaultValue: 'New Leads' })}
+                title={t('dashboard.newLeads')}
                 value={newLeads}
                 icon={<HourglassEmptyIcon sx={{ color: 'info.main', opacity: 0.7 }} />}
               />
@@ -414,7 +405,7 @@ export default function DashboardPage() {
 
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title={t('dashboard.inProgress', { defaultValue: 'In Progress' })}
+                title={t('dashboard.inProgress')}
                 value={inProgress}
                 icon={<VisibilityIcon sx={{ color: 'warning.main', opacity: 0.7 }} />}
               />
@@ -422,7 +413,7 @@ export default function DashboardPage() {
 
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title={t('dashboard.closed', { defaultValue: 'Closed' })}
+                title={t('dashboard.closed')}
                 value={closed}
                 icon={<CheckCircleIcon sx={{ color: 'success.main', opacity: 0.7 }} />}
               />
@@ -430,7 +421,7 @@ export default function DashboardPage() {
 
             <Grid item xs={12} sm={6} md={3}>
               <StatCard
-                title={t('dashboard.spam', { defaultValue: 'Spam' })}
+                title={t('dashboard.spam')}
                 value={spam}
                 icon={<BlockIcon sx={{ color: 'error.main', opacity: 0.7 }} />}
               />
@@ -479,7 +470,7 @@ export default function DashboardPage() {
               ) : (
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('dashboard.noData', { defaultValue: 'No data available' })}
+                    {t('dashboard.noData')}
                   </Typography>
                 </Box>
               )}
@@ -524,7 +515,7 @@ export default function DashboardPage() {
               ) : (
                 <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
                   <Typography variant="body2" color="text.secondary">
-                    {t('dashboard.noData', { defaultValue: 'No data available' })}
+                    {t('dashboard.noData')}
                   </Typography>
                 </Box>
               )}

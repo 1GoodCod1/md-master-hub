@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Tabs,
   Tab,
@@ -29,6 +30,7 @@ import StreamIcon from '@mui/icons-material/Stream';
 import DownloadIcon from '@mui/icons-material/Download';
 
 export default function AuditPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -58,32 +60,32 @@ export default function AuditPage() {
   const logColumns: GridColDef[] = [
     {
       field: 'action',
-      headerName: 'Action',
+      headerName: t('admin.audit.action'),
       width: 180,
       renderCell: (params: any) => <ActionCell action={params.value} />,
     },
     {
       field: 'entity',
-      headerName: 'Entity',
+      headerName: t('admin.audit.entity'),
       width: 140,
       renderCell: (params: any) => <EntityCell entity={params.value} />,
     },
     {
       field: 'actorId',
-      headerName: 'Actor',
+      headerName: t('admin.audit.actor'),
       flex: 1,
       minWidth: 180,
       renderCell: (params: any) => <ActorCell actorId={params.value} />,
     },
     {
       field: 'ip',
-      headerName: 'IP Address',
+      headerName: t('admin.audit.ipAddress'),
       width: 150,
       renderCell: (params: any) => <IpCell ip={params.value} />,
     },
     {
       field: 'createdAt',
-      headerName: 'Created',
+      headerName: t('admin.audit.created'),
       width: 180,
       renderCell: (params: any) => <CreatedAtCell createdAt={params.value} />,
       sortable: false,
@@ -93,7 +95,7 @@ export default function AuditPage() {
   return (
     <Fade in timeout={400}>
       <Box>
-        <PageHeader title="Audit" subtitle="Security logs, statistics and live stream" />
+        <PageHeader title={t('admin.audit.title')} subtitle={t('admin.audit.subtitle')} />
         
         {/* Statistics Cards - только для Logs Tab */}
         {tab === 1 && (
@@ -104,7 +106,7 @@ export default function AuditPage() {
           />
         )}
 
-        <SectionCard title="Audit" subtitle="Security monitoring and activity tracking">
+        <SectionCard title={t('admin.audit.sectionTitle')} subtitle={t('admin.audit.sectionSubtitle')}>
           <Tabs 
             value={tab} 
             onChange={(_, v) => setTab(v)} 
@@ -123,9 +125,9 @@ export default function AuditPage() {
               },
             }}
           >
-            <Tab label="📊 Stats" icon={<SecurityIcon />} iconPosition="start" />
-            <Tab label="📋 Logs" icon={<HistoryIcon />} iconPosition="start" />
-            <Tab label="🔴 Live Stream" icon={<StreamIcon />} iconPosition="start" />
+            <Tab label={`📊 ${t('admin.audit.stats')}`} icon={<SecurityIcon />} iconPosition="start" />
+            <Tab label={`📋 ${t('admin.audit.logs')}`} icon={<HistoryIcon />} iconPosition="start" />
+            <Tab label={`🔴 ${t('admin.audit.liveStream')}`} icon={<StreamIcon />} iconPosition="start" />
           </Tabs>
 
           {tab === 0 && (
@@ -144,7 +146,7 @@ export default function AuditPage() {
             ) : (
               <>
                 <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }}>
-                  <Tooltip title="Export audit logs to CSV">
+                  <Tooltip title={t('admin.audit.exportTooltip')}>
                     <Button
                       variant="outlined"
                       size="small"
@@ -161,7 +163,7 @@ export default function AuditPage() {
                         },
                       }}
                     >
-                      Export
+                      {t('admin.audit.export')}
                     </Button>
                   </Tooltip>
                 </Box>

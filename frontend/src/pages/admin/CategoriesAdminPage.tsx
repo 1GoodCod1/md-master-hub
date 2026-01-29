@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Paper, Stack, Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -24,6 +25,7 @@ type Row = {
 };
 
 export default function CategoriesAdminPage() {
+  const { t } = useTranslation();
   const {
     data,
     isLoading,
@@ -55,12 +57,12 @@ export default function CategoriesAdminPage() {
 
   const columns = React.useMemo<GridColDef<Row>[]>(() => {
     const base: GridColDef<Row>[] = [
-      { field: 'id', headerName: 'id', minWidth: 220, flex: 1 },
-      { field: 'name', headerName: 'name', minWidth: 160, flex: 1 },
-      { field: 'slug', headerName: 'slug', minWidth: 180, flex: 1 },
+      { field: 'id', headerName: t('admin.users.id'), minWidth: 220, flex: 1 },
+      { field: 'name', headerName: t('admin.categories.name'), minWidth: 160, flex: 1 },
+      { field: 'slug', headerName: t('admin.categories.slug'), minWidth: 180, flex: 1 },
       {
         field: 'isActive',
-        headerName: 'active',
+        headerName: t('admin.categories.active'),
         minWidth: 140,
         renderCell: (p) => {
           const id = p.row?.id;
@@ -68,10 +70,10 @@ export default function CategoriesAdminPage() {
           return <ActiveCell id={String(id ?? '')} checked={checked} onToggle={handleToggle} />;
         },
       },
-      { field: 'sortOrder', headerName: 'sortOrder', minWidth: 140 },
+      { field: 'sortOrder', headerName: t('admin.categories.sortOrder'), minWidth: 140 },
       {
         field: 'actions',
-        headerName: 'actions',
+        headerName: t('admin.users.actions'),
         minWidth: 240,
         sortable: false,
         filterable: false,
@@ -90,15 +92,15 @@ export default function CategoriesAdminPage() {
       },
     ];
     return base;
-  }, [handleToggle, handleDelete, setEditRow]);
+  }, [handleToggle, handleDelete, setEditRow, t]);
 
   if (isLoading) return <LoadingState />;
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
     <>
-      <PageHeader title="Categories" subtitle="Manage categories and visibility" />
-      <SectionCard title="Categories" subtitle="Create, edit, toggle and delete">
+      <PageHeader title={t('admin.categories.title')} subtitle={t('admin.categories.subtitle')} />
+      <SectionCard title={t('admin.categories.categoriesList')} subtitle={t('admin.categories.categoriesSubtitle')}>
         <Paper variant="outlined" sx={{ p: 2 }}>
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
@@ -106,7 +108,7 @@ export default function CategoriesAdminPage() {
             alignItems={{ sm: 'center' }}
             justifyContent="space-between"
           >
-            <Typography variant="subtitle1">List</Typography>
+            <Typography variant="subtitle1">{t('admin.categories.list')}</Typography>
             <BulkActions
               bulkIdsLength={bulkIds.length}
               onCreate={() => setCreateOpen(true)}
@@ -161,7 +163,7 @@ export default function CategoriesAdminPage() {
           title={confirmTitle}
           description={confirmDesc}
           confirmColor={confirmColor}
-          confirmText={confirmColor === 'error' ? 'Delete' : 'Confirm'}
+          confirmText={confirmColor === 'error' ? t('common.delete') : t('common.confirm')}
           isLoading={confirmLoading}
           onClose={handleCloseConfirm}
           onConfirm={handleConfirm}

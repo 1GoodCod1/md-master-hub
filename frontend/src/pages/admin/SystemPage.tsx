@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   Stack,
   Button,
@@ -356,6 +357,7 @@ function CpuLoadChart({ load }: { load: number[] }) {
 }
 
 export default function SystemPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const accessToken = useAppSelector((state) => state.auth.tokens?.accessToken);
@@ -379,7 +381,7 @@ export default function SystemPage() {
   const handleCreateBackup = async () => {
     try {
       await createBackup({} as any).unwrap();
-      toast.success('Backup created successfully');
+      toast.success(t('admin.system.backupCreated'));
       
       // Принудительно обновляем список backup'ов несколько раз
       // Это гарантирует что новый backup появится в списке
@@ -393,14 +395,14 @@ export default function SystemPage() {
       setTimeout(refetchBackups, 1500);
       setTimeout(refetchBackups, 3000);
     } catch (e: any) {
-      toast.error(e?.data?.message ?? e?.message ?? 'Failed to create backup');
+      toast.error(e?.data?.message ?? e?.message ?? t('admin.system.createFailed'));
     }
   };
 
   const handleDownloadBackup = async (filename: string) => {
     try {
       if (!accessToken) {
-        toast.error('Authentication required');
+        toast.error(t('admin.system.authRequired'));
         return;
       }
 
@@ -412,7 +414,7 @@ export default function SystemPage() {
 
       if (!response.ok) {
         const errorText = await response.text();
-        throw new Error(errorText || 'Failed to download backup');
+        throw new Error(errorText || t('admin.system.downloadFailed'));
       }
 
       const blob = await response.blob();
@@ -425,9 +427,9 @@ export default function SystemPage() {
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
       
-      toast.success('Backup downloaded successfully');
+      toast.success(t('admin.system.backupDownloaded'));
     } catch (e: any) {
-      toast.error(e?.message ?? 'Failed to download backup');
+      toast.error(e?.message ?? t('admin.system.downloadFailed'));
     }
   };
 
@@ -452,15 +454,15 @@ export default function SystemPage() {
     <Fade in timeout={400}>
       <Box>
         <PageHeader
-          title="System"
-          subtitle="Infrastructure status, metrics, and backups"
+          title={t('admin.system.title')}
+          subtitle={t('admin.system.subtitle')}
         />
 
         {/* Показываем сообщение если данные загружаются */}
         {info.isLoading && (
           <Box sx={{ mb: 3 }}>
             <Chip
-              label="⏳ Loading system information..."
+              label={`⏳ ${t('admin.system.loadingSystemInfo')}`}
               sx={{
                 bgcolor: isDark ? 'rgba(158, 158, 158, 0.15)' : 'rgba(74, 144, 226, 0.1)',
                 color: isDark ? '#bdbdbd' : '#4A90E2',
@@ -474,7 +476,7 @@ export default function SystemPage() {
           <Box sx={{ mb: 3 }}>
             <Chip
               icon={<Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#4caf50', animation: 'pulse 2s infinite' }} />}
-              label={`🔴 Live - Last updated: ${info.data.timestamp ? new Date(info.data.timestamp).toLocaleTimeString() : 'Just now'}`}
+              label={`🔴 ${t('admin.system.liveLastUpdated')}: ${info.data.timestamp ? new Date(info.data.timestamp).toLocaleTimeString() : t('admin.system.justNow')}`}
               sx={{
                 bgcolor: isDark ? 'rgba(76, 175, 80, 0.15)' : 'rgba(76, 175, 80, 0.1)',
                 color: isDark ? '#81c784' : '#4caf50',
@@ -500,10 +502,10 @@ export default function SystemPage() {
             }}
           >
             <Typography variant="h6" color="warning.main" gutterBottom>
-              ⚠️ System data not available
+              ⚠️ {t('admin.system.systemDataNotAvailable')}
             </Typography>
             <Typography variant="body2" color="text.secondary" gutterBottom>
-              The system stats could not be loaded. Please check the console for details.
+              {t('admin.system.systemDataCouldNotLoad')}
             </Typography>
             <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
               Expected: info.data.stats, but got: {Object.keys(info.data || {}).join(', ') || 'empty object'}
@@ -513,7 +515,7 @@ export default function SystemPage() {
               onClick={() => info.refetch()}
               sx={{ mt: 2 }}
             >
-              Retry
+              {t('admin.system.retry')}
             </Button>
             <Box sx={{ mt: 2, textAlign: 'left', maxHeight: 300, overflow: 'auto' }}>
               <Typography variant="caption" color="text.secondary" component="pre" sx={{ fontSize: '10px' }}>
@@ -528,12 +530,12 @@ export default function SystemPage() {
           <Grid container spacing={3} sx={{ mb: 3 }}>
             <Grid item xs={12}>
               <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
-                📊 Database Statistics
+                📊 {t('admin.system.databaseStatistics')}
               </Typography>
             </Grid>
             <Grid item xs={12} sm={6} md={2.4}>
               <StatCard
-                title="Total Users"
+                title={t('admin.system.totalUsers')}
                 value={stats.database.totalUsers.toLocaleString()}
                 icon="👥"
                 color={isDark ? '#9e9e9e' : '#4A90E2'}
@@ -541,7 +543,7 @@ export default function SystemPage() {
             </Grid>
             <Grid item xs={12} sm={6} md={2.4}>
               <StatCard
-                title="Total Masters"
+                title={t('admin.system.totalMasters')}
                 value={stats.database.totalMasters.toLocaleString()}
                 icon="🔧"
                 color={isDark ? '#9e9e9e' : '#4A90E2'}
@@ -549,7 +551,7 @@ export default function SystemPage() {
             </Grid>
             <Grid item xs={12} sm={6} md={2.4}>
               <StatCard
-                title="Total Leads"
+                title={t('admin.system.totalLeads')}
                 value={stats.database.totalLeads.toLocaleString()}
                 icon="📋"
                 color={isDark ? '#9e9e9e' : '#4A90E2'}
@@ -557,7 +559,7 @@ export default function SystemPage() {
             </Grid>
             <Grid item xs={12} sm={6} md={2.4}>
               <StatCard
-                title="Total Reviews"
+                title={t('admin.system.totalReviews')}
                 value={stats.database.totalReviews.toLocaleString()}
                 icon="⭐"
                 color={isDark ? '#9e9e9e' : '#4A90E2'}
@@ -565,7 +567,7 @@ export default function SystemPage() {
             </Grid>
             <Grid item xs={12} sm={6} md={2.4}>
               <StatCard
-                title="Total Payments"
+                title={t('admin.system.totalPayments')}
                 value={stats.database.totalPayments.toLocaleString()}
                 icon="💳"
                 color={isDark ? '#9e9e9e' : '#4A90E2'}
@@ -578,10 +580,10 @@ export default function SystemPage() {
         {stats && (
           <Grid container spacing={3} sx={{ mb: 3 }}>
             <Grid item xs={12} md={4}>
-              <SectionCard title="💾 Memory Usage">
+              <SectionCard title={`💾 ${t('admin.system.memoryUsage')}`}>
                 <Stack spacing={2}>
                   <StatCard
-                    title="Total Memory"
+                    title={t('admin.system.totalMemory')}
                     value={stats.system.memory.total}
                     subtitle={`Used: ${stats.system.memory.used} | Free: ${stats.system.memory.free}`}
                     progress={parseUsage(stats.system.memory.usage)}
@@ -593,12 +595,12 @@ export default function SystemPage() {
             </Grid>
 
             <Grid item xs={12} md={4}>
-              <SectionCard title="⚡ CPU Load">
+              <SectionCard title={`⚡ ${t('admin.system.cpuLoad')}`}>
                 <Stack spacing={2}>
                   <StatCard
-                    title={`CPU Cores: ${stats.system.cpu.cores}`}
+                    title={`${t('admin.system.cpuCores')}: ${stats.system.cpu.cores}`}
                     value={`Avg: ${(stats.system.cpu.load.reduce((a, b) => a + b, 0) / stats.system.cpu.load.length).toFixed(1)}%`}
-                    subtitle="Average load across all cores"
+                    subtitle={t('admin.system.avgLoadAcrossCores')}
                   />
                   <CpuLoadChart load={stats.system.cpu.load} />
                 </Stack>
@@ -606,31 +608,31 @@ export default function SystemPage() {
             </Grid>
 
             <Grid item xs={12} md={4}>
-              <SectionCard title="🖥️ System Info">
+              <SectionCard title={`🖥️ ${t('admin.system.systemInfo')}`}>
                 <Stack spacing={2}>
                   <StatCard 
-                    title="System Uptime" 
-                    value={stats.system.uptime} 
+title={t('admin.system.systemUptime')}
+                    value={stats.system.uptime}
                     icon="⏱️"
-                    subtitle={`Platform: ${stats.system.platform}`}
+                    subtitle={`${stats.system.platform}`}
                   />
                   <Divider />
                   <Typography variant="subtitle2" fontWeight={600} sx={{ mt: 1 }}>
-                    🔴 Redis Information
+                    🔴 {t('admin.system.redisInfo')}
                   </Typography>
                   <StatCard
-                    title="Connected Clients"
+                    title={t('admin.system.connectedClients')}
                     value={stats.redis.connectedClients}
                     icon="🔴"
                     color={isDark ? '#f44336' : '#e57373'}
                   />
                   <StatCard
-                    title="Used Memory"
+                    title={t('admin.system.usedMemory')}
                     value={stats.redis.usedMemory}
                     icon="💾"
                   />
                   <StatCard
-                    title="Total Commands"
+                    title={t('admin.system.totalCommands')}
                     value={stats.redis.totalCommands.toLocaleString()}
                     icon="📊"
                   />
@@ -644,33 +646,33 @@ export default function SystemPage() {
         {stats && (
           <Grid container spacing={3} sx={{ mb: 3 }}>
             <Grid item xs={12} md={6}>
-              <SectionCard title="📈 Daily Metrics">
+              <SectionCard title={`📈 ${t('admin.system.dailyMetrics')}`}>
                 <Stack spacing={2}>
                   <Grid container spacing={2}>
                     <Grid item xs={6}>
                       <StatCard
-                        title="New Users Today"
+                        title={t('admin.system.newUsersToday')}
                         value={stats.daily.newUsers}
                         color={isDark ? '#4caf50' : '#66bb6a'}
                       />
                     </Grid>
                     <Grid item xs={6}>
                       <StatCard
-                        title="New Leads Today"
+                        title={t('admin.system.newLeadsToday')}
                         value={stats.daily.newLeads}
                         color={isDark ? '#9e9e9e' : '#4A90E2'}
                       />
                     </Grid>
                     <Grid item xs={6}>
                       <StatCard
-                        title="New Reviews Today"
+                        title={t('admin.system.newReviewsToday')}
                         value={stats.daily.newReviews}
                         color={isDark ? '#ff9800' : '#ffa726'}
                       />
                     </Grid>
                     <Grid item xs={6}>
                       <StatCard
-                        title="Revenue Today"
+                        title={t('admin.system.revenueToday')}
                         value={`${stats.daily.revenue.toFixed(2)} MDL`}
                         color={isDark ? '#4caf50' : '#66bb6a'}
                       />
@@ -682,7 +684,7 @@ export default function SystemPage() {
             </Grid>
 
             <Grid item xs={12} md={6}>
-              <SectionCard title="🗄️ Database Metrics">
+              <SectionCard title={`🗄️ ${t('admin.system.databaseMetrics')}`}>
                 <DatabaseMetricsChart data={stats.database} />
               </SectionCard>
             </Grid>
@@ -691,8 +693,8 @@ export default function SystemPage() {
 
         {/* Backups Section */}
         <SectionCard
-          title="💾 Backups"
-          subtitle="Manage system backups"
+          title={`💾 ${t('admin.system.backups')}`}
+          subtitle={t('admin.system.manageBackups')}
           actions={
             <Button
               variant="contained"
@@ -706,7 +708,7 @@ export default function SystemPage() {
                 },
               }}
             >
-              {isCreatingBackup ? 'Creating...' : 'Create Backup'}
+              {isCreatingBackup ? t('admin.system.creating') : t('admin.system.createBackup')}
             </Button>
           }
         >
@@ -764,7 +766,7 @@ export default function SystemPage() {
                           },
                         }}
                       >
-                        📥 Download
+                        {t('admin.system.download')}
                       </Button>
                     </Stack>
                   </Stack>

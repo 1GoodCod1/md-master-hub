@@ -18,7 +18,7 @@ export default function ClientBookingsPage() {
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader
         title={t('clientDashboard.myBookings')}
-        subtitle={t('clientDashboard.bookingsSubtitle', { defaultValue: 'View and manage your appointments' })}
+        subtitle={t('clientDashboard.bookingsSubtitle')}
       />
 
       {bookingsList.length === 0 ? (

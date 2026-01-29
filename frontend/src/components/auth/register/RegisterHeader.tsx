@@ -29,13 +29,11 @@ export default function RegisterHeader() {
       </Box>
 
       <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
-        {t('Registration')}
+        {t('auth.register.title')}
       </Typography>
 
       <Typography variant="body1" color="text.secondary" maxWidth={480} mx="auto">
-        {t('subtitle', {
-          defaultValue: 'Создайте бесплатный аккаунт, чтобы связываться с мастерами и оставлять отзывы',
-        })}
+        {t('auth.registerClient.subtitle')}
       </Typography>
     </Box>
   );

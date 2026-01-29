@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Box, Chip, Divider, Grid, Stack, Typography, useTheme } from '@mui/material';
 import { SectionCard } from '@/components/ui/SectionCard';
 
@@ -20,16 +21,17 @@ export const MasterDetailsInfo = ({
     email,
     experienceYears,
 }: MasterDetailsInfoProps) => {
+    const { t } = useTranslation();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 
     return (
-        <SectionCard title="About" subtitle="Profile details">
+        <SectionCard title={t('masterDetails.about')} subtitle={t('masterDetails.aboutSubtitle')}>
             <Stack spacing={1}>
                 <Stack direction="row" spacing={1} flexWrap="wrap">
                     {isVerified ? (
                         <Chip
-                            label="Verified"
+                            label={t('masters.verified')}
                             size="small"
                             sx={{
                                 bgcolor: isDark ? '#ff8a50' : '#4A90E2',
@@ -42,7 +44,7 @@ export const MasterDetailsInfo = ({
                         />
                     ) : (
                         <Chip
-                            label="Not verified"
+                            label={t('masters.notVerified')}
                             size="small"
                             sx={{
                                 bgcolor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
@@ -52,7 +54,7 @@ export const MasterDetailsInfo = ({
                     )}
                     {tariff && (
                         <Chip
-                            label={`Tariff: ${tariff}`}
+                            label={t('masterDetails.tariffLabel', { name: tariff })}
                             size="small"
                             sx={{
                                 bgcolor: isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.15)',
@@ -63,7 +65,7 @@ export const MasterDetailsInfo = ({
                     )}
                     {isVip && (
                         <Chip
-                            label="VIP"
+                            label={t('masters.vip')}
                             size="small"
                             sx={{
                                 bgcolor: '#DC143C',
@@ -75,7 +77,7 @@ export const MasterDetailsInfo = ({
                     )}
                 </Stack>
 
-                <Typography color="text.secondary">{description || 'No description provided.'}</Typography>
+                <Typography color="text.secondary">{description || t('masterDetails.noDescription')}</Typography>
 
                 <Divider sx={{ my: 1.5 }} />
 
@@ -91,12 +93,12 @@ export const MasterDetailsInfo = ({
                             }}
                         >
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                Phone
+                                {t('masterDetails.phone')}
                             </Typography>
                             {phone ? (
                                 <Typography sx={{ fontWeight: 600, color: isDark ? '#ff8a50' : '#4A90E2' }}>{phone}</Typography>
                             ) : (
-                                <Chip label="Phone available in VIP" size="small" sx={{ bgcolor: isDark ? 'rgba(255, 184, 0, 0.2)' : 'rgba(255, 184, 0, 0.1)', color: '#FFB800' }} />
+                                <Chip label={t('masters.phoneAvailableInVip')} size="small" sx={{ bgcolor: isDark ? 'rgba(255, 184, 0, 0.2)' : 'rgba(255, 184, 0, 0.1)', color: '#FFB800' }} />
                             )}
                         </Box>
                     </Grid>
@@ -111,7 +113,7 @@ export const MasterDetailsInfo = ({
                             }}
                         >
                             <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                Email
+                                {t('masterDetails.email')}
                             </Typography>
                             <Typography sx={{ fontWeight: 600, color: isDark ? '#ff8a50' : '#4A90E2' }}>{email || '—'}</Typography>
                         </Box>
@@ -128,10 +130,10 @@ export const MasterDetailsInfo = ({
                                 }}
                             >
                                 <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                    Experience
+                                    {t('masterDetails.experience')}
                                 </Typography>
                                 <Typography sx={{ fontWeight: 600, color: isDark ? '#ff8a50' : '#4A90E2' }}>
-                                    {experienceYears} {experienceYears === 1 ? 'year' : 'years'}
+                                    {experienceYears} {experienceYears === 1 ? t('masterDetails.experienceYear') : t('masterDetails.experienceYears')}
                                 </Typography>
                             </Box>
                         </Grid>

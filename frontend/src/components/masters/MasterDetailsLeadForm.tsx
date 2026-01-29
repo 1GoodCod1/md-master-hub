@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Alert, Box, Button, Chip, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Stack, TextField, Typography, useTheme } from '@mui/material';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -22,6 +23,7 @@ export const MasterDetailsLeadForm = ({
     leadSubmission,
     onShowPremium,
 }: MasterDetailsLeadFormProps) => {
+    const { t } = useTranslation();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const navigate = useNavigate();
@@ -38,8 +40,8 @@ export const MasterDetailsLeadForm = ({
     if (isAuthed && role !== 'CLIENT') {
         return (
             <SectionCard
-                title="Order a Master"
-                subtitle="Become a client and order a master for your needs"
+                title={t('masterDetails.orderAMaster')}
+                subtitle={t('masterDetails.becomeClientSubtitle')}
             >
                 <Box sx={{ textAlign: 'center', py: 4, px: 2 }}>
                     <Box
@@ -60,10 +62,10 @@ export const MasterDetailsLeadForm = ({
                         <FavoriteIcon sx={{ fontSize: 40, color: isDark ? '#4A90E2' : '#1976d2' }} />
                     </Box>
                     <Typography variant="h6" sx={{ fontWeight: 700, mb: 1.5, color: 'text.primary' }}>
-                        Become a Client to Order Masters
+                        {t('masterDetails.becomeClientTitle')}
                     </Typography>
                     <Typography variant="body2" color="text.secondary" sx={{ mb: 3, maxWidth: 400, mx: 'auto', lineHeight: 1.7 }}>
-                        To order masters and send leads, you need to register as a client. Join our community and find the perfect master for your needs!
+                        {t('masterDetails.becomeClientDesc')}
                     </Typography>
                     <Button
                         variant="contained"
@@ -88,7 +90,7 @@ export const MasterDetailsLeadForm = ({
                             },
                         }}
                     >
-                        Register as Client
+                        {t('masterDetails.registerAsClient')}
                     </Button>
                 </Box>
             </SectionCard>
@@ -97,8 +99,8 @@ export const MasterDetailsLeadForm = ({
 
     return (
         <SectionCard
-            title="Send a lead"
-            subtitle={isAuthed ? "Contact the master in 30 seconds" : "Contact the master in 30 seconds (registration not required)"}
+            title={t('masterDetails.sendLead')}
+            subtitle={isAuthed ? t('masterDetails.sendLeadSubtitle') : t('masterDetails.sendLeadSubtitleGuest')}
         >
             {!isAuthed && (
                 <Alert
@@ -106,31 +108,31 @@ export const MasterDetailsLeadForm = ({
                     sx={{ mb: 2 }}
                     action={
                         <Button size="small" onClick={() => navigate('/register')} sx={{ fontWeight: 600 }}>
-                            Register
+                            {t('masterDetails.register')}
                         </Button>
                     }
                 >
                     <Typography variant="body2">
-                        <strong>Tip:</strong> Register as a client for a better experience and faster responses!
+                        <strong>{t('masterDetails.tip')}</strong> {t('masterDetails.tipText')}
                     </Typography>
                 </Alert>
             )}
             <Stack spacing={2.5}>
                 <TextField
                     id="lead_name"
-                    label="Your name"
+                    label={t('masterDetails.yourName')}
                     fullWidth
                     sx={{ '& .MuiOutlinedInput-root': { '&:hover fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' }, '&.Mui-focused fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' } } }}
                 />
                 <TextField
                     id="lead_phone"
-                    label="Phone"
+                    label={t('masterDetails.phone')}
                     fullWidth
                     sx={{ '& .MuiOutlinedInput-root': { '&:hover fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' }, '&.Mui-focused fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' } } }}
                 />
                 <TextField
                     id="lead_message"
-                    label="Message"
+                    label={t('masterDetails.message')}
                     fullWidth
                     multiline
                     minRows={4}
@@ -220,20 +222,20 @@ export const MasterDetailsLeadForm = ({
                         icon={<StarIcon sx={{ color: 'warning.main' }} />}
                         action={<Button size="small" onClick={onShowPremium} sx={{ fontWeight: 600, color: 'warning.main' }}>💎 Premium</Button>}
                     >
-                        <Typography variant="body2"><strong>Want fast response?</strong> Make it a priority lead!</Typography>
+                        <Typography variant="body2"><strong>{t('masterDetails.wantFastResponse')}</strong> {t('masterDetails.makePriorityLead')}</Typography>
                     </Alert>
                 ) : !isAuthed && (
                     <Alert
                         severity="info"
                         icon={<StarIcon sx={{ color: 'warning.main' }} />}
-                        action={<Button size="small" onClick={() => navigate('/register')} sx={{ fontWeight: 600, color: 'warning.main' }}>Register</Button>}
+                        action={<Button size="small" onClick={() => navigate('/register')} sx={{ fontWeight: 600, color: 'warning.main' }}>{t('masterDetails.register')}</Button>}
                     >
-                        <Typography variant="body2"><strong>Want fast response?</strong> Register as a client to use Premium priority leads!</Typography>
+                        <Typography variant="body2"><strong>{t('masterDetails.wantFastResponse')}</strong> {t('masterDetails.registerToUsePremium')}</Typography>
                     </Alert>
                 )}
 
                 {premiumSessionId && (
-                    <Chip label="✅ Premium lead paid" color="success" icon={<StarIcon />} sx={{ fontWeight: 'bold' }} />
+                    <Chip label={`✅ ${t('masterDetails.premiumLeadPaid')}`} color="success" icon={<StarIcon />} sx={{ fontWeight: 'bold' }} />
                 )}
 
                 <Button
@@ -248,7 +250,7 @@ export const MasterDetailsLeadForm = ({
                         '&:hover': { transform: 'translateY(-2px)', boxShadow: isDark ? '0 4px 12px rgba(255, 138, 80, 0.4)' : '0 4px 12px rgba(74, 144, 226, 0.4)' },
                     }}
                 >
-                    {isSubmitting ? 'Sending...' : premiumSessionId ? '💎 Send Premium Lead' : 'Send'}
+                    {isSubmitting ? t('masterDetails.sendSending') : premiumSessionId ? `💎 ${t('masterDetails.sendPremiumLead')}` : t('masterDetails.send')}
                 </Button>
             </Stack>
         </SectionCard>

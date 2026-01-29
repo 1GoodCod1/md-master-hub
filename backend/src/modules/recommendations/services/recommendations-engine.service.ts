@@ -121,8 +121,8 @@ export class RecommendationsEngineService {
 
         for (const m of similar) {
             const s = this.getScore(scores, m.id);
-            if (categoryIds.includes(m.categoryId)) { s.score += 15; s.reasons.push('Похожая категория'); }
-            if (cityIds.includes(m.cityId)) { s.score += 10; s.reasons.push('Ваш город'); }
+            if (categoryIds.includes(m.categoryId)) { s.score += 15; s.reasons.push('similar_category'); }
+            if (cityIds.includes(m.cityId)) { s.score += 10; s.reasons.push('your_city'); }
             scores.set(m.id, s);
         }
     }
@@ -147,8 +147,8 @@ export class RecommendationsEngineService {
 
         for (const m of similar) {
             const s = this.getScore(scores, m.id);
-            if (catIds.includes(m.categoryId)) { s.score += 20; s.reasons.push('Как в избранном'); }
-            if (cityIds.includes(m.cityId)) { s.score += 12; s.reasons.push('Ваш город'); }
+            if (catIds.includes(m.categoryId)) { s.score += 20; s.reasons.push('like_favorites'); }
+            if (cityIds.includes(m.cityId)) { s.score += 12; s.reasons.push('your_city'); }
             scores.set(m.id, s);
         }
     }
@@ -173,8 +173,8 @@ export class RecommendationsEngineService {
 
         for (const m of similar) {
             const s = this.getScore(scores, m.id);
-            if (catIds.includes(m.categoryId)) { s.score += 25; s.reasons.push('Похожие услуги'); }
-            if (cityIds.includes(m.cityId)) { s.score += 15; s.reasons.push('Ваш город'); }
+            if (catIds.includes(m.categoryId)) { s.score += 25; s.reasons.push('similar_services'); }
+            if (cityIds.includes(m.cityId)) { s.score += 15; s.reasons.push('your_city'); }
             scores.set(m.id, s);
         }
     }
@@ -190,7 +190,7 @@ export class RecommendationsEngineService {
         for (const m of popular) {
             const s = this.getScore(scores, m.id);
             s.score += Math.min(m.rating * 2 + m.totalReviews * 0.1, 20);
-            s.reasons.push('Популярный');
+            s.reasons.push('popular');
             scores.set(m.id, s);
         }
     }
@@ -222,7 +222,7 @@ export class RecommendationsEngineService {
         for (const m of masters) {
             const s = this.getScore(scores, m.id);
             s.score += 8;
-            s.reasons.push('Интересная категория');
+            s.reasons.push('interesting_category');
             scores.set(m.id, s);
         }
     }

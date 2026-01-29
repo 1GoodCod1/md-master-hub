@@ -35,10 +35,10 @@ export default function FavoritesEmptyState() {
         <FavoriteIcon sx={{ fontSize: 48, color: '#DC143C', opacity: 0.6 }} />
       </Box>
       <Typography variant="h5" sx={{ fontWeight: 700, mb: 1, color: 'text.primary' }}>
-        {t('favorites.noFavorites', { defaultValue: 'No favorites yet' })}
+        {t('favorites.noFavorites')}
       </Typography>
       <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 500, mx: 'auto' }}>
-        {t('favorites.noFavoritesDescription', { defaultValue: 'Start adding masters to your favorites list to see them here' })}
+        {t('favorites.noFavoritesDescription')}
       </Typography>
       <Button
         component={RouterLink}
@@ -62,7 +62,7 @@ export default function FavoritesEmptyState() {
           },
         }}
       >
-        {t('clientDashboard.browseMasters', { defaultValue: 'Browse Masters' })}
+        {t('clientDashboard.browseMasters')}
       </Button>
     </Box>
   );

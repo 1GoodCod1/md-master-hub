@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Grid, Paper, Typography, Box, Stack, useTheme } from '@mui/material';
 import SecurityIcon from '@mui/icons-material/Security';
 import HistoryIcon from '@mui/icons-material/History';
@@ -14,6 +15,7 @@ export default function StatisticsCards({
   currentPage,
   perPage,
 }: StatisticsCardsProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -58,7 +60,7 @@ export default function StatisticsCards({
                 {totalLogs}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Total Logs
+                {t('admin.audit.totalLogs')}
               </Typography>
             </Box>
           </Stack>
@@ -104,7 +106,7 @@ export default function StatisticsCards({
                 {currentPage}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Current Page
+                {t('admin.audit.currentPage')}
               </Typography>
             </Box>
           </Stack>
@@ -150,7 +152,7 @@ export default function StatisticsCards({
                 {perPage}
               </Typography>
               <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
-                Per Page
+                {t('admin.audit.perPage')}
               </Typography>
             </Box>
           </Stack>

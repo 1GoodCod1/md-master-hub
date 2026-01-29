@@ -39,29 +39,27 @@ export function useClientProfile() {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!isVerified) {
-      toast.error(t('clientProfile.uploadDisabledVerification', { defaultValue: 'Verify your phone to add photos to gallery.' }));
+      toast.error(t('clientProfile.uploadDisabledVerification'));
       e.target.value = '';
       return;
     }
     // Проверка типа файла
     if (!file.type.startsWith('image/')) {
-      toast.error(t('clientProfile.invalidFileType', { defaultValue: 'Please upload an image file' }));
+      toast.error(t('clientProfile.invalidFileType'));
       e.target.value = '';
       return;
     }
 
     // Проверка размера (макс 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      toast.error(t('clientProfile.fileTooLarge', { defaultValue: 'Image size must be less than 5MB' }));
+      toast.error(t('clientProfile.fileTooLarge'));
       e.target.value = '';
       return;
     }
 
     // Проверка лимита фото
     if (reachedLimit) {
-      toast.error(t('clientProfile.photoLimitReached', { 
-        defaultValue: `Photo limit reached (${photoItems.length}/${CLIENT_PHOTO_LIMIT}). Maximum 10 photos allowed.` 
-      }));
+      toast.error(t('clientProfile.photoLimitReached', { current: photoItems.length, limit: CLIENT_PHOTO_LIMIT }));
       e.target.value = '';
       return;
     }
@@ -69,14 +67,14 @@ export function useClientProfile() {
     try {
       // 1. Загружаем файл на сервер (добавится в галерею через files.service addToClientGalleryIfPossible)
       await upload({ file }).unwrap();
-      toast.success(t('clientProfile.photoUploaded', { defaultValue: 'Photo uploaded successfully' }));
+      toast.success(t('clientProfile.photoUploaded'));
 
       // 2. Обновляем галерею и профиль; аватар задаётся только через My Photo Gallery (set/remove)
       await photos.refetch();
       await me.refetch();
     } catch (err: any) {
       console.error('Upload error:', err);
-      toast.error(err?.data?.message ?? err?.message ?? t('clientProfile.uploadFailed', { defaultValue: 'Failed to upload photo' }));
+      toast.error(err?.data?.message ?? err?.message ?? t('clientProfile.uploadFailed'));
     } finally {
       e.target.value = '';
     }
@@ -85,30 +83,30 @@ export function useClientProfile() {
   const handleSetAvatar = async (fileId: string) => {
     try {
       await setAvatar({ fileId }).unwrap();
-      toast.success(t('clientProfile.avatarUpdated', { defaultValue: 'Avatar updated successfully' }));
+      toast.success(t('clientProfile.avatarUpdated'));
       await photos.refetch();
       await me.refetch();
     } catch (e: any) {
-      toast.error(e?.data?.message ?? e?.message ?? t('clientProfile.failedToSetAvatar', { defaultValue: 'Failed to set avatar' }));
+      toast.error(e?.data?.message ?? e?.message ?? t('clientProfile.failedToSetAvatar'));
     }
   };
 
   const handleRemovePhoto = async (fileId: string) => {
     try {
       await removePhoto({ fileId }).unwrap();
-      toast.success(t('clientProfile.photoRemoved', { defaultValue: 'Photo removed from gallery' }));
+      toast.success(t('clientProfile.photoRemoved'));
       await photos.refetch();
       // Если удалили аватар, обновляем данные пользователя
       if (fileId === avatarFileId) {
         await me.refetch();
       }
     } catch (e: any) {
-      toast.error(e?.data?.message ?? e?.message ?? t('clientProfile.failedToRemovePhoto', { defaultValue: 'Failed to remove photo' }));
+      toast.error(e?.data?.message ?? e?.message ?? t('clientProfile.failedToRemovePhoto'));
     }
   };
 
   const handlePhoneVerified = () => {
-    toast.success(t('clientProfile.phoneVerifiedSuccess', { defaultValue: 'Phone verified successfully!' }));
+    toast.success(t('clientProfile.phoneVerifiedSuccess'));
     me.refetch();
     statusQuery.refetch();
   };

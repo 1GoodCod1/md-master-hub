@@ -51,7 +51,7 @@ export default function ForgotPasswordForm({ isSubmitting }: ForgotPasswordFormP
       >
         {isSubmitting
           ? '...'
-          : t('auth.forgotPassword.submit', { defaultValue: 'Send Reset Link' })}
+          : t('auth.forgotPassword.submit')}
       </Button>
       <Box
         sx={{
@@ -63,9 +63,7 @@ export default function ForgotPasswordForm({ isSubmitting }: ForgotPasswordFormP
         }}
       >
         <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
-          {t('auth.forgotPassword.rememberPassword', {
-            defaultValue: 'Remember your password?',
-          })}
+          {t('auth.forgotPassword.rememberPassword')}
         </Typography>
         <Button
           component={RouterLink}

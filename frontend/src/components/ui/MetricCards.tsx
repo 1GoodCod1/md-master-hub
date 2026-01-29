@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { Card, CardContent, Grid, Typography, Box, useTheme } from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import PeopleIcon from '@mui/icons-material/People';
 import PersonIcon from '@mui/icons-material/Person';
 import AssignmentIcon from '@mui/icons-material/Assignment';
@@ -14,19 +15,19 @@ function isFiniteNumber(v: any): v is number {
   return typeof v === 'number' && Number.isFinite(v);
 }
 
-const metricConfig: Record<string, { label: string; icon: React.ReactNode; color: string }> = {
-  totalUsers: { label: 'Total Users', icon: <PeopleIcon />, color: '#4A90E2' },
-  totalMasters: { label: 'Total Masters', icon: <PersonIcon />, color: '#FF6B35' },
-  totalLeads: { label: 'Total Leads', icon: <AssignmentIcon />, color: '#9B59B6' },
-  totalReviews: { label: 'Total Reviews', icon: <StarIcon />, color: '#FFB800' },
-  totalPayments: { label: 'Total Payments', icon: <PaymentIcon />, color: '#27AE60' },
-  revenue: { label: 'Revenue', icon: <TrendingUpIcon />, color: '#27AE60' },
-  newUsers: { label: 'New Users Today', icon: <PersonAddIcon />, color: '#3498DB' },
-  newLeads: { label: 'New Leads Today', icon: <EmailIcon />, color: '#9B59B6' },
-  newReviews: { label: 'New Reviews Today', icon: <ReviewsIcon />, color: '#FFB800' },
+const metricConfig: Record<string, { labelKey: string; icon: React.ReactNode; color: string }> = {
+  totalUsers: { labelKey: 'totalUsers', icon: <PeopleIcon />, color: '#4A90E2' },
+  totalMasters: { labelKey: 'totalMasters', icon: <PersonIcon />, color: '#FF6B35' },
+  totalLeads: { labelKey: 'totalLeads', icon: <AssignmentIcon />, color: '#9B59B6' },
+  totalReviews: { labelKey: 'totalReviews', icon: <StarIcon />, color: '#FFB800' },
+  totalPayments: { labelKey: 'totalPayments', icon: <PaymentIcon />, color: '#27AE60' },
+  revenue: { labelKey: 'revenueToday', icon: <TrendingUpIcon />, color: '#27AE60' },
+  newUsers: { labelKey: 'newUsersToday', icon: <PersonAddIcon />, color: '#3498DB' },
+  newLeads: { labelKey: 'newLeadsToday', icon: <EmailIcon />, color: '#9B59B6' },
+  newReviews: { labelKey: 'newReviewsToday', icon: <ReviewsIcon />, color: '#FFB800' },
 };
 
-function pickMetrics(obj: any): Array<{ key: string; label: string; value: number; icon: React.ReactNode; color: string }> {
+function pickMetrics(obj: any): Array<{ key: string; labelKey: string; value: number; icon: React.ReactNode; color: string }> {
   if (!obj || typeof obj !== 'object') {
     console.warn('MetricCards: invalid data object', obj);
     return [];
@@ -36,16 +37,15 @@ function pickMetrics(obj: any): Array<{ key: string; label: string; value: numbe
   const database = stats.database || {};
   const daily = stats.daily || {};
   
-  const metrics: Array<{ key: string; label: string; value: number; icon: React.ReactNode; color: string }> = [];
+  const metrics: Array<{ key: string; labelKey: string; value: number; icon: React.ReactNode; color: string }> = [];
   
-  // Database metrics - показываем даже если 0
   const dbKeys = ['totalUsers', 'totalMasters', 'totalLeads', 'totalReviews', 'totalPayments'];
   for (const key of dbKeys) {
     const value = database[key];
     if (isFiniteNumber(value) && metricConfig[key]) {
       metrics.push({
         key,
-        label: metricConfig[key].label,
+        labelKey: metricConfig[key].labelKey,
         value,
         icon: metricConfig[key].icon,
         color: metricConfig[key].color,
@@ -53,14 +53,13 @@ function pickMetrics(obj: any): Array<{ key: string; label: string; value: numbe
     }
   }
   
-  // Daily metrics - показываем даже если 0
   const dailyKeys = ['newUsers', 'newLeads', 'newReviews'];
   for (const key of dailyKeys) {
     const value = daily[key];
     if (isFiniteNumber(value) && metricConfig[key]) {
       metrics.push({
         key,
-        label: metricConfig[key].label,
+        labelKey: metricConfig[key].labelKey,
         value,
         icon: metricConfig[key].icon,
         color: metricConfig[key].color,
@@ -68,11 +67,10 @@ function pickMetrics(obj: any): Array<{ key: string; label: string; value: numbe
     }
   }
   
-  // Revenue - показываем даже если 0
   if (isFiniteNumber(daily.revenue)) {
     metrics.push({
       key: 'revenue',
-      label: metricConfig.revenue.label,
+      labelKey: metricConfig.revenue.labelKey,
       value: daily.revenue,
       icon: metricConfig.revenue.icon,
       color: metricConfig.revenue.color,
@@ -83,6 +81,7 @@ function pickMetrics(obj: any): Array<{ key: string; label: string; value: numbe
 }
 
 export function MetricCards({ data }: { data: any }) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const metrics = useMemo(() => pickMetrics(data), [data]);
@@ -124,7 +123,7 @@ export function MetricCards({ data }: { data: any }) {
                 </Box>
               </Box>
               <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontSize: '0.75rem' }}>
-                {m.label}
+                {t(`admin.system.${m.labelKey}`)}
               </Typography>
               <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
                 {m.value.toLocaleString()}

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Stack,
   FormControl,
@@ -19,6 +20,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
 
 export default function AnalyticsAdminPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const [timeframe, setTimeframe] = useState<'day' | 'week' | 'month'>('week');
@@ -29,15 +31,15 @@ export default function AnalyticsAdminPage() {
   return (
     <Fade in timeout={400}>
       <Box>
-        <PageHeader title="Analytics" subtitle="Business and system analytics" />
+        <PageHeader title={t('admin.analytics.title')} subtitle={t('admin.analytics.subtitle')} />
         <SectionCard
-          title="Analytics Overview"
+          title={t('admin.analytics.overview')}
           actions={
             <Stack direction="row" spacing={2} alignItems="center">
               <FormControl size="small" sx={{ minWidth: 220 }}>
-                <InputLabel>Timeframe</InputLabel>
+                <InputLabel>{t('admin.analytics.timeframe')}</InputLabel>
                 <Select 
-                  label="Timeframe" 
+                  label={t('admin.analytics.timeframe')} 
                   value={timeframe} 
                   onChange={(e) => setTimeframe(e.target.value as any)}
                   sx={{
@@ -49,13 +51,13 @@ export default function AnalyticsAdminPage() {
                     },
                   }}
                 >
-                  <MenuItem value="day">📅 Last Day</MenuItem>
-                  <MenuItem value="week">📊 Last Week</MenuItem>
-                  <MenuItem value="month">📈 Last Month</MenuItem>
+                  <MenuItem value="day">📅 {t('admin.analytics.lastDay')}</MenuItem>
+                  <MenuItem value="week">📊 {t('admin.analytics.lastWeek')}</MenuItem>
+                  <MenuItem value="month">📈 {t('admin.analytics.lastMonth')}</MenuItem>
                 </Select>
               </FormControl>
               <Chip
-                label={`Viewing: ${timeframe === 'day' ? 'Last 24 hours' : timeframe === 'week' ? 'Last 7 days' : 'Last 30 days'}`}
+                label={timeframe === 'day' ? t('admin.analytics.viewingLast24h') : timeframe === 'week' ? t('admin.analytics.viewingLast7d') : t('admin.analytics.viewingLast30d')}
                 sx={{
                   bgcolor: isDark ? 'rgba(74, 144, 226, 0.15)' : 'rgba(74, 144, 226, 0.1)',
                   color: isDark ? '#6BB6FF' : '#4A90E2',
@@ -72,11 +74,11 @@ export default function AnalyticsAdminPage() {
           ) : analyticsData ? (
             <Stack spacing={3}>
               <MetricCards data={analyticsData} />
-              <AutoCharts title="Charts" data={analyticsData} />
+              <AutoCharts title={t('admin.analytics.charts')} data={analyticsData} />
             </Stack>
           ) : (
             <Box py={4} textAlign="center">
-              <Typography color="text.secondary">No data available</Typography>
+              <Typography color="text.secondary">{t('admin.analytics.noDataAvailable')}</Typography>
             </Box>
           )}
         </SectionCard>

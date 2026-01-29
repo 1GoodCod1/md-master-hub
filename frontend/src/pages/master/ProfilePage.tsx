@@ -145,7 +145,7 @@ export default function ProfilePage() {
           >
             {({ handleSubmit, dirty }) => (
               <>
-                <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm', { defaultValue: 'Есть несохранённые изменения. Уйти со страницы?' })} />
+                <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm')} />
                 <form onSubmit={handleSubmit}>
                 <Stack spacing={3.5}>
                   {/* Personal Information Section */}
@@ -153,7 +153,7 @@ export default function ProfilePage() {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                       <PersonIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.8 }} />
                       <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.75rem' }}>
-                        {t('profile.personalInfo', { defaultValue: 'Personal Information' })}
+                        {t('profile.personalInfo')}
                       </Typography>
                     </Box>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -183,7 +183,7 @@ export default function ProfilePage() {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                       <LocationCityIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.8 }} />
                       <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.75rem' }}>
-                        {t('profile.locationCategory', { defaultValue: 'Location & Category' })}
+                        {t('profile.locationCategory')}
                       </Typography>
                     </Box>
                     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -215,7 +215,7 @@ export default function ProfilePage() {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                       <WorkIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.8 }} />
                       <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.75rem' }}>
-                        {t('profile.experience', { defaultValue: 'Experience' })}
+                        {t('profile.experience')}
                       </Typography>
                     </Box>
                     <FormikTextField 
@@ -234,7 +234,7 @@ export default function ProfilePage() {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                       <DescriptionIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.8 }} />
                       <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.75rem' }}>
-                        {t('profile.description', { defaultValue: 'Description' })}
+                        {t('profile.description')}
                       </Typography>
                     </Box>
                     <FormikTextField 
@@ -268,7 +268,7 @@ export default function ProfilePage() {
                         },
                       }}
                     >
-                      {upd.isLoading ? t('common.saving', { defaultValue: 'Saving...' }) : t('common.save')}
+                      {upd.isLoading ? t('common.saving') : t('common.save')}
                     </Button>
                   </Box>
                 </Stack>

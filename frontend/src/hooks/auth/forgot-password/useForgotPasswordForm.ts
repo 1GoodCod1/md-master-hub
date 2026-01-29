@@ -39,17 +39,13 @@ export function useForgotPasswordForm() {
   ) => {
     try {
       await forgotPassword(values).unwrap();
-      toast.success(
-        t('auth.forgotPassword.success', {
-          defaultValue: 'Password reset link has been sent to your email',
-        })
-      );
+      toast.success(t('auth.forgotPassword.success'));
       navigate('/login');
     } catch (e: any) {
       toast.error(
         e?.data?.message ||
           e?.message ||
-          t('auth.forgotPassword.error', { defaultValue: 'Failed to send reset link' })
+          t('auth.forgotPassword.error')
       );
     } finally {
       helpers.setSubmitting(false);

@@ -33,13 +33,10 @@ export default function InvalidTokenView() {
             fontSize: { xs: '1.75rem', md: '2rem' },
           }}
         >
-          {t('auth.resetPassword.title', { defaultValue: 'Reset Password' })}
+          {t('auth.resetPassword.title')}
         </Typography>
         <Typography variant="body1" sx={{ color: '#666', fontWeight: 400, mb: 4 }}>
-          {t('auth.resetPassword.invalidToken', {
-            defaultValue:
-              'Invalid or missing reset token. Please request a new password reset link.',
-          })}
+          {t('auth.resetPassword.invalidToken')}
         </Typography>
       </Box>
       <Stack spacing={2}>
@@ -64,7 +61,7 @@ export default function InvalidTokenView() {
             },
           }}
         >
-          {t('auth.forgotPassword.title', { defaultValue: 'Forgot Password' })}
+          {t('auth.forgotPassword.title')}
         </Button>
         <Box sx={{ textAlign: 'center' }}>
           <Button

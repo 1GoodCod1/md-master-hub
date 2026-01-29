@@ -22,6 +22,9 @@ import PersonIcon from '@mui/icons-material/Person';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
+import { VerificationRequiredBanner } from '@/components/common/VerificationRequiredBanner';
+import { useAppSelector } from '@/app/hooks';
+import { selectRole, selectIsVerified } from '@/features/auth/selectors';
 
 const drawerWidth = 268;
 
@@ -51,6 +54,8 @@ export function ClientDashboardLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const items = getItems(t);
+  const role = useAppSelector(selectRole);
+  const isVerified = useAppSelector(selectIsVerified);
 
   const content = (
     <Box sx={{ p: 2 }}>
@@ -126,6 +131,9 @@ export function ClientDashboardLayout() {
         )}
         <Box sx={{ flex: 1, overflow: 'auto', px: { xs: 2, md: 0 } }}>
           <AppBreadcrumbs />
+          {role === 'CLIENT' && (
+            <VerificationRequiredBanner role="CLIENT" isVerified={isVerified} />
+          )}
           <Outlet />
         </Box>
       </Box>

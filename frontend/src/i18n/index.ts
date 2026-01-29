@@ -80,6 +80,12 @@ const resources = {
         acceptAll: 'Accept all',
         necessaryOnly: 'Necessary only',
       },
+      verificationBanner: {
+        title: 'Verification required',
+        messageMaster: 'Verify your account to add photos to your gallery and unlock all features.',
+        messageClient: 'Verify your phone to add photos to your gallery and unlock all features.',
+        verifyNow: 'Verify now',
+      },
       home: {
         title: 'MoldMasters',
         subtitle: 'Marketplace of verified specialists. Fast search, leads, reviews, and promotions.',
@@ -487,6 +493,7 @@ const resources = {
         failedToSetAvatar: 'Failed to set avatar',
         failedToRemovePhoto: 'Failed to remove photo',
         photoLimitReached: 'Photo limit reached ({{current}}/{{limit}}). Upgrade your plan to add more photos.',
+        uploadDisabledVerification: 'Verify your account to add photos to gallery.',
       },
       plans: {
         title: 'Choose your plan',
@@ -726,6 +733,7 @@ const resources = {
         youAreVerified: 'Success! You are verified.',
         phoneNotVerified: 'Phone not verified. Verify for better security!',
         phoneVerifiedSuccess: 'Phone verified successfully!',
+        uploadDisabledVerification: 'Verify your phone to add photos to gallery.',
       },
       reports: {
         noReports: 'No reports yet',
@@ -843,6 +851,12 @@ const resources = {
         message: 'Мы используем куки для входа и настроек. Продолжая, вы соглашаетесь с их использованием.',
         acceptAll: 'Принять все',
         necessaryOnly: 'Только необходимые',
+      },
+      verificationBanner: {
+        title: 'Требуется верификация',
+        messageMaster: 'Верифицируйте аккаунт, чтобы добавлять фото в галерею и разблокировать все функции.',
+        messageClient: 'Верифицируйте телефон, чтобы добавлять фото в галерею и разблокировать все функции.',
+        verifyNow: 'Верифицировать',
       },
       home: {
         title: 'MoldMasters',
@@ -1234,6 +1248,7 @@ const resources = {
         youAreVerified: 'Успех! Вы верифицированы.',
         phoneNotVerified: 'Телефон не верифицирован. Подтвердите для большей безопасности!',
         phoneVerifiedSuccess: 'Телефон успешно подтверждён!',
+        uploadDisabledVerification: 'Верифицируйте телефон, чтобы добавлять фото в галерею.',
       },
       reports: {
         noReports: 'Пока нет жалоб',
@@ -1371,6 +1386,7 @@ const resources = {
         failedToSetAvatar: 'Не удалось установить аватар',
         failedToRemovePhoto: 'Не удалось удалить фото',
         photoLimitReached: 'Лимит фото достигнут ({{current}}/{{limit}}). Обновите тариф, чтобы добавить больше фото.',
+        uploadDisabledVerification: 'Верифицируйте аккаунт, чтобы добавлять фото в галерею.',
       },
       plans: {
         title: 'Выберите ваш тариф',
@@ -1624,6 +1640,12 @@ const resources = {
         message: 'Folosim cookie-uri pentru autentificare și preferințe. Continuând, acceptați utilizarea lor.',
         acceptAll: 'Accept toate',
         necessaryOnly: 'Doar necesare',
+      },
+      verificationBanner: {
+        title: 'Verificare necesară',
+        messageMaster: 'Verificați contul pentru a adăuga fotografiile în galerie și a debloca toate funcțiile.',
+        messageClient: 'Verificați telefonul pentru a adăuga fotografiile în galerie și a debloca toate funcțiile.',
+        verifyNow: 'Verifică acum',
       },
       home: {
         title: 'MoldMasters',
@@ -2074,6 +2096,7 @@ const resources = {
         youAreVerified: 'Succes! Ești verificat.',
         phoneNotVerified: 'Telefonul nu este verificat. Verifică pentru securitate sporită!',
         phoneVerifiedSuccess: 'Telefon verificat cu succes!',
+        uploadDisabledVerification: 'Verifică telefonul pentru a adăuga fotografii în galerie.',
       },
       reports: {
         noReports: 'Încă nu sunt raportări',
@@ -2173,6 +2196,7 @@ const resources = {
         failedToSetAvatar: 'Nu s-a putut seta avatarul',
         failedToRemovePhoto: 'Nu s-a putut șterge fotografia',
         photoLimitReached: 'Limita de fotografii atinsă ({{current}}/{{limit}}). Actualizează planul pentru a adăuga mai multe fotografii.',
+        uploadDisabledVerification: 'Verificați contul pentru a adăuga fotografii în galerie.',
       },
       plans: {
         title: 'Alege planul tău',

@@ -25,6 +25,7 @@ export function useClientProfile() {
   // status returns { data: { phoneVerified } } from TransformInterceptor
   const statusVerified = statusQuery.data?.data?.phoneVerified === true || statusQuery.data?.phoneVerified === true;
   const phoneVerified = !!(user?.phoneVerified === true || statusVerified);
+  const isVerified = Boolean(user?.isVerified);
   // Для клиента используем только avatarFile пользователя (не masterProfile)
   const avatarPath = user?.avatarFile?.path;
   const avatarUrl = avatarPath ? mediaUrl(avatarPath) : null;
@@ -37,7 +38,11 @@ export function useClientProfile() {
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-
+    if (!isVerified) {
+      toast.error(t('clientProfile.uploadDisabledVerification', { defaultValue: 'Verify your phone to add photos to gallery.' }));
+      e.target.value = '';
+      return;
+    }
     // Проверка типа файла
     if (!file.type.startsWith('image/')) {
       toast.error(t('clientProfile.invalidFileType', { defaultValue: 'Please upload an image file' }));
@@ -116,6 +121,7 @@ export function useClientProfile() {
   return {
     user,
     phoneVerified,
+    isVerified,
     avatarUrl,
     avatarPath,
     avatarFileId,

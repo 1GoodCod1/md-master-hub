@@ -5,7 +5,7 @@ import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
-import { selectPlan } from '@/features/auth/selectors';
+import { selectPlan, selectIsVerified } from '@/features/auth/selectors';
 import { useFilesUploadMutation } from '@/features/files/filesApi';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -26,6 +26,7 @@ export default function FilesPage() {
   const [removePhoto, removeState] = useMastersRemovePhotoMutation();
 
   const plan: TariffPlan = useAppSelector(selectPlan) ?? 'BASIC';
+  const isVerified = useAppSelector(selectIsVerified);
   const limit = maxPhotosForPlan(plan);
 
   const busyId = (setAvatarState as any)?.originalArgs?.fileId || (removeState as any)?.originalArgs?.fileId || null;
@@ -34,7 +35,11 @@ export default function FilesPage() {
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-
+    if (!isVerified) {
+      toast.error(t('files.uploadDisabledVerification'));
+      e.target.value = '';
+      return;
+    }
     if (reached) {
       toast.error(t('files.photoLimitReached', { current: items.length, limit }));
       e.target.value = '';
@@ -115,7 +120,7 @@ export default function FilesPage() {
           <Button
             component="label"
             variant="contained"
-            disabled={up.isLoading || reached}
+            disabled={up.isLoading || reached || !isVerified}
             startIcon={<CloudUploadIcon />}
             sx={{
               borderRadius: 2,
@@ -127,13 +132,15 @@ export default function FilesPage() {
               },
             }}
           >
-            {reached 
-              ? t('files.limitReachedButton', { current: items.length, limit })
-              : up.isLoading 
-                ? t('files.uploadingButton')
-                : t('files.uploadImageButton')
+            {!isVerified
+              ? t('files.uploadDisabledVerification')
+              : reached
+                ? t('files.limitReachedButton', { current: items.length, limit })
+                : up.isLoading
+                  ? t('files.uploadingButton')
+                  : t('files.uploadImageButton')
             }
-            <input hidden type="file" accept="image/*" onChange={onPick} />
+            <input hidden type="file" accept="image/*" onChange={onPick} disabled={!isVerified} />
           </Button>
         </Box>
         <Box sx={{ px: { xs: 3, sm: 4 }, py: 3 }}>

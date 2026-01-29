@@ -85,7 +85,7 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
       inject: [ConfigService],
     }),
      ConfigModule,
-     PrismaModule, // ДОБАВИТЬ этот импорт
+     PrismaModule, 
   ],
   controllers: [FilesController],
   providers: [FilesService],

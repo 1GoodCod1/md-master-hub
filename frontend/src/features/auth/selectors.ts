@@ -9,3 +9,4 @@ export const selectRestoring = (s: RootState) => s.auth.restoring;
 export const selectIsAuthed = (s: RootState) => Boolean(s.auth.tokens?.accessToken && s.auth.tokens.accessToken.trim());
 export const selectHasSession = (s: RootState) => Boolean(s.auth.tokens?.refreshToken && s.auth.tokens.refreshToken.trim());
 export const selectPlan = (s: RootState) => s.auth.plan;
+export const selectIsVerified = (s: RootState) => Boolean(s.auth.me?.isVerified);

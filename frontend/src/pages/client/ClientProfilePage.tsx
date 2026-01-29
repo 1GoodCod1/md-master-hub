@@ -12,6 +12,7 @@ function ClientProfilePage() {
   const {
     user,
     phoneVerified,
+    isVerified,
     avatarUrl,
     avatarPath,
     avatarFileId,
@@ -66,6 +67,7 @@ function ClientProfilePage() {
         avatarFileId={avatarFileId}
         reachedLimit={reachedLimit}
         photoLimit={photoLimit}
+        isVerified={isVerified}
         uploadLoading={uploadLoading}
         setAvatarLoading={setAvatarLoading}
         removePhotoLoading={removePhotoLoading}

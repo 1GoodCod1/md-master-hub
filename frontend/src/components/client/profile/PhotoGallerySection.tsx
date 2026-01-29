@@ -11,6 +11,7 @@ interface PhotoGallerySectionProps {
   avatarFileId: string | null;
   reachedLimit: boolean;
   photoLimit: number;
+  isVerified?: boolean;
   uploadLoading: boolean;
   setAvatarLoading: boolean;
   removePhotoLoading: boolean;
@@ -28,6 +29,7 @@ export default function PhotoGallerySection({
   avatarFileId,
   reachedLimit,
   photoLimit,
+  isVerified = true,
   uploadLoading,
   setAvatarLoading: _setAvatarLoading,
   removePhotoLoading: _removePhotoLoading,
@@ -93,7 +95,7 @@ export default function PhotoGallerySection({
           id="gallery-photo-upload"
           type="file"
           onChange={onFileUpload}
-          disabled={uploadLoading || reachedLimit}
+          disabled={uploadLoading || reachedLimit || !isVerified}
         />
         <label htmlFor="gallery-photo-upload">
           <Button
@@ -101,7 +103,7 @@ export default function PhotoGallerySection({
             variant="contained"
             size="medium"
             startIcon={<PhotoCameraIcon />}
-            disabled={uploadLoading || reachedLimit}
+            disabled={uploadLoading || reachedLimit || !isVerified}
             sx={{
               bgcolor: isDark ? '#ff8a50' : '#4A90E2',
               color: '#fff',
@@ -115,11 +117,13 @@ export default function PhotoGallerySection({
               '&:disabled': { opacity: 0.6 },
             }}
           >
-            {reachedLimit
-              ? t('clientProfile.limitReached', { defaultValue: `Limit reached (${photoItems.length}/${photoLimit})` })
-              : uploadLoading
-              ? t('clientProfile.uploading', { defaultValue: 'Uploading...' })
-              : t('clientProfile.uploadPhoto', 'Upload Photo')}
+            {!isVerified
+              ? t('clientProfile.uploadDisabledVerification', { defaultValue: 'Verify your phone to add photos to gallery.' })
+              : reachedLimit
+                ? t('clientProfile.limitReached', { defaultValue: `Limit reached (${photoItems.length}/${photoLimit})` })
+                : uploadLoading
+                  ? t('clientProfile.uploading', { defaultValue: 'Uploading...' })
+                  : t('clientProfile.uploadPhoto', 'Upload Photo')}
           </Button>
         </label>
       </Box>

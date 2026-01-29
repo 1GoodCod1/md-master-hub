@@ -28,8 +28,9 @@ import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
+import { VerificationRequiredBanner } from '@/components/common/VerificationRequiredBanner';
 import { useAppSelector } from '@/app/hooks';
-import { selectPlan } from '@/features/auth/selectors';
+import { selectPlan, selectRole, selectIsVerified } from '@/features/auth/selectors';
 import { TariffPlan, hasMinPlan } from '@/features/auth/plan';
 
 const drawerWidth = 268;
@@ -69,6 +70,8 @@ export function DashboardLayout() {
   const unreadReviews = useAppSelector((s) => s.socket.unreadReviews);
   
   const plan: TariffPlan = useAppSelector(selectPlan) ?? 'BASIC';
+  const role = useAppSelector(selectRole);
+  const isVerified = useAppSelector(selectIsVerified);
   const items = getItems(t);
   const visibleItems = items.filter((it) => hasMinPlan(plan, it.minPlan));
 
@@ -151,6 +154,9 @@ export function DashboardLayout() {
 
       <Box sx={{ flex: 1, minWidth: 0, py: { xs: 2, md: 3 }, px: { xs: 2, md: 0 } }}>
         <AppBreadcrumbs />
+        {role === 'MASTER' && (
+          <VerificationRequiredBanner role="MASTER" isVerified={isVerified} />
+        )}
         <Outlet />
       </Box>
     </Box>

@@ -17,7 +17,7 @@ import { MasterDetailsInfo } from '@/components/masters/MasterDetailsInfo';
 import { MasterDetailsGallery } from '@/components/masters/MasterDetailsGallery';
 import { MasterDetailsReviews } from '@/components/masters/MasterDetailsReviews';
 import { MasterDetailsLeadForm } from '@/components/masters/MasterDetailsLeadForm';
-import { SimilarMasters } from '@/components/recommendations/SimilarMasters';
+import { SimilarMasters } from '@/components/home/recommendations/SimilarMasters';
 import { PremiumLeadPayment } from '@/components/leads/PremiumLeadPayment';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 

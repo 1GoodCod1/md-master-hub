@@ -5,8 +5,8 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
-import { RecentlyViewed } from '@/components/recommendations/RecentlyViewed';
-import { RecommendedMasters } from '@/components/recommendations/RecommendedMasters';
+import { RecentlyViewed } from '@/components/home/recommendations/RecentlyViewed';
+import { RecommendedMasters } from '@/components/home/recommendations/RecommendedMasters';
 import { useClientDashboard } from '@/hooks/client/dashboard/useClientDashboard';
 import DashboardMetricCard from '@/components/client/dashboard/DashboardMetricCard';
 

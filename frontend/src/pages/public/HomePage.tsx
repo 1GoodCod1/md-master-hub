@@ -1,13 +1,12 @@
-import { Box, Container, useTheme, Fade } from '@mui/material';
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import { Box, useTheme, Fade } from '@mui/material';
+import StarBorderIcon from '@mui/icons-material/StarBorder';
 import GroupAddIcon from '@mui/icons-material/GroupAdd';
 import { useTranslation } from 'react-i18next';
 import { unwrapList } from '@/utils/unwrapList';
 import { useAppSelector } from '@/app/hooks';
 import { useMastersPopularQuery, useMastersNewQuery } from '@/features/masters/mastersApi';
 import { selectIsAuthed } from '@/features/auth/selectors';
-import { RecommendedMasters } from '@/components/recommendations/RecommendedMasters';
-import { RecentlyViewed } from '@/components/recommendations/RecentlyViewed';
+import { RecentlyViewed } from '@/components/home/recommendations/RecentlyViewed';
 import { HeroSection } from '@/components/home/HeroSection';
 import { QuickFiltersSection } from '@/components/home/QuickFiltersSection';
 import { FAQSection } from '@/components/home/FAQSection';
@@ -27,77 +26,30 @@ export default function HomePage() {
   return (
     <Fade in timeout={400}>
       <Box
+        component="main"
         sx={{
           position: 'relative',
           minHeight: '100vh',
-          py: { xs: 4, md: 8 },
-          overflow: 'hidden',
+          width: '100%',
           bgcolor: 'background.default',
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: isDark
-              ? 'linear-gradient(135deg, rgba(26, 26, 26, 0.5) 0%, rgba(37, 37, 37, 0.3) 50%, rgba(26, 26, 26, 0.5) 100%)'
-              : 'linear-gradient(135deg, #fafafa 0%, #f5f5f5 50%, #fafafa 100%)',
-            zIndex: 0,
-          },
-          '&::after': {
-            content: '""',
-            position: 'absolute',
-            top: '-20%',
-            right: '-10%',
-            width: '600px',
-            height: '600px',
-            borderRadius: '50%',
-            background: isDark
-              ? 'radial-gradient(circle, rgba(255, 138, 80, 0.08) 0%, transparent 70%)'
-              : 'radial-gradient(circle, rgba(74, 144, 226, 0.08) 0%, transparent 70%)',
-            zIndex: 0,
-          },
         }}
       >
-        <Box
-          sx={{
-            position: 'absolute',
-            bottom: '-15%',
-            left: '-8%',
-            width: '500px',
-            height: '500px',
-            borderRadius: '50%',
-            background: isDark
-              ? 'radial-gradient(circle, rgba(255, 138, 80, 0.06) 0%, transparent 70%)'
-              : 'radial-gradient(circle, rgba(255, 107, 53, 0.06) 0%, transparent 70%)',
-            zIndex: 0,
-          }}
-        />
-        <Box
-          sx={{
-            position: 'absolute',
-            top: '40%',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            width: '800px',
-            height: '2px',
-            background: isDark
-              ? 'linear-gradient(90deg, transparent 0%, rgba(255, 138, 80, 0.1) 50%, transparent 100%)'
-              : 'linear-gradient(90deg, transparent 0%, rgba(74, 144, 226, 0.1) 50%, transparent 100%)',
-            zIndex: 0,
-          }}
-        />
-        <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
+        {/* Верхний блок без padding — на всю ширину */}
+        <Box component="section" sx={{ position: 'relative' }}>
           <HeroSection isAuthed={isAuthed} />
+        </Box>
 
-          <Box sx={{ mb: { xs: 6, md: 10 } }}>
-            <RecentlyViewed limit={8} horizontal={true} />
-          </Box>
-
-          <Box sx={{ mb: { xs: 6, md: 10 } }}>
-            <RecommendedMasters limit={6} />
-          </Box>
+        {/* Нижние блоки с padding */}
+        <Box
+          component="section"
+          sx={{
+            position: 'relative',
+            bgcolor: isDark ? undefined : '#F8F9FA',
+            px: { xs: 3, sm: 4, md: '130px' },
+            pb: { xs: 6, md: 8 },
+          }}
+        >
+          <RecentlyViewed limit={8} />
 
           <MastersGridSection
             title={t('home.popularMasters')}
@@ -107,8 +59,11 @@ export default function HomePage() {
             isError={popular.isError}
             error={popular.error}
             onRetry={popular.refetch}
-            icon={EmojiEventsIcon}
+            icon={StarBorderIcon}
             iconBgColor={isDark ? '#ff8a50' : '#FF6B35'}
+            horizontalScroll
+            sectionBg
+            popularBadge
           />
 
           <MastersGridSection
@@ -120,12 +75,15 @@ export default function HomePage() {
             error={newest.error}
             onRetry={newest.refetch}
             icon={GroupAddIcon}
+            iconBgColor={isDark ? undefined : '#4A90E2'}
+            horizontalScroll
+            sectionBg
           />
 
           <QuickFiltersSection />
 
           <FAQSection />
-        </Container>
+        </Box>
       </Box>
     </Fade>
   );

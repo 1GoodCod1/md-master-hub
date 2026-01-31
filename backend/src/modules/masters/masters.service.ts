@@ -115,6 +115,29 @@ export class MastersService {
 
   // ==================== СТАТИСТИКА ====================
 
+  /**
+   * Публичная статистика для лендинга (hero): верифицированные мастера, закрытые заявки, средний рейтинг.
+   */
+  async getLandingStats(): Promise<{
+    verifiedMastersCount: number;
+    completedProjectsCount: number;
+    averageRating: number;
+    support24_7: true;
+  }> {
+    const [verifiedMastersCount, completedProjectsCount, ratingAgg] = await Promise.all([
+      this.prisma.master.count({ where: { user: { isVerified: true } } }),
+      this.prisma.lead.count({ where: { status: 'CLOSED' } }),
+      this.prisma.master.aggregate({ _avg: { rating: true }, where: { rating: { gt: 0 } } }),
+    ]);
+    const averageRating = ratingAgg._avg.rating != null ? Math.round(ratingAgg._avg.rating * 10) / 10 : 4.9;
+    return {
+      verifiedMastersCount,
+      completedProjectsCount,
+      averageRating,
+      support24_7: true,
+    };
+  }
+
   async getStats(userId: string) {
     const master = await this.profileService.getProfile(userId);
     return this.statsService.getStats(master.id);

@@ -14,7 +14,7 @@ import { CardsSkeleton } from '@/components/common/Skeletons';
 import { unwrapList } from '@/utils/unwrapList';
 import { useDebounce } from "@/utils/useDebounce";
 import { SortBy, SortOrder, defaultSortOrder } from '@/types/sort';
-import { RecentlyViewed } from '@/components/recommendations/RecentlyViewed';
+import { RecentlyViewed } from '@/components/home/recommendations/RecentlyViewed';
 
 export default function MastersPage() {
   const { t } = useTranslation();
@@ -24,6 +24,7 @@ export default function MastersPage() {
   const filters = useMastersFiltersQuery();
 
   // Читаем параметры из URL
+  const urlQ = searchParams.get('q');
   const urlSortBy = searchParams.get('sortBy') as SortBy | null;
   const urlSortOrder = searchParams.get('sortOrder') as SortOrder | null;
   const urlCategoryId = searchParams.get('categoryId');
@@ -32,7 +33,7 @@ export default function MastersPage() {
   const [query, setQuery] = useState({
     page: 1,
     limit: 30,
-    q: '',
+    q: urlQ || '',
     categoryValue: urlCategoryId || '',
     cityValue: urlCityId || '',
     sortBy: (urlSortBy && ['all', 'createdAt', 'rating', 'views', 'leadsCount'].includes(urlSortBy) ? urlSortBy : 'all') as SortBy,
@@ -42,6 +43,9 @@ export default function MastersPage() {
   // Синхронизируем изменения query с URL (кроме начальной загрузки)
   useEffect(() => {
     const params = new URLSearchParams();
+    if (query.q.trim()) {
+      params.set('q', query.q.trim());
+    }
     if (query.sortBy !== 'all') {
       params.set('sortBy', query.sortBy);
       params.set('sortOrder', query.sortOrder);
@@ -53,7 +57,7 @@ export default function MastersPage() {
       params.set('cityId', query.cityValue);
     }
     setSearchParams(params, { replace: true });
-  }, [query.sortBy, query.sortOrder, query.categoryValue, query.cityValue, setSearchParams]);
+  }, [query.q, query.sortBy, query.sortOrder, query.categoryValue, query.cityValue, setSearchParams]);
 
   const debouncedQ = useDebounce(query.q, 400);
   const [track] = useRecommendationsTrackMutation();

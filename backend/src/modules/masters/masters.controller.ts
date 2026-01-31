@@ -72,6 +72,12 @@ export class MastersController {
     return this.mastersService.getNewMasters(limit);
   }
 
+  @Get('landing-stats')
+  @ApiOperation({ summary: 'Get landing page stats (public)' })
+  async getLandingStats() {
+    return this.mastersService.getLandingStats();
+  }
+
   @Get('profile/me')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER', 'ADMIN')

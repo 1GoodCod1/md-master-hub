@@ -32,6 +32,12 @@ export const mastersApi = api.injectEndpoints({
     mastersNew: build.query<any, { limit?: number } | void>({
       query: (params) => ({ url: '/masters/new', method: 'GET', params: params ?? {} }),
     }),
+    mastersLandingStats: build.query<
+      { verifiedMastersCount: number; completedProjectsCount: number; averageRating: number; support24_7: true },
+      void
+    >({
+      query: () => ({ url: '/masters/landing-stats', method: 'GET' }),
+    }),
     mastersById: build.query<any, { id: string }>({
       query: ({ id }) => ({ url: `/masters/${id}`, method: 'GET' }),
       providesTags: (_r, _e, a) => [{ type: 'Master', id: a.id }],
@@ -62,6 +68,7 @@ export const {
   useMastersFiltersQuery,
   useMastersPopularQuery,
   useMastersNewQuery,
+  useMastersLandingStatsQuery,
   useMastersByIdQuery,
   useMastersMyProfileQuery,
   useMastersUpdateMyProfileMutation,

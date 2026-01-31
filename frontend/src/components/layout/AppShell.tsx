@@ -27,6 +27,7 @@ import { NotificationMenu } from '@/components/common/NotificationMenu';
 import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
+import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import SettingsIcon from '@mui/icons-material/Settings';
 import PeopleIcon from '@mui/icons-material/People';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
@@ -388,8 +389,10 @@ export function AppShell() {
           transition: 'background-color 0.2s ease',
         }}
       >
-        <Box sx={{ flex: 1, py: isDashboardOrAdmin ? 0 : { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+        <Box sx={{ flex: 1, py: isDashboardOrAdmin || location.pathname === '/' ? 0 : { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           {isDashboardOrAdmin ? (
+            <Outlet />
+          ) : location.pathname === '/' ? (
             <Outlet />
           ) : (
             <Container maxWidth="xl">
@@ -401,10 +404,37 @@ export function AppShell() {
       </Box>
       </Fade>
 
-      {/* Кнопка "Наверх" */}
       <CookieConsentBanner />
 
-      <Zoom in={showScrollTop}>
+      {/* Chat FAB on home (Figma design) */}
+      {location.pathname === '/' && (
+        <Fab
+          component={RouterLink}
+          to="/contact"
+          size="medium"
+          aria-label="Contact / Support"
+          sx={{
+            position: 'fixed',
+            bottom: 'max(16px, env(safe-area-inset-bottom, 16px))',
+            right: 'max(16px, env(safe-area-inset-right, 16px))',
+            zIndex: 1000,
+            bgcolor: '#4A90E2',
+            color: '#fff',
+            boxShadow: '0 4px 12px rgba(74, 144, 226, 0.4)',
+            '&:hover': {
+              bgcolor: '#3a7bc8',
+              boxShadow: '0 6px 16px rgba(74, 144, 226, 0.5)',
+              transform: 'translateY(-2px)',
+            },
+            transition: 'all 0.3s ease',
+          }}
+        >
+          <ChatBubbleOutlineIcon />
+        </Fab>
+      )}
+
+      {/* Scroll-to-top FAB on other pages */}
+      <Zoom in={showScrollTop && location.pathname !== '/'}>
         <Fab
           onClick={scrollToTop}
           size="medium"

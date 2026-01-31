@@ -46,7 +46,7 @@ export default function HomePage() {
             position: 'relative',
             bgcolor: isDark ? undefined : '#F8F9FA',
             px: { xs: 3, sm: 4, md: '130px' },
-            pb: { xs: 6, md: 8 },
+            pb: { xs: 4, md: 6 },
           }}
         >
           <RecentlyViewed limit={8} />
@@ -64,6 +64,7 @@ export default function HomePage() {
             horizontalScroll
             sectionBg
             popularBadge
+            sectionBadge="popular"
           />
 
           <MastersGridSection
@@ -78,6 +79,7 @@ export default function HomePage() {
             iconBgColor={isDark ? undefined : '#4A90E2'}
             horizontalScroll
             sectionBg
+            sectionBadge="new"
           />
 
           <QuickFiltersSection />

@@ -93,6 +93,12 @@ export class VerificationActionService {
 
         const status = dto.decision === VerificationDecision.APPROVE ? 'APPROVED' : 'REJECTED';
 
+        // Количество уже одобренных верификаций (до текущей) — для автовыдачи премиума первым 100
+        const approvedBeforeCount = await this.prisma.masterVerification.count({
+            where: { status: 'APPROVED' },
+        });
+        const isWithinFirst100 = approvedBeforeCount < 100;
+
         // Обновляем заявку
         await this.prisma.masterVerification.update({
             where: { id: verificationId },
@@ -104,13 +110,24 @@ export class VerificationActionService {
             },
         });
 
-        // Если одобрено - обновляем статус мастера и пользователя
+        // Если одобрено — обновляем статус мастера и пользователя; первым 100 — премиум на 1 месяц
         if (dto.decision === VerificationDecision.APPROVE) {
             const userId = verification.master.userId;
+            const masterData: { pendingVerification: false; tariffType?: 'PREMIUM'; tariffExpiresAt?: Date; lifetimePremium?: boolean; isFeatured?: boolean } = {
+                pendingVerification: false,
+            };
+            if (isWithinFirst100) {
+                const expiresAt = new Date();
+                expiresAt.setMonth(expiresAt.getMonth() + 1);
+                masterData.tariffType = 'PREMIUM';
+                masterData.tariffExpiresAt = expiresAt;
+                masterData.lifetimePremium = false;
+                masterData.isFeatured = true;
+            }
             await this.prisma.$transaction([
                 this.prisma.master.update({
                     where: { id: verification.masterId },
-                    data: { pendingVerification: false },
+                    data: masterData,
                 }),
                 this.prisma.user.update({
                     where: { id: userId },

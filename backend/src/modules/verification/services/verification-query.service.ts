@@ -110,4 +110,11 @@ export class VerificationQueryService {
 
         return verification;
     }
+
+    /** Количество уже одобренных верификаций (для автовыдачи премиума первым 100) */
+    async getApprovedCount(): Promise<number> {
+        return this.prisma.masterVerification.count({
+            where: { status: 'APPROVED' },
+        });
+    }
 }

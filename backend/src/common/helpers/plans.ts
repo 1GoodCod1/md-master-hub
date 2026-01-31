@@ -18,26 +18,12 @@ export function getEffectiveTariff(master: any): 'BASIC' | 'VIP' | 'PREMIUM' {
     return type;
   }
 
+/**
+ * Санитизация публичного профиля мастера: контакты (телефон, email) не отдаём на публику.
+ * Клиент видит телефон и email мастера только в своём кабинете после отправки заявки (в списке лидов).
+ */
 export function sanitizePublicMaster(master: any) {
   const eff = getEffectiveTariff(master);
-
-  const phoneFull = master?.user?.phone ?? null;
-  const phoneMasked = maskPhone(phoneFull);
-
-  if (eff === 'BASIC') {
-    if (master?.user) {
-      return {
-        ...master,
-        effectiveTariffType: eff,
-        user: {
-          ...master.user,
-          phone: null,
-          phoneMasked, // ✅
-        },
-      };
-    }
-    return { ...master, effectiveTariffType: eff };
-  }
 
   if (master?.user) {
     return {
@@ -45,8 +31,8 @@ export function sanitizePublicMaster(master: any) {
       effectiveTariffType: eff,
       user: {
         ...master.user,
-        phone: phoneFull,
-        phoneMasked,
+        phone: null,
+        email: null,
       },
     };
   }

@@ -9,6 +9,7 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import BlockIcon from '@mui/icons-material/Block';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 import { useMastersMyStatsQuery, useMastersMyProfileQuery, useMastersUpdateOnlineStatusMutation } from '@/features/masters/mastersApi';
 import { useLeadsStatsQuery } from '@/features/leads/leadsApi';
 import { useAnalyticsMyQuery } from '@/features/analytics/analyticsApi';
@@ -16,10 +17,13 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatCard } from '@/components/ui/StatCard';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
+import { useAppSelector } from '@/app/hooks';
+import { selectIsVerified } from '@/features/auth/selectors';
 import { useState, useRef, useEffect } from 'react';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
+  const isVerified = useAppSelector(selectIsVerified);
   const stats = useMastersMyStatsQuery();
   const leadsStats = useLeadsStatsQuery();
   const analytics = useAnalyticsMyQuery({ days: 14 });
@@ -105,6 +109,56 @@ export default function DashboardPage() {
   return (
     <Container maxWidth="xl" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
+
+      {/* Premium steps banner — for unverified masters */}
+      {!isVerified && (
+        <Paper
+          elevation={0}
+          sx={{
+            mb: 3,
+            borderRadius: 3,
+            border: '2px solid',
+            borderColor: 'warning.main',
+            overflow: 'hidden',
+            bgcolor: 'background.paper',
+            background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(234, 88, 12, 0.08) 100%)',
+            boxShadow: (theme) => theme.palette.mode === 'dark'
+              ? '0 8px 32px rgba(245, 158, 11, 0.2)'
+              : '0 8px 32px rgba(245, 158, 11, 0.12)',
+          }}
+        >
+          <Box sx={{ px: { xs: 3, sm: 4 }, py: 3 }}>
+            <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1.5 }}>
+              <VerifiedUserIcon sx={{ color: 'warning.main', fontSize: 32 }} />
+              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                {t('dashboard.premiumStepsTitle')}
+              </Typography>
+            </Stack>
+            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
+              {t('dashboard.premiumStepsIntro')}
+            </Typography>
+            <Stack spacing={1} sx={{ mb: 2 }}>
+              <Typography variant="body2">
+                <strong>1.</strong> {t('dashboard.premiumStep1')}
+              </Typography>
+              <Typography variant="body2">
+                <strong>2.</strong> {t('dashboard.premiumStep2')}
+              </Typography>
+            </Stack>
+            <Button
+              component={RouterLink}
+              to="/dashboard/verification"
+              variant="contained"
+              color="warning"
+              size="medium"
+              startIcon={<VerifiedUserIcon />}
+              sx={{ fontWeight: 600, textTransform: 'none' }}
+            >
+              {t('dashboard.goToVerification')}
+            </Button>
+          </Box>
+        </Paper>
+      )}
 
       {/* Online Status Control */}
       <Paper

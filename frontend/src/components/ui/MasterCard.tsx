@@ -1,7 +1,11 @@
-import { Card, CardActionArea, CardContent, Chip, Stack, Typography, Box, useTheme } from '@mui/material';
+import { Card, CardActionArea, CardContent, Chip, Stack, Typography, Box, useTheme, Tooltip } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
 import PlaceIcon from '@mui/icons-material/Place';
+import VerifiedIcon from '@mui/icons-material/Verified';
+import WhatshotOutlinedIcon from '@mui/icons-material/WhatshotOutlined';
+import NewReleasesOutlinedIcon from '@mui/icons-material/NewReleasesOutlined';
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { mediaUrl } from '@/utils/media';
@@ -11,7 +15,7 @@ import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { mastersApi } from '@/features/masters/mastersApi';
 import { useAppDispatch } from '@/app/hooks';
 
-export function MasterCard({ master, compact = false, onlyAvatar = false, reasons, popularBadge = false } : {
+export function MasterCard({ master, compact = false, onlyAvatar = false, reasons, popularBadge = false, sectionBadge } : {
   master: any;
   compact?: boolean;
   onlyAvatar?: boolean;
@@ -19,6 +23,8 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
   reasons?: string[];
   /** Бейдж «Популярный» + профессия, порядок Figma (имя → профессия → рейтинг → город) */
   popularBadge?: boolean;
+  /** Бейдж раздела в правом углу: popular = «Популярные мастера», new = «Новые мастера» */
+  sectionBadge?: 'popular' | 'new';
 }) {
   const { t } = useTranslation();
   const nav = useNavigate();
@@ -115,6 +121,27 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
     return stars;
   };
 
+  const isVerified = master?.user?.isVerified ?? master?.isVerified;
+  const cornerIconSize = 20;
+  const cornerIconBox = (icon: React.ReactNode, bg: string, title: string) => (
+    <Tooltip title={title} placement="left" arrow enterDelay={300}>
+      <Box
+        sx={{
+          width: cornerIconSize + 8,
+          height: cornerIconSize + 8,
+          borderRadius: '50%',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          bgcolor: bg,
+          color: '#fff',
+        }}
+      >
+        {icon}
+      </Box>
+    </Tooltip>
+  );
+
   return (
     <Card
       variant="outlined"
@@ -125,16 +152,9 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
         bgcolor: 'background.paper',
         border: '1px solid',
         borderColor: 'divider',
-        boxShadow: isDark
-          ? '0 2px 4px rgba(0, 0, 0, 0.2), 0 4px 12px rgba(0, 0, 0, 0.15)'
-          : compact
-            ? '0 1px 3px rgba(0, 0, 0, 0.04), 0 6px 16px rgba(0, 0, 0, 0.06)'
-            : '0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.05)',
-        transition: 'box-shadow 0.25s ease, transform 0.25s ease',
+        boxShadow: 'none',
+        transition: 'transform 0.25s ease',
         '&:hover': {
-          boxShadow: isDark
-            ? '0 8px 24px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.25)'
-            : '0 4px 12px rgba(0, 0, 0, 0.06), 0 12px 28px rgba(0, 0, 0, 0.08)',
           transform: 'scale(1.01)',
         },
       }}
@@ -142,9 +162,43 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
       <CardActionArea
         onClick={() => nav(`/masters/${master.slug || master.id}`)}
         onMouseEnter={handleMouseEnter}
-        sx={{ height: '100%', p: 0, display: 'flex', flexDirection: 'column', pt: 4, pb: compact ? 1.5 : 2.5 }}
+        sx={{ height: '100%', p: 0, display: 'flex', flexDirection: 'column', pt: 4, pb: compact ? 1.5 : 2.5, position: 'relative' }}
       >
-        {/* Avatar section - centered and raised */}
+        {/* Правый верхний угол: иконки статуса (раздел + тариф), при наведении — тултип с описанием */}
+        <Stack
+          direction="column"
+          alignItems="flex-end"
+          spacing={0.75}
+          sx={{
+            position: 'absolute',
+            top: 10,
+            right: 10,
+            zIndex: 2,
+          }}
+        >
+          {sectionBadge === 'popular' && cornerIconBox(
+            <WhatshotOutlinedIcon sx={{ fontSize: cornerIconSize }} />,
+            isDark ? '#D4A574' : '#E07C3C',
+            t('common.masterCard.popularTooltip'),
+          )}
+          {sectionBadge === 'new' && cornerIconBox(
+            <NewReleasesOutlinedIcon sx={{ fontSize: cornerIconSize }} />,
+            isDark ? '#5B9BD5' : '#0D9488',
+            t('common.masterCard.newTooltip'),
+          )}
+          {isVip && cornerIconBox(
+            <StarIcon sx={{ fontSize: cornerIconSize }} />,
+            isDark ? '#D4A84B' : '#B8860B',
+            t('common.masterCard.vipTooltip'),
+          )}
+          {isPremium && cornerIconBox(
+            <WorkspacePremiumIcon sx={{ fontSize: cornerIconSize }} />,
+            isDark ? '#B23A48' : '#A63D5C',
+            t('common.masterCard.premiumTooltip'),
+          )}
+        </Stack>
+
+        {/* Avatar section - centered, без бейджей над фото */}
         <Box
           sx={{
             position: 'relative',
@@ -164,11 +218,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
                 overflow: 'hidden',
                 border: popularBadge ? '2px solid' : '3px solid',
                 borderColor: popularBadge ? '#9CA8D4' : 'background.paper',
-                boxShadow: popularBadge
-                  ? '0 0 0 1px rgba(156, 168, 212, 0.3)'
-                  : isDark
-                    ? '0 2px 6px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.2)'
-                    : '0 2px 4px rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.1)',
+                boxShadow: 'none',
               }}
             >
               <LazyImage
@@ -189,27 +239,14 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
                 overflow: 'hidden',
                 border: popularBadge ? '2px solid' : '3px solid',
                 borderColor: popularBadge ? '#9CA8D4' : 'background.paper',
-                boxShadow: popularBadge
-                  ? '0 0 0 1px rgba(156, 168, 212, 0.3)'
-                  : isDark
-                    ? '0 2px 6px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.2)'
-                    : '0 2px 4px rgba(0, 0, 0, 0.08), 0 6px 16px rgba(0, 0, 0, 0.1)',
+                boxShadow: 'none',
               }}
             >
               <AvatarPlaceholder id={master?.id} name={firstName} height={80} variant={placeholderVariant} />
             </Box>
           )}
 
-          {/* Online status badge - positioned at bottom of avatar */}
-          <Box
-            sx={{
-              position: 'absolute',
-              bottom: -6,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              zIndex: 2,
-            }}
-          >
+          <Box sx={{ position: 'absolute', bottom: -6, left: '50%', transform: 'translateX(-50%)', zIndex: 2 }}>
             <OnlineStatusBadge
               isOnline={master?.isOnline}
               lastActivityAt={master?.lastActivityAt}
@@ -217,123 +254,35 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
               size="small"
             />
           </Box>
-
-          {/* Badges positioned around avatar */}
-          {popularBadge && (
-            <Chip
-              size="small"
-              label={t('common.masterCard.popular')}
-              sx={{
-                position: 'absolute',
-                top: -8,
-                right: -8,
-                background: 'linear-gradient(180deg, #E85D04 0%, #F48C06 100%)',
-                color: '#fff',
-                fontWeight: 600,
-                fontSize: '0.65rem',
-                height: 20,
-                borderRadius: 1.5,
-                boxShadow: '0 1px 3px rgba(232, 93, 4, 0.4)',
-                zIndex: 2,
-              }}
-            />
-          )}
-          {!popularBadge && isVip && (
-            <Chip
-              size="small"
-              label={t('common.masterCard.vip')}
-              sx={{
-                position: 'absolute',
-                top: -8,
-                right: -8,
-                bgcolor: '#DC143C',
-                color: '#fff',
-                fontWeight: 600,
-                fontSize: '0.65rem',
-                height: 20,
-                boxShadow: '0 1px 3px rgba(220, 20, 60, 0.4)',
-                zIndex: 2,
-              }}
-            />
-          )}
-          {!popularBadge && isPremium && (
-            <Chip
-              size="small"
-              label={t('common.masterCard.premium')}
-              sx={{
-                position: 'absolute',
-                top: -8,
-                right: -8,
-                bgcolor: '#DC143C',
-                color: '#fff',
-                fontWeight: 600,
-                fontSize: '0.65rem',
-                height: 20,
-                borderRadius: 1.5,
-                boxShadow: '0 1px 3px rgba(220, 20, 60, 0.4)',
-                zIndex: 2,
-              }}
-            />
-          )}
-          {master?.user?.isVerified ? (
-            <Chip
-              size="small"
-              label="✓"
-              sx={{
-                position: 'absolute',
-                top: -8,
-                left: -8,
-                bgcolor: isDark ? '#ff8a50' : '#4A90E2',
-                color: '#fff',
-                fontWeight: 600,
-                fontSize: '0.65rem',
-                height: 20,
-                width: 20,
-                minWidth: 20,
-                boxShadow: isDark 
-                  ? '0 1px 3px rgba(255, 138, 80, 0.4)' 
-                  : '0 1px 3px rgba(74, 144, 226, 0.3)',
-                zIndex: 2,
-              }}
-            />
-          ) : master?.user?.role === 'MASTER' ? (
-            <Chip
-              size="small"
-              label={t('common.masterCard.notVerified')}
-              sx={{
-                position: 'absolute',
-                top: -8,
-                left: -8,
-                bgcolor: isDark ? 'rgba(255, 152, 0, 0.2)' : 'rgba(255, 152, 0, 0.15)',
-                color: isDark ? '#FF9800' : '#F57C00',
-                fontWeight: 600,
-                fontSize: '0.6rem',
-                height: 20,
-                px: 0.5,
-                border: '1px solid',
-                borderColor: isDark ? '#FF9800' : '#F57C00',
-                zIndex: 2,
-              }}
-            />
-          ) : null}
         </Box>
 
         {/* Content section - centered */}
         {onlyAvatar ? null : (
           <CardContent sx={{ flex: 1, p: compact ? 2 : 2.5, pt: 0, pb: compact ? 1.5 : 2.5, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
             <Stack spacing={compact ? 1.5 : 2} sx={{ width: '100%', alignItems: 'center' }}>
-              {/* Name — full name when popularBadge */}
-              <Typography
-                variant={compact ? 'subtitle1' : 'h6'}
-                sx={{
-                  fontWeight: 600,
-                  lineHeight: 1.3,
-                  color: 'text.primary',
-                  fontSize: compact ? '1rem' : '1.15rem',
-                }}
-              >
-                {popularBadge ? displayName : firstName}
-              </Typography>
+              {/* Name — full name when popularBadge; галочка верификации после имени */}
+              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, flexWrap: 'wrap' }}>
+                <Typography
+                  variant={compact ? 'subtitle1' : 'h6'}
+                  sx={{
+                    fontWeight: 600,
+                    lineHeight: 1.3,
+                    color: 'text.primary',
+                    fontSize: compact ? '1rem' : '1.15rem',
+                  }}
+                >
+                  {popularBadge ? displayName : firstName}
+                </Typography>
+                {isVerified && (
+                  <VerifiedIcon
+                    sx={{
+                      fontSize: compact ? 18 : 20,
+                      color: isDark ? '#22C55E' : '#16A34A',
+                    }}
+                    aria-label={t('masters.verified')}
+                  />
+                )}
+              </Box>
 
               {/* Profession (category) — на всех компактных карточках при наличии категории */}
               {categoryName && (popularBadge || compact) && (

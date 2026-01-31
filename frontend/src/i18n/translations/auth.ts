@@ -87,6 +87,13 @@ export const auth = {
         descriptionBold: 'PREMIUM account FOREVER',
         remainingSlots: 'Remaining spots:',
       },
+      premiumSteps: {
+        title: 'How to get 1 month of PREMIUM for free',
+        step1: 'Register as a master (this form)',
+        step2: 'Submit a verification request (documents) in your cabinet',
+        step3: 'After approval — the first 100 verified masters get PREMIUM for 1 month automatically',
+        note: 'Premium is issued only after successful verification to prevent abuse.',
+      },
     },
   },
   ru: {
@@ -178,6 +185,13 @@ export const auth = {
         descriptionBold: 'PREMIUM-аккаунт НАВСЕГДА',
         remainingSlots: 'Осталось мест:',
       },
+      premiumSteps: {
+        title: 'Как получить PREMIUM на 1 месяц бесплатно',
+        step1: 'Зарегистрируйтесь как мастер (эта форма)',
+        step2: 'Подайте заявку на верификацию (документы) в кабинете',
+        step3: 'После одобрения — первые 100 верифицированных мастеров получают PREMIUM на 1 месяц автоматически',
+        note: 'Премиум выдаётся только после успешной верификации, чтобы избежать злоупотреблений.',
+      },
     },
   },
   ro: {
@@ -268,6 +282,13 @@ export const auth = {
         description: 'Primii 50 de meșteri primesc ',
         descriptionBold: 'cont PREMIUM pe viață',
         remainingSlots: 'Locuri rămase:',
+      },
+      premiumSteps: {
+        title: 'Cum obții PREMIUM 1 lună gratuit',
+        step1: 'Înregistrează-te ca master (acest formular)',
+        step2: 'Trimite cererea de verificare (documente) în cabinet',
+        step3: 'După aprobare — primii 100 de masteri verificați primesc PREMIUM 1 lună automat',
+        note: 'Premium se acordă doar după verificare reușită pentru a preveni abuzurile.',
       },
     },
   },

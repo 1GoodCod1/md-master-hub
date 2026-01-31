@@ -24,38 +24,38 @@ export const FAQSection = () => {
         boxShadow: 'none',
     };
     const summarySx = {
-        px: { xs: 2, sm: 3 },
-        py: 2,
-        minHeight: 48,
-        '& .MuiAccordionSummary-content': { my: 1.5 },
-        '&:hover': { bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)' },
+        px: { xs: 2.5, sm: 3 },
+        py: 2.25,
+        minHeight: 56,
+        '& .MuiAccordionSummary-content': { my: 2 },
+        '&:hover': { bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)' },
     };
-    const detailsSx = { px: { xs: 2, sm: 3 }, pb: 2.5, pt: 0 };
+    const detailsSx = { px: { xs: 2.5, sm: 3 }, pb: 3, pt: 0.5 };
 
     return (
         <Box sx={{ mt: { xs: 6, md: 10 }, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <Box sx={{ mb: 4, textAlign: 'center', maxWidth: 560 }}>
-                <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5} sx={{ mb: 1 }}>
+            <Box sx={{ mb: 5, textAlign: 'center', maxWidth: 600 }}>
+                <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5} sx={{ mb: 1.5 }}>
                     <Box
                         sx={{
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            width: 36,
-                            height: 36,
+                            width: 40,
+                            height: 40,
                             borderRadius: '50%',
-                            bgcolor: isDark ? 'rgba(255, 138, 80, 0.12)' : 'rgba(74, 144, 226, 0.1)',
+                            bgcolor: isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.12)',
                             color: isDark ? '#ff8a50' : '#4A90E2',
                         }}
                     >
-                        <HelpOutlineIcon sx={{ fontSize: 20 }} />
+                        <HelpOutlineIcon sx={{ fontSize: 24 }} />
                     </Box>
                     <Typography
                         variant="h4"
                         sx={{
                             fontWeight: 600,
                             color: 'text.primary',
-                            fontSize: { xs: '1.35rem', md: '1.5rem' },
+                            fontSize: { xs: '1.5rem', md: '1.75rem' },
                         }}
                     >
                         {t('faq.title')}
@@ -66,7 +66,7 @@ export const FAQSection = () => {
                     sx={{
                         color: 'text.secondary',
                         fontWeight: 400,
-                        fontSize: '0.9375rem',
+                        fontSize: '1rem',
                     }}
                 >
                     {t('faq.subtitle')}
@@ -75,26 +75,27 @@ export const FAQSection = () => {
             <Box
                 sx={{
                     width: '100%',
-                    maxWidth: 640,
+                    maxWidth: 720,
                     bgcolor: 'background.paper',
-                    borderRadius: 2,
+                    borderRadius: 3,
                     border: '1px solid',
                     borderColor: 'divider',
                     overflow: 'hidden',
+                    boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.2)' : '0 2px 8px rgba(0, 0, 0, 0.06)',
                 }}
             >
                 {faqs.map((f, idx) => (
                     <Accordion key={idx} sx={accordionSx}>
                         <AccordionSummary
-                            expandIcon={<ExpandMoreIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2', fontSize: 20 }} />}
+                            expandIcon={<ExpandMoreIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2', fontSize: 22 }} />}
                             sx={summarySx}
                         >
-                            <Typography variant="body1" sx={{ fontWeight: 500, color: 'text.primary' }}>
+                            <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '1.0625rem' }}>
                                 {t(f.q)}
                             </Typography>
                         </AccordionSummary>
                         <AccordionDetails sx={detailsSx}>
-                            <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.65 }}>
+                            <Typography variant="body1" sx={{ color: 'text.secondary', lineHeight: 1.7 }}>
                                 {t(f.a)}
                             </Typography>
                         </AccordionDetails>
@@ -102,15 +103,15 @@ export const FAQSection = () => {
                 ))}
                 <Accordion sx={{ ...accordionSx, borderBottom: 'none' }}>
                     <AccordionSummary
-                        expandIcon={<ExpandMoreIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2', fontSize: 20 }} />}
+                        expandIcon={<ExpandMoreIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2', fontSize: 22 }} />}
                         sx={summarySx}
                     >
-                        <Typography variant="body1" sx={{ fontWeight: 500, color: 'text.primary' }}>
+                        <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '1.0625rem' }}>
                             {t('faq.q7.question')}
                         </Typography>
                     </AccordionSummary>
                     <AccordionDetails sx={detailsSx}>
-                        <Typography variant="body2" sx={{ color: 'text.secondary', lineHeight: 1.65 }}>
+                        <Typography variant="body1" sx={{ color: 'text.secondary', lineHeight: 1.7 }}>
                             {t('faq.q7.answer')}{' '}
                             <Link
                                 component={RouterLink}

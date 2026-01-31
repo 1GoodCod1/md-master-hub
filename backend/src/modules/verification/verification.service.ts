@@ -37,10 +37,31 @@ export class VerificationService {
   }
 
   /**
-   * Получить детали заявки на верификацию (для админа)
+   * Статистика верификаций: сколько одобрено из первых 100 (для автовыдачи премиума)
+   */
+  async getVerificationStats() {
+    const approvedCount = await this.queryService.getApprovedCount();
+    const first100Limit = 100;
+    return { approvedCount, first100Limit };
+  }
+
+  /**
+   * Получить детали заявки на верификацию (для админа), с флагом «попадёт в первые 100»
    */
   async getVerificationDetails(verificationId: string) {
-    return this.queryService.getDetails(verificationId);
+    const [detail, approvedCount] = await Promise.all([
+      this.queryService.getDetails(verificationId),
+      this.queryService.getApprovedCount(),
+    ]);
+    const first100Limit = 100;
+    const willReceivePremium = approvedCount < first100Limit;
+    return {
+      ...detail,
+      approvedCount,
+      first100Limit,
+      willReceivePremium,
+      nextSlotNumber: approvedCount + 1,
+    };
   }
 
   /**

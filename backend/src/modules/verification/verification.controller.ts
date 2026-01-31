@@ -32,6 +32,15 @@ export class VerificationController {
     return this.verificationService.getMyVerificationStatus(req.user.id);
   }
 
+  @Get('stats')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Статистика верификаций: одобрено / 100 (Admin only)' })
+  async getVerificationStats() {
+    return this.verificationService.getVerificationStats();
+  }
+
   @Get('pending')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')

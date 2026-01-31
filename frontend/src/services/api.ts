@@ -180,6 +180,7 @@ export const api = createApi({
     'Recommendations',
     'Tariffs',
     'Verification',
+    'VerificationStats',
   ],
   endpoints: () => ({}),
 });

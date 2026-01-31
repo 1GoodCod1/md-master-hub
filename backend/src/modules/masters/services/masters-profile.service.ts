@@ -58,6 +58,7 @@ export class MastersProfileService {
                     select: {
                         email: true,
                         phone: true,
+                        isVerified: true,
                     },
                 },
                 _count: {
@@ -95,6 +96,7 @@ export class MastersProfileService {
                         select: {
                             email: true,
                             phone: true,
+                            isVerified: true,
                         },
                     },
                     _count: {

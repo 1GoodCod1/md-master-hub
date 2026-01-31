@@ -43,6 +43,7 @@ export const masterDetails = {
       sendPremiumLead: 'Send Premium Lead',
       similarMasters: 'Similar Masters',
       similarMastersSubtitle: 'Other masters from the same category with high rating',
+      contactAfterLead: 'Contact details (phone, email) are visible in your cabinet after you send a request to this master.',
     },
   },
   ru: {
@@ -89,6 +90,7 @@ export const masterDetails = {
       sendPremiumLead: 'Отправить приоритетную заявку',
       similarMasters: 'Похожие мастера',
       similarMastersSubtitle: 'Другие мастера из той же категории с высоким рейтингом',
+      contactAfterLead: 'Контакты (телефон, email) мастера отображаются в вашем кабинете после отправки заявки.',
     },
   },
   ro: {
@@ -135,6 +137,7 @@ export const masterDetails = {
       sendPremiumLead: 'Trimite cerere prioritară',
       similarMasters: 'Meșteri similari',
       similarMastersSubtitle: 'Alți meșteri din aceeași categorie cu rating ridicat',
+      contactAfterLead: 'Contactele (telefon, email) meșterului sunt vizibile în cabinetul tău după ce trimiți o cerere.',
     },
   },
 };

@@ -18,7 +18,7 @@ import { MasterDetailsGallery } from '@/components/masters/MasterDetailsGallery'
 import { MasterDetailsReviews } from '@/components/masters/MasterDetailsReviews';
 import { MasterDetailsLeadForm } from '@/components/masters/MasterDetailsLeadForm';
 import { SimilarMasters } from '@/components/home/recommendations/SimilarMasters';
-import { PremiumLeadPayment } from '@/components/leads/PremiumLeadPayment';
+// import { PremiumLeadPayment } from '@/components/leads/PremiumLeadPayment'; // PREMIUM LEAD: commented out
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 
 export default function MasterDetailsPage() {
@@ -32,7 +32,7 @@ export default function MasterDetailsPage() {
   const role = useAppSelector(selectRole);
   const isClient = isAuthed && role === 'CLIENT';
 
-  const [showPremium, setShowPremium] = useState(false);
+  // const [showPremium, setShowPremium] = useState(false); // PREMIUM LEAD: commented out
 
   // Data Queries
   const masterQuery = useMastersByIdQuery({ id: slugOrId } as any, { skip: !slugOrId });
@@ -129,11 +129,10 @@ export default function MasterDetailsPage() {
         <Grid item xs={12} md={7}>
           <MasterDetailsInfo
             description={m?.description}
-            isVerified={m?.user?.isVerified}
+            isVerified={Boolean(m?.user?.isVerified)}
             tariff={m?.tariff}
             isVip={m?.vip}
-            phone={m?.phone}
-            email={m?.email || m?.user?.email}
+            showContactInfo={false}
             experienceYears={m?.experienceYears}
           />
 
@@ -174,11 +173,12 @@ export default function MasterDetailsPage() {
             masterId={masterId}
             fullName={fullName}
             leadSubmission={leadSubmission}
-            onShowPremium={() => setShowPremium(true)}
+            /* onShowPremium={() => setShowPremium(true)} */ // PREMIUM LEAD: commented out
           />
         </Grid>
       </Grid>
 
+      {/* PREMIUM LEAD: commented out
       {masterId && (
         <PremiumLeadPayment
           open={showPremium}
@@ -191,6 +191,7 @@ export default function MasterDetailsPage() {
           }}
         />
       )}
+      */}
     </Box>
   );
 }

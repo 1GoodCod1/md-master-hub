@@ -7,14 +7,14 @@ import { useNavigate } from 'react-router-dom';
 export function useLeadSubmission(masterId: string | undefined, isAuthed: boolean, role: string | null) {
     const navigate = useNavigate();
     const [attach, setAttach] = useState<File[]>([]);
-    const [premiumSessionId, setPremiumSessionId] = useState<string | null>(null);
+    // const [premiumSessionId, setPremiumSessionId] = useState<string | null>(null); // PREMIUM LEAD: commented out
 
     const [uploadMany] = useFilesUploadManyMutation();
     const [createLead, { isLoading }] = useLeadsCreateMutation();
 
     const handleSendLead = async () => {
-        if (isAuthed && role !== 'CLIENT') {
-            toast.error('Only clients can send leads. Please register as a client.');
+        if (!isAuthed || role !== 'CLIENT') {
+            toast.error('Only authorized clients can send leads. Please register or log in.');
             navigate('/register');
             return;
         }
@@ -33,11 +33,11 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
                 clientPhone: (document.getElementById('lead_phone') as HTMLInputElement)?.value || '',
                 message: (document.getElementById('lead_message') as HTMLInputElement)?.value || '',
                 fileIds,
-                premiumPaymentSessionId: premiumSessionId || undefined,
+                // premiumPaymentSessionId: premiumSessionId || undefined, // PREMIUM LEAD: commented out
             };
 
             await createLead(payload).unwrap();
-            toast.success(premiumSessionId ? '💎 Premium lead sent!' : 'Lead sent');
+            toast.success('Lead sent');
 
             const messageEl = document.getElementById('lead_message') as HTMLInputElement;
             if (messageEl) messageEl.value = '';
@@ -49,7 +49,7 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
             if (phoneEl) phoneEl.value = '';
 
             setAttach([]);
-            setPremiumSessionId(null);
+            // setPremiumSessionId(null); // PREMIUM LEAD: commented out
         } catch (e: any) {
             toast.error(e?.data?.message || e?.message || 'Failed to send lead');
         }
@@ -58,8 +58,7 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
     return {
         attach,
         setAttach,
-        premiumSessionId,
-        setPremiumSessionId,
+        // premiumSessionId, setPremiumSessionId, // PREMIUM LEAD: commented out
         handleSendLead,
         isLoading,
     };

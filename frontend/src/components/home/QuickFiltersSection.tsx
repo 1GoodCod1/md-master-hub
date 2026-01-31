@@ -25,46 +25,43 @@ const filterButtonSx = (isDark: boolean) => ({
 
 export const QuickFiltersSection = () => {
     const { t } = useTranslation();
-    const isDark = useTheme().palette.mode === 'dark';
+    const theme = useTheme();
+    const isDark = theme.palette.mode === 'dark';
 
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
-            <Box
-                sx={{
-                    width: '100%',
-                    maxWidth: 760,
-                    bgcolor: 'background.paper',
-                    borderRadius: 2,
-                    p: { xs: 2.5, sm: 3, md: 3.5 },
-                    border: '1px solid',
-                    borderColor: 'divider',
-                }}
-            >
-                <Box sx={{ textAlign: 'center', mb: 3 }}>
-                    <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5} sx={{ mb: 1 }}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                width: 36,
-                                height: 36,
-                                borderRadius: '50%',
-                                bgcolor: isDark ? 'rgba(255, 138, 80, 0.12)' : 'rgba(74, 144, 226, 0.1)',
-                                color: isDark ? '#ff8a50' : '#4A90E2',
-                            }}
-                        >
-                            <FilterListIcon sx={{ fontSize: 20 }} />
-                        </Box>
-                        <Typography variant="h5" sx={{ fontWeight: 600, color: 'text.primary', fontSize: { xs: '1.2rem', md: '1.4rem' } }}>
-                            {t('home.quickFilters.title')}
-                        </Typography>
-                    </Stack>
-                    <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 400, fontSize: '0.9375rem' }}>
-                        {t('home.quickFilters.subtitle')}
-                    </Typography>
+        <Box
+            sx={{
+                bgcolor: 'background.paper',
+                borderRadius: 3,
+                p: { xs: 3, md: 4 },
+                border: '1px solid',
+                borderColor: 'divider',
+                boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+            }}
+        >
+            <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
+                <Box
+                    sx={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 40,
+                        height: 40,
+                        borderRadius: '50%',
+                        bgcolor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.15)',
+                        color: isDark ? '#ff8a50' : '#4A90E2',
+                    }}
+                >
+                    <FilterListIcon sx={{ fontSize: 24 }} />
                 </Box>
-                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} flexWrap="wrap" useFlexGap justifyContent="center">
+                <Typography variant="h5" sx={{ fontWeight: 600, color: 'text.primary', fontSize: { xs: '1.25rem', md: '1.5rem' } }}>
+                    {t('home.quickFilters.title')}
+                </Typography>
+            </Stack>
+            <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 400, mb: 3, ml: 6 }}>
+                {t('home.quickFilters.subtitle')}
+            </Typography>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} flexWrap="wrap" useFlexGap>
                 <Button
                     component={RouterLink}
                     to="/masters"
@@ -101,8 +98,7 @@ export const QuickFiltersSection = () => {
                 >
                     {t('home.quickFilters.sortByViews')}
                 </Button>
-                </Stack>
-            </Box>
+            </Stack>
         </Box>
     );
 };

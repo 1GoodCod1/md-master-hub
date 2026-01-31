@@ -7,6 +7,8 @@ interface MasterDetailsInfoProps {
     isVerified: boolean;
     tariff?: string;
     isVip?: boolean;
+    /** Показывать контакты (телефон, email). На публичной странице — false; в кабинете клиента в лиде — true */
+    showContactInfo?: boolean;
     phone?: string;
     email?: string;
     experienceYears?: number;
@@ -17,6 +19,7 @@ export const MasterDetailsInfo = ({
     isVerified,
     tariff,
     isVip,
+    showContactInfo = false,
     phone,
     email,
     experienceYears,
@@ -79,47 +82,61 @@ export const MasterDetailsInfo = ({
 
                 <Typography color="text.secondary">{description || t('masterDetails.noDescription')}</Typography>
 
-                <Divider sx={{ my: 1.5 }} />
+                {!showContactInfo && (
+                    <Typography variant="body2" color="text.secondary" sx={{ fontStyle: 'italic', mt: 0.5 }}>
+                        {t('masterDetails.contactAfterLead')}
+                    </Typography>
+                )}
 
-                <Grid container spacing={2}>
-                    <Grid item xs={12} sm={6} md={4}>
-                        <Box
-                            sx={{
-                                p: 2,
-                                borderRadius: 1.5,
-                                bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                                border: '1px solid',
-                                borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                            }}
-                        >
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                {t('masterDetails.phone')}
-                            </Typography>
-                            {phone ? (
-                                <Typography sx={{ fontWeight: 600, color: isDark ? '#ff8a50' : '#4A90E2' }}>{phone}</Typography>
-                            ) : (
-                                <Chip label={t('masters.phoneAvailableInVip')} size="small" sx={{ bgcolor: isDark ? 'rgba(255, 184, 0, 0.2)' : 'rgba(255, 184, 0, 0.1)', color: '#FFB800' }} />
-                            )}
-                        </Box>
-                    </Grid>
-                    <Grid item xs={12} sm={6} md={4}>
-                        <Box
-                            sx={{
-                                p: 2,
-                                borderRadius: 1.5,
-                                bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                                border: '1px solid',
-                                borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                            }}
-                        >
-                            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-                                {t('masterDetails.email')}
-                            </Typography>
-                            <Typography sx={{ fontWeight: 600, color: isDark ? '#ff8a50' : '#4A90E2' }}>{email || '—'}</Typography>
-                        </Box>
-                    </Grid>
-                    {experienceYears !== undefined && experienceYears !== null && (
-                        <Grid item xs={12} sm={6} md={4}>
+                {showContactInfo && (
+                    <>
+                        <Divider sx={{ my: 1.5 }} />
+                        <Grid container spacing={2}>
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Box
+                                    sx={{
+                                        p: 2,
+                                        borderRadius: 1.5,
+                                        bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
+                                        border: '1px solid',
+                                        borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
+                                    }}
+                                >
+                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                        {t('masterDetails.phone')}
+                                    </Typography>
+                                    {phone ? (
+                                        <Typography sx={{ fontWeight: 600, color: isDark ? '#ff8a50' : '#4A90E2' }}>{phone}</Typography>
+                                    ) : (
+                                        <Typography sx={{ color: 'text.secondary' }}>—</Typography>
+                                    )}
+                                </Box>
+                            </Grid>
+                            <Grid item xs={12} sm={6} md={4}>
+                                <Box
+                                    sx={{
+                                        p: 2,
+                                        borderRadius: 1.5,
+                                        bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
+                                        border: '1px solid',
+                                        borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
+                                    }}
+                                >
+                                    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: 0.5 }}>
+                                        {t('masterDetails.email')}
+                                    </Typography>
+                                    <Typography sx={{ fontWeight: 600, color: isDark ? '#ff8a50' : '#4A90E2' }}>{email || '—'}</Typography>
+                                </Box>
+                            </Grid>
+                        </Grid>
+                    </>
+                )}
+
+                {experienceYears !== undefined && experienceYears !== null && (
+                    <>
+                        <Divider sx={{ my: 1.5 }} />
+                        <Grid container spacing={2}>
+                            <Grid item xs={12} sm={6} md={4}>
                             <Box
                                 sx={{
                                     p: 2,
@@ -137,8 +154,9 @@ export const MasterDetailsInfo = ({
                                 </Typography>
                             </Box>
                         </Grid>
-                    )}
-                </Grid>
+                        </Grid>
+                    </>
+                )}
             </Stack>
         </SectionCard>
     );

@@ -125,7 +125,14 @@ export class MastersService {
     support24_7: true;
   }> {
     const [verifiedMastersCount, completedProjectsCount, ratingAgg] = await Promise.all([
-      this.prisma.master.count({ where: { user: { isVerified: true } } }),
+      this.prisma.master.count({
+        where: {
+          OR: [
+            { user: { isVerified: true } },
+            { verification: { status: 'APPROVED' } },
+          ],
+        },
+      }),
       this.prisma.lead.count({ where: { status: 'CLOSED' } }),
       this.prisma.master.aggregate({ _avg: { rating: true }, where: { rating: { gt: 0 } } }),
     ]);

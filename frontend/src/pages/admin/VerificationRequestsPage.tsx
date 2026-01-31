@@ -1,4 +1,4 @@
-import { Box, Fade, Paper } from '@mui/material';
+import { Box, Fade, Paper, Typography } from '@mui/material';
 import type { GridColDef } from '@mui/x-data-grid';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
@@ -12,10 +12,16 @@ import DocumentTypeCell from '@/components/admin/verification/DocumentTypeCell';
 import DocumentNumberCell from '@/components/admin/verification/DocumentNumberCell';
 import SubmittedAtCell from '@/components/admin/verification/SubmittedAtCell';
 import ActionsCell from '@/components/admin/verification/ActionsCell';
+import { useGetVerificationStatsQuery } from '@/features/verification/verificationApi';
 import { useTranslation } from 'react-i18next';
+import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 
 export default function VerificationRequestsPage() {
   const { t } = useTranslation();
+  const { data: statsData } = useGetVerificationStatsQuery();
+  const stats = (statsData as any)?.data ?? statsData;
+  const approvedCount = stats?.approvedCount ?? 0;
+  const first100Limit = stats?.first100Limit ?? 100;
 
   const {
     page,
@@ -113,6 +119,35 @@ export default function VerificationRequestsPage() {
           title={t('verification.requestsTitle')} 
           subtitle={t('verification.requestsSubtitle')}
         />
+
+        {/* First 100 banner — одобрено N/100 */}
+        <Paper
+          elevation={0}
+          sx={{
+            mb: 3,
+            borderRadius: 2,
+            border: '2px solid',
+            borderColor: approvedCount < first100Limit ? 'warning.main' : 'divider',
+            bgcolor: 'background.paper',
+            background: approvedCount < first100Limit
+              ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(234, 88, 12, 0.06) 100%)'
+              : undefined,
+            p: 2,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 2,
+          }}
+        >
+          <VerifiedUserIcon sx={{ color: approvedCount < first100Limit ? 'warning.main' : 'text.secondary', fontSize: 32 }} />
+          <Box>
+            <Typography variant="body1" sx={{ fontWeight: 600 }}>
+              {t('verification.first100Banner', { count: approvedCount, total: first100Limit })}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
+              {t('verification.first100BannerHint')}
+            </Typography>
+          </Box>
+        </Paper>
 
         <Paper
           sx={{

@@ -55,15 +55,19 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
     }
     const { verifiedMastersCount, completedProjectsCount, averageRating } = landingStats;
     const projectsStr =
-      completedProjectsCount >= 1000
+      completedProjectsCount != null && completedProjectsCount >= 1000
         ? `${(completedProjectsCount / 1000).toFixed(completedProjectsCount >= 10000 ? 0 : 1)}K+`
-        : `${completedProjectsCount}+`;
+        : `${completedProjectsCount ?? 0}+`;
+    const ratingStr =
+      averageRating != null && typeof averageRating === 'number' && !Number.isNaN(averageRating)
+        ? averageRating.toFixed(1)
+        : '4.9';
     return {
-      verified: `${verifiedMastersCount}+`,
+      verified: `${verifiedMastersCount ?? 0}+`,
       projects: projectsStr,
-      rating: averageRating.toFixed(1),
+      rating: ratingStr,
       support: '24/7',
-      statusText: t('home.heroStatusWithCount', { count: verifiedMastersCount }),
+      statusText: t('home.heroStatusWithCount', { count: verifiedMastersCount ?? 0 }),
     };
   }, [landingStats, t]);
 

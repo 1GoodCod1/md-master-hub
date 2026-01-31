@@ -24,7 +24,6 @@ import { UpdateLeadStatusDto } from './dto/update-lead-status.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 
 @ApiTags('Leads')
 @Controller('leads')
@@ -35,9 +34,10 @@ export class LeadsController {
   @Throttle({ default: { limit: 3, ttl: 60000 } })
   @ApiOperation({
     summary: 'Create new lead',
-    description: 'Only clients can create leads. Unauthenticated users can create leads with spam protection (reCAPTCHA). Authenticated users must have CLIENT role.'
+    description: 'Only authorized clients can create leads. Authentication and CLIENT role required.'
   })
-  @UseGuards(OptionalJwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CLIENT')
   @ApiBearerAuth()
   @ApiResponse({ status: 201, description: 'Lead created successfully' })
   @ApiResponse({ status: 400, description: 'Spam protection triggered' })

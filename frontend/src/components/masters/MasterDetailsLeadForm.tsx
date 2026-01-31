@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Box, Button, Chip, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Stack, TextField, Typography, useTheme } from '@mui/material';
+import { Box, Button, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Stack, TextField, Typography, useTheme } from '@mui/material';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import DeleteIcon from '@mui/icons-material/Delete';
-import StarIcon from '@mui/icons-material/Star';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import { SectionCard } from '@/components/ui/SectionCard';
 import toast from 'react-hot-toast';
@@ -14,30 +13,29 @@ interface MasterDetailsLeadFormProps {
     masterId: string;
     fullName: string;
     leadSubmission: any;
-    onShowPremium: () => void;
+    onShowPremium?: () => void; // PREMIUM LEAD: optional, commented out
 }
 
 export const MasterDetailsLeadForm = ({
     isAuthed,
     role,
     leadSubmission,
-    onShowPremium,
 }: MasterDetailsLeadFormProps) => {
     const { t } = useTranslation();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const navigate = useNavigate();
-    const isClient = isAuthed && role === 'CLIENT';
+    // const isClient = isAuthed && role === 'CLIENT'; // PREMIUM LEAD: unused after premium comment-out
 
     const {
         attach,
         setAttach,
-        premiumSessionId,
+        // premiumSessionId, // PREMIUM LEAD: commented out
         handleSendLead,
         isLoading: isSubmitting,
     } = leadSubmission;
 
-    if (isAuthed && role !== 'CLIENT') {
+    if (!isAuthed || role !== 'CLIENT') {
         return (
             <SectionCard
                 title={t('masterDetails.orderAMaster')}
@@ -100,23 +98,8 @@ export const MasterDetailsLeadForm = ({
     return (
         <SectionCard
             title={t('masterDetails.sendLead')}
-            subtitle={isAuthed ? t('masterDetails.sendLeadSubtitle') : t('masterDetails.sendLeadSubtitleGuest')}
+            subtitle={t('masterDetails.sendLeadSubtitle')}
         >
-            {!isAuthed && (
-                <Alert
-                    severity="info"
-                    sx={{ mb: 2 }}
-                    action={
-                        <Button size="small" onClick={() => navigate('/register')} sx={{ fontWeight: 600 }}>
-                            {t('masterDetails.register')}
-                        </Button>
-                    }
-                >
-                    <Typography variant="body2">
-                        <strong>{t('masterDetails.tip')}</strong> {t('masterDetails.tipText')}
-                    </Typography>
-                </Alert>
-            )}
             <Stack spacing={2.5}>
                 <TextField
                     id="lead_name"
@@ -216,6 +199,7 @@ export const MasterDetailsLeadForm = ({
                     </Box>
                 )}
 
+                {/* PREMIUM LEAD: commented out
                 {isClient ? (
                     <Alert
                         severity="info"
@@ -233,10 +217,10 @@ export const MasterDetailsLeadForm = ({
                         <Typography variant="body2"><strong>{t('masterDetails.wantFastResponse')}</strong> {t('masterDetails.registerToUsePremium')}</Typography>
                     </Alert>
                 )}
-
                 {premiumSessionId && (
                     <Chip label={`✅ ${t('masterDetails.premiumLeadPaid')}`} color="success" icon={<StarIcon />} sx={{ fontWeight: 'bold' }} />
                 )}
+                */}
 
                 <Button
                     variant="contained"
@@ -244,13 +228,12 @@ export const MasterDetailsLeadForm = ({
                     disabled={isSubmitting}
                     sx={{
                         fontWeight: 600,
-                        background: premiumSessionId ? 'linear-gradient(45deg, #FE6B8B 30%, #FF8E53 90%)' : undefined,
                         boxShadow: isDark ? '0 2px 8px rgba(255, 138, 80, 0.3)' : '0 2px 8px rgba(74, 144, 226, 0.3)',
                         transition: 'all 0.3s ease',
                         '&:hover': { transform: 'translateY(-2px)', boxShadow: isDark ? '0 4px 12px rgba(255, 138, 80, 0.4)' : '0 4px 12px rgba(74, 144, 226, 0.4)' },
                     }}
                 >
-                    {isSubmitting ? t('masterDetails.sendSending') : premiumSessionId ? `💎 ${t('masterDetails.sendPremiumLead')}` : t('masterDetails.send')}
+                    {isSubmitting ? t('masterDetails.sendSending') : t('masterDetails.send')}
                 </Button>
             </Stack>
         </SectionCard>

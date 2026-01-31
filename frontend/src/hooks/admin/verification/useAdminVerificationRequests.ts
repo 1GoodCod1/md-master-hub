@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useGetPendingVerificationsQuery, useGetVerificationDetailsQuery, useReviewVerificationMutation } from '@/features/verification/verificationApi';
+import { useGetPendingVerificationsQuery, useGetVerificationDetailsQuery, useGetVerificationStatsQuery, useReviewVerificationMutation } from '@/features/verification/verificationApi';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -13,6 +13,7 @@ export function useAdminVerificationRequests() {
   const [notes, setNotes] = useState('');
 
   const q = useGetPendingVerificationsQuery({ page, limit });
+  const statsQuery = useGetVerificationStatsQuery();
   const detailQuery = useGetVerificationDetailsQuery(selectedId!, { skip: !selectedId });
   const [reviewVerification, { isLoading: isReviewing }] = useReviewVerificationMutation();
 
@@ -33,7 +34,7 @@ export function useAdminVerificationRequests() {
       setReviewDialogOpen(false);
       setSelectedId(null);
       setNotes('');
-      q.refetch();
+      await Promise.all([q.refetch(), statsQuery.refetch()]);
     } catch (error: any) {
       toast.error(error?.data?.message || error?.message || t('verification.reviewError'));
     }

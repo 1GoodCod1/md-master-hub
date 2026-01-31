@@ -5,6 +5,7 @@ import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
 import PersonIcon from '@mui/icons-material/Person';
 import PhoneIcon from '@mui/icons-material/Phone';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import EmailIcon from '@mui/icons-material/Email';
 import { encodeId } from '@/utils/id-encoder';
 import { getLeadStatusColor, getLeadStatusBgColor } from '@/utils/statusColors';
 import LeaveReviewButton from './LeaveReviewButton';
@@ -126,6 +127,37 @@ export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMast
               </Typography>
             </Stack>
           </Stack>
+
+          {(lead.master?.user?.phone || lead.master?.user?.email) && (
+            <>
+              <Divider sx={{ borderColor: 'divider' }} />
+              <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', letterSpacing: 0.5, fontWeight: 600 }}>
+                {t('clientDashboard.masterContact')}
+              </Typography>
+              <Stack direction="row" spacing={3} flexWrap="wrap" sx={{ gap: 2 }}>
+                {lead.master?.user?.phone && (
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <PhoneIcon sx={{ fontSize: 18, color: isDark ? '#ff8a50' : '#4A90E2' }} />
+                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                      <a href={`tel:${lead.master.user.phone}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {lead.master.user.phone}
+                      </a>
+                    </Typography>
+                  </Stack>
+                )}
+                {lead.master?.user?.email && (
+                  <Stack direction="row" spacing={1} alignItems="center">
+                    <EmailIcon sx={{ fontSize: 18, color: isDark ? '#ff8a50' : '#4A90E2' }} />
+                    <Typography variant="body2" sx={{ fontWeight: 500 }}>
+                      <a href={`mailto:${lead.master.user.email}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                        {lead.master.user.email}
+                      </a>
+                    </Typography>
+                  </Stack>
+                )}
+              </Stack>
+            </>
+          )}
 
           {lead.master && (
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>

@@ -5,7 +5,7 @@ import { CardsSkeleton } from '@/components/common/Skeletons';
 import { ErrorState } from '@/components/common/States';
 
 const CARD_MIN_WIDTH = 280;
-const CARD_GAP = 16;
+const CARD_GAP = 8;
 
 interface MastersGridSectionProps {
     title: string;
@@ -23,6 +23,8 @@ interface MastersGridSectionProps {
     sectionBg?: boolean;
     /** When true, cards show "Popular" badge + profession (Figma popular card). */
     popularBadge?: boolean;
+    /** Бейдж раздела в углу карточки: popular / new */
+    sectionBadge?: 'popular' | 'new';
 }
 
 export const MastersGridSection = ({
@@ -38,6 +40,7 @@ export const MastersGridSection = ({
     horizontalScroll = false,
     sectionBg = false,
     popularBadge = false,
+    sectionBadge,
 }: MastersGridSectionProps) => {
     const { t } = useTranslation();
     const theme = useTheme();
@@ -54,7 +57,7 @@ export const MastersGridSection = ({
     if (horizontalScroll) {
         const content = (
             <>
-                <Box sx={{ mb: 3 }}>
+                <Box sx={{ mb: 1.5 }}>
                     <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5 }}>
                         <Box
                             sx={{
@@ -121,6 +124,7 @@ export const MastersGridSection = ({
                                     }}
                                     compact
                                     popularBadge={popularBadge}
+                                    sectionBadge={sectionBadge}
                                 />
                             </Box>
                         ))}
@@ -132,11 +136,11 @@ export const MastersGridSection = ({
         return (
             <Box
                 sx={{
-                    mb: { xs: 6, md: 10 },
+                    mb: { xs: 3, md: 4 },
                     ...(sectionBg && {
                         bgcolor: sectionBgColor,
                         borderRadius: 3,
-                        py: { xs: 3, md: 4 },
+                        py: { xs: 2, md: 2.5 },
                         px: { xs: 2, sm: 3, md: 4 },
                     }),
                 }}
@@ -147,8 +151,8 @@ export const MastersGridSection = ({
     }
 
     return (
-        <Box sx={{ mb: { xs: 6, md: 10 } }}>
-            <Box sx={{ mb: 4, ml: -1 }}>
+        <Box sx={{ mb: { xs: 3, md: 4 } }}>
+            <Box sx={{ mb: 1.5, ml: -1 }}>
                 <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
                     <Box
                         sx={{
@@ -203,6 +207,8 @@ export const MastersGridSection = ({
                                     displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
                                 }}
                                 compact
+                                popularBadge={popularBadge}
+                                sectionBadge={sectionBadge}
                             />
                         </Grid>
                     ))}

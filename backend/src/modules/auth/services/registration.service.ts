@@ -45,15 +45,7 @@ export class RegistrationService {
 
                 const slug = await this.generateSlug(tx, registerDto.firstName!, registerDto.lastName!);
 
-                // Проверяем, является ли этот мастер одним из первых 50
-                const mastersCount = await tx.master.count();
-                const isEarlyBird = mastersCount < 50;
-
-                // Для Early Bird мастеров устанавливаем дату окончания тарифа в далекое будущее
-                const farFutureDate = isEarlyBird 
-                    ? new Date('2099-12-31T23:59:59.999Z') 
-                    : undefined;
-
+                // Премиум не выдаётся при регистрации — только после успешной верификации (первые 100, на 1 месяц)
                 const newMaster = await tx.master.create({
                     data: {
                         userId: newUser.id,
@@ -66,10 +58,7 @@ export class RegistrationService {
                         rating: 0,
                         totalReviews: 0,
                         experienceYears: 0,
-                        tariffType: isEarlyBird ? 'PREMIUM' : 'BASIC',
-                        tariffExpiresAt: farFutureDate,
-                        lifetimePremium: isEarlyBird,
-                        isFeatured: true,
+                        tariffType: 'BASIC',
                         views: 0,
                         leadsCount: 0,
                     },

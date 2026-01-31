@@ -13,10 +13,12 @@ import {
   TextField,
   Divider,
   useTheme,
+  Alert,
 } from '@mui/material';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
 import CloseIcon from '@mui/icons-material/Close';
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { useTranslation } from 'react-i18next';
 import { mediaUrl } from '@/utils/media';
@@ -235,6 +237,22 @@ export default function ReviewDialog({
             </Box>
 
             <Divider />
+
+            {/* First 100 / PREMIUM hint */}
+            {detail?.willReceivePremium !== undefined && (
+              <Alert
+                severity={detail.willReceivePremium ? 'success' : 'info'}
+                icon={detail.willReceivePremium ? <WorkspacePremiumIcon /> : undefined}
+                sx={{ borderRadius: 2 }}
+              >
+                {detail.willReceivePremium
+                  ? t('verification.ifApprovePremium', {
+                      slot: detail.nextSlotNumber ?? (detail.approvedCount ?? 0) + 1,
+                      total: detail.first100Limit ?? 100,
+                    })
+                  : t('verification.ifApproveNoPremium')}
+              </Alert>
+            )}
 
             {/* Review Section */}
             <Box>

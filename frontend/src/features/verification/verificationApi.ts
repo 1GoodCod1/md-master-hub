@@ -28,6 +28,11 @@ export interface VerificationStatus {
   };
 }
 
+export interface VerificationStats {
+  approvedCount: number;
+  first100Limit: number;
+}
+
 export interface VerificationDetail {
   id: string;
   masterId: string;
@@ -39,6 +44,10 @@ export interface VerificationDetail {
   submittedAt: string;
   reviewedAt?: string;
   notes?: string;
+  approvedCount?: number;
+  first100Limit?: number;
+  willReceivePremium?: boolean;
+  nextSlotNumber?: number;
   master: {
     id: string;
     firstName: string;
@@ -92,6 +101,12 @@ export const verificationApi = api.injectEndpoints({
       providesTags: ['Me', 'Verification'],
     }),
 
+    // Get verification stats — approved count / 100 (Admin only)
+    getVerificationStats: build.query<VerificationStats, void>({
+      query: () => ({ url: '/verification/stats', method: 'GET' }),
+      providesTags: ['Admin', 'VerificationStats'],
+    }),
+
     // Get pending verifications (Admin only)
     getPendingVerifications: build.query<{ verifications: VerificationDetail[]; meta: any }, { page?: number; limit?: number }>({
       query: (params) => ({
@@ -115,7 +130,7 @@ export const verificationApi = api.injectEndpoints({
         method: 'POST',
         data: body,
       }),
-      invalidatesTags: ['Admin', 'Me', 'Verification'],
+      invalidatesTags: ['Admin', 'Me', 'Verification', 'VerificationStats'],
     }),
   }),
 });
@@ -123,6 +138,7 @@ export const verificationApi = api.injectEndpoints({
 export const {
   useSubmitVerificationMutation,
   useGetMyVerificationStatusQuery,
+  useGetVerificationStatsQuery,
   useGetPendingVerificationsQuery,
   useGetVerificationDetailsQuery,
   useReviewVerificationMutation,

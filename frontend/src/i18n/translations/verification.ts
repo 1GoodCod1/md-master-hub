@@ -61,6 +61,10 @@ export const verification = {
       reviewed: 'Verification reviewed successfully',
       reviewFailed: 'Failed to review verification',
       reviewError: 'Failed to review verification',
+      first100Banner: 'Approved: {{count}}/{{total}} (first 100 get 1 month PREMIUM)',
+      first100BannerHint: 'Only approvals count. Rejections do not use a slot.',
+      ifApprovePremium: 'If you approve, this master will receive 1 month PREMIUM (slot {{slot}} of {{total}})',
+      ifApproveNoPremium: 'If you approve, this master will not receive auto-PREMIUM (100 slots already used).',
     },
   },
   ru: {
@@ -125,6 +129,10 @@ export const verification = {
       reviewed: 'Верификация рассмотрена',
       reviewFailed: 'Не удалось рассмотреть',
       reviewError: 'Не удалось рассмотреть',
+      first100Banner: 'Одобрено: {{count}}/{{total}} (первые 100 получают PREMIUM на 1 месяц)',
+      first100BannerHint: 'В счёт идут только одобрения. Отклонённые заявки слот не занимают.',
+      ifApprovePremium: 'При одобрении этот мастер получит PREMIUM на 1 месяц (слот {{slot}} из {{total}})',
+      ifApproveNoPremium: 'При одобрении мастер не получит автопремиум — все 100 слотов уже использованы.',
     },
   },
   ro: {
@@ -189,6 +197,10 @@ export const verification = {
       reviewed: 'Verificare revizuită',
       reviewFailed: 'Revizuire eșuată',
       reviewError: 'Revizuire eșuată',
+      first100Banner: 'Aprobate: {{count}}/{{total}} (primii 100 primesc PREMIUM 1 lună)',
+      first100BannerHint: 'Se numără doar aprobările. Respingerea nu folosește un slot.',
+      ifApprovePremium: 'Dacă aprobezi, acest master va primi PREMIUM 1 lună (slot {{slot}} din {{total}})',
+      ifApproveNoPremium: 'Dacă aprobezi, masterul nu va primi auto-PREMIUM — toate cele 100 de sloturi sunt folosite.',
     },
   },
 };

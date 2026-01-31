@@ -120,7 +120,7 @@ export class MastersSearchService {
                         avatarFile: true,
                         category: true,
                         city: true,
-                        user: { select: { email: true, phone: true } },
+                        user: { select: { email: true, phone: true, isVerified: true } },
                         _count: { select: { reviews: { where: { status: 'VISIBLE' } } } },
                     },
                 });
@@ -244,6 +244,7 @@ export class MastersSearchService {
                         isFeatured: true,
                     },
                     include: {
+                        user: { select: { isVerified: true } },
                         avatarFile: true,
                         category: true,
                         city: true,
@@ -282,6 +283,7 @@ export class MastersSearchService {
                         },
                     },
                     include: {
+                        user: { select: { isVerified: true } },
                         avatarFile: true,
                         category: true,
                         city: true,

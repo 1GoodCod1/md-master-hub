@@ -22,9 +22,9 @@ export class LeadsValidationService {
             throw new BadRequestException('You cannot send a lead to yourself');
         }
 
-        // Ролевая проверка
-        if (authUser && authUser.role !== 'CLIENT') {
-            throw new ForbiddenException('Only clients can create leads. Please register as a client.');
+        // Ролевая проверка — только авторизованные клиенты
+        if (!authUser || authUser.role !== 'CLIENT') {
+            throw new ForbiddenException('Only authorized clients can create leads. Please register or log in.');
         }
 
         // Проверка верификации телефона

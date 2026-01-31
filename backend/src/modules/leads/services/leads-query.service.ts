@@ -77,11 +77,13 @@ export class LeadsQueryService {
             include: {
                 files: { include: { file: true } },
                 master: {
-                    select: {
-                        id: true,
-                        firstName: true,
-                        lastName: true,
-                        slug: true,
+                    include: {
+                        user: {
+                            select: {
+                                phone: true,
+                                email: true,
+                            },
+                        },
                         category: { select: { id: true, name: true } },
                         city: { select: { id: true, name: true } },
                     },

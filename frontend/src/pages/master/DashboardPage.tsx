@@ -10,13 +10,14 @@ import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import BlockIcon from '@mui/icons-material/Block';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import { useMastersMyStatsQuery, useMastersMyProfileQuery, useMastersUpdateOnlineStatusMutation } from '@/features/masters/mastersApi';
+import { useMastersMyStatsQuery, useMastersMyProfileQuery, useMastersUpdateOnlineStatusMutation, useMastersGetAvailabilityStatusQuery, useMastersUpdateAvailabilityStatusMutation } from '@/features/masters/mastersApi';
 import { useLeadsStatsQuery } from '@/features/leads/leadsApi';
 import { useAnalyticsMyQuery } from '@/features/analytics/analyticsApi';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatCard } from '@/components/ui/StatCard';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
+import { AvailabilityControl } from '@/components/master/AvailabilityControl';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsVerified } from '@/features/auth/selectors';
 import { useState, useRef, useEffect } from 'react';
@@ -28,7 +29,9 @@ export default function DashboardPage() {
   const leadsStats = useLeadsStatsQuery();
   const analytics = useAnalyticsMyQuery({ days: 14 });
   const profile = useMastersMyProfileQuery();
+  const availability = useMastersGetAvailabilityStatusQuery();
   const [updateOnlineStatus, { isLoading: isUpdatingStatus }] = useMastersUpdateOnlineStatusMutation();
+  const [updateAvailability] = useMastersUpdateAvailabilityStatusMutation();
   const [statusUpdateSuccess, setStatusUpdateSuccess] = useState(false);
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -41,6 +44,11 @@ export default function DashboardPage() {
   const masterData = (profile.data as any)?.data || profile.data || {};
   const isOnline = masterData?.isOnline || false;
 
+  const availabilityData = (availability.data as any)?.data || availability.data || {};
+  const currentStatus = availabilityData?.availabilityStatus || 'AVAILABLE';
+  const maxActiveLeads = availabilityData?.maxActiveLeads || 5;
+  const currentActiveLeads = availabilityData?.currentActiveLeads || 0;
+
   const handleToggleOnlineStatus = async () => {
     try {
       await updateOnlineStatus({ isOnline: !isOnline }).unwrap();
@@ -50,6 +58,13 @@ export default function DashboardPage() {
     } catch (error) {
       console.error('Failed to update online status:', error);
     }
+  };
+
+  const handleUpdateAvailability = async (status: string, maxLeads?: number) => {
+    await updateAvailability({ 
+      availabilityStatus: status,
+      maxActiveLeads: maxLeads 
+    }).unwrap();
   };
 
   if (stats.isLoading || leadsStats.isLoading) {
@@ -230,6 +245,16 @@ export default function DashboardPage() {
           </Stack>
         </Box>
       </Paper>
+
+      {/* Availability Control */}
+      <Box sx={{ mb: 3 }}>
+        <AvailabilityControl
+          currentStatus={currentStatus}
+          maxActiveLeads={maxActiveLeads}
+          currentActiveLeads={currentActiveLeads}
+          onUpdate={handleUpdateAvailability}
+        />
+      </Box>
       
       {/* Profile Views Today - Prominent Feature */}
       <Paper

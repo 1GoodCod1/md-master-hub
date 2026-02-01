@@ -123,7 +123,7 @@ async function bootstrap() {
 
   app.useGlobalFilters(new HttpExceptionFilter());
   app.useGlobalInterceptors(new TransformInterceptor());
-  app.useGlobalInterceptors(new TimeoutInterceptor(10000));
+  app.useGlobalInterceptors(new TimeoutInterceptor(configService.get<number>('requestTimeoutMs', 30000)));
 
   // Swagger 
   const config = new DocumentBuilder()

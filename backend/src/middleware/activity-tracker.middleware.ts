@@ -37,12 +37,11 @@ export class ActivityTrackerMiddleware implements NestMiddleware {
         return;
       }
 
-      // Обновляем время активности и реактивируем если нужно
+      // Обновляем только lastActivityAt. isOnline меняется только явно через updateOnlineStatus.
       await this.prisma.master.update({
         where: { id: master.id },
         data: { 
           lastActivityAt: new Date(),
-          isOnline: true,
         },
       });
 

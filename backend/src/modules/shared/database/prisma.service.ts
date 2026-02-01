@@ -10,9 +10,19 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
   constructor() {
     const pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      max: 20, 
-      idleTimeoutMillis: 30000, 
-      connectionTimeoutMillis: 2000,
+      max: 20,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000, // 10s for Docker/cold DB; was 2s
+      allowExitOnIdle: true,
+    });
+
+    // TCP keepAlive so idle connections aren't dropped by network/load balancers
+    pool.on('connect', (client: { connection?: { stream?: { setKeepAlive?: (enable: boolean, initialDelayMs: number) => void } } }) => {
+      try {
+        client.connection?.stream?.setKeepAlive?.(true, 60_000);
+      } catch {
+        // ignore if stream doesn't support keepAlive
+      }
     });
 
     const adapter = new PrismaPg(pool);

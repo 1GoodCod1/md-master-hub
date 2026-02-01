@@ -52,7 +52,23 @@ export const leadsApi = api.injectEndpoints({
         }
       },
     }),
+
+    leadsSubscribeToAvailability: build.mutation<any, { masterId: string }>({
+      query: (body) => ({ url: '/leads/subscribe-availability', method: 'POST', data: body }),
+    }),
+
+    leadsUnsubscribeFromAvailability: build.mutation<any, { masterId: string }>({
+      query: ({ masterId }) => ({ url: `/leads/unsubscribe-availability/${masterId}`, method: 'POST' }),
+    }),
   }),
 });
 
-export const { useLeadsCreateMutation, useLeadsMyListQuery, useLeadsStatsQuery, useLeadsUpdateStatusMutation, useLeadsByIdQuery } = leadsApi;
+export const { 
+  useLeadsCreateMutation, 
+  useLeadsMyListQuery, 
+  useLeadsStatsQuery, 
+  useLeadsUpdateStatusMutation, 
+  useLeadsByIdQuery,
+  useLeadsSubscribeToAvailabilityMutation,
+  useLeadsUnsubscribeFromAvailabilityMutation,
+} = leadsApi;

@@ -6,6 +6,26 @@ export class LeadsValidationService {
     constructor(private readonly prisma: PrismaService) { }
 
     /**
+     * Сброс счетчика лидов за день если прошло больше суток
+     */
+    private async resetDailyLeadsCounterIfNeeded(master: any) {
+        const now = new Date();
+        const lastReset = master.lastLeadsResetAt ? new Date(master.lastLeadsResetAt) : null;
+        
+        if (!lastReset || (now.getTime() - lastReset.getTime()) >= 24 * 60 * 60 * 1000) {
+            await this.prisma.master.update({
+                where: { id: master.id },
+                data: {
+                    currentLeadsToday: 0,
+                    lastLeadsResetAt: now,
+                },
+            });
+            master.currentLeadsToday = 0;
+            master.lastLeadsResetAt = now;
+        }
+    }
+
+    /**
      * Полная валидация перед созданием лида
      */
     async validateCreate(masterId: string, authUser?: any, fileIds?: string[]) {
@@ -30,6 +50,24 @@ export class LeadsValidationService {
         // Проверка верификации телефона
         if (authUser?.role === 'CLIENT' && !authUser.phoneVerified) {
             throw new ForbiddenException('Phone verification required to create leads. Please verify your phone number first.');
+        }
+
+        // Проверка статуса доступности мастера
+        if (master.availabilityStatus === 'BUSY' || master.availabilityStatus === 'OFFLINE') {
+            throw new BadRequestException('Master is currently unavailable and cannot accept new leads. Please try again later or subscribe to notifications.');
+        }
+
+        // Проверка лимита активных лидов
+        if (master.currentActiveLeads >= master.maxActiveLeads) {
+            throw new BadRequestException(`Master has reached the maximum number of active leads (${master.maxActiveLeads}). Please wait or subscribe to get notified when available.`);
+        }
+
+        // Сброс счетчика лидов за день если нужно
+        await this.resetDailyLeadsCounterIfNeeded(master);
+
+        // Проверка лимита лидов за день
+        if (master.maxLeadsPerDay !== null && master.currentLeadsToday >= master.maxLeadsPerDay) {
+            throw new BadRequestException(`Master has reached the daily limit of ${master.maxLeadsPerDay} leads. Please try again tomorrow.`);
         }
 
         // Валидация файлов

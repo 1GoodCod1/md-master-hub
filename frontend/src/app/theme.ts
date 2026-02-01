@@ -9,17 +9,17 @@ export function buildTheme(mode: ColorMode) {
       mode,
       ...(isDark
         ? {
-            background: { 
-              default: '#1a1a1a',  
-              paper: '#252525'    
+            background: {
+              default: '#0f1419',  // Глубокий тёмный, приятный для глаз
+              paper: '#1c2128',   // Карточки — мягкий slate
             },
             text: {
-              primary: '#e8e8e8',  
-              secondary: '#b0b0b0', 
+              primary: '#e6edf3',  // Мягкий светлый
+              secondary: '#8b949e', // Приглушённый серый
             },
             divider: 'rgba(255, 255, 255, 0.08)',
             action: {
-              hover: 'rgba(255, 255, 255, 0.06)', 
+              hover: 'rgba(255, 255, 255, 0.06)',
               selected: 'rgba(255, 255, 255, 0.1)',
             },
           }
@@ -27,10 +27,30 @@ export function buildTheme(mode: ColorMode) {
             background: { default: '#fafafa', paper: '#ffffff' },
           }),
       primary: {
-        main: isDark ? '#9e9e9e' : '#4A90E2',
-        light: isDark ? '#bdbdbd' : '#6BA3E8',
-        dark: isDark ? '#757575' : '#357ABD',
-        contrastText: isDark ? '#1a1a1a' : '#ffffff',
+        main: isDark ? '#58a6ff' : '#4A90E2', // Мягкий синий акцент для dark — приятный и читаемый
+        light: isDark ? '#79c0ff' : '#6BA3E8',
+        dark: isDark ? '#388bfd' : '#357ABD',
+        contrastText: '#ffffff',
+      },
+      warning: {
+        main: '#ff9800',
+        light: '#ffb74d',
+        dark: '#f57c00',
+      },
+      info: {
+        main: '#2196f3',
+        light: '#64b5f6',
+        dark: '#1976d2',
+      },
+      success: {
+        main: '#4caf50',
+        light: '#81c784',
+        dark: '#388e3c',
+      },
+      error: {
+        main: '#f44336',
+        light: '#e57373',
+        dark: '#d32f2f',
       },
     },
     shape: { borderRadius: 12 },
@@ -63,10 +83,10 @@ export function buildTheme(mode: ColorMode) {
         styleOverrides: {
           contained: {
             ...(isDark && {
-              backgroundColor: '#9e9e9e',
-              color: '#1a1a1a',
+              backgroundColor: '#58a6ff',
+              color: '#ffffff',
               '&:hover': {
-                backgroundColor: '#bdbdbd',
+                backgroundColor: '#79c0ff',
               },
             }),
           },
@@ -85,40 +105,40 @@ export function buildTheme(mode: ColorMode) {
             '& .MuiOutlinedInput-root': {
               borderRadius: 2,
               '& fieldset': {
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#e8e8e8',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#e8e8e8',
               },
               '&:hover fieldset': {
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : '#4A90E2',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : '#4A90E2',
               },
               '&.Mui-focused fieldset': {
-                borderColor: isDark ? '#9e9e9e' : '#4A90E2',
+                borderColor: isDark ? '#58a6ff' : '#4A90E2',
                 borderWidth: '1px',
               },
               '& input:-webkit-autofill': {
                 WebkitBoxShadow: isDark 
-                  ? '0 0 0 1000px #252525 inset' 
+                  ? '0 0 0 1000px #1c2128 inset' 
                   : '0 0 0 1000px #ffffff inset',
-                WebkitTextFillColor: isDark ? '#e8e8e8' : '#1a1a1a',
-                caretColor: isDark ? '#ff8a50' : '#4A90E2',
+                WebkitTextFillColor: isDark ? '#e6edf3' : '#1a1a1a',
+                caretColor: isDark ? '#58a6ff' : '#4A90E2',
                 borderRadius: 2,
                 transition: 'background-color 5000s ease-in-out 0s',
               },
               '& input:-webkit-autofill:hover': {
                 WebkitBoxShadow: isDark 
-                  ? '0 0 0 1000px #252525 inset' 
+                  ? '0 0 0 1000px #1c2128 inset' 
                   : '0 0 0 1000px #ffffff inset',
-                WebkitTextFillColor: isDark ? '#e8e8e8' : '#1a1a1a',
+                WebkitTextFillColor: isDark ? '#e6edf3' : '#1a1a1a',
               },
               '& input:-webkit-autofill:focus': {
                 WebkitBoxShadow: isDark 
-                  ? '0 0 0 1000px #252525 inset' 
+                  ? '0 0 0 1000px #1c2128 inset' 
                   : '0 0 0 1000px #ffffff inset',
-                WebkitTextFillColor: isDark ? '#e8e8e8' : '#1a1a1a',
-                caretColor: isDark ? '#ff8a50' : '#4A90E2',
+                WebkitTextFillColor: isDark ? '#e6edf3' : '#1a1a1a',
+                caretColor: isDark ? '#58a6ff' : '#4A90E2',
               },
             },
             '& .MuiInputLabel-root.Mui-focused': {
-              color: isDark ? '#9e9e9e' : '#4A90E2',
+              color: isDark ? '#58a6ff' : '#4A90E2',
             },
           },
         },
@@ -127,7 +147,7 @@ export function buildTheme(mode: ColorMode) {
         styleOverrides: {
           root: {
             '& .MuiTabs-indicator': {
-              backgroundColor: isDark ? '#9e9e9e' : '#4A90E2',
+              backgroundColor: isDark ? '#58a6ff' : '#4A90E2',
             },
           },
         },
@@ -138,7 +158,7 @@ export function buildTheme(mode: ColorMode) {
             textTransform: 'none',
             fontWeight: 500,
             '&.Mui-selected': {
-              color: isDark ? '#e8e8e8' : '#4A90E2',
+              color: isDark ? '#e6edf3' : '#4A90E2',
             },
           },
         },

@@ -28,12 +28,14 @@ export const mastersApi = api.injectEndpoints({
     }),
     mastersPopular: build.query<any, { limit?: number } | void>({
       query: (params) => ({ url: '/masters/popular', method: 'GET', params: params ?? {} }),
+      providesTags: ['Masters'],
     }),
     mastersNew: build.query<any, { limit?: number } | void>({
       query: (params) => ({ url: '/masters/new', method: 'GET', params: params ?? {} }),
+      providesTags: ['Masters'],
     }),
     mastersLandingStats: build.query<
-      { verifiedMastersCount: number; completedProjectsCount: number; averageRating: number; support24_7: true },
+      { verifiedMastersCount: number; verifiedOnlineMastersCount: number; completedProjectsCount: number; averageRating: number; support24_7: true },
       void
     >({
       query: () => ({ url: '/masters/landing-stats', method: 'GET' }),
@@ -60,6 +62,14 @@ export const mastersApi = api.injectEndpoints({
       query: (body) => ({ url: '/masters/online-status/me', method: 'PATCH', data: body }),
       invalidatesTags: ['Master', 'Masters'],
     }),
+    mastersUpdateAvailabilityStatus: build.mutation<any, { availabilityStatus: string; maxActiveLeads?: number }>({
+      query: (body) => ({ url: '/masters/availability-status/me', method: 'PATCH', data: body }),
+      invalidatesTags: ['Master', 'Masters'],
+    }),
+    mastersGetAvailabilityStatus: build.query<any, void>({
+      query: () => ({ url: '/masters/availability-status/me', method: 'GET' }),
+      providesTags: ['Master'],
+    }),
   }),
 });
 
@@ -75,5 +85,7 @@ export const {
   useMastersMyTariffQuery,
   useMastersMyStatsQuery,
   useMastersUpdateOnlineStatusMutation,
+  useMastersUpdateAvailabilityStatusMutation,
+  useMastersGetAvailabilityStatusQuery,
   useSearchSimpleQuery,
 } = mastersApi;

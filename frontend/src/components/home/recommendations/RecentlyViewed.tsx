@@ -1,12 +1,15 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Typography, Stack, useTheme, Paper, Skeleton } from '@mui/material';
+import { Box, Typography, useTheme, Skeleton, Tooltip } from '@mui/material';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import { useNavigate } from 'react-router-dom';
 import { useRecommendationsRecentlyViewedQuery } from '@/features/recommendations/recommendationsApi';
-import { MasterCard } from '@/components/ui/MasterCard';
+import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
+import { LazyImage } from '@/components/ui/LazyImage';
+import { mediaUrl } from '@/utils/media';
 
-const CARD_MIN_WIDTH = 280;
-const CARD_GAP = 8;
+const AVATAR_SIZE = 40;
+const AVATAR_GAP = 8;
 
 interface RecentlyViewedProps {
   limit?: number;
@@ -15,6 +18,7 @@ interface RecentlyViewedProps {
 export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => {
   const { t } = useTranslation();
   const theme = useTheme();
+  const navigate = useNavigate();
   const isDark = theme.palette.mode === 'dark';
   const { data, isLoading } = useRecommendationsRecentlyViewedQuery({ limit });
 
@@ -26,90 +30,108 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
     return [];
   }, [data]);
 
-  const sectionBg = isDark ? 'transparent' : '#F8F9FA';
-  const placeholderBg = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  if (!isLoading && masters.length === 0) return null;
+
+  const slugOrId = (m: any) => m?.slug || m?.id;
+  const displayName = (m: any) =>
+    `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('common.masterCard.masterNameFallback');
+  const tooltipText = (m: any) =>
+    [displayName(m), m?.category?.name].filter(Boolean).join(' · ') || displayName(m);
 
   return (
     <Box
       sx={{
-        mb: { xs: 3, md: 4 },
-        bgcolor: sectionBg,
-        borderRadius: 2,
-        p: { xs: 1.5, sm: 2 },
+        mb: 3,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 1.5,
       }}
     >
-      <Stack direction="row" alignItems="center" spacing={1.25} sx={{ mb: 1.5 }}>
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 32,
-            height: 32,
-            borderRadius: '50%',
-            bgcolor: isDark ? 'rgba(123, 97, 255, 0.2)' : 'rgba(123, 97, 255, 0.12)',
-            color: '#7B61FF',
+      {/* Заголовок секции - центрированный */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+        <VisibilityOutlinedIcon sx={{ fontSize: 20, color: isDark ? '#79c0ff' : '#58a6ff' }} />
+        <Typography 
+          variant="body2" 
+          sx={{ 
+            fontWeight: 600, 
+            color: 'text.secondary',
+            fontSize: '0.875rem',
+            letterSpacing: 0.5,
           }}
         >
-          <VisibilityOutlinedIcon sx={{ fontSize: 18 }} />
-        </Box>
-        <Typography variant="subtitle1" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '1.125rem' }}>
           {t('home.recentlyViewed')}
         </Typography>
-      </Stack>
+      </Box>
 
+      {/* Аватары - горизонтальная полоса */}
       {isLoading ? (
-        <Box sx={{ display: 'flex', gap: CARD_GAP, overflowX: 'auto', pb: 1, mx: -1, px: 1 }}>
-          {[1, 2, 3, 4].map((i) => (
-            <Paper key={i} variant="outlined" sx={{ flexShrink: 0, width: CARD_MIN_WIDTH, p: 2, borderRadius: 2 }}>
-              <Skeleton variant="circular" width={56} height={56} sx={{ mb: 1.5 }} />
-              <Skeleton variant="text" height={22} width="70%" />
-              <Skeleton variant="text" height={18} width="50%" sx={{ mt: 0.5 }} />
-              <Box sx={{ display: 'flex', gap: 0.5, mt: 1 }}>
-                {[1, 2, 3, 4, 5].map((s) => (
-                  <Skeleton key={s} variant="rounded" width={14} height={14} />
-                ))}
-              </Box>
-            </Paper>
+        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <Skeleton key={i} variant="circular" width={AVATAR_SIZE} height={AVATAR_SIZE} />
           ))}
         </Box>
-      ) : masters.length === 0 ? (
-        <Box sx={{ borderRadius: 1.5, bgcolor: placeholderBg, minHeight: 120 }} />
       ) : (
         <Box
           sx={{
             display: 'flex',
-            gap: CARD_GAP,
+            gap: 1,
             overflowX: 'auto',
-            overflowY: 'hidden',
-            pb: 1,
-            mx: -1,
+            justifyContent: 'center',
+            maxWidth: '100%',
+            py: 0.5,
             px: 1,
-            '&::-webkit-scrollbar': { height: 8 },
+            '&::-webkit-scrollbar': { height: 4 },
             '&::-webkit-scrollbar-thumb': {
-              borderRadius: 4,
-              bgcolor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)',
+              borderRadius: 2,
+              bgcolor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
             },
           }}
         >
-          {masters.slice(0, limit).map((m: any) => (
-            <Box
-              key={m.id}
-              sx={{
-                flexShrink: 0,
-                width: CARD_MIN_WIDTH,
-                maxWidth: CARD_MIN_WIDTH,
-              }}
-            >
-              <MasterCard
-                master={{
-                  ...m,
-                  displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('common.masterCard.masterNameFallback'),
-                }}
-                compact
-              />
-            </Box>
-          ))}
+          {masters.slice(0, limit).map((m: any) => {
+            const src = mediaUrl(m?.avatarUrl || m?.avatarFile?.path || null);
+            const firstName = m?.firstName || displayName(m).split(' ')[0] || '?';
+            return (
+              <Tooltip key={m.id} title={tooltipText(m)} placement="bottom" arrow enterDelay={400}>
+                <Box
+                  component="button"
+                  type="button"
+                  onClick={() => slugOrId(m) && navigate(`/masters/${slugOrId(m)}`)}
+                  sx={{
+                    flexShrink: 0,
+                    width: AVATAR_SIZE,
+                    height: AVATAR_SIZE,
+                    borderRadius: '50%',
+                    border: '2px solid',
+                    borderColor: 'background.paper',
+                    overflow: 'hidden',
+                    p: 0,
+                    cursor: 'pointer',
+                    bgcolor: 'transparent',
+                    boxShadow: isDark ? '0 1px 3px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.08)',
+                    transition: 'transform 0.2s, box-shadow 0.2s',
+                    '&:hover': {
+                      transform: 'scale(1.1)',
+                      boxShadow: isDark ? '0 2px 8px rgba(123,97,255,0.4)' : '0 2px 8px rgba(107,78,255,0.25)',
+                    },
+                  }}
+                >
+                  {src ? (
+                    <LazyImage
+                      src={src}
+                      alt={firstName}
+                      objectFit="cover"
+                      skeletonHeight={AVATAR_SIZE}
+                      skeletonWidth={AVATAR_SIZE}
+                      style={{ width: '100%', height: '100%', display: 'block' }}
+                    />
+                  ) : (
+                    <AvatarPlaceholder id={m?.id} name={firstName} height={AVATAR_SIZE} variant="default" />
+                  )}
+                </Box>
+              </Tooltip>
+            );
+          })}
         </Box>
       )}
     </Box>

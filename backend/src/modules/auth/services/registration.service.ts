@@ -1,6 +1,7 @@
 import { Injectable, ConflictException, BadRequestException } from '@nestjs/common';
 import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../../shared/database/prisma.service';
+import { CacheService } from '../../shared/cache/cache.service';
 import { RegisterDto } from '../dto/register.dto';
 import { TokenService } from './token.service';
 
@@ -9,6 +10,7 @@ export class RegistrationService {
     constructor(
         private readonly prisma: PrismaService,
         private readonly tokenService: TokenService,
+        private readonly cache: CacheService,
     ) { }
 
     /**
@@ -69,6 +71,9 @@ export class RegistrationService {
 
             user = result.user;
             master = result.master;
+
+            // Инвалидируем кеш новых мастеров — новый мастер сразу появится в секции "Новые мастера"
+            await this.cache.invalidate('cache:masters:new:*');
         } else {
             // Регистрация обычного клиента
             user = await this.prisma.user.create({

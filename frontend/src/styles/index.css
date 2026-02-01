@@ -20,11 +20,11 @@ body {
 }
 
 html[data-theme="dark"] body {
-  background-color: #1a1a1a;
+  background-color: #0f1419;
 }
 
 html[data-theme="dark"] #root {
-  background-color: #1a1a1a;
+  background-color: #0f1419;
 }
 
 #root {
@@ -43,7 +43,7 @@ html[data-theme="dark"] #root {
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: #252525;
+  background: #1c2128;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -52,7 +52,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-track {
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: #555;
+  background: #484f58;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -60,7 +60,7 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb {
 }
 
 html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #777;
+  background: #6e7681;
 }
 
 .text-center {

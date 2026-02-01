@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { SearchMastersDto } from '../dto/search-masters.dto';
@@ -7,6 +7,8 @@ import { MastersSearchSqlService } from './masters-search-sql.service';
 
 @Injectable()
 export class MastersSearchService {
+    private readonly logger = new Logger(MastersSearchService.name);
+
     constructor(
         private readonly prisma: PrismaService,
         private readonly cache: CacheService,
@@ -232,69 +234,77 @@ export class MastersSearchService {
 
     async getPopularMasters(limit: number = 10) {
         const cacheKey = this.cache.keys.popularMasters(limit);
-
-        return this.cache.getOrSet(
-            cacheKey,
-            async () => {
-                const masters = await this.prisma.master.findMany({
-                    where: {
-                        user: {
-                            isBanned: false,
+        try {
+            return await this.cache.getOrSet(
+                cacheKey,
+                async () => {
+                    const masters = await this.prisma.master.findMany({
+                        where: {
+                            user: {
+                                isBanned: false,
+                            },
+                            isFeatured: true,
                         },
-                        isFeatured: true,
-                    },
-                    include: {
-                        user: { select: { isVerified: true } },
-                        avatarFile: true,
-                        category: true,
-                        city: true,
-                        _count: {
-                            select: {
-                                reviews: {
-                                    where: { status: 'VISIBLE' },
+                        include: {
+                            user: { select: { isVerified: true } },
+                            avatarFile: true,
+                            category: true,
+                            city: true,
+                            _count: {
+                                select: {
+                                    reviews: {
+                                        where: { status: 'VISIBLE' },
+                                    },
                                 },
                             },
                         },
-                    },
-                    orderBy: [
-                        { tariffType: 'desc' }, // PREMIUM > VIP > BASIC
-                        { rating: 'desc' },
-                        { leadsCount: 'desc' },
-                    ],
-                    take: limit,
-                });
+                        orderBy: [
+                            { tariffType: 'desc' }, // PREMIUM > VIP > BASIC
+                            { rating: 'desc' },
+                            { leadsCount: 'desc' },
+                        ],
+                        take: limit,
+                    });
 
-                return masters.map((m) => sanitizePublicMaster(m));
-            },
-            this.cache.ttl.popularMasters, // 10 minutes
-        );
+                    return masters.map((m) => sanitizePublicMaster(m));
+                },
+                this.cache.ttl.popularMasters, // 10 minutes
+            );
+        } catch (error) {
+            this.logger.warn(`getPopularMasters failed, returning []: ${error instanceof Error ? error.message : error}`);
+            return [];
+        }
     }
 
     async getNewMasters(limit: number = 10) {
         const cacheKey = this.cache.keys.newMasters(limit);
-
-        return this.cache.getOrSet(
-            cacheKey,
-            async () => {
-                const masters = await this.prisma.master.findMany({
-                    where: {
-                        user: {
-                            isBanned: false,
+        try {
+            return await this.cache.getOrSet(
+                cacheKey,
+                async () => {
+                    const masters = await this.prisma.master.findMany({
+                        where: {
+                            user: {
+                                isBanned: false,
+                            },
                         },
-                    },
-                    include: {
-                        user: { select: { isVerified: true } },
-                        avatarFile: true,
-                        category: true,
-                        city: true,
-                    },
-                    orderBy: { createdAt: 'desc' },
-                    take: limit,
-                });
+                        include: {
+                            user: { select: { isVerified: true } },
+                            avatarFile: true,
+                            category: true,
+                            city: true,
+                        },
+                        orderBy: { createdAt: 'desc' },
+                        take: limit,
+                    });
 
-                return masters.map((m) => sanitizePublicMaster(m));
-            },
-            this.cache.ttl.newMasters, // 5 minutes
-        );
+                    return masters.map((m) => sanitizePublicMaster(m));
+                },
+                this.cache.ttl.newMasters, // 5 minutes
+            );
+        } catch (error) {
+            this.logger.warn(`getNewMasters failed, returning []: ${error instanceof Error ? error.message : error}`);
+            return [];
+        }
     }
 }

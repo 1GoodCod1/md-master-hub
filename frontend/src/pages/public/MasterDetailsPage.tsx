@@ -41,6 +41,12 @@ export default function MasterDetailsPage() {
   const root: any = masterQuery.data;
   const m: any = root?.data ?? root;
   const masterId = m?.id;
+  
+  // Availability info
+  const availabilityStatus = m?.availabilityStatus || 'AVAILABLE';
+  const currentActiveLeads = m?.currentActiveLeads || 0;
+  const maxActiveLeads = m?.maxActiveLeads || 5;
+  const isMasterAvailable = availabilityStatus === 'AVAILABLE' && currentActiveLeads < maxActiveLeads;
 
   const reviewsQuery = useReviewsForMasterQuery(
     { masterId, status: 'VISIBLE' },
@@ -125,6 +131,57 @@ export default function MasterDetailsPage() {
         </Paper>
       )}
 
+      {/* Availability Status Banner */}
+      {availabilityStatus !== 'AVAILABLE' && (
+        <Paper
+          elevation={0}
+          sx={{
+            mb: 2,
+            p: 2,
+            borderRadius: 2,
+            border: '2px solid',
+            borderColor: availabilityStatus === 'BUSY' ? 'warning.main' : 'error.main',
+            bgcolor: availabilityStatus === 'BUSY' 
+              ? 'rgba(237, 108, 2, 0.08)' 
+              : 'rgba(211, 47, 47, 0.08)',
+          }}
+        >
+          <Stack spacing={1}>
+            <Typography variant="body1" fontWeight={600} color={availabilityStatus === 'BUSY' ? 'warning.main' : 'error.main'}>
+              {availabilityStatus === 'BUSY' 
+                ? t('masterDetails.masterIsBusy', 'Master is currently busy')
+                : t('masterDetails.masterIsOffline', 'Master is currently offline')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t('masterDetails.unavailableDescription', 'This master cannot accept new leads at the moment. You can subscribe to get notified when they become available.')}
+            </Typography>
+          </Stack>
+        </Paper>
+      )}
+
+      {!isMasterAvailable && availabilityStatus === 'AVAILABLE' && (
+        <Paper
+          elevation={0}
+          sx={{
+            mb: 2,
+            p: 2,
+            borderRadius: 2,
+            border: '2px solid',
+            borderColor: 'warning.main',
+            bgcolor: 'rgba(237, 108, 2, 0.08)',
+          }}
+        >
+          <Stack spacing={1}>
+            <Typography variant="body1" fontWeight={600} color="warning.main">
+              {t('masterDetails.leadsLimitReached', 'Maximum leads reached')}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {t('masterDetails.leadsLimitDescription', `Master has reached the maximum number of active leads (${currentActiveLeads}/${maxActiveLeads}). Subscribe to get notified when space becomes available.`)}
+            </Typography>
+          </Stack>
+        </Paper>
+      )}
+
       <Grid container spacing={2}>
         <Grid item xs={12} md={7}>
           <MasterDetailsInfo
@@ -173,6 +230,8 @@ export default function MasterDetailsPage() {
             masterId={masterId}
             fullName={fullName}
             leadSubmission={leadSubmission}
+            isMasterAvailable={isMasterAvailable}
+            availabilityStatus={availabilityStatus}
             /* onShowPremium={() => setShowPremium(true)} */ // PREMIUM LEAD: commented out
           />
         </Grid>

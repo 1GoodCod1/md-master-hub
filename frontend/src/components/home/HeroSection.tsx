@@ -46,14 +46,14 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
   const stats = useMemo(() => {
     if (!landingStats) {
       return {
-        verified: '500+',
-        projects: '15K+',
+        verified: '0+',
+        projects: '0+',
         rating: '4.9',
         support: '24/7',
         statusText: t('home.heroStatus'),
       };
     }
-    const { verifiedMastersCount, completedProjectsCount, averageRating } = landingStats;
+    const { verifiedMastersCount, verifiedOnlineMastersCount, completedProjectsCount, averageRating } = landingStats;
     const projectsStr =
       completedProjectsCount != null && completedProjectsCount >= 1000
         ? `${(completedProjectsCount / 1000).toFixed(completedProjectsCount >= 10000 ? 0 : 1)}K+`
@@ -67,7 +67,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       projects: projectsStr,
       rating: ratingStr,
       support: '24/7',
-      statusText: t('home.heroStatusWithCount', { count: verifiedMastersCount ?? 0 }),
+      statusText: t('home.heroStatusWithCount', { count: verifiedOnlineMastersCount ?? 0 }),
     };
   }, [landingStats, t]);
 
@@ -294,30 +294,32 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
         >
           {t('home.findMasters')}
         </Button>
-        <Button
-          component={RouterLink}
-          to="/plans"
-          variant="outlined"
-          size="large"
-          startIcon={<AssignmentOutlinedIcon />}
-          sx={{
-            borderColor: isDark ? DARK_ACCENT : 'divider',
-            color: isDark ? DARK_ACCENT : 'text.primary',
-            px: 4,
-            py: 1.5,
-            borderRadius: 2,
-            textTransform: 'none',
-            fontSize: '1rem',
-            fontWeight: 500,
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              borderColor: isDark ? DARK_ACCENT_HOVER : HERO_BLUE,
-              bgcolor: isDark ? 'rgba(232, 168, 124, 0.1)' : 'rgba(74, 144, 226, 0.06)',
-            },
-          }}
-        >
-          {t('home.viewPlans')}
-        </Button>
+        {!isAuthed && (
+          <Button
+            component={RouterLink}
+            to="/plans"
+            variant="outlined"
+            size="large"
+            startIcon={<AssignmentOutlinedIcon />}
+            sx={{
+              borderColor: isDark ? DARK_ACCENT : 'divider',
+              color: isDark ? DARK_ACCENT : 'text.primary',
+              px: 4,
+              py: 1.5,
+              borderRadius: 2,
+              textTransform: 'none',
+              fontSize: '1rem',
+              fontWeight: 500,
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                borderColor: isDark ? DARK_ACCENT_HOVER : HERO_BLUE,
+                bgcolor: isDark ? 'rgba(232, 168, 124, 0.1)' : 'rgba(74, 144, 226, 0.06)',
+              },
+            }}
+          >
+            {t('home.viewPlans')}
+          </Button>
+        )}
       </Stack>
 
       {/* Stats cards */}

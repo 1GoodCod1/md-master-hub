@@ -90,8 +90,19 @@ export class CacheService {
     }
   }
 
+  /** Detect transient DB/pool errors that are worth retrying once */
+  private isRetryableConnectionError(error: unknown): boolean {
+    const msg = error instanceof Error ? error.message : String(error);
+    return (
+      /connection timeout/i.test(msg) ||
+      /connection terminated/i.test(msg) ||
+      /ECONNRESET|ECONNREFUSED|ETIMEDOUT/i.test(msg)
+    );
+  }
+
   /**
    * Get or set pattern (cache-aside)
+   * Retries fetch once on transient DB connection errors (e.g. pool timeout).
    */
   async getOrSet<T>(
     key: string,
@@ -104,13 +115,22 @@ export class CacheService {
       return cached;
     }
 
-    // Fetch from source
-    const value = await fetchFn();
-    
-    // Store in cache
-    await this.set(key, value, ttl);
-    
-    return value;
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const value = await fetchFn();
+        await this.set(key, value, ttl);
+        return value;
+      } catch (error) {
+        lastError = error;
+        if (attempt === 0 && this.isRetryableConnectionError(error)) {
+          this.logger.warn(`Cache getOrSet retry after connection error: ${error instanceof Error ? error.message : error}`);
+          continue;
+        }
+        throw error;
+      }
+    }
+    throw lastError;
   }
 
   /**

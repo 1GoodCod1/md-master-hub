@@ -117,28 +117,38 @@ export class MastersService {
 
   /**
    * Публичная статистика для лендинга (hero): верифицированные мастера, закрытые заявки, средний рейтинг.
+   * verifiedMastersCount — все верифицированные мастера.
+   * verifiedOnlineMastersCount — верифицированные + онлайн (для баннера «активны сейчас»).
    */
   async getLandingStats(): Promise<{
     verifiedMastersCount: number;
+    verifiedOnlineMastersCount: number;
     completedProjectsCount: number;
     averageRating: number;
     support24_7: true;
   }> {
-    const [verifiedMastersCount, completedProjectsCount, ratingAgg] = await Promise.all([
-      this.prisma.master.count({
-        where: {
-          OR: [
-            { user: { isVerified: true } },
-            { verification: { status: 'APPROVED' } },
-          ],
-        },
-      }),
-      this.prisma.lead.count({ where: { status: 'CLOSED' } }),
-      this.prisma.master.aggregate({ _avg: { rating: true }, where: { rating: { gt: 0 } } }),
-    ]);
+    const verifiedWhere = {
+      OR: [
+        { user: { isVerified: true } },
+        { verification: { status: 'APPROVED' as const } },
+      ],
+    };
+    const [verifiedMastersCount, verifiedOnlineMastersCount, completedProjectsCount, ratingAgg] =
+      await Promise.all([
+        this.prisma.master.count({ where: verifiedWhere }),
+        this.prisma.master.count({
+          where: {
+            ...verifiedWhere,
+            isOnline: true,
+          },
+        }),
+        this.prisma.lead.count({ where: { status: 'CLOSED' } }),
+        this.prisma.master.aggregate({ _avg: { rating: true }, where: { rating: { gt: 0 } } }),
+      ]);
     const averageRating = ratingAgg._avg.rating != null ? Math.round(ratingAgg._avg.rating * 10) / 10 : 4.9;
     return {
       verifiedMastersCount,
+      verifiedOnlineMastersCount,
       completedProjectsCount,
       averageRating,
       support24_7: true,
@@ -175,6 +185,68 @@ export class MastersService {
       success: true,
       isOnline: updated.isOnline,
       lastActivityAt: updated.lastActivityAt,
+    };
+  }
+
+  async updateAvailabilityStatus(userId: string, dto: { availabilityStatus: string; maxActiveLeads?: number }) {
+    const master = await this.profileService.getProfile(userId);
+    
+    const updateData: any = {
+      availabilityStatus: dto.availabilityStatus,
+      lastActivityAt: new Date(),
+    };
+
+    if (dto.maxActiveLeads !== undefined) {
+      updateData.maxActiveLeads = dto.maxActiveLeads;
+    }
+
+    // Если статус меняется на AVAILABLE и есть подписчики, отправим уведомления
+    const needsNotification = dto.availabilityStatus === 'AVAILABLE' && master.availabilityStatus !== 'AVAILABLE';
+
+    const updated = await this.prisma.master.update({
+      where: { id: master.id },
+      data: updateData,
+      select: {
+        id: true,
+        availabilityStatus: true,
+        maxActiveLeads: true,
+        currentActiveLeads: true,
+        lastActivityAt: true,
+      },
+    });
+
+    // Инвалидируем кеш профиля
+    await this.invalidateMasterCache(master.id, master.slug);
+
+    // Отправка уведомлений подписчикам
+    if (needsNotification) {
+      this.eventEmitter.emit('master.available', { masterId: master.id });
+    }
+
+    return {
+      success: true,
+      ...updated,
+    };
+  }
+
+  async getAvailabilityStatus(userId: string) {
+    const master = await this.profileService.getProfile(userId);
+    
+    const data = await this.prisma.master.findUnique({
+      where: { id: master.id },
+      select: {
+        availabilityStatus: true,
+        maxActiveLeads: true,
+        currentActiveLeads: true,
+        isOnline: true,
+        lastActivityAt: true,
+      },
+    });
+
+    return {
+      success: true,
+      ...data,
+      canAcceptLeads: data.availabilityStatus === 'AVAILABLE' && data.currentActiveLeads < data.maxActiveLeads,
     };
   }
 

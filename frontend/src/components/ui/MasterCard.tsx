@@ -40,7 +40,6 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
   };
 
   const firstName = master?.firstName || master?.displayName?.split(' ')[0] || master?.name?.split(' ')[0] || t('common.masterCard.masterNameFallback');
-  const displayName = master?.displayName || [master?.firstName, master?.lastName].filter(Boolean).join(' ').trim() || firstName;
   const city = master?.city?.name;
   const rating = master?.rating ?? master?.avgRating;
   const categoryName = master?.category?.name;
@@ -65,6 +64,8 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
   const placeholderVariant = isVip ? 'vip' : isPremium ? 'premium' : 'default';
   
   // Render stars based on rating with precision
+  const starFilledColor = theme.palette.warning.main;
+  const starEmptyColor = theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.25)' : 'action.disabled';
   const renderStars = (ratingValue: number) => {
     const stars = [];
     const fullStars = Math.floor(ratingValue);
@@ -72,7 +73,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
     
     for (let i = 0; i < 5; i++) {
       if (i < fullStars) {
-        stars.push(<StarIcon key={i} sx={{ fontSize: 14, color: '#FFB800' }} />);
+        stars.push(<StarIcon key={i} sx={{ fontSize: 14, color: starFilledColor }} />);
       } else if (i === fullStars && decimal > 0) {
         const fillPercentage = decimal * 100;
         stars.push(
@@ -88,7 +89,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
             <StarIcon
               sx={{
                 fontSize: 14,
-                color: isDark ? 'rgba(255, 255, 255, 0.2)' : '#e0e0e0',
+                color: starEmptyColor,
                 position: 'absolute',
                 top: 0,
                 left: 0,
@@ -104,18 +105,12 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
                 overflow: 'hidden',
               }}
             >
-              <StarIcon
-                sx={{
-                  fontSize: 14,
-                  color: '#FFB800',
-                }}
-              />
+              <StarIcon sx={{ fontSize: 14, color: starFilledColor }} />
             </Box>
           </Box>
         );
       } else {
-        // Empty star — outline only (Figma)
-        stars.push(<StarBorderIcon key={i} sx={{ fontSize: 14, color: isDark ? 'rgba(255, 255, 255, 0.25)' : '#bdbdbd' }} />);
+        stars.push(<StarBorderIcon key={i} sx={{ fontSize: 14, color: starEmptyColor }} />);
       }
     }
     return stars;
@@ -123,6 +118,16 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
 
   const isVerified = master?.user?.isVerified ?? master?.isVerified;
   const cornerIconSize = 20;
+  
+  // Красивая обводка аватара адаптивная под dark/light mode
+  const avatarBorderColor = isDark ? 'rgba(255, 255, 255, 0.2)' : '#ffffff';
+  
+  const badgeBg = {
+    popular: isDark ? '#ff8c42' : '#ff6b00',   // Яркий оранжевый
+    new: isDark ? '#42a5f5' : '#1976d2',       // Яркий синий
+    vip: isDark ? '#ab47bc' : '#7b1fa2',       // Яркий фиолетовый
+    premium: isDark ? '#ec407a' : '#c2185b',   // Яркий розовый/малиновый
+  };
   const cornerIconBox = (icon: React.ReactNode, bg: string, title: string) => (
     <Tooltip title={title} placement="left" arrow enterDelay={300}>
       <Box
@@ -134,7 +139,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
           alignItems: 'center',
           justifyContent: 'center',
           bgcolor: bg,
-          color: '#fff',
+          color: 'background.paper',
         }}
       >
         {icon}
@@ -142,13 +147,15 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
     </Tooltip>
   );
 
+  const cardRadius = compact ? 1.25 : 1;
+
   return (
     <Card
       variant="outlined"
       sx={{
-        borderRadius: compact ? 3 : 1,
-        height: '100%',
-        overflow: 'visible',
+        borderRadius: cardRadius,
+        height: compact ? '239px' : '100%',
+        overflow: 'hidden',
         bgcolor: 'background.paper',
         border: '1px solid',
         borderColor: 'divider',
@@ -162,43 +169,43 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
       <CardActionArea
         onClick={() => nav(`/masters/${master.slug || master.id}`)}
         onMouseEnter={handleMouseEnter}
-        sx={{ height: '100%', p: 0, display: 'flex', flexDirection: 'column', pt: 4, pb: compact ? 1.5 : 2.5, position: 'relative' }}
+        sx={{ height: '100%', p: '20px', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}
       >
-        {/* Правый верхний угол: иконки статуса (раздел + тариф), при наведении — тултип с описанием */}
+        {/* Правый верхний угол: бейджи */}
         <Stack
           direction="column"
           alignItems="flex-end"
           spacing={0.75}
           sx={{
             position: 'absolute',
-            top: 10,
-            right: 10,
-            zIndex: 2,
+            top: 8,
+            right: 8,
+            zIndex: 3,
           }}
         >
           {sectionBadge === 'popular' && cornerIconBox(
             <WhatshotOutlinedIcon sx={{ fontSize: cornerIconSize }} />,
-            isDark ? '#D4A574' : '#E07C3C',
+            badgeBg.popular,
             t('common.masterCard.popularTooltip'),
           )}
           {sectionBadge === 'new' && cornerIconBox(
             <NewReleasesOutlinedIcon sx={{ fontSize: cornerIconSize }} />,
-            isDark ? '#5B9BD5' : '#0D9488',
+            badgeBg.new,
             t('common.masterCard.newTooltip'),
           )}
           {isVip && cornerIconBox(
             <StarIcon sx={{ fontSize: cornerIconSize }} />,
-            isDark ? '#D4A84B' : '#B8860B',
+            badgeBg.vip,
             t('common.masterCard.vipTooltip'),
           )}
           {isPremium && cornerIconBox(
             <WorkspacePremiumIcon sx={{ fontSize: cornerIconSize }} />,
-            isDark ? '#B23A48' : '#A63D5C',
+            badgeBg.premium,
             t('common.masterCard.premiumTooltip'),
           )}
         </Stack>
 
-        {/* Avatar section - centered, без бейджей над фото */}
+        {/* Avatar section - centered */}
         <Box
           sx={{
             position: 'relative',
@@ -207,6 +214,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
             alignItems: 'center',
             mb: 1,
             zIndex: 1,
+            mt: 0,
           }}
         >
           {avatarSrc ? (
@@ -216,9 +224,9 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
                 height: 80,
                 borderRadius: '50%',
                 overflow: 'hidden',
-                border: popularBadge ? '2px solid' : '3px solid',
-                borderColor: popularBadge ? '#9CA8D4' : 'background.paper',
-                boxShadow: 'none',
+                border: '3px solid',
+                borderColor: avatarBorderColor,
+                boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.5)' : '0 2px 8px rgba(0, 0, 0, 0.08)',
               }}
             >
               <LazyImage
@@ -237,16 +245,22 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
                 height: 80,
                 borderRadius: '50%',
                 overflow: 'hidden',
-                border: popularBadge ? '2px solid' : '3px solid',
-                borderColor: popularBadge ? '#9CA8D4' : 'background.paper',
-                boxShadow: 'none',
+                border: '3px solid',
+                borderColor: avatarBorderColor,
+                boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.5)' : '0 2px 8px rgba(0, 0, 0, 0.08)',
               }}
             >
               <AvatarPlaceholder id={master?.id} name={firstName} height={80} variant={placeholderVariant} />
             </Box>
           )}
 
-          <Box sx={{ position: 'absolute', bottom: -6, left: '50%', transform: 'translateX(-50%)', zIndex: 2 }}>
+          {/* Online status badge - справа внизу аватара */}
+          <Box sx={{ 
+            position: 'absolute', 
+            bottom: 0, 
+            right: 0, 
+            zIndex: 2 
+          }}>
             <OnlineStatusBadge
               isOnline={master?.isOnline}
               lastActivityAt={master?.lastActivityAt}
@@ -258,79 +272,63 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
 
         {/* Content section - centered */}
         {onlyAvatar ? null : (
-          <CardContent sx={{ flex: 1, p: compact ? 2 : 2.5, pt: 0, pb: compact ? 1.5 : 2.5, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-            <Stack spacing={compact ? 1.5 : 2} sx={{ width: '100%', alignItems: 'center' }}>
-              {/* Name — full name when popularBadge; галочка верификации после имени */}
+          <CardContent sx={{ flex: 1, p: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', width: '100%' }}>
+            <Stack spacing={compact ? 0.5 : 2} sx={{ width: '100%', alignItems: 'center' }}>
+              {/* Name — только имя, галочка верификации после */}
               <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, flexWrap: 'wrap' }}>
-                <Typography
-                  variant={compact ? 'subtitle1' : 'h6'}
-                  sx={{
-                    fontWeight: 600,
-                    lineHeight: 1.3,
-                    color: 'text.primary',
-                    fontSize: compact ? '1rem' : '1.15rem',
-                  }}
-                >
-                  {popularBadge ? displayName : firstName}
-                </Typography>
+              <Typography
+                variant={compact ? 'subtitle1' : 'h6'}
+                sx={{
+                  fontWeight: 600,
+                  lineHeight: 1.3,
+                  color: 'text.primary',
+                  fontSize: compact ? '1rem' : '1.15rem',
+                }}
+              >
+                {firstName}
+              </Typography>
                 {isVerified && (
                   <VerifiedIcon
                     sx={{
                       fontSize: compact ? 18 : 20,
-                      color: isDark ? '#22C55E' : '#16A34A',
+                      color: 'success.main',
                     }}
                     aria-label={t('masters.verified')}
                   />
                 )}
               </Box>
 
-              {/* Profession (category) — на всех компактных карточках при наличии категории */}
-              {categoryName && (popularBadge || compact) && (
+              {/* Profession (category) */}
+              {categoryName && (
                 <Typography
                   variant="body2"
                   sx={{
-                    color: popularBadge ? '#8A9DDB' : isDark ? 'rgba(255,255,255,0.7)' : '#6B7280',
+                    color: 'text.secondary',
                     fontSize: '0.875rem',
                     fontWeight: 400,
+                    mt: 0,
                   }}
                 >
                   {categoryName}
                 </Typography>
               )}
 
-              {/* City and Rating — order: rating then city when popularBadge, else city then rating */}
-              {popularBadge ? (
-                <>
-                  {typeof rating === 'number' && (
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>{renderStars(rating)}</Stack>
-                      <Typography variant="body2" sx={{ color: 'text.primary', fontSize: '0.875rem', fontWeight: 500, ml: 0.5 }}>
-                        {rating.toFixed(1)}
-                      </Typography>
-                    </Box>
-                  )}
-                  {city && (
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary' }}>
-                      <PlaceIcon sx={{ fontSize: 16, color: 'inherit' }} />
-                      <Typography variant="body2" sx={{ color: 'inherit', fontSize: '0.875rem', fontWeight: 400 }}>{city}</Typography>
-                    </Box>
-                  )}
-                </>
-              ) : (
-                <Stack spacing={1.5} sx={{ width: '100%', alignItems: 'center' }}>
-                  {city && (
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: compact && !isDark ? '#4A90E2' : 'text.secondary' }}>
-                      <PlaceIcon sx={{ fontSize: 16, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-                      <Typography variant="body2" sx={{ color: compact && !isDark ? '#4A90E2' : 'text.secondary', fontSize: '0.875rem', fontWeight: 400 }}>{city}</Typography>
-                    </Box>
-                  )}
-                  {typeof rating === 'number' && (
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                      <Stack direction="row" spacing={0.25} sx={{ alignItems: 'center' }}>{renderStars(rating)}</Stack>
-                      <Typography variant="body2" sx={{ color: compact ? 'text.primary' : 'text.secondary', fontSize: '0.875rem', fontWeight: 500, ml: 0.5 }}>{rating.toFixed(1)}</Typography>
-                    </Box>
-                  )}
-                </Stack>
+              {/* Rating */}
+              {typeof rating === 'number' && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
+                  <Stack direction="row" spacing={0.375} sx={{ alignItems: 'center' }}>{renderStars(rating)}</Stack>
+                  <Typography variant="body2" sx={{ color: 'text.primary', fontSize: '0.875rem', fontWeight: 400 }}>
+                    {rating.toFixed(1)}
+                  </Typography>
+                </Box>
+              )}
+
+              {/* City */}
+              {city && (
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary', mt: 0.5 }}>
+                  <PlaceIcon sx={{ fontSize: 16, color: 'inherit' }} />
+                  <Typography variant="body2" sx={{ color: 'inherit', fontSize: '0.875rem', fontWeight: 400 }}>{city}</Typography>
+                </Box>
               )}
 
               {!compact && master?.description && (
@@ -379,9 +377,9 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
                   })}
                 </Stack>
               ) : null}
-            </Stack>
-          </CardContent>
-        )}
+              </Stack>
+            </CardContent>
+          )}
       </CardActionArea>
     </Card>
   );

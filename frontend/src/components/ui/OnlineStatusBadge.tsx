@@ -21,12 +21,12 @@ export function OnlineStatusBadge({
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
-  // Определяем, был ли мастер активен в последние 15 минут
+  // Онлайн только при isOnline=true. При явном выключении (false) — всегда offline.
   const isRecentlyActive = lastActivityAt 
     ? (new Date().getTime() - new Date(lastActivityAt).getTime()) < 15 * 60 * 1000
     : false;
 
-  const effectiveOnline = isOnline && isRecentlyActive;
+  const effectiveOnline = isOnline === true;
 
   const getStatusText = () => {
     if (effectiveOnline) return t('master.status.online');

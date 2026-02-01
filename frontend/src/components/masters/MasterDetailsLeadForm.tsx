@@ -1,11 +1,14 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Button, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Stack, TextField, Typography, useTheme } from '@mui/material';
+import { Box, Button, IconButton, List, ListItem, ListItemSecondaryAction, ListItemText, Stack, TextField, Typography, useTheme, Alert } from '@mui/material';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FavoriteIcon from '@mui/icons-material/Favorite';
+import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
 import { SectionCard } from '@/components/ui/SectionCard';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import { useLeadsSubscribeToAvailabilityMutation } from '@/features/leads/leadsApi';
+import { useState } from 'react';
 
 interface MasterDetailsLeadFormProps {
     isAuthed: boolean;
@@ -13,18 +16,25 @@ interface MasterDetailsLeadFormProps {
     masterId: string;
     fullName: string;
     leadSubmission: any;
+    isMasterAvailable: boolean;
+    availabilityStatus: string;
     onShowPremium?: () => void; // PREMIUM LEAD: optional, commented out
 }
 
 export const MasterDetailsLeadForm = ({
     isAuthed,
     role,
+    masterId,
     leadSubmission,
+    isMasterAvailable,
+    availabilityStatus,
 }: MasterDetailsLeadFormProps) => {
     const { t } = useTranslation();
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
     const navigate = useNavigate();
+    const [subscribeToAvailability, { isLoading: isSubscribing }] = useLeadsSubscribeToAvailabilityMutation();
+    const [subscribed, setSubscribed] = useState(false);
     // const isClient = isAuthed && role === 'CLIENT'; // PREMIUM LEAD: unused after premium comment-out
 
     const {
@@ -34,6 +44,16 @@ export const MasterDetailsLeadForm = ({
         handleSendLead,
         isLoading: isSubmitting,
     } = leadSubmission;
+
+    const handleSubscribe = async () => {
+        try {
+            await subscribeToAvailability({ masterId }).unwrap();
+            setSubscribed(true);
+            toast.success(t('masterDetails.subscribedToNotifications', 'You will be notified when this master becomes available'));
+        } catch (error: any) {
+            toast.error(error?.data?.message || 'Failed to subscribe');
+        }
+    };
 
     if (!isAuthed || role !== 'CLIENT') {
         return (
@@ -101,16 +121,50 @@ export const MasterDetailsLeadForm = ({
             subtitle={t('masterDetails.sendLeadSubtitle')}
         >
             <Stack spacing={2.5}>
+                {!isMasterAvailable && (
+                    <Alert 
+                        severity="warning"
+                        action={
+                            !subscribed && (
+                                <Button 
+                                    color="inherit" 
+                                    size="small" 
+                                    onClick={handleSubscribe}
+                                    disabled={isSubscribing}
+                                    startIcon={<NotificationsActiveIcon />}
+                                >
+                                    {t('masterDetails.subscribeNotify', 'Notify me')}
+                                </Button>
+                            )
+                        }
+                    >
+                        <Typography variant="body2" fontWeight={600}>
+                            {availabilityStatus === 'BUSY' 
+                                ? t('masterDetails.masterBusyAlert', 'Master is currently busy')
+                                : availabilityStatus === 'OFFLINE'
+                                ? t('masterDetails.masterOfflineAlert', 'Master is offline')
+                                : t('masterDetails.masterFullAlert', 'Master has reached maximum leads')}
+                        </Typography>
+                        {subscribed && (
+                            <Typography variant="caption" display="block" sx={{ mt: 0.5 }}>
+                                ✓ {t('masterDetails.subscriptionConfirmed', 'You will be notified when available')}
+                            </Typography>
+                        )}
+                    </Alert>
+                )}
+
                 <TextField
                     id="lead_name"
                     label={t('masterDetails.yourName')}
                     fullWidth
+                    disabled={!isMasterAvailable}
                     sx={{ '& .MuiOutlinedInput-root': { '&:hover fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' }, '&.Mui-focused fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' } } }}
                 />
                 <TextField
                     id="lead_phone"
                     label={t('masterDetails.phone')}
                     fullWidth
+                    disabled={!isMasterAvailable}
                     sx={{ '& .MuiOutlinedInput-root': { '&:hover fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' }, '&.Mui-focused fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' } } }}
                 />
                 <TextField
@@ -119,12 +173,14 @@ export const MasterDetailsLeadForm = ({
                     fullWidth
                     multiline
                     minRows={4}
+                    disabled={!isMasterAvailable}
                     sx={{ '& .MuiOutlinedInput-root': { '&:hover fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' }, '&.Mui-focused fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' } } }}
                 />
                 <Button
                     variant="outlined"
                     component="label"
                     startIcon={<AttachFileIcon />}
+                    disabled={!isMasterAvailable}
                     sx={{
                         borderColor: 'divider',
                         color: 'text.primary',
@@ -225,7 +281,7 @@ export const MasterDetailsLeadForm = ({
                 <Button
                     variant="contained"
                     onClick={handleSendLead}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !isMasterAvailable}
                     sx={{
                         fontWeight: 600,
                         boxShadow: isDark ? '0 2px 8px rgba(255, 138, 80, 0.3)' : '0 2px 8px rgba(74, 144, 226, 0.3)',

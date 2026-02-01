@@ -24,6 +24,7 @@ import { SearchMastersDto } from './dto/search-masters.dto';
 import { SetMasterAvatarDto } from './dto/set-avatar.dto';
 import { CreatePinDto } from './dto/create-pin.dto';
 import { UpdateOnlineStatusDto } from './dto/update-online-status.dto';
+import { UpdateAvailabilityStatusDto } from './dto/update-availability-status.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -150,6 +151,24 @@ export class MastersController {
   @ApiOperation({ summary: 'Update master online status' })
   async updateOnlineStatus(@Req() req: any, @Body() dto: UpdateOnlineStatusDto) {
     return this.mastersService.updateOnlineStatus(req.user.id, dto.isOnline);
+  }
+
+  @Patch('availability-status/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update master availability status and max leads' })
+  async updateAvailabilityStatus(@Req() req: any, @Body() dto: UpdateAvailabilityStatusDto) {
+    return this.mastersService.updateAvailabilityStatus(req.user.id, dto);
+  }
+
+  @Get('availability-status/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get master availability status' })
+  async getAvailabilityStatus(@Req() req: any) {
+    return this.mastersService.getAvailabilityStatus(req.user.id);
   }
 
   @Get(':slug')

@@ -5,7 +5,7 @@ import { CardsSkeleton } from '@/components/common/Skeletons';
 import { ErrorState } from '@/components/common/States';
 
 const CARD_MIN_WIDTH = 280;
-const CARD_GAP = 8;
+const CARD_GAP = 1;
 
 interface MastersGridSectionProps {
     title: string;
@@ -46,19 +46,17 @@ export const MastersGridSection = ({
     const theme = useTheme();
     const isDark = theme.palette.mode === 'dark';
 
-    const defaultIconBg = isDark ? '#ff8a50' : '#4A90E2';
+    const defaultIconBg = theme.palette.primary.main;
+    const popularIconBg = '#ff6b00';  // Яркий оранжевый
+    const newIconBg = '#1976d2';      // Яркий синий
+    const effectiveIconBg = iconBgColor ?? (sectionBadge === 'popular' ? popularIconBg : sectionBadge === 'new' ? newIconBg : defaultIconBg);
     const list = masters.slice(0, horizontalScroll ? 12 : 4);
-
-    // Заголовки и фон: в светлой теме фон секции = фон страницы (#F8F9FA); в dark mode — без отдельного фона, как фон страницы
-    const titleColor = sectionBg && !isDark ? '#212121' : 'text.primary';
-    const subtitleColor = sectionBg && !isDark ? '#616161' : 'text.secondary';
-    const sectionBgColor = isDark ? 'transparent' : 'transparent';
 
     if (horizontalScroll) {
         const content = (
             <>
                 <Box sx={{ mb: 1.5 }}>
-                    <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 0.5 }}>
+                    <Stack direction="row" alignItems="flex-start" spacing={1.5}>
                         <Box
                             sx={{
                                 display: 'flex',
@@ -67,22 +65,23 @@ export const MastersGridSection = ({
                                 width: 40,
                                 height: 40,
                                 borderRadius: '50%',
-                                bgcolor: iconBgColor || defaultIconBg,
-                                color: '#fff',
-                                boxShadow: isDark
-                                    ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-                                    : '0 2px 8px rgba(74, 144, 226, 0.3)',
+                                bgcolor: effectiveIconBg,
+                                color: 'background.paper',
+                                boxShadow: 1,
+                                flexShrink: 0,
                             }}
                         >
-                            <Icon sx={{ fontSize: 24 }} />
+                            <Icon sx={{ fontSize: 20 }} />
                         </Box>
-                        <Typography variant="h4" sx={{ fontWeight: 700, color: titleColor, fontSize: { xs: '1.5rem', md: '1.75rem' } }}>
-                            {title}
-                        </Typography>
+                        <Box>
+                            <Typography variant="h4" sx={{ fontWeight: 400, color: 'text.primary', fontSize: { xs: '1.5rem', md: '1.5rem' } }}>
+                                {title}
+                            </Typography>
+                            <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 400, fontSize: '0.9375rem', mt: 0.25 }}>
+                                {subtitle}
+                            </Typography>
+                        </Box>
                     </Stack>
-                    <Typography variant="body1" sx={{ color: subtitleColor, fontWeight: 400, fontSize: '0.9375rem', ml: 6 }}>
-                        {subtitle}
-                    </Typography>
                 </Box>
                 {isLoading ? (
                     <Box sx={{ display: 'flex', gap: CARD_GAP, overflowX: 'auto', pb: 1, mx: -1, px: 1 }}>
@@ -123,7 +122,6 @@ export const MastersGridSection = ({
                                         displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
                                     }}
                                     compact
-                                    popularBadge={popularBadge}
                                     sectionBadge={sectionBadge}
                                 />
                             </Box>
@@ -138,7 +136,7 @@ export const MastersGridSection = ({
                 sx={{
                     mb: { xs: 3, md: 4 },
                     ...(sectionBg && {
-                        bgcolor: sectionBgColor,
+                        bgcolor: 'transparent',
                         borderRadius: 3,
                         py: { xs: 2, md: 2.5 },
                         px: { xs: 2, sm: 3, md: 4 },
@@ -152,8 +150,8 @@ export const MastersGridSection = ({
 
     return (
         <Box sx={{ mb: { xs: 3, md: 4 } }}>
-            <Box sx={{ mb: 1.5, ml: -1 }}>
-                <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
+            <Box sx={{ mb: 1.5 }}>
+                <Stack direction="row" alignItems="flex-start" spacing={1.5}>
                     <Box
                         sx={{
                             display: 'flex',
@@ -162,36 +160,38 @@ export const MastersGridSection = ({
                             width: 40,
                             height: 40,
                             borderRadius: '50%',
-                            bgcolor: iconBgColor || defaultIconBg,
-                            color: '#fff',
-                            boxShadow: isDark
-                                ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-                                : '0 2px 8px rgba(74, 144, 226, 0.3)',
+                            bgcolor: iconBgColor || effectiveIconBg,
+                            color: 'background.paper',
+                            boxShadow: 1,
+                            flexShrink: 0,
                         }}
                     >
-                        <Icon sx={{ fontSize: 24 }} />
+                        <Icon sx={{ fontSize: 20 }} />
                     </Box>
-                    <Typography
-                        variant="h4"
-                        sx={{
-                            fontWeight: 600,
-                            color: 'text.primary',
-                            fontSize: { xs: '1.5rem', md: '1.75rem' },
-                        }}
-                    >
-                        {title}
-                    </Typography>
+                    <Box>
+                        <Typography
+                            variant="h4"
+                            sx={{
+                                fontWeight: 400,
+                                color: 'text.primary',
+                                fontSize: { xs: '1.5rem', md: '1.5rem' },
+                            }}
+                        >
+                            {title}
+                        </Typography>
+                        <Typography
+                            variant="body1"
+                            sx={{
+                                color: 'text.secondary',
+                                fontWeight: 400,
+                                fontSize: '0.9375rem',
+                                mt: 0.25,
+                            }}
+                        >
+                            {subtitle}
+                        </Typography>
+                    </Box>
                 </Stack>
-                <Typography
-                    variant="body1"
-                    sx={{
-                        color: 'text.secondary',
-                        fontWeight: 400,
-                        ml: 6,
-                    }}
-                >
-                    {subtitle}
-                </Typography>
             </Box>
             {isLoading ? (
                 <CardsSkeleton count={4} />
@@ -207,7 +207,6 @@ export const MastersGridSection = ({
                                     displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
                                 }}
                                 compact
-                                popularBadge={popularBadge}
                                 sectionBadge={sectionBadge}
                             />
                         </Grid>

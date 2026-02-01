@@ -21,6 +21,7 @@ import {
 import { LeadsService } from './leads.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadStatusDto } from './dto/update-lead-status.dto';
+import { SubscribeToAvailabilityDto } from './dto/subscribe-to-availability.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -88,5 +89,24 @@ export class LeadsController {
   @ApiBearerAuth()
   async findOne(@Param('id') idOrEncoded: string, @Req() req: any) {
     return this.leadsService.findOne(idOrEncoded, req.user);
+  }
+
+  @Post('subscribe-availability')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CLIENT')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Subscribe to master availability notifications' })
+  @ApiResponse({ status: 201, description: 'Subscribed successfully' })
+  async subscribeToAvailability(@Body() dto: SubscribeToAvailabilityDto, @Req() req: any) {
+    return this.leadsService.subscribeToAvailability(req.user.id, dto.masterId);
+  }
+
+  @Post('unsubscribe-availability/:masterId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CLIENT')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Unsubscribe from master availability notifications' })
+  async unsubscribeFromAvailability(@Param('masterId') masterId: string, @Req() req: any) {
+    return this.leadsService.unsubscribeFromAvailability(req.user.id, masterId);
   }
 }

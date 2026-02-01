@@ -67,10 +67,39 @@ export class LeadsService {
       },
     });
 
-    // 6. Пост-процессинг (Аналитика, Счётчики, Кеш)
+    // 6. Увеличение счетчика лидов за день и активных лидов
+    const updatedMaster = await this.prisma.master.update({
+      where: { id: masterId },
+      data: {
+        currentLeadsToday: {
+          increment: 1,
+        },
+        currentActiveLeads: {
+          increment: 1,
+        },
+      },
+      select: {
+        currentActiveLeads: true,
+        maxActiveLeads: true,
+        availabilityStatus: true,
+      },
+    });
+
+    // Автоматически установить статус BUSY если достигнут лимит
+    if (updatedMaster.currentActiveLeads >= updatedMaster.maxActiveLeads && 
+        updatedMaster.availabilityStatus === 'AVAILABLE') {
+      await this.prisma.master.update({
+        where: { id: masterId },
+        data: {
+          availabilityStatus: 'BUSY',
+        },
+      });
+    }
+
+    // 7. Пост-процессинг (Аналитика, Счётчики, Кеш)
     await this.analyticsService.handlePostCreation(masterId);
 
-    // 7. Уведомление мастера
+    // 8. Уведомление мастера
     await this.notificationsService.sendLeadNotification(master.user.phone, {
       leadId: lead.id,
       clientName,
@@ -122,5 +151,54 @@ export class LeadsService {
 
   async getStats(authUser: any) {
     return this.queryService.getStats(authUser);
+  }
+
+  async subscribeToAvailability(clientId: string, masterId: string) {
+    // Проверяем существование мастера
+    const master = await this.prisma.master.findUnique({
+      where: { id: masterId },
+      select: { id: true, availabilityStatus: true },
+    });
+
+    if (!master) {
+      throw new BadRequestException('Master not found');
+    }
+
+    // Создаём или обновляем подписку
+    const subscription = await this.prisma.masterAvailabilitySubscription.upsert({
+      where: {
+        clientId_masterId: {
+          clientId,
+          masterId,
+        },
+      },
+      create: {
+        clientId,
+        masterId,
+      },
+      update: {
+        notifiedAt: null, // Сбрасываем если уже были уведомления
+      },
+    });
+
+    return {
+      success: true,
+      message: 'You will be notified when this master becomes available',
+      subscription,
+    };
+  }
+
+  async unsubscribeFromAvailability(clientId: string, masterId: string) {
+    await this.prisma.masterAvailabilitySubscription.deleteMany({
+      where: {
+        clientId,
+        masterId,
+      },
+    });
+
+    return {
+      success: true,
+      message: 'Unsubscribed from notifications',
+    };
   }
 }

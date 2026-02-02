@@ -22,7 +22,7 @@ export class TasksAnalyticsService {
         yesterday.setHours(0, 0, 0, 0);
 
         // Получаем всех мастеров
-        const masters = await this.prisma.master.findMany({ select: { id: true } });
+        const masters = await this.prisma.master.findMany({ select: { id: true, userId: true } });
 
         for (const master of masters) {
             const [leads, reviews, payments, views] = await Promise.all([
@@ -64,6 +64,9 @@ export class TasksAnalyticsService {
                             gte: yesterday,
                             lt: new Date(yesterday.getTime() + 24 * 60 * 60 * 1000),
                         },
+                        ...(master.userId && {
+                            OR: [{ userId: null }, { userId: { not: master.userId } }],
+                        }),
                     },
                 }),
             ]);

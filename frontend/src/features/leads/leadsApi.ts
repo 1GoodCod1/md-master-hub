@@ -61,9 +61,9 @@ export const leadsApi = api.injectEndpoints({
       query: ({ masterId }) => ({ url: `/leads/unsubscribe-availability/${masterId}`, method: 'POST' }),
     }),
 
-    // Check if client has an active lead to a specific master
-    leadsActiveToMaster: build.query<any, string>({
-      query: (masterId) => ({ url: `/leads/active-to-master/${masterId}`, method: 'GET' }),
+    // Check if client has an active lead to a specific master (args include userId so cache is per-user)
+    leadsActiveToMaster: build.query<any, { masterId: string; userId?: string }>({
+      query: ({ masterId }) => ({ url: `/leads/active-to-master/${masterId}`, method: 'GET' }),
       providesTags: ['Leads'],
     }),
   }),

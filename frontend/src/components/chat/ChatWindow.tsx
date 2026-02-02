@@ -8,6 +8,7 @@ import {
   Skeleton,
   alpha,
   Chip,
+  Alert,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
@@ -27,10 +28,11 @@ import {
   markConversationRead,
 } from '@/features/chat/chatSlice';
 import { getFileUrl, getOtherPartyFromConversation, isValidConversationId } from '@/utils/chat';
-import { joinConversation, leaveConversation, sendTyping } from '@/services/chatSocket';
+import { joinConversation, leaveConversation, sendTyping, markAsReadWs } from '@/services/chatSocket';
 import type { ChatWindowProps } from '@/types/chat';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
+import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 
 export default function ChatWindow({
   conversationId,
@@ -41,6 +43,7 @@ export default function ChatWindow({
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const didInitialScrollRef = useRef<string | null>(null);
   const accent = theme.palette.primary.main;
   const isValid = isValidConversationId(conversationId);
   const validConversationId = isValid ? conversationId : undefined;
@@ -72,15 +75,23 @@ export default function ChatWindow({
     if (isValid && validConversationId) {
       markAsRead(validConversationId);
       dispatch(markConversationRead(validConversationId));
+      markAsReadWs(validConversationId);
     }
   }, [validConversationId, isValid, markAsRead, dispatch]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messagesData?.messages]);
+    const messages = messagesData?.messages ?? [];
+    if (messages.length === 0) return;
+    const conversationKey = validConversationId ?? '';
+    const alreadyScrolled = didInitialScrollRef.current === conversationKey;
+    if (!alreadyScrolled) {
+      didInitialScrollRef.current = conversationKey;
+      messagesEndRef.current?.scrollIntoView({ behavior: 'auto', block: 'end' });
+    }
+  }, [messagesData?.messages, validConversationId]);
 
   const handleSend = async (content: string, fileIds?: string[]) => {
-    if (!isValid || !validConversationId) return;
+    if (!isValid || !validConversationId || !canSendMessages) return;
     try {
       await sendMessage({
         conversationId: validConversationId,
@@ -119,6 +130,10 @@ export default function ChatWindow({
     () => getOtherPartyFromConversation(conversation ?? null, currentUserRole),
     [conversation, currentUserRole]
   );
+
+  const leadStatus = conversation?.lead?.status;
+  const isLeadActive = leadStatus && ['NEW', 'IN_PROGRESS'].includes(String(leadStatus));
+  const canSendMessages = !conversation?.closedAt && Boolean(isLeadActive);
 
   const messages = messagesData?.messages || [];
 
@@ -205,20 +220,25 @@ export default function ChatWindow({
               >
                 {t('common.typing')}
               </Typography>
-            ) : (
-              conversation?.closedAt && (
-                <Chip
-                  size="small"
-                  label={t('common.closedChat')}
-                  sx={{
-                    height: 18,
-                    fontSize: 10,
-                    bgcolor: alpha(theme.palette.error.main, 0.1),
-                    color: theme.palette.error.main,
-                  }}
-                />
-              )
-            )}
+            ) : conversation?.closedAt ? (
+              <Chip
+                size="small"
+                label={t('common.closedChat')}
+                sx={{
+                  height: 18,
+                  fontSize: 10,
+                  bgcolor: alpha(theme.palette.error.main, 0.1),
+                  color: theme.palette.error.main,
+                }}
+              />
+            ) : currentUserRole === 'CLIENT' && otherParty ? (
+              <OnlineStatusBadge
+                isOnline={otherParty.isOnline}
+                lastActivityAt={otherParty.lastActivityAt}
+                variant="text"
+                size="small"
+              />
+            ) : null}
           </Box>
 
           <IconButton>
@@ -302,7 +322,7 @@ export default function ChatWindow({
       </Box>
 
       {/* Input */}
-      {!conversation?.closedAt && (
+      {canSendMessages && (
         <ChatInput
           onSend={handleSend}
           onTyping={handleTyping}
@@ -310,7 +330,7 @@ export default function ChatWindow({
         />
       )}
 
-      {conversation?.closedAt && (
+      {!canSendMessages && conversation?.closedAt && (
         <Box
           sx={{
             p: 2,
@@ -323,6 +343,27 @@ export default function ChatWindow({
             {t('common.chatClosed')}
           </Typography>
         </Box>
+      )}
+
+      {!canSendMessages && !conversation?.closedAt && !isLeadActive && (
+        <Alert
+          severity="warning"
+          sx={{
+            m: 2,
+            borderTop: `1px solid ${theme.palette.divider}`,
+          }}
+        >
+          <Typography variant="body2" sx={{ fontWeight: 600 }} gutterBottom>
+            {currentUserRole === 'MASTER'
+              ? t('common.chatNoActiveLeadMaster')
+              : t('common.chatNoActiveLead')}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {currentUserRole === 'MASTER'
+              ? t('common.chatNoActiveLeadHintMaster')
+              : t('common.chatNoActiveLeadHint')}
+          </Typography>
+        </Alert>
       )}
     </Box>
   );

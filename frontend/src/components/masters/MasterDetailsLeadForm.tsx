@@ -25,6 +25,7 @@ import ChatIcon from '@mui/icons-material/Chat';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
+import { useAppSelector } from '@/app/hooks';
 import { useLeadsSubscribeToAvailabilityMutation, useLeadsActiveToMasterQuery } from '@/features/leads/leadsApi';
 import { useCreateConversationMutation, useGetConversationByLeadIdQuery } from '@/features/chat/chatApi';
 import { useState } from 'react';
@@ -58,10 +59,18 @@ export const MasterDetailsLeadForm = ({
 
   const { attach, setAttach, handleSendLead, isLoading: isSubmitting, submittedLeadId, resetSubmittedLead } = leadSubmission;
 
-  const { data: activeLeadData } = useLeadsActiveToMasterQuery(masterId, {
-    skip: !isAuthed || role !== 'CLIENT',
-  });
-  const activeLead = activeLeadData?.data ?? activeLeadData;
+  const [clientName, setClientName] = useState('');
+  const [clientPhone, setClientPhone] = useState('');
+  const [message, setMessage] = useState('');
+
+  const userId = useAppSelector((state) => state.auth.me?.id ?? '');
+  const { data: activeLeadData } = useLeadsActiveToMasterQuery(
+    { masterId, userId },
+    { skip: !isAuthed || role !== 'CLIENT' || !userId },
+  );
+  const rawLead = activeLeadData?.data ?? activeLeadData;
+  const activeLead =
+    rawLead && typeof rawLead === 'object' && rawLead !== null && 'id' in rawLead ? rawLead : null;
 
   const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
   const { data: existingConversation } = useGetConversationByLeadIdQuery(submittedLeadId || activeLead?.id || '', {
@@ -86,6 +95,20 @@ export const MasterDetailsLeadForm = ({
 
   const handleSendAnother = () => {
     resetSubmittedLead();
+    setClientName('');
+    setClientPhone('');
+    setMessage('');
+  };
+
+  const handleSubmitLead = async () => {
+    try {
+      await handleSendLead({ clientName, clientPhone, message });
+      setClientName('');
+      setClientPhone('');
+      setMessage('');
+    } catch {
+      // Keep form values on error
+    }
   };
 
   const handleSubscribe = async () => {
@@ -461,6 +484,8 @@ export const MasterDetailsLeadForm = ({
           fullWidth
           disabled={!isMasterAvailable}
           size="small"
+          value={clientName}
+          onChange={(e) => setClientName(e.target.value)}
           sx={{
             '& .MuiOutlinedInput-root': {
               borderRadius: 2,
@@ -476,6 +501,8 @@ export const MasterDetailsLeadForm = ({
           fullWidth
           disabled={!isMasterAvailable}
           size="small"
+          value={clientPhone}
+          onChange={(e) => setClientPhone(e.target.value)}
           sx={{
             '& .MuiOutlinedInput-root': {
               borderRadius: 2,
@@ -492,6 +519,8 @@ export const MasterDetailsLeadForm = ({
           multiline
           minRows={3}
           disabled={!isMasterAvailable}
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
           size="small"
           sx={{
             '& .MuiOutlinedInput-root': {
@@ -596,8 +625,8 @@ export const MasterDetailsLeadForm = ({
           variant="contained"
           size="large"
           fullWidth
-          onClick={handleSendLead}
-          disabled={isSubmitting || !isMasterAvailable}
+          onClick={handleSubmitLead}
+          disabled={isSubmitting || !isMasterAvailable || !clientPhone.trim()}
           startIcon={<SendIcon />}
           sx={{
             fontWeight: 600,

@@ -106,6 +106,7 @@ export const chatApi = api.injectEndpoints({
       invalidatesTags: (_r, _e, conversationId) => [
         { type: 'ChatMessages', id: conversationId },
         'ChatMessages',
+        'Chat',
       ],
     }),
     closeConversation: build.mutation<ConversationDetail, string>({

@@ -62,9 +62,9 @@ export class NotificationsSenderService {
     }
 
     /**
-     * Отправить Telegram уведомление
+     * Отправить Telegram уведомление в указанный чат (или в глобальный chatId из конфига)
      */
-    async sendTelegram(message: string, options?: any) {
+    async sendTelegram(message: string, options?: { chatId?: string; silent?: boolean }) {
         const telegramEnabled = this.configService.get('notifications.telegramEnabled');
         if (!telegramEnabled) {
             this.logger.log(`[TELEGRAM DISABLED] Would send: ${message.substring(0, 50)}...`);
@@ -72,7 +72,7 @@ export class NotificationsSenderService {
         }
 
         const botToken = this.configService.get('telegram.botToken');
-        const chatId = this.configService.get('telegram.chatId');
+        const chatId = options?.chatId ?? this.configService.get('telegram.chatId');
 
         if (!botToken || !chatId) {
             this.logger.warn('Telegram bot token or chat id not configured');
@@ -96,12 +96,24 @@ export class NotificationsSenderService {
     }
 
     /**
-     * Уведомление о новом лиде (SMS + Telegram)
+     * Уведомление о новом лиде: SMS на телефон мастера, Telegram — в чат мастера (если telegramChatId) и копия в админ-чат (если настроен).
      */
-    async sendLeadNotification(to: string, leadData: any) {
-        const message = `Новая заявка! Клиент: ${leadData.clientName || 'Без имени'}, Телефон: ${leadData.clientPhone}. Сообщение: ${leadData.message.substring(0, 100)}...`;
-        await this.sendSMS(to, message);
-        await this.sendTelegram(`📞 Новая заявка #${leadData.leadId}\n${message}`);
+    async sendLeadNotification(to: string, leadData: any, options?: { telegramChatId?: string }) {
+        const msg = (leadData.message ?? '').toString();
+        const text = `Новая заявка! Клиент: ${leadData.clientName || 'Без имени'}, Телефон: ${leadData.clientPhone}. Сообщение: ${msg.substring(0, 100)}${msg.length > 100 ? '...' : ''}`;
+        const fullMessage = `📞 Новая заявка #${leadData.leadId}\n${text}`;
+
+        await this.sendSMS(to, text);
+
+        const globalChatId = this.configService.get('telegram.chatId');
+        if (options?.telegramChatId) {
+            await this.sendTelegram(fullMessage, { chatId: options.telegramChatId });
+        }
+        if (globalChatId && options?.telegramChatId !== globalChatId) {
+            await this.sendTelegram(fullMessage, { chatId: globalChatId });
+        } else if (!options?.telegramChatId && globalChatId) {
+            await this.sendTelegram(fullMessage);
+        }
     }
 
     /**

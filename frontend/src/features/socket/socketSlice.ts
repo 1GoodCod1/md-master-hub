@@ -1,7 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { clearNotificationsStorage, loadNotifications, loadPersistFlag, loadNotificationSettings, saveNotificationSettings, savePersistFlag } from './persist';
 
-export type SocketEventType = 'new_lead' | 'new_review' | 'lead_status_updated';
+export type SocketEventType = 'new_lead' | 'new_review' | 'lead_status_updated' | 'lead_sent' | 'new_chat_message';
 
 export type SocketEvent = { type: SocketEventType; payload: any };
 
@@ -59,6 +59,10 @@ function makeTitle(type: SocketEventType): string {
       return 'New review';
     case 'lead_status_updated':
       return 'Lead status updated';
+    case 'lead_sent':
+      return 'Lead sent';
+    case 'new_chat_message':
+      return 'New message';
     default:
       return 'Notification';
   }
@@ -102,6 +106,13 @@ function makeMessage(type: SocketEventType, payload: any): string | undefined {
     const st = payload?.status ?? payload?.newStatus;
     const id = payload?.id ?? payload?.leadId;
     return [id ? `#${id}` : null, st].filter(Boolean).join(' · ') || undefined;
+  }
+  if (type === 'lead_sent') {
+    const masterName = payload?.masterName;
+    return masterName ? `Мастеру ${masterName}` : undefined;
+  }
+  if (type === 'new_chat_message') {
+    return payload?.conversationId ? 'Открыть чат' : undefined;
   }
   return undefined;
 }
@@ -180,8 +191,11 @@ const slice = createSlice({
 
       const entityId = pickId(evt.payload);
 
-      if (evt.type === 'new_lead') {
+      if (evt.type === 'new_lead' || evt.type === 'lead_sent') {
         state.unreadLeads += 1;
+        if (entityId) state.recent.leads[entityId] = t;
+      }
+      if (evt.type === 'new_chat_message') {
         if (entityId) state.recent.leads[entityId] = t;
       }
       if (evt.type === 'new_review') {

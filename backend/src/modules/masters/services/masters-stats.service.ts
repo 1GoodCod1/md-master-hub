@@ -16,41 +16,39 @@ export class MastersStatsService {
             cacheKey,
             async () => {
                 const todayStart = new Date(new Date().setHours(0, 0, 0, 0));
+                const weekStart = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+                const monthStart = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+                const master = await this.prisma.master.findUnique({
+                    where: { id: masterId },
+                    select: { userId: true },
+                });
+                const masterUserId = master?.userId ?? null;
+                const viewsWhere = {
+                    masterId,
+                    action: 'view' as const,
+                    ...(masterUserId && {
+                        OR: [{ userId: null }, { userId: { not: masterUserId } }],
+                    }),
+                };
 
-                const [today, weekAgo, monthAgo, viewsToday] = await Promise.all([
+                const [today, weekAgo, monthAgo, viewsToday, viewsThisWeek, viewsThisMonth] = await Promise.all([
                     this.prisma.lead.count({
-                        where: {
-                            masterId,
-                            createdAt: {
-                                gte: todayStart,
-                            },
-                        },
+                        where: { masterId, createdAt: { gte: todayStart } },
                     }),
                     this.prisma.lead.count({
-                        where: {
-                            masterId,
-                            createdAt: {
-                                gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
-                            },
-                        },
+                        where: { masterId, createdAt: { gte: weekStart } },
                     }),
                     this.prisma.lead.count({
-                        where: {
-                            masterId,
-                            createdAt: {
-                                gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000),
-                            },
-                        },
+                        where: { masterId, createdAt: { gte: monthStart } },
                     }),
-                    // Get today's profile views from UserActivity (real-time)
                     this.prisma.userActivity.count({
-                        where: {
-                            masterId,
-                            action: 'view',
-                            createdAt: {
-                                gte: todayStart,
-                            },
-                        },
+                        where: { ...viewsWhere, createdAt: { gte: todayStart } },
+                    }),
+                    this.prisma.userActivity.count({
+                        where: { ...viewsWhere, createdAt: { gte: weekStart } },
+                    }),
+                    this.prisma.userActivity.count({
+                        where: { ...viewsWhere, createdAt: { gte: monthStart } },
                     }),
                 ]);
 
@@ -58,7 +56,9 @@ export class MastersStatsService {
                     leadsToday: today,
                     leadsThisWeek: weekAgo,
                     leadsThisMonth: monthAgo,
-                    viewsToday: viewsToday,
+                    viewsToday,
+                    viewsThisWeek,
+                    viewsThisMonth,
                 };
             },
             this.cache.ttl.masterStats, // 5 minutes

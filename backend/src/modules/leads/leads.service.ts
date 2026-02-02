@@ -2,8 +2,10 @@ import {
   Injectable,
   BadRequestException,
 } from '@nestjs/common';
+import { NotificationStatus } from '@prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { WebsocketService } from '../websocket/websocket.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadStatusDto } from './dto/update-lead-status.dto';
 import { LeadsValidationService } from './services/leads-validation.service';
@@ -17,6 +19,7 @@ export class LeadsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
+    private readonly websocketService: WebsocketService,
     private readonly validationService: LeadsValidationService,
     private readonly spamService: LeadsSpamService,
     private readonly analyticsService: LeadsAnalyticsService,
@@ -45,6 +48,19 @@ export class LeadsService {
     const clientId = authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
     const spamScore = isPremium ? 0 : await this.spamService.calculateSpamScore(createLeadDto);
 
+    // 4.0. Если clientName пусто и клиент залогинен — взять имя из профиля User
+    let resolvedClientName = clientName?.trim() || null;
+    if (!resolvedClientName && clientId) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: clientId },
+        select: { firstName: true, lastName: true },
+      });
+      if (user) {
+        const full = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+        if (full) resolvedClientName = full;
+      }
+    }
+
     // 4.1. Проверка на существующую открытую заявку от этого клиента к этому мастеру
     if (clientId) {
       const existingOpenLead = await this.prisma.lead.findFirst({
@@ -68,7 +84,7 @@ export class LeadsService {
       data: {
         masterId,
         clientPhone,
-        clientName,
+        clientName: resolvedClientName,
         clientId,
         message,
         spamScore,
@@ -132,14 +148,56 @@ export class LeadsService {
       console.error('Failed to auto-create conversation for lead:', lead.id, error);
     }
 
-    // 9. Уведомление мастера
+    // 9. Уведомление мастера (SMS на телефон; Telegram — в чат мастера и/или админ-чат)
     await this.notificationsService.sendLeadNotification(master.user.phone, {
       leadId: lead.id,
       clientName,
       clientPhone,
       message,
       isPremium,
-    });
+    }, { telegramChatId: master.telegramChatId ?? undefined });
+
+    // 10. Real-time уведомление мастеру в приложении (WebSocket; комната user:${master.userId})
+    try {
+      const leadPayload = {
+        leadId: lead.id,
+        clientName,
+        clientPhone,
+        message: message ?? '',
+        isPremium,
+      };
+      await this.websocketService.sendNewLeadNotification(masterId, leadPayload, master.userId);
+    } catch (err) {
+      console.error('Failed to send WebSocket lead notification:', err);
+    }
+
+    // 10.1. Уведомление клиенту: заявка отправлена (колокольчик)
+    if (clientId) {
+      try {
+        const masterName = [master.firstName, master.lastName].filter(Boolean).join(' ').trim() || 'мастеру';
+        await this.websocketService.sendLeadSentToClient(clientId, {
+          leadId: lead.id,
+          masterName,
+        });
+      } catch (err) {
+        console.error('Failed to send WebSocket lead-sent to client:', err);
+      }
+    }
+
+    // 11. Push-уведомление в БД (колокольчик в приложении)
+    try {
+      await this.notificationsService.saveNotification({
+        userId: master.userId,
+        type: 'push',
+        recipient: master.user.phone,
+        title: 'Новая заявка',
+        message: `Новая заявка от ${clientName || 'клиента'}`,
+        status: NotificationStatus.sent,
+        metadata: { leadId: lead.id },
+      });
+    } catch (err) {
+      console.error('Failed to save push notification for lead:', err);
+    }
 
     return lead;
   }

@@ -231,7 +231,9 @@ export const MasterDetailsReviews = ({
                                         <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
                                             <Stack direction="row" spacing={1} alignItems="center">
                                                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                                                    {review.clientName || t('reviews.client')}
+                                                    {review.clientName?.trim() ||
+                                                    (review.client && [review.client.firstName, review.client.lastName].filter(Boolean).join(' ').trim()) ||
+                                                    t('reviews.client')}
                                                 </Typography>
                                                 <Chip
                                                     icon={<StarIcon sx={{ color: 'warning.main' }} />}

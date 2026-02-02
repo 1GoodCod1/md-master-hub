@@ -211,25 +211,23 @@ export class ChatGateway
   }
 
   /**
-   * Send notification to offline user via main notification system
+   * Send notification to offline user via main notification system (user room)
    */
   private async notifyOfflineUser(message: any, conversationId: string) {
     try {
       const conversation = message.conversation;
       if (!conversation) return;
 
-      // Determine recipient
       const recipientUserId =
         message.senderType === 'MASTER'
           ? conversation.clientId
-          : null; // Master notifications go through master room
+          : conversation.masterUserId ?? null;
 
       if (recipientUserId) {
-        // Notify client via main websocket
         await this.websocketService.sendToUser(recipientUserId, 'notification', {
           type: 'NEW_CHAT_MESSAGE',
           title: 'Новое сообщение',
-          message: `У вас новое сообщение в чате`,
+          message: message.senderType === 'MASTER' ? 'Новое сообщение от мастера' : 'Новое сообщение от клиента',
           data: {
             conversationId,
             messageId: message.id,
@@ -238,20 +236,6 @@ export class ChatGateway
           timestamp: new Date().toISOString(),
           priority: 'normal',
         });
-      } else if (message.senderType === 'CLIENT') {
-        // Notify master
-        await this.websocketService.sendToMaster(conversation.masterId, 'notification', {
-          type: 'NEW_CHAT_MESSAGE',
-          title: 'Новое сообщение',
-          message: `Новое сообщение от клиента`,
-          data: {
-            conversationId,
-            messageId: message.id,
-            senderType: message.senderType,
-          },
-          timestamp: new Date().toISOString(),
-          priority: 'high',
-        });
       }
     } catch (error: any) {
       this.logger.error(`Error notifying offline user: ${error?.message}`);
@@ -259,9 +243,16 @@ export class ChatGateway
   }
 
   /**
-   * Emit event to specific conversation (for external use)
+   * Emit event to specific conversation (for external use, e.g. after REST sendMessage)
    */
   emitToConversation(conversationId: string, event: string, data: any) {
     this.server.to(`conversation:${conversationId}`).emit(event, data);
+  }
+
+  /**
+   * Notify the other party about a new message (e.g. when sent via REST)
+   */
+  notifyNewMessage(message: any, conversationId: string) {
+    this.notifyOfflineUser(message, conversationId);
   }
 }

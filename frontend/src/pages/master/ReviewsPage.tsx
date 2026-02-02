@@ -185,7 +185,9 @@ export default function ReviewsPage() {
                           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
                             <PersonIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.7 }} />
                             <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                              {review?.clientName || t('reviews.client')}
+                              {review?.clientName?.trim() ||
+                                (review?.client && [review.client.firstName, review.client.lastName].filter(Boolean).join(' ').trim()) ||
+                                t('reviews.client')}
                             </Typography>
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                               <StarIcon sx={{ fontSize: 20, color: 'warning.main' }} />

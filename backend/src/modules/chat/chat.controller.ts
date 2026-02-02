@@ -17,6 +17,7 @@ import {
   ApiQuery,
 } from '@nestjs/swagger';
 import { ChatService } from './chat.service';
+import { ChatGateway } from './chat.gateway';
 import { CreateConversationDto, SendMessageDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -27,7 +28,10 @@ import { Roles } from '../../common/decorators/roles.decorator';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class ChatController {
-  constructor(private readonly chatService: ChatService) {}
+  constructor(
+    private readonly chatService: ChatService,
+    private readonly chatGateway: ChatGateway,
+  ) {}
 
   @Get()
   @Roles('CLIENT', 'MASTER', 'ADMIN')
@@ -98,7 +102,13 @@ export class ChatController {
     @Body() dto: SendMessageDto,
     @Req() req: any,
   ) {
-    return this.chatService.sendMessage(id, dto, req.user);
+    const result = await this.chatService.sendMessage(id, dto, req.user);
+    this.chatGateway.emitToConversation(id, 'chat:message', {
+      ...result,
+      conversationId: id,
+    });
+    this.chatGateway.notifyNewMessage(result, id);
+    return result;
   }
 
   @Patch(':id/read')

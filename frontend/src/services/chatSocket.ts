@@ -57,12 +57,11 @@ export function connectChatSocket(store: Store) {
     console.log('Chat socket disconnected');
   });
 
-  // Handle incoming messages
+  // Handle incoming messages — invalidate so messages refetch and appear without F5
   chatSocket.on('chat:message', (message: ChatMessage & { conversationId: string }) => {
     store.dispatch(addMessage(message));
     store.dispatch(api.util.invalidateTags(['Chat', { type: 'ChatMessages', id: message.conversationId }]));
-    
-    // Show toast for new message if not in active conversation
+
     const state = store.getState() as any;
     if (state.chat?.activeConversationId !== message.conversationId) {
       toast('Новое сообщение в чате', { icon: '💬' });

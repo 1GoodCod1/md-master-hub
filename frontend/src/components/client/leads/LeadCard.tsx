@@ -2,7 +2,6 @@ import { Card, CardContent, Stack, Box, Typography, Chip, Button, useTheme, Divi
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
-import PersonIcon from '@mui/icons-material/Person';
 import PhoneIcon from '@mui/icons-material/Phone';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import EmailIcon from '@mui/icons-material/Email';
@@ -86,32 +85,6 @@ export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMast
           <Divider sx={{ borderColor: 'divider' }} />
 
           <Stack direction="row" spacing={3} flexWrap="wrap" sx={{ gap: 2 }}>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <PersonIcon
-                sx={{
-                  fontSize: 18,
-                  color: 'text.secondary',
-                }}
-              />
-              <Typography variant="body2" color="text.secondary">
-                <strong>{t('clientDashboard.clientName')}:</strong>{' '}
-                {lead.clientName || '—'}
-              </Typography>
-            </Stack>
-
-            <Stack direction="row" spacing={1} alignItems="center">
-              <PhoneIcon
-                sx={{
-                  fontSize: 18,
-                  color: 'text.secondary',
-                }}
-              />
-              <Typography variant="body2" color="text.secondary">
-                <strong>{t('clientDashboard.phone')}:</strong>{' '}
-                {lead.clientPhone || '—'}
-              </Typography>
-            </Stack>
-
             <Stack direction="row" spacing={1} alignItems="center">
               <AccessTimeIcon
                 sx={{

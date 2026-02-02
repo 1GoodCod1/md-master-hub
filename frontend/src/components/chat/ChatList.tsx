@@ -10,12 +10,14 @@ import {
   Skeleton,
   alpha,
   Chip,
+  Tooltip,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
+import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 import { useGetConversationsQuery, type Conversation } from '@/features/chat/chatApi';
-import { getFileUrl, formatMessageDate, truncateMessage, getOtherPartyFromConversation } from '@/utils/chat';
+import { getFileUrl, formatMessageDate, truncateMessage, getOtherPartyFromConversation, groupConversationsByContact } from '@/utils/chat';
 import { MESSAGE_PREVIEW_MAX_LENGTH } from '@/features/chat/constants';
 import type { ChatListProps } from '@/types/chat';
 
@@ -31,7 +33,8 @@ export default function ChatList({
 
   const { data: conversationsData, isLoading } = useGetConversationsQuery();
 
-  const conversations = Array.isArray(conversationsData) ? conversationsData : [];
+  const rawConversations = Array.isArray(conversationsData) ? conversationsData : [];
+  const conversations = groupConversationsByContact(rawConversations, userRole) as Conversation[];
 
   if (isLoading) {
     return (
@@ -134,18 +137,35 @@ export default function ChatList({
                   },
                 }}
               >
-                <Avatar
-                  src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined}
-                  sx={{
-                    width: 48,
-                    height: 48,
-                    bgcolor: alpha(accent, 0.15),
-                    color: accent,
-                    fontWeight: 600,
-                  }}
-                >
-                  {otherParty?.name?.[0]?.toUpperCase()}
-                </Avatar>
+                <Box sx={{ position: 'relative' }}>
+                  <Avatar
+                    src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined}
+                    sx={{
+                      width: 48,
+                      height: 48,
+                      bgcolor: alpha(accent, 0.15),
+                      color: accent,
+                      fontWeight: 600,
+                    }}
+                  >
+                    {otherParty?.name?.[0]?.toUpperCase()}
+                  </Avatar>
+                  {userRole === 'CLIENT' && otherParty?.isOnline !== undefined && (
+                    <Tooltip title={otherParty.isOnline ? t('master.status.online') : t('master.status.offline')} arrow>
+                      <FiberManualRecordIcon
+                        sx={{
+                          position: 'absolute',
+                          bottom: 0,
+                          right: 0,
+                          fontSize: 14,
+                          color: otherParty.isOnline ? '#22c55e' : '#9ca3af',
+                          bgcolor: 'background.paper',
+                          borderRadius: '50%',
+                        }}
+                      />
+                    </Tooltip>
+                  )}
+                </Box>
               </Badge>
             </ListItemAvatar>
 

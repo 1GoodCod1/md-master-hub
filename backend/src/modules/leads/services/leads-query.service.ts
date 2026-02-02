@@ -106,7 +106,10 @@ export class LeadsQueryService {
 
         const lead = await this.prisma.lead.findUnique({
             where: { id: leadId },
-            include: { files: { include: { file: true } } },
+            include: {
+                files: { include: { file: true } },
+                client: { select: { firstName: true, lastName: true } },
+            },
         });
 
         if (!lead) throw new NotFoundException('Lead not found');

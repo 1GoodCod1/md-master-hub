@@ -121,11 +121,10 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
 
     // --- Бизнес-уведомления ---
 
-    async sendNewLeadNotification(masterId: string, leadData: any) {
+    /** Уведомление мастеру о новой заявке. Отправляем в user:${masterUserId} и master:${masterId} (мастер подписан на обе комнаты при подключении). */
+    async sendNewLeadNotification(masterId: string, leadData: any, masterUserId?: string) {
         try {
-            // Санитизируем данные лида перед отправкой
             const sanitizedLeadData = sanitizeLeadData(leadData);
-            
             const notification = sanitizeNotificationData({
                 type: 'NEW_LEAD',
                 title: 'Новая заявка',
@@ -135,10 +134,29 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
                 priority: 'high',
             });
 
+            if (masterUserId) {
+                await this.sendToUser(masterUserId, 'notification', notification);
+            }
             await this.sendToMaster(masterId, 'notification', notification);
             await this.sendToAdmins('admin:notification', { ...notification, masterId });
         } catch (error) {
             this.errorHandler.handleError(error, 'sendNewLeadNotification', masterId);
+        }
+    }
+
+    /** Уведомление клиенту: заявка успешно отправлена мастеру */
+    async sendLeadSentToClient(clientId: string, payload: { leadId: string; masterName: string }) {
+        try {
+            const notification = sanitizeNotificationData({
+                type: 'LEAD_SENT',
+                title: 'Заявка отправлена',
+                message: `Заявка отправлена мастеру ${payload.masterName || ''}`.trim(),
+                data: payload,
+                timestamp: new Date().toISOString(),
+            });
+            await this.sendToUser(clientId, 'notification', notification);
+        } catch (error) {
+            this.errorHandler.handleError(error, 'sendLeadSentToClient', clientId);
         }
     }
 

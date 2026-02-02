@@ -4,6 +4,7 @@ import { LeadsController } from './leads.controller';
 import { PrismaModule } from '../shared/database/prisma.module';
 import { RedisModule } from '../shared/redis/redis.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { WebSocketModule } from '../websocket/websocket.module';
 import { RecaptchaService } from '../shared/utils/recaptcha.service';
 import { LeadsValidationService } from './services/leads-validation.service';
 import { LeadsSpamService } from './services/leads-spam.service';
@@ -16,6 +17,7 @@ import { LeadsActionsService } from './services/leads-actions.service';
     PrismaModule,
     RedisModule,
     NotificationsModule,
+    WebSocketModule,
   ],
   controllers: [LeadsController],
   providers: [

@@ -26,15 +26,18 @@ import { clearNotifications, markAllRead, markRead, setNotificationSettings } fr
 
 type TabKey = 'all' | 'leads' | 'reviews';
 
-function routeFor(type: string, role?: string) {
-  if (type === 'new_lead' || type === 'lead_status_updated') return role === 'ADMIN' ? '/admin/leads' : '/dashboard/leads';
+function routeFor(type: string, role?: string, payload?: { conversationId?: string }) {
+  if (type === 'new_chat_message' && payload?.conversationId) {
+    return role === 'CLIENT' ? `/client-dashboard/chat/${payload.conversationId}` : `/dashboard/chat/${payload.conversationId}`;
+  }
+  if (type === 'new_lead' || type === 'lead_status_updated' || type === 'lead_sent') return role === 'ADMIN' ? '/admin/leads' : role === 'CLIENT' ? '/client-dashboard/leads' : '/dashboard/leads';
   if (type === 'new_review') return role === 'ADMIN' ? '/admin/reviews' : '/dashboard/reviews';
   return role === 'ADMIN' ? '/admin' : '/dashboard';
 }
 
 function filterByTab(type: string, tab: TabKey) {
   if (tab === 'all') return true;
-  if (tab === 'leads') return type === 'new_lead' || type === 'lead_status_updated';
+  if (tab === 'leads') return type === 'new_lead' || type === 'lead_status_updated' || type === 'lead_sent' || type === 'new_chat_message';
   if (tab === 'reviews') return type === 'new_review';
   return true;
 }
@@ -234,7 +237,7 @@ export function NotificationMenu() {
               onClick={() => {
                 dispatch(markRead(n.id));
                 handleClose();
-                navigate(routeFor(n.type, role as string));
+                navigate(routeFor(n.type, role as string, n.payload));
               }}
               sx={{
                 alignItems: 'flex-start',

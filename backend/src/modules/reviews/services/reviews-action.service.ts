@@ -52,13 +52,18 @@ export class ReviewsActionService {
         this.validateCriteria(criteria);
 
         const safeFileIds = (fileIds && fileIds.length) ? fileIds.slice(0, 5).filter(Boolean) : [];
+        let displayName = (createReviewDto.clientName?.trim() || closedLead.clientName?.trim()) || null;
+        if (!displayName && user) {
+            const full = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+            if (full) displayName = full;
+        }
 
         const review = await this.prisma.review.create({
             data: {
                 masterId,
                 clientId,
                 clientPhone: user.phone,
-                clientName: createReviewDto.clientName,
+                clientName: displayName,
                 rating,
                 comment: createReviewDto.comment,
                 status: 'PENDING',

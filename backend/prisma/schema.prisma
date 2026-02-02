@@ -98,6 +98,8 @@ model User {
   email        String    @unique
   phone        String    @unique
   password     String
+  firstName    String?
+  lastName     String?
   role         UserRole  @default(CLIENT)
   isVerified   Boolean   @default(false)
   isBanned     Boolean   @default(false)
@@ -181,6 +183,7 @@ model Master {
   availabilityStatus String  @default("AVAILABLE") // AVAILABLE, BUSY, OFFLINE
   maxActiveLeads Int         @default(5)
   currentActiveLeads Int     @default(0)
+  telegramChatId String?    // Telegram chat_id для уведомлений о заявках
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 

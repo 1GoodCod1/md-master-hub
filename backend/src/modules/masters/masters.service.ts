@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../shared/database/prisma.service';
 import { SearchMastersDto } from './dto/search-masters.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -190,7 +190,11 @@ export class MastersService {
 
   async updateAvailabilityStatus(userId: string, dto: { availabilityStatus: string; maxActiveLeads?: number }) {
     const master = await this.profileService.getProfile(userId);
-    
+    const isPremium = master.lifetimePremium === true || master.tariffType === 'PREMIUM';
+    if (!isPremium) {
+      throw new ForbiddenException('Availability status (Available/Busy) and max leads limit are PREMIUM features.');
+    }
+
     const updateData: any = {
       availabilityStatus: dto.availabilityStatus,
       lastActivityAt: new Date(),
@@ -309,7 +313,10 @@ export class MastersService {
   // ==================== ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ====================
 
   /**
-   * Обработка инкремента просмотров с отслеживанием активности
+   * Обработка инкремента просмотров с отслеживанием активности.
+   * Учитываются только клиентские просмотры:
+   * - исключены просмотры самого себя и других мастеров;
+   * - 1 запись на клиента в день (повторные просмотры не учитываются).
    */
   private async handleViewIncrement(
     masterId: string,
@@ -320,12 +327,47 @@ export class MastersService {
     categoryId?: string,
     cityId?: string,
   ) {
+    const todayStart = new Date(new Date().setHours(0, 0, 0, 0));
+
+    if (userId) {
+      const [profileMaster, viewerMaster] = await Promise.all([
+        this.prisma.master.findUnique({
+          where: { id: masterId },
+          select: { userId: true },
+        }),
+        this.prisma.master.findUnique({
+          where: { userId },
+          select: { id: true },
+        }),
+      ]);
+      if (profileMaster?.userId === userId) return;
+      if (viewerMaster) return;
+    }
+
+    const viewerIdent = userId
+      ? { userId }
+      : sessionId
+        ? { sessionId }
+        : ipAddress
+          ? { ipAddress }
+          : null;
+    if (viewerIdent) {
+      const alreadyViewedToday = await this.prisma.userActivity.findFirst({
+        where: {
+          masterId,
+          action: 'view',
+          createdAt: { gte: todayStart },
+          ...viewerIdent,
+        },
+      });
+      if (alreadyViewedToday) return;
+    }
+
     await this.prisma.master.update({
       where: { id: masterId },
       data: { views: { increment: 1 } },
     });
 
-    // Излучаем событие активности вместо прямого вызова RecommendationsService
     this.eventEmitter.emit(ActivityEvent.TRACKED, {
       userId,
       sessionId,

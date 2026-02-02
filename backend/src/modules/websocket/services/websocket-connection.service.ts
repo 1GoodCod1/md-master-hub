@@ -3,6 +3,7 @@ import { Socket } from 'socket.io';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { RedisService } from '../../shared/redis/redis.service';
+import { PrismaService } from '../../shared/database/prisma.service';
 
 @Injectable()
 export class WebsocketConnectionService implements OnModuleDestroy {
@@ -13,6 +14,7 @@ export class WebsocketConnectionService implements OnModuleDestroy {
         private readonly jwtService: JwtService,
         private readonly configService: ConfigService,
         private readonly redis: RedisService,
+        private readonly prisma: PrismaService,
     ) { }
 
     /**
@@ -45,6 +47,18 @@ export class WebsocketConnectionService implements OnModuleDestroy {
 
             if (payload.role === 'MASTER') {
                 client.join('masters');
+                try {
+                    const master = await this.prisma.master.findUnique({
+                        where: { userId },
+                        select: { id: true },
+                    });
+                    if (master) {
+                        client.join(`master:${master.id}`);
+                        this.logger.log(`Мастер ${userId} подписан на комнату master:${master.id}`);
+                    }
+                } catch (err: any) {
+                    this.logger.warn(`Не удалось подписать мастера на комнату: ${err?.message}`);
+                }
             }
             if (payload.role === 'ADMIN') {
                 client.join('admins');

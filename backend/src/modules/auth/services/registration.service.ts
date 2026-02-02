@@ -83,6 +83,8 @@ export class RegistrationService {
                     password: hashedPassword,
                     role: 'CLIENT',
                     isVerified: false,
+                    firstName: registerDto.firstName?.trim() || null,
+                    lastName: registerDto.lastName?.trim() || null,
                 },
             });
         }

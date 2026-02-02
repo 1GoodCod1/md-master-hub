@@ -13,7 +13,7 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
     const [uploadMany] = useFilesUploadManyMutation();
     const [createLead, { isLoading }] = useLeadsCreateMutation();
 
-    const handleSendLead = async () => {
+    const handleSendLead = async (formData: { clientName?: string; clientPhone: string; message: string }) => {
         if (!isAuthed || role !== 'CLIENT') {
             toast.error('Only authorized clients can send leads. Please register or log in.');
             navigate('/register');
@@ -30,9 +30,9 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
 
             const payload: any = {
                 masterId,
-                name: (document.getElementById('lead_name') as HTMLInputElement)?.value || '',
-                clientPhone: (document.getElementById('lead_phone') as HTMLInputElement)?.value || '',
-                message: (document.getElementById('lead_message') as HTMLInputElement)?.value || '',
+                clientName: formData.clientName?.trim() || undefined,
+                clientPhone: formData.clientPhone || '',
+                message: formData.message || '',
                 fileIds,
                 // premiumPaymentSessionId: premiumSessionId || undefined, // PREMIUM LEAD: commented out
             };
@@ -41,15 +41,6 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
             const leadId = result?.data?.id ?? result?.id;
             setSubmittedLeadId(leadId || null);
             toast.success('Lead sent');
-
-            const messageEl = document.getElementById('lead_message') as HTMLInputElement;
-            if (messageEl) messageEl.value = '';
-
-            const nameEl = document.getElementById('lead_name') as HTMLInputElement;
-            if (nameEl) nameEl.value = '';
-
-            const phoneEl = document.getElementById('lead_phone') as HTMLInputElement;
-            if (phoneEl) phoneEl.value = '';
 
             setAttach([]);
             // setPremiumSessionId(null); // PREMIUM LEAD: commented out

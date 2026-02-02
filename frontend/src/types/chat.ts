@@ -38,6 +38,8 @@ export interface MasterInfo {
   id: string;
   firstName: string;
   lastName: string;
+  isOnline?: boolean;
+  lastActivityAt?: string | null;
   avatarFile: { path: string } | null;
 }
 
@@ -117,6 +119,8 @@ export interface ChatMessageProps {
 export interface OtherPartyDisplay {
   name: string;
   avatar?: string;
+  isOnline?: boolean;
+  lastActivityAt?: string | null;
 }
 
 export interface ChatBadgeProps {

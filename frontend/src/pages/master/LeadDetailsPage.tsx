@@ -149,7 +149,9 @@ export default function LeadDetailsPage() {
               <Stack spacing={2.5}>
                 <Box>
                   <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>
-                    {lead?.clientName || '—'}
+                    {lead?.clientName?.trim() ||
+                      (lead?.client && [lead.client.firstName, lead.client.lastName].filter(Boolean).join(' ').trim()) ||
+                      t('leads.client')}
                   </Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                     <PhoneIcon sx={{ fontSize: 18, color: 'text.secondary', opacity: 0.7 }} />

@@ -28,6 +28,7 @@ export class ReviewsQueryService {
                     orderBy: { createdAt: 'desc' },
                     include: {
                         master: { select: { firstName: true, lastName: true } },
+                        client: { select: { firstName: true, lastName: true } },
                         reviewCriteria: true,
                         reviewFiles: { include: { file: true } },
                     },

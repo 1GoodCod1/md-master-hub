@@ -41,11 +41,13 @@ export function connectSocket(store: Store) {
     store.dispatch(setConnected(false));
   });
 
-  type MappedType = 'new_lead' | 'new_review' | 'lead_status_updated';
+  type MappedType = 'new_lead' | 'new_review' | 'lead_status_updated' | 'lead_sent' | 'new_chat_message';
   const backendTypeMap: Record<string, MappedType> = {
     NEW_LEAD: 'new_lead',
     NEW_REVIEW: 'new_review',
     LEAD_STATUS_UPDATED: 'lead_status_updated',
+    LEAD_SENT: 'lead_sent',
+    NEW_CHAT_MESSAGE: 'new_chat_message',
   };
 
   const handleNotification = (p: any) => {
@@ -57,6 +59,10 @@ export function connectSocket(store: Store) {
     if (mapped === 'new_lead' || mapped === 'lead_status_updated') {
       store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
       toast(mapped === 'new_lead' ? 'New lead received' : 'Lead status updated');
+    } else if (mapped === 'lead_sent') {
+      store.dispatch(api.util.invalidateTags(['Leads']));
+    } else if (mapped === 'new_chat_message') {
+      store.dispatch(api.util.invalidateTags(['Chat', 'ChatMessages']));
     } else if (mapped === 'new_review') {
       store.dispatch(api.util.invalidateTags(['Reviews', 'Analytics']));
       toast.success('New review received');

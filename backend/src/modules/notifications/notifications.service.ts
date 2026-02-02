@@ -60,10 +60,10 @@ export class NotificationsService {
   }
 
   /**
-   * Уведомление о новом лиде
+   * Уведомление о новом лиде (SMS на to, Telegram — в чат мастера и/или в админ-чат)
    */
-  async sendLeadNotification(to: string, leadData: any) {
-    return this.senderService.sendLeadNotification(to, leadData);
+  async sendLeadNotification(to: string, leadData: any, options?: { telegramChatId?: string }) {
+    return this.senderService.sendLeadNotification(to, leadData, options);
   }
 
   /**

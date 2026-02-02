@@ -1,4 +1,4 @@
-import { Grid, Paper, Box, Container, Typography, Button, Switch, Stack, Alert } from '@mui/material';
+import { Grid, Paper, Box, Container, Typography, Button, Switch, Stack, Alert, Chip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
@@ -10,6 +10,7 @@ import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
 import BlockIcon from '@mui/icons-material/Block';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import LockIcon from '@mui/icons-material/Lock';
 import { useMastersMyStatsQuery, useMastersMyProfileQuery, useMastersUpdateOnlineStatusMutation, useMastersGetAvailabilityStatusQuery, useMastersUpdateAvailabilityStatusMutation } from '@/features/masters/mastersApi';
 import { useLeadsStatsQuery } from '@/features/leads/leadsApi';
 import { useAnalyticsMyQuery } from '@/features/analytics/analyticsApi';
@@ -85,6 +86,8 @@ export default function DashboardPage() {
     leadsThisWeek = 0,
     leadsThisMonth = 0,
     viewsToday = 0,
+    viewsThisWeek = 0,
+    viewsThisMonth = 0,
   } = statsData;
 
   const {
@@ -239,36 +242,71 @@ export default function DashboardPage() {
         </Box>
       </Paper>
 
-      {/* Availability Control */}
+      {/* Availability Control - Premium only */}
       <Box sx={{ mb: 3 }}>
-        <AvailabilityControl
-          currentStatus={currentStatus}
-          maxActiveLeads={maxActiveLeads}
-          currentActiveLeads={currentActiveLeads}
-          onUpdate={handleUpdateAvailability}
-        />
+        {(masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM') ? (
+          <AvailabilityControl
+            currentStatus={currentStatus}
+            maxActiveLeads={maxActiveLeads}
+            currentActiveLeads={currentActiveLeads}
+            onUpdate={handleUpdateAvailability}
+          />
+        ) : (
+          <Paper
+            elevation={0}
+            sx={{
+              p: 2,
+              borderRadius: 2,
+              border: '1px solid',
+              borderColor: 'divider',
+              bgcolor: 'background.paper',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              flexWrap: 'wrap',
+              gap: 2,
+            }}
+          >
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+              <LockIcon sx={{ color: 'text.secondary', fontSize: 24 }} />
+              <Box>
+                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                  {t('dashboard.availabilityControl.title')}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {t('dashboard.availabilityControl.premiumOnly')}
+                </Typography>
+              </Box>
+            </Box>
+            <Button
+              component={RouterLink}
+              to="/plans"
+              variant="outlined"
+              size="small"
+              startIcon={<RocketLaunchIcon sx={{ fontSize: 18 }} />}
+            >
+              {t('dashboard.viewPlans')}
+            </Button>
+          </Paper>
+        )}
       </Box>
       
-      {/* Profile Views Today - Prominent Feature */}
+      {/* Profile Views - Day / Week / Month */}
       <Paper
         elevation={0}
         sx={{
-          borderRadius: 4,
-          border: '2px solid',
-          borderColor: 'primary.main',
+          borderRadius: 2,
+          border: '1px solid',
+          borderColor: 'divider',
           overflow: 'hidden',
           bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.palette.mode === 'dark' 
-            ? '0 8px 32px rgba(25, 118, 210, 0.3)' 
-            : '0 8px 32px rgba(25, 118, 210, 0.15)',
           mb: 3,
         }}
       >
         <Box
           sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.12) 0%, rgba(156, 39, 176, 0.12) 100%)',
+            px: 2,
+            py: 2,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -276,92 +314,68 @@ export default function DashboardPage() {
             gap: 2,
           }}
         >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
             <Box
               sx={{
-                width: 56,
-                height: 56,
-                borderRadius: 2,
-                background: 'linear-gradient(135deg, #1976d2 0%, #9c27b0 100%)',
+                width: 40,
+                height: 40,
+                borderRadius: 1.5,
+                bgcolor: 'primary.main',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(25, 118, 210, 0.3)',
               }}
             >
-              <VisibilityIcon sx={{ fontSize: 32, color: 'white' }} />
+              <VisibilityIcon sx={{ fontSize: 22, color: 'white' }} />
             </Box>
-            <Box>
-              <Typography variant="h4" sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>
-                {viewsToday}
-              </Typography>
-              <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 500 }}>
-                {t('dashboard.profileViewsToday', { count: viewsToday })}
-              </Typography>
-            </Box>
-          </Box>
-          {/* Показываем блок с кнопкой "Посмотреть тарифы" только для не-PREMIUM пользователей */}
-          {!masterData?.lifetimePremium && masterData?.tariffType !== 'PREMIUM' && (
-            <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-              <Typography variant="body2" sx={{ color: 'primary.main', fontWeight: 600, mb: 1 }}>
-                {t('dashboard.increaseReach')}
-              </Typography>
-              <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block', mb: 1.5 }}>
-                {t('dashboard.upgradeForMore')}
-              </Typography>
-              <Button
-                component={RouterLink}
-                to="/plans"
-                variant="contained"
-                size="small"
-                startIcon={<RocketLaunchIcon />}
-                sx={{
-                  background: 'linear-gradient(135deg, #1976d2 0%, #9c27b0 100%)',
-                  color: 'white',
-                  textTransform: 'none',
-                  fontWeight: 600,
-                  px: 2.5,
-                  py: 1,
-                  borderRadius: 2,
-                  boxShadow: '0 4px 12px rgba(25, 118, 210, 0.3)',
-                  '&:hover': {
-                    background: 'linear-gradient(135deg, #1565c0 0%, #7b1fa2 100%)',
-                    boxShadow: '0 6px 16px rgba(25, 118, 210, 0.4)',
-                  },
-                }}
-              >
-                {t('dashboard.viewPlans')}
-              </Button>
-            </Box>
-          )}
-          {/* Показываем бейдж PREMIUM для пользователей с lifetimePremium */}
-          {(masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM') && (
-            <Box sx={{ textAlign: { xs: 'left', sm: 'right' } }}>
-              <Box
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  px: 3,
-                  py: 1.5,
-                  borderRadius: 2,
-                  background: 'linear-gradient(135deg, #FFD700 0%, #FFA500 100%)',
-                  boxShadow: '0 4px 12px rgba(255, 215, 0, 0.4)',
-                }}
-              >
-                <RocketLaunchIcon sx={{ color: 'white', fontSize: 24 }} />
-                <Box>
-                  <Typography variant="body1" sx={{ color: 'white', fontWeight: 700 }}>
-                    PREMIUM
-                  </Typography>
-                  {masterData?.lifetimePremium && (
-                    <Typography variant="caption" sx={{ color: 'rgba(255,255,255,0.9)', fontWeight: 500 }}>
-                      Навсегда 🎉
-                    </Typography>
-                  )}
-                </Box>
+            <Box sx={{ display: 'flex', gap: { xs: 1.5, sm: 3 }, flexWrap: 'wrap', alignItems: 'baseline' }}>
+              <Box>
+                <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', lineHeight: 1.2 }}>
+                  {viewsToday}
+                </Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+                  {t('dashboard.profileViewsToday', { count: viewsToday })}
+                </Typography>
+              </Box>
+              <Box sx={{ borderLeft: '1px solid', borderColor: 'divider', pl: 2 }}>
+                <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                  {viewsThisWeek}
+                </Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+                  {t('dashboard.profileViewsThisWeek')}
+                </Typography>
+              </Box>
+              <Box sx={{ borderLeft: '1px solid', borderColor: 'divider', pl: 2 }}>
+                <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                  {viewsThisMonth}
+                </Typography>
+                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+                  {t('dashboard.profileViewsThisMonth')}
+                </Typography>
               </Box>
             </Box>
+          </Box>
+          {!masterData?.lifetimePremium && masterData?.tariffType !== 'PREMIUM' && (
+            <Button
+              component={RouterLink}
+              to="/plans"
+              variant="outlined"
+              size="small"
+              startIcon={<RocketLaunchIcon sx={{ fontSize: 18 }} />}
+            >
+              {t('dashboard.viewPlans')}
+            </Button>
+          )}
+          {(masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM') && (
+            <Chip
+              label={masterData?.lifetimePremium ? 'PREMIUM ∞' : 'PREMIUM'}
+              size="small"
+              sx={{
+                bgcolor: 'warning.main',
+                color: 'warning.contrastText',
+                fontWeight: 600,
+              }}
+            />
           )}
         </Box>
       </Paper>

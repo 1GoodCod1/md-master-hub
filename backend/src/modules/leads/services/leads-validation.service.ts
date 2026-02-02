@@ -10,18 +10,18 @@ export class LeadsValidationService {
      */
     private async resetDailyLeadsCounterIfNeeded(master: any) {
         const now = new Date();
-        const lastReset = master.lastLeadsResetAt ? new Date(master.lastLeadsResetAt) : null;
+        const lastReset = master.leadsResetAt ? new Date(master.leadsResetAt) : null;
         
         if (!lastReset || (now.getTime() - lastReset.getTime()) >= 24 * 60 * 60 * 1000) {
             await this.prisma.master.update({
                 where: { id: master.id },
                 data: {
-                    currentLeadsToday: 0,
-                    lastLeadsResetAt: now,
+                    leadsReceivedToday: 0,
+                    leadsResetAt: now,
                 },
             });
-            master.currentLeadsToday = 0;
-            master.lastLeadsResetAt = now;
+            master.leadsReceivedToday = 0;
+            master.leadsResetAt = now;
         }
     }
 
@@ -66,7 +66,7 @@ export class LeadsValidationService {
         await this.resetDailyLeadsCounterIfNeeded(master);
 
         // Проверка лимита лидов за день
-        if (master.maxLeadsPerDay !== null && master.currentLeadsToday >= master.maxLeadsPerDay) {
+        if (master.maxLeadsPerDay !== null && master.leadsReceivedToday >= master.maxLeadsPerDay) {
             throw new BadRequestException(`Master has reached the daily limit of ${master.maxLeadsPerDay} leads. Please try again tomorrow.`);
         }
 

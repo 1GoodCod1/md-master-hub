@@ -20,6 +20,7 @@ const BookingPage = lazy(() => import('@/pages/public/BookingPage'));
 const ContactsPage = lazy(() => import('@/pages/public/ContactsPage'));
 const PrivacyPolicyPage = lazy(() => import('@/pages/public/PrivacyPolicyPage'));
 const TermsOfUsePage = lazy(() => import('@/pages/public/TermsOfUsePage'));
+const IdeasPage = lazy(() => import('@/pages/public/IdeasPage'));
 const NotFoundPage = lazy(() => import('@/pages/public/NotFoundPage'));
 
 // Auth pages
@@ -58,6 +59,7 @@ const AuditPage = lazy(() => import('@/pages/admin/AuditPage'));
 const SecurityPage = lazy(() => import('@/pages/admin/SecurityPage'));
 const VerificationRequestsPage = lazy(() => import('@/pages/admin/VerificationRequestsPage'));
 const ReportsAdminPage = lazy(() => import('@/pages/admin/ReportsAdminPage'));
+const IdeasAdminPage = lazy(() => import('@/pages/admin/IdeasAdminPage'));
 
 // Client pages
 const ClientDashboardPage = lazy(() => import('@/pages/client/ClientDashboardPage'));
@@ -91,6 +93,7 @@ export const router = createBrowserRouter([
       { path: 'contact', element: <LazyPage><ContactsPage /></LazyPage> },
       { path: 'privacy', element: <LazyPage><PrivacyPolicyPage /></LazyPage> },
       { path: 'terms', element: <LazyPage><TermsOfUsePage /></LazyPage> },
+      { path: 'ideas', element: <LazyPage><IdeasPage /></LazyPage> },
 
       {
         element: <PublicRoute />,
@@ -168,6 +171,7 @@ export const router = createBrowserRouter([
               { path: 'audit', element: <LazyPage><AuditPage /></LazyPage> },
               { path: 'security', element: <LazyPage><SecurityPage /></LazyPage> },
               { path: 'verification-requests', element: <LazyPage><VerificationRequestsPage /></LazyPage> },
+              { path: 'ideas', element: <LazyPage><IdeasAdminPage /></LazyPage> },
             ],
           },
         ],

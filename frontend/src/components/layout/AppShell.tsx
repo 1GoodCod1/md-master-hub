@@ -191,6 +191,9 @@ export function AppShell() {
                 <Button component={RouterLink} to="/masters" color="inherit" startIcon={<PeopleIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
                   {t('nav.masters')}
                 </Button>
+                <Button component={RouterLink} to="/ideas" color="inherit" sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
+                  {t('nav.ideas')}
+                </Button>
                 <Button component={RouterLink} to="/plans" color="inherit" startIcon={<WorkspacePremiumIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
                   {t('nav.plans')}
                 </Button>
@@ -310,6 +313,9 @@ export function AppShell() {
               <ListItemButton component={RouterLink} to="/masters" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
                 <ListItemIcon sx={{ minWidth: 44 }}><PeopleIcon /></ListItemIcon>
                 <ListItemText primary={t('nav.masters')} />
+              </ListItemButton>
+              <ListItemButton component={RouterLink} to="/ideas" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
+                <ListItemText primary={t('nav.ideas')} />
               </ListItemButton>
               <ListItemButton component={RouterLink} to="/plans" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
                 <ListItemIcon sx={{ minWidth: 44 }}><WorkspacePremiumIcon /></ListItemIcon>

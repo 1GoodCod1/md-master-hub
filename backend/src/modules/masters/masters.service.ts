@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../shared/database/prisma.service';
 import { SearchMastersDto } from './dto/search-masters.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -242,6 +242,10 @@ export class MastersService {
         lastActivityAt: true,
       },
     });
+
+    if (!data) {
+      throw new NotFoundException('Master availability data not found');
+    }
 
     return {
       success: true,

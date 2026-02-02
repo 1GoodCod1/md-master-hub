@@ -71,7 +71,7 @@ export class LeadsService {
     const updatedMaster = await this.prisma.master.update({
       where: { id: masterId },
       data: {
-        currentLeadsToday: {
+        leadsReceivedToday: {
           increment: 1,
         },
         currentActiveLeads: {

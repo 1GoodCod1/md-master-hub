@@ -32,6 +32,7 @@ import SettingsSuggestOutlinedIcon from '@mui/icons-material/SettingsSuggestOutl
 import PolicyOutlinedIcon from '@mui/icons-material/PolicyOutlined';
 import SecurityIcon from '@mui/icons-material/Security';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 
 const drawerWidth = 286;
@@ -49,6 +50,7 @@ const items = [
   { key: 'tariffs', to: '/admin/tariffs', icon: <AttachMoneyIcon /> },
   { key: 'analytics', to: '/admin/analytics', icon: <QueryStatsOutlinedIcon /> },
   { key: 'verificationRequests', to: '/admin/verification-requests', icon: <VerifiedUserIcon /> },
+  { key: 'ideas', to: '/admin/ideas', icon: <LightbulbOutlinedIcon /> },
   { key: 'security', to: '/admin/security', icon: <SecurityIcon /> },
   { key: 'system', to: '/admin/system', icon: <SettingsSuggestOutlinedIcon /> },
   { key: 'audit', to: '/admin/audit', icon: <PolicyOutlinedIcon /> },
@@ -101,7 +103,7 @@ export function AdminLayout() {
                   {it.icon}
                 </Badge>
               </ListItemIcon>
-              <ListItemText primary={t(`admin.nav.${it.key}`)} />
+              <ListItemText primary={(it as any).label || t(`admin.nav.${it.key}`)} />
             </ListItemButton>
           );
         })}

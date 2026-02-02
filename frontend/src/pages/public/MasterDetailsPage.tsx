@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Grid, Paper, Stack } from '@mui/material';
+import { Box, Grid, Paper, Stack, Typography } from '@mui/material';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import { useMastersByIdQuery } from '@/features/masters/mastersApi';
@@ -35,7 +35,10 @@ export default function MasterDetailsPage() {
   // const [showPremium, setShowPremium] = useState(false); // PREMIUM LEAD: commented out
 
   // Data Queries
-  const masterQuery = useMastersByIdQuery({ id: slugOrId } as any, { skip: !slugOrId });
+  const masterQuery = useMastersByIdQuery(
+    { id: slugOrId } as any,
+    { skip: !slugOrId, refetchOnFocus: true }
+  );
   const galleryQuery = useMastersPhotosByIdQuery({ id: slugOrId, limit: 15 }, { skip: !slugOrId } as any);
 
   const root: any = masterQuery.data;
@@ -176,7 +179,7 @@ export default function MasterDetailsPage() {
               {t('masterDetails.leadsLimitReached', 'Maximum leads reached')}
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              {t('masterDetails.leadsLimitDescription', `Master has reached the maximum number of active leads (${currentActiveLeads}/${maxActiveLeads}). Subscribe to get notified when space becomes available.`)}
+              {t('masterDetails.leadsLimitDescription', { currentActiveLeads, maxActiveLeads })}
             </Typography>
           </Stack>
         </Paper>

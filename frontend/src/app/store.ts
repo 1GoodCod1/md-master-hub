@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
+import { setupListeners } from '@reduxjs/toolkit/query';
 import { api } from '@/services/api';
 import { env } from '@/services/env';
 import { persistRefreshToken } from '@/features/auth/persist';
@@ -17,6 +18,8 @@ export const store = configureStore({
   },
   middleware: (getDefault) => getDefault({ serializableCheck: false }).concat(api.middleware),
 });
+
+setupListeners(store.dispatch);
 
 let prevRefresh: string | null = null;
 store.subscribe(() => {

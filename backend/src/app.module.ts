@@ -45,6 +45,7 @@ import { TariffsModule } from './modules/tariffs/tariffs.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { CacheWarmingModule } from './modules/cache-warming/cache-warming.module';
 import { EmailModule } from './modules/email/email.module';
+import { IdeasModule } from './modules/ideas/ideas.module';
 import { AppModule as AppRootModule } from './app/app.module';
 
 @Module({
@@ -159,6 +160,7 @@ import { AppModule as AppRootModule } from './app/app.module';
     TariffsModule,
     VerificationModule,
     CacheWarmingModule,
+    IdeasModule,
   ],
 
 })

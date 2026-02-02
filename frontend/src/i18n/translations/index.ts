@@ -37,6 +37,7 @@ import { verification } from './verification';
 import { security } from './security';
 import { unsaved } from './unsaved';
 import { master } from './master';
+import { ideas } from './ideas';
 
 const modules = [
   app,
@@ -77,6 +78,7 @@ const modules = [
   security,
   unsaved,
   master,
+  ideas,
 ];
 
 export const resources = {

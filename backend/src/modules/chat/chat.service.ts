@@ -1,0 +1,561 @@
+import {
+  Injectable,
+  Logger,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
+import { PrismaService } from '../shared/database/prisma.service';
+import { RedisService } from '../shared/redis/redis.service';
+import { CreateConversationDto, SendMessageDto } from './dto';
+import { SenderType, UserRole } from '@prisma/client';
+
+interface AuthUser {
+  id: string;
+  role: UserRole;
+  masterProfileId?: string;
+}
+
+@Injectable()
+export class ChatService {
+  private readonly logger = new Logger(ChatService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+  ) {}
+
+  /**
+   * Get all conversations for a user (master or client)
+   */
+  async getConversations(user: AuthUser) {
+    const where: any = {};
+
+    if (user.role === 'MASTER') {
+      const master = await this.prisma.master.findUnique({
+        where: { userId: user.id },
+        select: { id: true },
+      });
+      if (!master) {
+        throw new NotFoundException('Master profile not found');
+      }
+      where.masterId = master.id;
+    } else if (user.role === 'CLIENT') {
+      where.clientId = user.id;
+    } else if (user.role === 'ADMIN') {
+
+    } else {
+      throw new ForbiddenException('Invalid role');
+    }
+
+    const conversations = await this.prisma.conversation.findMany({
+      where,
+      include: {
+        lead: {
+          select: {
+            id: true,
+            clientName: true,
+            clientPhone: true,
+            message: true,
+            status: true,
+          },
+        },
+        master: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            avatarFile: {
+              select: { path: true },
+            },
+          },
+        },
+        client: {
+          select: {
+            id: true,
+            email: true,
+            avatarFile: {
+              select: { path: true },
+            },
+          },
+        },
+        messages: {
+          take: 1,
+          orderBy: { createdAt: 'desc' },
+          select: {
+            id: true,
+            content: true,
+            senderType: true,
+            createdAt: true,
+            readAt: true,
+          },
+        },
+        _count: {
+          select: {
+            messages: {
+              where: {
+                readAt: null,
+                ...(user.role === 'MASTER'
+                  ? { senderType: 'CLIENT' }
+                  : user.role === 'CLIENT'
+                    ? { senderType: 'MASTER' }
+                    : {}),
+              },
+            },
+          },
+        },
+      },
+      orderBy: { lastMessageAt: 'desc' },
+    });
+
+    return conversations.map((conv) => ({
+      id: conv.id,
+      leadId: conv.leadId,
+      lead: conv.lead,
+      master: conv.master,
+      client: conv.client,
+      clientPhone: conv.clientPhone,
+      lastMessage: conv.messages[0] || null,
+      unreadCount: conv._count.messages,
+      createdAt: conv.createdAt,
+      updatedAt: conv.updatedAt,
+      closedAt: conv.closedAt,
+    }));
+  }
+
+  /**
+   * Get a single conversation by ID
+   */
+  async getConversation(conversationId: string, user: AuthUser) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      include: {
+        lead: {
+          select: {
+            id: true,
+            clientName: true,
+            clientPhone: true,
+            message: true,
+            status: true,
+          },
+        },
+        master: {
+          select: {
+            id: true,
+            userId: true,
+            firstName: true,
+            lastName: true,
+            avatarFile: {
+              select: { path: true },
+            },
+          },
+        },
+        client: {
+          select: {
+            id: true,
+            email: true,
+            avatarFile: {
+              select: { path: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    await this.checkConversationAccess(conversation, user);
+
+    return conversation;
+  }
+
+  /**
+   * Get messages for a conversation with pagination
+   */
+  async getMessages(
+    conversationId: string,
+    user: AuthUser,
+    page: number = 1,
+    limit: number = 50,
+  ) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      include: {
+        master: { select: { id: true, userId: true } },
+      },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    await this.checkConversationAccess(conversation, user);
+
+    const skip = (page - 1) * limit;
+
+    const [messages, total] = await Promise.all([
+      this.prisma.message.findMany({
+        where: { conversationId },
+        include: {
+          files: {
+            include: {
+              file: {
+                select: {
+                  id: true,
+                  filename: true,
+                  path: true,
+                  mimetype: true,
+                  size: true,
+                },
+              },
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.prisma.message.count({ where: { conversationId } }),
+    ]);
+
+    return {
+      messages: messages.reverse(), 
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  /**
+   * Create a new conversation for a lead
+   */
+  async createConversation(dto: CreateConversationDto, user: AuthUser) {
+    const existing = await this.prisma.conversation.findUnique({
+      where: { leadId: dto.leadId },
+    });
+
+    if (existing) {
+      return existing;
+    }
+
+    // Get the lead
+    const lead = await this.prisma.lead.findUnique({
+      where: { id: dto.leadId },
+      include: {
+        master: { select: { id: true, userId: true } },
+      },
+    });
+
+    if (!lead) {
+      throw new NotFoundException('Lead not found');
+    }
+
+    const isClient = user.role === 'CLIENT' && lead.clientId === user.id;
+    const isMaster = user.role === 'MASTER' && lead.master.userId === user.id;
+    const isAdmin = user.role === 'ADMIN';
+
+    if (!isClient && !isMaster && !isAdmin) {
+      throw new ForbiddenException('Access denied to this lead');
+    }
+
+    const conversation = await this.prisma.conversation.create({
+      data: {
+        leadId: dto.leadId,
+        masterId: lead.masterId,
+        clientId: lead.clientId,
+        clientPhone: lead.clientPhone,
+      },
+      include: {
+        lead: {
+          select: {
+            id: true,
+            clientName: true,
+            clientPhone: true,
+            message: true,
+            status: true,
+          },
+        },
+        master: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            avatarFile: {
+              select: { path: true },
+            },
+          },
+        },
+        client: {
+          select: {
+            id: true,
+            email: true,
+            avatarFile: {
+              select: { path: true },
+            },
+          },
+        },
+      },
+    });
+
+    this.logger.log(`Conversation created: ${conversation.id} for lead ${dto.leadId}`);
+
+    return conversation;
+  }
+
+  /**
+   * Send a message in a conversation
+   */
+  async sendMessage(
+    conversationId: string,
+    dto: SendMessageDto,
+    user: AuthUser,
+  ) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      include: {
+        master: { select: { id: true, userId: true } },
+      },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    if (conversation.closedAt) {
+      throw new BadRequestException('Conversation is closed');
+    }
+
+    await this.checkConversationAccess(conversation, user);
+
+    const senderType: SenderType =
+      user.role === 'MASTER' && conversation.master.userId === user.id
+        ? 'MASTER'
+        : 'CLIENT';
+
+    const message = await this.prisma.message.create({
+      data: {
+        conversationId,
+        senderId: user.id,
+        senderType,
+        content: dto.content,
+        files: dto.fileIds?.length
+          ? {
+              create: dto.fileIds.map((fileId) => ({
+                fileId,
+              })),
+            }
+          : undefined,
+      },
+      include: {
+        files: {
+          include: {
+            file: {
+              select: {
+                id: true,
+                filename: true,
+                path: true,
+                mimetype: true,
+                size: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    await this.prisma.conversation.update({
+      where: { id: conversationId },
+      data: { lastMessageAt: new Date() },
+    });
+
+    this.logger.log(
+      `Message sent in conversation ${conversationId} by ${senderType}`,
+    );
+
+    return {
+      ...message,
+      conversation: {
+        id: conversation.id,
+        masterId: conversation.masterId,
+        clientId: conversation.clientId,
+      },
+    };
+  }
+
+  /**
+   * Mark messages as read
+   */
+  async markAsRead(conversationId: string, user: AuthUser) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      include: {
+        master: { select: { id: true, userId: true } },
+      },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    await this.checkConversationAccess(conversation, user);
+
+    const senderTypeToMark: SenderType =
+      user.role === 'MASTER' && conversation.master.userId === user.id
+        ? 'CLIENT'
+        : 'MASTER';
+
+    const result = await this.prisma.message.updateMany({
+      where: {
+        conversationId,
+        senderType: senderTypeToMark,
+        readAt: null,
+      },
+      data: {
+        readAt: new Date(),
+      },
+    });
+
+    this.logger.log(
+      `Marked ${result.count} messages as read in conversation ${conversationId}`,
+    );
+
+    return { count: result.count };
+  }
+
+  /**
+   * Get conversation by lead ID
+   */
+  async getConversationByLeadId(leadId: string, user: AuthUser) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { leadId },
+      include: {
+        lead: {
+          select: {
+            id: true,
+            clientName: true,
+            clientPhone: true,
+            message: true,
+            status: true,
+          },
+        },
+        master: {
+          select: {
+            id: true,
+            userId: true,
+            firstName: true,
+            lastName: true,
+            avatarFile: {
+              select: { path: true },
+            },
+          },
+        },
+        client: {
+          select: {
+            id: true,
+            email: true,
+            avatarFile: {
+              select: { path: true },
+            },
+          },
+        },
+      },
+    });
+
+    if (!conversation) {
+      return null;
+    }
+
+    await this.checkConversationAccess(conversation, user);
+
+    return conversation;
+  }
+
+  /**
+   * Close a conversation
+   */
+  async closeConversation(conversationId: string, user: AuthUser) {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id: conversationId },
+      include: {
+        master: { select: { id: true, userId: true } },
+      },
+    });
+
+    if (!conversation) {
+      throw new NotFoundException('Conversation not found');
+    }
+
+    const isMaster = user.role === 'MASTER' && conversation.master.userId === user.id;
+    const isAdmin = user.role === 'ADMIN';
+
+    if (!isMaster && !isAdmin) {
+      throw new ForbiddenException('Only master or admin can close conversation');
+    }
+
+    const updated = await this.prisma.conversation.update({
+      where: { id: conversationId },
+      data: { closedAt: new Date() },
+    });
+
+    this.logger.log(`Conversation ${conversationId} closed by ${user.id}`);
+
+    return updated;
+  }
+
+  /**
+   * Get unread count for user
+   */
+  async getUnreadCount(user: AuthUser) {
+    const where: any = { readAt: null };
+
+    if (user.role === 'MASTER') {
+      const master = await this.prisma.master.findUnique({
+        where: { userId: user.id },
+        select: { id: true },
+      });
+      if (!master) return { count: 0 };
+      
+      where.conversation = { masterId: master.id };
+      where.senderType = 'CLIENT';
+    } else if (user.role === 'CLIENT') {
+      where.conversation = { clientId: user.id };
+      where.senderType = 'MASTER';
+    } else {
+      return { count: 0 };
+    }
+
+    const count = await this.prisma.message.count({ where });
+    return { count };
+  }
+
+  /**
+   * Check if user has access to conversation
+   */
+  private async checkConversationAccess(
+    conversation: { masterId: string; clientId: string | null; master?: { userId: string } },
+    user: AuthUser,
+  ) {
+    if (user.role === 'ADMIN') {
+      return; 
+    }
+
+    const masterUserId = conversation.master?.userId;
+
+    if (user.role === 'MASTER') {
+      if (masterUserId !== user.id) {
+        throw new ForbiddenException('Access denied to this conversation');
+      }
+    } else if (user.role === 'CLIENT') {
+      if (conversation.clientId !== user.id) {
+        throw new ForbiddenException('Access denied to this conversation');
+      }
+    } else {
+      throw new ForbiddenException('Invalid role');
+    }
+  }
+}

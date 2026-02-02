@@ -81,15 +81,15 @@ export class FilesService {
     if (exists) return user;
 
     // Лимит для клиентов: 10 фото
+    // Если лимит достигнут - просто не добавляем в галерею, но не блокируем загрузку
     const CLIENT_PHOTO_LIMIT = 10;
     const count = await this.prisma.clientPhoto.count({
       where: { userId: user.id },
     });
 
     if (count >= CLIENT_PHOTO_LIMIT) {
-      throw new BadRequestException(
-        `Photo limit reached for clients (${count}/${CLIENT_PHOTO_LIMIT}). Maximum 10 photos allowed.`,
-      );
+      // Лимит достигнут - пропускаем добавление в галерею, но загрузка продолжается
+      return user;
     }
 
     const maxOrderRow = await this.prisma.clientPhoto.findFirst({

@@ -135,6 +135,7 @@ model User {
   masterAvailabilitySubscriptions MasterAvailabilitySubscription[]
   ideas         Idea[]
   ideaVotes     IdeaVote[]
+  conversations Conversation[] @relation("ClientConversations")
   
   @@index([avatarFileId])
   @@index([phoneVerified])
@@ -200,6 +201,7 @@ model Master {
   bookings       Booking[]
   reports        Report[]
   availabilitySubscriptions MasterAvailabilitySubscription[]
+  conversations  Conversation[]
 
   @@index([cityId])
   @@index([categoryId])
@@ -315,6 +317,7 @@ model File {
   verificationDocFront MasterVerification[] @relation("VerificationDocumentFront")
   verificationDocBack  MasterVerification[] @relation("VerificationDocumentBack")
   verificationSelfie   MasterVerification[] @relation("VerificationSelfie")
+  messageFiles         MessageFile[]
   
   @@index([mimetype])
   @@index([uploadedById])
@@ -371,6 +374,7 @@ model Lead {
 
   files       LeadFile[] 
   reports     Report[]
+  conversation Conversation?
 
   @@index([masterId])
   @@index([clientPhone])
@@ -837,4 +841,71 @@ model IdeaVote {
   @@index([ideaId])
   @@index([userId])
   @@map("idea_votes")
+}
+
+// ============================================
+// CHAT MODELS
+// ============================================
+
+enum SenderType {
+  CLIENT
+  MASTER
+}
+
+model Conversation {
+  id          String    @id @default(uuid())
+  leadId      String    @unique
+  lead        Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  masterId    String
+  master      Master    @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  clientId    String?
+  client      User?     @relation("ClientConversations", fields: [clientId], references: [id], onDelete: SetNull)
+  clientPhone String?
+  messages    Message[]
+  lastMessageAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  closedAt    DateTime?
+
+  @@index([masterId])
+  @@index([clientId])
+  @@index([leadId])
+  @@index([lastMessageAt])
+  @@index([createdAt])
+  @@index([masterId, lastMessageAt])
+  @@index([clientId, lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  senderType     SenderType
+  content        String       @db.VarChar(2000)
+  files          MessageFile[]
+  readAt         DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt])
+  @@index([conversationId, createdAt])
+  @@index([readAt])
+  @@map("messages")
+}
+
+model MessageFile {
+  id        String   @id @default(uuid())
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  fileId    String
+  file      File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([messageId, fileId])
+  @@index([messageId])
+  @@index([fileId])
+  @@map("message_files")
 }

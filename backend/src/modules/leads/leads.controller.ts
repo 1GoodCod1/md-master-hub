@@ -91,6 +91,16 @@ export class LeadsController {
     return this.leadsService.findOne(idOrEncoded, req.user);
   }
 
+  @Get('active-to-master/:masterId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CLIENT')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Check if client has an active lead to a specific master' })
+  @ApiResponse({ status: 200, description: 'Returns active lead info or null' })
+  async getActiveLeadToMaster(@Param('masterId') masterId: string, @Req() req: any) {
+    return this.leadsService.getActiveLeadToMaster(req.user.id, masterId);
+  }
+
   @Post('subscribe-availability')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('CLIENT')

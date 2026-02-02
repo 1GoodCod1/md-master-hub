@@ -45,6 +45,24 @@ export class LeadsService {
     const clientId = authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
     const spamScore = isPremium ? 0 : await this.spamService.calculateSpamScore(createLeadDto);
 
+    // 4.1. Проверка на существующую открытую заявку от этого клиента к этому мастеру
+    if (clientId) {
+      const existingOpenLead = await this.prisma.lead.findFirst({
+        where: {
+          clientId,
+          masterId,
+          status: { in: ['NEW', 'IN_PROGRESS'] },
+        },
+        select: { id: true, status: true, createdAt: true },
+      });
+
+      if (existingOpenLead) {
+        throw new BadRequestException(
+          'У вас уже есть активная заявка к этому мастеру. Дождитесь её завершения перед отправкой новой.',
+        );
+      }
+    }
+
     // 5. Сохранение в базу данных
     const lead = await this.prisma.lead.create({
       data: {
@@ -99,7 +117,22 @@ export class LeadsService {
     // 7. Пост-процессинг (Аналитика, Счётчики, Кеш)
     await this.analyticsService.handlePostCreation(masterId);
 
-    // 8. Уведомление мастера
+    // 8. Автоматическое создание беседы (чата) для лида
+    try {
+      await this.prisma.conversation.create({
+        data: {
+          leadId: lead.id,
+          masterId: lead.masterId,
+          clientId: lead.clientId,
+          clientPhone: lead.clientPhone,
+        },
+      });
+    } catch (error) {
+      // Conversation creation is not critical - log and continue
+      console.error('Failed to auto-create conversation for lead:', lead.id, error);
+    }
+
+    // 9. Уведомление мастера
     await this.notificationsService.sendLeadNotification(master.user.phone, {
       leadId: lead.id,
       clientName,
@@ -200,5 +233,32 @@ export class LeadsService {
       success: true,
       message: 'Unsubscribed from notifications',
     };
+  }
+
+  /**
+   * Проверка наличия активной заявки от клиента к мастеру
+   */
+  async getActiveLeadToMaster(clientId: string, masterId: string) {
+    const activeLead = await this.prisma.lead.findFirst({
+      where: {
+        clientId,
+        masterId,
+        status: { in: ['NEW', 'IN_PROGRESS'] },
+      },
+      select: {
+        id: true,
+        status: true,
+        createdAt: true,
+        message: true,
+        conversation: {
+          select: {
+            id: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    return activeLead;
   }
 }

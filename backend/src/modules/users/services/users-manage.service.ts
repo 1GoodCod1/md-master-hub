@@ -55,19 +55,39 @@ export class UsersManageService {
     }
 
     /**
-     * Переключить состояние верификации пользователя
+     * Переключить состояние верификации пользователя.
+     * При установке verified для мастера — автоматически выдать Premium на 1 месяц.
      */
     async toggleVerify(id: string) {
-        const user = await this.prisma.user.findUnique({ where: { id } });
+        const user = await this.prisma.user.findUnique({
+            where: { id },
+            include: { masterProfile: { select: { id: true } } },
+        });
 
         if (!user) {
             throw new NotFoundException('Пользователь не найден');
         }
 
+        const newVerified = !user.isVerified;
         const updated = await this.prisma.user.update({
             where: { id },
-            data: { isVerified: !user.isVerified },
+            data: { isVerified: newVerified },
         });
+
+        if (newVerified && user.role === 'MASTER' && user.masterProfile) {
+            const expiresAt = new Date();
+            expiresAt.setMonth(expiresAt.getMonth() + 1);
+            await this.prisma.master.update({
+                where: { id: user.masterProfile.id },
+                data: {
+                    tariffType: 'PREMIUM',
+                    tariffExpiresAt: expiresAt,
+                    lifetimePremium: false,
+                    isFeatured: true,
+                    pendingVerification: false,
+                },
+            });
+        }
 
         await this.invalidateCache(id);
         return updated;
@@ -91,16 +111,13 @@ export class UsersManageService {
             return this.getUpdatedUser(userId);
         }
 
-        // Проверяем существование файла
         const file = await this.prisma.file.findUnique({ where: { id: fileId } });
         if (!file) throw new NotFoundException('Файл не найден');
 
-        // Проверяем, что файл принадлежит пользователю
         if (file.uploadedById !== userId) {
             throw new BadRequestException('Вы можете использовать только свои собственные файлы в качестве аватара');
         }
 
-        // Проверяем, что файл является изображением
         if (!String(file.mimetype).startsWith('image/')) {
             throw new BadRequestException('Аватар должен быть изображением');
         }
@@ -109,7 +126,6 @@ export class UsersManageService {
             await this.saveClientPhoto(user.id, fileId);
         }
 
-        // Устанавливаем аватар
         await this.prisma.user.update({
             where: { id: userId },
             data: { avatarFileId: fileId },

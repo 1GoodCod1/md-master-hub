@@ -8,6 +8,7 @@ import {
   alpha,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 import { ChatList, ChatWindow } from '@/components/chat';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useAppSelector } from '@/app/hooks';
@@ -15,6 +16,7 @@ import { connectChatSocket, disconnectChatSocket } from '@/services/chatSocket';
 import { store } from '@/app/store';
 
 export default function ClientChatPage() {
+  const { t } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
   const { conversationId } = useParams();
@@ -57,8 +59,8 @@ export default function ClientChatPage() {
     return (
       <Box sx={{ height: 'calc(100vh - 120px)' }}>
         <PageHeader
-          title="Чаты"
-          subtitle="Общение с мастерами"
+          title={t('clientDashboard.chat')}
+          subtitle={t('clientDashboard.chatSubtitle')}
         />
         <Paper
           sx={{
@@ -91,8 +93,8 @@ export default function ClientChatPage() {
   return (
     <Box sx={{ height: 'calc(100vh - 120px)' }}>
       <PageHeader
-        title="Чаты"
-        subtitle="Общение с мастерами"
+        title={t('clientDashboard.chat')}
+        subtitle={t('clientDashboard.chatSubtitle')}
       />
       <Box
         sx={{
@@ -118,7 +120,7 @@ export default function ClientChatPage() {
             }}
           >
             <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              Мои чаты
+              {t('clientDashboard.myChats')}
             </Typography>
           </Box>
           <Box sx={{ height: 'calc(100% - 60px)', overflow: 'auto' }}>
@@ -155,7 +157,7 @@ export default function ClientChatPage() {
               }}
             >
               <Typography color="text.secondary" textAlign="center">
-                Выберите чат из списка слева
+                {t('clientDashboard.selectChat')}
               </Typography>
             </Box>
           )}

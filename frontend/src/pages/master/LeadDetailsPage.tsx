@@ -54,8 +54,8 @@ export default function LeadDetailsPage() {
     }
   };
 
-  if (!leadId || !isValidId) return <ErrorState error={{ message: 'Invalid lead id' } as any} onRetry={() => {}} />;
-  if (q.isLoading) return <LoadingState label="Loading lead..." />;
+  if (!leadId || !isValidId) return <ErrorState error={{ message: t('leads.invalidLeadId') } as any} onRetry={() => {}} />;
+  if (q.isLoading) return <LoadingState label={t('leads.loadingLead')} />;
   if (q.isError) return <ErrorState error={q.error as any} onRetry={q.refetch} />;
 
   const lead: any = unwrapLead(q.data);
@@ -65,12 +65,12 @@ export default function LeadDetailsPage() {
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader
-        title={`Lead #${String(lead?.id ?? '').slice(0, 8)}`}
+        title={t('leads.leadDetailsTitle', { id: String(lead?.id ?? '').slice(0, 8) })}
         subtitle={lead?.createdAt ? new Date(lead.createdAt).toLocaleString() : ''}
         crumbs={[
-          { label: 'Dashboard', to: '/dashboard' },
-          { label: 'Leads', to: '/dashboard/leads' },
-          { label: 'Details' },
+          { label: t('dashboard.title'), to: '/dashboard' },
+          { label: t('leads.title'), to: '/dashboard/leads' },
+          { label: t('leads.details') },
         ]}
         actions={
           <Stack direction="row" spacing={1.5}>
@@ -89,7 +89,7 @@ export default function LeadDetailsPage() {
                 },
               }}
             >
-              {existingConversation ? t('leads.openChat', 'Открыть чат') : t('leads.startChat', 'Начать чат')}
+              {existingConversation ? t('leads.openChat') : t('leads.startChat')}
             </Button>
             <Button 
               component={RouterLink} 
@@ -165,7 +165,7 @@ export default function LeadDetailsPage() {
                   {typeof lead?.spamScore === 'number' ? (
                     <Chip 
                       size="small" 
-                      label={`Spam: ${lead.spamScore}`}
+                      label={t('leads.spamScore', { score: lead.spamScore })}
                       sx={{ fontWeight: 600 }}
                     />
                   ) : null}

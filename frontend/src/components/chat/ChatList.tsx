@@ -12,6 +12,7 @@ import {
   Chip,
 } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import { useGetConversationsQuery, type Conversation } from '@/features/chat/chatApi';
 import { env } from '@/services/env';
@@ -62,8 +63,10 @@ export default function ChatList({
   selectedConversationId,
   userRole,
 }: ChatListProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const accent = theme.palette.primary.main;
+  const ns = userRole === 'CLIENT' ? 'clientDashboard' : 'dashboard';
 
   const { data: conversationsData, isLoading } = useGetConversationsQuery();
 
@@ -113,12 +116,10 @@ export default function ChatList({
           <ChatBubbleOutlineIcon sx={{ fontSize: 36, color: accent }} />
         </Box>
         <Typography variant="h6" color="text.secondary" gutterBottom>
-          Нет активных чатов
+          {t(`${ns}.noActiveChats`)}
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          {userRole === 'CLIENT'
-            ? 'Оставьте заявку мастеру, чтобы начать общение'
-            : 'Чаты появятся после получения заявок от клиентов'}
+          {t(`${ns}.noActiveChatsHint`)}
         </Typography>
       </Box>
     );
@@ -255,7 +256,7 @@ export default function ChatList({
                   {conv.closedAt && (
                     <Chip
                       size="small"
-                      label="Закрыт"
+                      label={t('common.closedChat')}
                       sx={{
                         height: 16,
                         fontSize: 9,

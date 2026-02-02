@@ -54,7 +54,7 @@ export default function ChatWindow({
   currentUserRole,
 }: ChatWindowProps) {
   const theme = useTheme();
-  useTranslation(); // For future i18n
+  const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const accent = theme.palette.primary.main;
@@ -132,7 +132,7 @@ export default function ChatWindow({
         }}
       >
         <Typography variant="body1" color="text.secondary">
-          Выберите чат для начала общения
+          {t('common.selectChatToStart')}
         </Typography>
       </Box>
     );
@@ -241,7 +241,7 @@ export default function ChatWindow({
               conversation?.closedAt && (
                 <Chip
                   size="small"
-                  label="Закрыт"
+                  label={t('common.closedChat')}
                   sx={{
                     height: 18,
                     fontSize: 10,

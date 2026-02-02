@@ -35,6 +35,10 @@ export const common = {
       reload: 'Reload Page',
       goHome: 'Back to Home',
       copyLink: 'Copy link',
+      selectChatToStart: 'Select a chat to start communication',
+      chats: 'Chats',
+      unreadCount: '{{count}} unread',
+      closedChat: 'Closed',
       pageOf: 'of {{total}}',
       notFound: {
         title: 'Page Not Found',
@@ -96,6 +100,11 @@ export const common = {
       copied: 'Скопировано!',
       reload: 'Обновить страницу',
       goHome: 'На главную',
+      copyLink: 'Копировать ссылку',
+      selectChatToStart: 'Выберите чат для начала общения',
+      chats: 'Чаты',
+      unreadCount: '{{count}} непрочитанных',
+      closedChat: 'Закрыт',
       pageOf: 'из {{total}}',
       notFound: {
         title: 'Страница не найдена',
@@ -158,6 +167,10 @@ export const common = {
       reload: 'Reîncarcă pagina',
       goHome: 'Înapoi la prima pagină',
       copyLink: 'Copiază link',
+      selectChatToStart: 'Selectați un chat pentru a începe comunicarea',
+      chats: 'Chaturi',
+      unreadCount: '{{count}} necitite',
+      closedChat: 'Închis',
       pageOf: 'din {{total}}',
       notFound: {
         title: 'Pagina nu a fost găsită',

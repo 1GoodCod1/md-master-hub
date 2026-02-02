@@ -42,6 +42,7 @@ const MasterSecuritySettingsPage = lazy(() => import('@/pages/master/SecuritySet
 const VerificationPage = lazy(() => import('@/pages/master/VerificationPage'));
 const PinsPage = lazy(() => import('@/pages/master/PinsPage'));
 const BookingsPage = lazy(() => import('@/pages/master/BookingsPage'));
+const MasterChatPage = lazy(() => import('@/pages/master/ChatPage'));
 
 // Admin pages
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'));
@@ -69,6 +70,7 @@ const ClientFavoritesPage = lazy(() => import('@/pages/client/ClientFavoritesPag
 const ClientReportsPage = lazy(() => import('@/pages/client/ClientReportsPage'));
 const ClientProfilePage = lazy(() => import('@/pages/client/ClientProfilePage'));
 const SecuritySettingsPage = lazy(() => import('@/pages/client/SecuritySettingsPage'));
+const ClientChatPage = lazy(() => import('@/pages/client/ChatPage'));
 
 // Wrapper для Suspense
 const LazyPage = ({ children }: { children: React.ReactNode }) => (
@@ -125,6 +127,8 @@ export const router = createBrowserRouter([
               { path: 'files', element: <LazyPage><FilesPage /></LazyPage> },
               { path: 'security', element: <LazyPage><MasterSecuritySettingsPage /></LazyPage> },
               { path: 'verification', element: <LazyPage><VerificationPage /></LazyPage> },
+              { path: 'chat', element: <LazyPage><MasterChatPage /></LazyPage> },
+              { path: 'chat/:conversationId', element: <LazyPage><MasterChatPage /></LazyPage> },
             ],
           },
         ],
@@ -144,6 +148,8 @@ export const router = createBrowserRouter([
               { path: 'reports', element: <LazyPage><ClientReportsPage /></LazyPage> },
               { path: 'profile', element: <LazyPage><ClientProfilePage /></LazyPage> },
               { path: 'security', element: <LazyPage><SecuritySettingsPage /></LazyPage> },
+              { path: 'chat', element: <LazyPage><ClientChatPage /></LazyPage> },
+              { path: 'chat/:conversationId', element: <LazyPage><ClientChatPage /></LazyPage> },
             ],
           },
         ],

@@ -1,32 +1,47 @@
-import { Container, Typography, Box, Grid, Paper, Fade } from '@mui/material';
+import {
+  Container,
+  Typography,
+  Box,
+  Grid,
+  Paper,
+  Fade,
+  useTheme,
+  alpha,
+  Button,
+} from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import HandshakeIcon from '@mui/icons-material/Handshake';
 import StarIcon from '@mui/icons-material/Star';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink } from 'react-router-dom';
 import { PageHeader } from '@/components/ui/PageHeader';
 
 export default function HowItWorksPage() {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const isDark = theme.palette.mode === 'dark';
+  const accent = theme.palette.primary.main;
 
   const steps = [
     {
-      icon: <SearchIcon sx={{ fontSize: 48 }} />,
+      icon: <SearchIcon sx={{ fontSize: 40 }} />,
       title: t('howItWorks.step1.title'),
       description: t('howItWorks.step1.description'),
     },
     {
-      icon: <PersonAddIcon sx={{ fontSize: 48 }} />,
+      icon: <PersonAddIcon sx={{ fontSize: 40 }} />,
       title: t('howItWorks.step2.title'),
       description: t('howItWorks.step2.description'),
     },
     {
-      icon: <HandshakeIcon sx={{ fontSize: 48 }} />,
+      icon: <HandshakeIcon sx={{ fontSize: 40 }} />,
       title: t('howItWorks.step3.title'),
       description: t('howItWorks.step3.description'),
     },
     {
-      icon: <StarIcon sx={{ fontSize: 48 }} />,
+      icon: <StarIcon sx={{ fontSize: 40 }} />,
       title: t('howItWorks.step4.title'),
       description: t('howItWorks.step4.description'),
     },
@@ -34,59 +49,127 @@ export default function HowItWorksPage() {
 
   return (
     <Fade in timeout={400}>
-      <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
-      <PageHeader
-        title={t('howItWorks.title')}
-        subtitle={t('howItWorks.subtitle')}
-      />
+      <Container maxWidth="lg" sx={{ py: { xs: 4, md: 6 } }}>
+        <PageHeader
+          title={t('howItWorks.title')}
+          subtitle={t('howItWorks.subtitle')}
+        />
 
-      <Grid container spacing={3} sx={{ mt: 2 }}>
-        {steps.map((step, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
-            <Paper
-              elevation={2}
+        {/* Timeline-style steps */}
+        <Box sx={{ position: 'relative', mt: 4 }}>
+          <Box
+            sx={{
+              display: { xs: 'none', md: 'block' },
+              position: 'absolute',
+              top: '50%',
+              left: '12.5%',
+              right: '12.5%',
+              height: 2,
+              bgcolor: isDark ? alpha('#fff', 0.08) : alpha(accent, 0.15),
+              transform: 'translateY(-50%)',
+              borderRadius: 1,
+            }}
+          />
+
+          <Grid container spacing={3}>
+            {steps.map((step, index) => (
+              <Grid item xs={12} sm={6} md={3} key={index}>
+                <Paper
+                  elevation={0}
+                  sx={{
+                    p: 3,
+                    height: '100%',
+                    borderRadius: 2.5,
+                    textAlign: 'center',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: 'background.paper',
+                    position: 'relative',
+                    transition: 'all 0.3s ease',
+                    '&:hover': {
+                      transform: 'translateY(-6px)',
+                      boxShadow: isDark
+                        ? '0 12px 40px rgba(0,0,0,0.3)'
+                        : `0 12px 40px ${alpha(accent, 0.12)}`,
+                      borderColor: alpha(accent, 0.3),
+                    },
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: 72,
+                      height: 72,
+                      borderRadius: 2,
+                      bgcolor: alpha(accent, 0.1),
+                      color: accent,
+                      mb: 2,
+                    }}
+                  >
+                    {step.icon}
+                  </Box>
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 700,
+                      mb: 1,
+                      letterSpacing: '-0.02em',
+                    }}
+                  >
+                    {step.title}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                    {step.description}
+                  </Typography>
+                </Paper>
+              </Grid>
+            ))}
+          </Grid>
+
+          <Paper
+            elevation={0}
+            sx={{
+              mt: 5,
+              p: 4,
+              borderRadius: 2.5,
+              border: '1px solid',
+              borderColor: 'divider',
+              background: isDark
+                ? `linear-gradient(135deg, ${alpha(accent, 0.08)} 0%, ${alpha(accent, 0.04)} 100%)`
+                : `linear-gradient(135deg, ${alpha(accent, 0.06)} 0%, ${alpha(accent, 0.02)} 100%)`,
+              textAlign: 'center',
+            }}
+          >
+            <Typography variant="h5" sx={{ fontWeight: 700, mb: 2, letterSpacing: '-0.02em' }}>
+              {t('howItWorks.ready.title')}
+            </Typography>
+            <Typography
+              variant="body1"
+              color="text.secondary"
+              sx={{ maxWidth: 560, mx: 'auto', mb: 3, lineHeight: 1.7 }}
+            >
+              {t('howItWorks.ready.description')}
+            </Typography>
+            <Button
+              component={RouterLink}
+              to="/masters"
+              variant="contained"
+              size="large"
+              endIcon={<ArrowForwardIcon />}
               sx={{
-                p: 3,
-                height: '100%',
                 borderRadius: 2,
-                textAlign: 'center',
-                transition: 'all 0.3s ease',
-                '&:hover': {
-                  transform: 'translateY(-4px)',
-                  boxShadow: 6,
-                },
+                fontWeight: 600,
+                textTransform: 'none',
+                px: 4,
+                py: 1.5,
               }}
             >
-              <Box sx={{ color: 'primary.main', mb: 2, display: 'flex', justifyContent: 'center' }}>
-                {step.icon}
-              </Box>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 1 }}>
-                {step.title}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {step.description}
-              </Typography>
-            </Paper>
-          </Grid>
-        ))}
-      </Grid>
-
-      <Paper
-        elevation={2}
-        sx={{
-          mt: 4,
-          p: 4,
-          borderRadius: 2,
-          background: 'linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(16,185,129,0.1) 100%)',
-        }}
-      >
-        <Typography variant="h5" sx={{ fontWeight: 700, mb: 2, textAlign: 'center' }}>
-          {t('howItWorks.ready.title')}
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ textAlign: 'center', maxWidth: 600, mx: 'auto' }}>
-          {t('howItWorks.ready.description')}
-        </Typography>
-      </Paper>
+              {t('nav.masters')}
+            </Button>
+          </Paper>
+        </Box>
       </Container>
     </Fade>
   );

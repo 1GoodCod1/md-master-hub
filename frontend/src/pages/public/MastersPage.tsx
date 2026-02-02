@@ -133,7 +133,7 @@ export default function MastersPage() {
         actions={
           <Button
             variant="outlined"
-            startIcon={<TuneIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2' }} />}
+            startIcon={<TuneIcon sx={{ color: theme.palette.primary.main }} />}
             onClick={() =>
               setQuery((s) => ({
                 ...s,
@@ -149,8 +149,8 @@ export default function MastersPage() {
               borderColor: 'divider',
               color: 'text.primary',
               '&:hover': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
+                borderColor: theme.palette.primary.main,
+                bgcolor: 'rgba(13, 148, 136, 0.06)',
               },
             }}
           >
@@ -175,21 +175,19 @@ export default function MastersPage() {
         }}
       >
         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 40,
-              height: 40,
-              borderRadius: '50%',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.1)',
-              boxShadow: isDark 
-                ? '0 2px 8px rgba(255, 138, 80, 0.2)' 
-                : '0 2px 8px rgba(74, 144, 226, 0.15)',
-            }}
-          >
-            <SearchIcon sx={{ fontSize: 20, color: isDark ? '#ff8a50' : '#4A90E2' }} />
+            <Box
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 44,
+                height: 44,
+                borderRadius: 2,
+                bgcolor: 'primary.main',
+                color: 'primary.contrastText',
+              }}
+            >
+            <SearchIcon sx={{ fontSize: 22 }} />
           </Box>
           <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
             {t('masters.searchAndFilters')}
@@ -211,7 +209,7 @@ export default function MastersPage() {
               InputProps={{
                 startAdornment: (
                   <InputAdornment position="start">
-                    <SearchIcon fontSize="small" sx={{ color: isDark ? '#ff8a50' : '#4A90E2' }} />
+                    <SearchIcon fontSize="small" sx={{ color: 'primary.main' }} />
                   </InputAdornment>
                 ),
               }}
@@ -295,16 +293,16 @@ export default function MastersPage() {
               mb: 3,
               p: 2,
               borderRadius: 1.5,
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
+              bgcolor: 'rgba(13, 148, 136, 0.08)',
               border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
+              borderColor: 'rgba(13, 148, 136, 0.2)',
             }}
           >
             <Typography 
               variant="body1" 
               sx={{ 
                 fontWeight: 600,
-                color: isDark ? '#ff8a50' : '#4A90E2',
+                color: 'primary.main',
               }}
             >
               {t('masters.found', { count: total })}
@@ -350,8 +348,8 @@ export default function MastersPage() {
                   minHeight: 44,
                   transition: 'all 0.2s ease',
                   '&:hover:not(:disabled)': {
-                    borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
+                    borderColor: theme.palette.primary.main,
+                    bgcolor: 'rgba(13, 148, 136, 0.06)',
                     transform: 'translateX(-2px)',
                   },
                 }}
@@ -363,9 +361,9 @@ export default function MastersPage() {
                   px: { xs: 2, md: 3 },
                   py: 1,
                   borderRadius: 1,
-                  bgcolor: isDark ? 'rgba(255, 138, 80, 0.1)' : 'rgba(74, 144, 226, 0.1)',
+                  bgcolor: 'rgba(13, 148, 136, 0.1)',
                   fontWeight: 600,
-                  color: isDark ? '#ff8a50' : '#4A90E2',
+                  color: 'primary.main',
                   fontSize: { xs: '0.875rem', md: '1rem' },
                 }}
               >
@@ -384,8 +382,8 @@ export default function MastersPage() {
                   minHeight: 44,
                   transition: 'all 0.2s ease',
                   '&:hover:not(:disabled)': {
-                    borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
+                    borderColor: theme.palette.primary.main,
+                    bgcolor: 'rgba(13, 148, 136, 0.06)',
                     transform: 'translateX(2px)',
                   },
                 }}

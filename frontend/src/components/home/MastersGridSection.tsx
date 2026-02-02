@@ -17,13 +17,8 @@ interface MastersGridSectionProps {
     onRetry: () => void;
     icon: React.ElementType<SvgIconProps>;
     iconBgColor?: string;
-    /** When true, cards are in a horizontal scroll row (Figma home layout). */
     horizontalScroll?: boolean;
-    /** When true, section has white/paper background and padding (Figma Popular Masters). */
     sectionBg?: boolean;
-    /** When true, cards show "Popular" badge + profession (Figma popular card). */
-    popularBadge?: boolean;
-    /** Бейдж раздела в углу карточки: popular / new */
     sectionBadge?: 'popular' | 'new';
 }
 
@@ -39,7 +34,6 @@ export const MastersGridSection = ({
     iconBgColor,
     horizontalScroll = false,
     sectionBg = false,
-    popularBadge = false,
     sectionBadge,
 }: MastersGridSectionProps) => {
     const { t } = useTranslation();
@@ -47,8 +41,8 @@ export const MastersGridSection = ({
     const isDark = theme.palette.mode === 'dark';
 
     const defaultIconBg = theme.palette.primary.main;
-    const popularIconBg = '#ff6b00';  // Яркий оранжевый
-    const newIconBg = '#1976d2';      // Яркий синий
+    const popularIconBg = theme.palette.warning.main;
+    const newIconBg = theme.palette.primary.main;
     const effectiveIconBg = iconBgColor ?? (sectionBadge === 'popular' ? popularIconBg : sectionBadge === 'new' ? newIconBg : defaultIconBg);
     const list = masters.slice(0, horizontalScroll ? 12 : 4);
 

@@ -9,6 +9,14 @@ export const reviewsApi = api.injectEndpoints({
       string
     >({
       query: (masterId) => ({ url: `/reviews/can-create/${masterId}`, method: 'GET' }),
+      transformResponse: (response: any) => {
+        const data = response?.data ?? response;
+        return {
+          canCreate: data?.canCreate ?? false,
+          alreadyReviewed: data?.alreadyReviewed ?? false,
+          noClosedLead: data?.noClosedLead ?? false,
+        };
+      },
       providesTags: (_r, _e, masterId) => [{ type: 'Reviews', id: `can-create-${masterId}` }],
     }),
     reviewsCreate: build.mutation<any, CreateReviewDto>({

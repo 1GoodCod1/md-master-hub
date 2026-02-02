@@ -15,15 +15,12 @@ import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { mastersApi } from '@/features/masters/mastersApi';
 import { useAppDispatch } from '@/app/hooks';
 
-export function MasterCard({ master, compact = false, onlyAvatar = false, reasons, popularBadge = false, sectionBadge } : {
+export function MasterCard({ master, compact = false, onlyAvatar = false, reasons, sectionBadge } : {
   master: any;
   compact?: boolean;
   onlyAvatar?: boolean;
-  /** Причины рекомендации — отображаются симметрично внизу карточки */
   reasons?: string[];
-  /** Бейдж «Популярный» + профессия, порядок Figma (имя → профессия → рейтинг → город) */
   popularBadge?: boolean;
-  /** Бейдж раздела в правом углу: popular = «Популярные мастера», new = «Новые мастера» */
   sectionBadge?: 'popular' | 'new';
 }) {
   const { t } = useTranslation();
@@ -62,8 +59,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
   const isPremium = effectiveTariff === 'PREMIUM';
 
   const placeholderVariant = isVip ? 'vip' : isPremium ? 'premium' : 'default';
-  
-  // Render stars based on rating with precision
+
   const starFilledColor = theme.palette.warning.main;
   const starEmptyColor = theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.25)' : 'action.disabled';
   const renderStars = (ratingValue: number) => {
@@ -119,14 +115,13 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
   const isVerified = master?.user?.isVerified ?? master?.isVerified;
   const cornerIconSize = 20;
   
-  // Красивая обводка аватара адаптивная под dark/light mode
   const avatarBorderColor = isDark ? 'rgba(255, 255, 255, 0.2)' : '#ffffff';
   
   const badgeBg = {
-    popular: isDark ? '#ff8c42' : '#ff6b00',   // Яркий оранжевый
-    new: isDark ? '#42a5f5' : '#1976d2',       // Яркий синий
-    vip: isDark ? '#ab47bc' : '#7b1fa2',       // Яркий фиолетовый
-    premium: isDark ? '#ec407a' : '#c2185b',   // Яркий розовый/малиновый
+    popular: isDark ? '#F59E0B' : '#D97706',
+    new: theme.palette.primary.main,
+    vip: isDark ? '#8B5CF6' : '#7C3AED',
+    premium: isDark ? '#EC4899' : '#DB2777',
   };
   const cornerIconBox = (icon: React.ReactNode, bg: string, title: string) => (
     <Tooltip title={title} placement="left" arrow enterDelay={300}>
@@ -147,22 +142,22 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
     </Tooltip>
   );
 
-  const cardRadius = compact ? 1.25 : 1;
-
   return (
     <Card
       variant="outlined"
       sx={{
-        borderRadius: cardRadius,
+        borderRadius: 2,
         height: compact ? '239px' : '100%',
         overflow: 'hidden',
         bgcolor: 'background.paper',
         border: '1px solid',
         borderColor: 'divider',
         boxShadow: 'none',
-        transition: 'transform 0.25s ease',
+        transition: 'all 0.3s ease',
         '&:hover': {
-          transform: 'scale(1.01)',
+          transform: 'translateY(-4px)',
+          boxShadow: isDark ? '0 12px 40px rgba(0,0,0,0.25)' : '0 12px 40px rgba(13, 148, 136, 0.1)',
+          borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(13, 148, 136, 0.2)',
         },
       }}
     >
@@ -368,7 +363,7 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
                         sx={{
                           height: 24,
                           fontSize: '0.7rem',
-                          bgcolor: isDark ? 'primary.dark' : 'primary.main',
+                          bgcolor: 'primary.main',
                           color: 'primary.contrastText',
                           '& .MuiChip-icon': { color: 'inherit' },
                         }}

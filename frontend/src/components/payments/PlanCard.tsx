@@ -1,4 +1,4 @@
-import { Button, Chip, Divider, Paper, Stack, Typography, useTheme } from '@mui/material';
+import { Button, Chip, Divider, Paper, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
@@ -26,8 +26,6 @@ export const PlanCard = ({
     onBuy,
 }: PlanCardProps) => {
     const { t } = useTranslation();
-    const theme = useTheme();
-    const isDark = theme.palette.mode === 'dark';
 
     const isCurrentPlan = isAuthed && plan.name === effectivePlan;
     const isPaid = plan.tariffType !== null && (plan.tariffType === 'VIP' || plan.tariffType === 'PREMIUM');
@@ -118,15 +116,11 @@ export const PlanCard = ({
                         onClick={() => plan.tariffType && onBuy(plan.tariffType)}
                         sx={{
                             fontWeight: 600,
-                            boxShadow: isDark
-                                ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-                                : '0 2px 8px rgba(74, 144, 226, 0.3)',
+                            boxShadow: '0 2px 12px rgba(13, 148, 136, 0.35)',
                             transition: 'all 0.3s ease',
                             '&:hover': {
                                 transform: 'translateY(-2px)',
-                                boxShadow: isDark
-                                    ? '0 4px 12px rgba(255, 138, 80, 0.4)'
-                                    : '0 4px 12px rgba(74, 144, 226, 0.4)',
+                                boxShadow: '0 4px 16px rgba(13, 148, 136, 0.45)',
                             },
                         }}
                     >
@@ -142,15 +136,11 @@ export const PlanCard = ({
                         onClick={() => plan.tariffType && onBuy(plan.tariffType)}
                         sx={{
                             fontWeight: 600,
-                            boxShadow: plan.highlight ? (isDark
-                                ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-                                : '0 2px 8px rgba(74, 144, 226, 0.3)') : 'none',
+                            boxShadow: plan.highlight ? '0 2px 12px rgba(13, 148, 136, 0.35)' : 'none',
                             transition: 'all 0.3s ease',
                             '&:hover': {
                                 transform: 'translateY(-2px)',
-                                boxShadow: plan.highlight ? (isDark
-                                    ? '0 4px 12px rgba(255, 138, 80, 0.4)'
-                                    : '0 4px 12px rgba(74, 144, 226, 0.4)') : 'none',
+                                boxShadow: plan.highlight ? '0 4px 16px rgba(13, 148, 136, 0.45)' : 'none',
                             },
                         }}
                     >
@@ -166,15 +156,11 @@ export const PlanCard = ({
                         fullWidth
                         sx={{
                             fontWeight: 600,
-                            boxShadow: plan.highlight ? (isDark
-                                ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-                                : '0 2px 8px rgba(74, 144, 226, 0.3)') : 'none',
+                            boxShadow: plan.highlight ? '0 2px 12px rgba(13, 148, 136, 0.35)' : 'none',
                             transition: 'all 0.3s ease',
                             '&:hover': {
                                 transform: 'translateY(-2px)',
-                                boxShadow: plan.highlight ? (isDark
-                                    ? '0 4px 12px rgba(255, 138, 80, 0.4)'
-                                    : '0 4px 12px rgba(74, 144, 226, 0.4)') : 'none',
+                                boxShadow: plan.highlight ? '0 4px 16px rgba(13, 148, 136, 0.45)' : 'none',
                             },
                         }}
                     >

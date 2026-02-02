@@ -12,21 +12,21 @@ export default function ContactsPage() {
 
   const contacts = [
     {
-      icon: <EmailIcon sx={{ fontSize: 32, color: isDark ? '#ff8a50' : '#4A90E2' }} />,
+      icon: <EmailIcon sx={{ fontSize: 28 }} />,
       title: t('contact.email'),
       value: 'support@moldmasters.md',
       link: 'mailto:support@moldmasters.md',
       description: t('contact.emailDescription'),
     },
     {
-      icon: <PhoneIcon sx={{ fontSize: 32, color: isDark ? '#ff8a50' : '#4A90E2' }} />,
+      icon: <PhoneIcon sx={{ fontSize: 28 }} />,
       title: t('contact.phone'),
       value: '+373 22 123 456',
       link: 'tel:+37322123456',
       description: t('contact.phoneDescription'),
     },
     {
-      icon: <TelegramIcon sx={{ fontSize: 32, color: isDark ? '#ff8a50' : '#4A90E2' }} />,
+      icon: <TelegramIcon sx={{ fontSize: 28 }} />,
       title: t('contact.telegram'),
       value: '@moldmasters_support',
       link: 'https://t.me/moldmasters_support',
@@ -92,12 +92,11 @@ export default function ContactsPage() {
                     justifyContent: 'center',
                     width: 64,
                     height: 64,
-                    borderRadius: '50%',
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.1)',
+                    borderRadius: 2,
+                    bgcolor: 'primary.main',
+                    color: 'primary.contrastText',
                     flexShrink: 0,
-                    boxShadow: isDark 
-                      ? '0 2px 8px rgba(255, 138, 80, 0.2)' 
-                      : '0 2px 8px rgba(74, 144, 226, 0.15)',
+                    '& .MuiSvgIcon-root': { color: 'inherit', fontSize: 28 },
                   }}
                 >
                   {contact.icon}
@@ -131,15 +130,16 @@ export default function ContactsPage() {
                     rel={contact.link.startsWith('http') ? 'noopener noreferrer' : undefined}
                     variant="outlined"
                     sx={{
-                      borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                      color: isDark ? '#ff8a50' : '#4A90E2',
+                      borderColor: 'primary.main',
+                      color: 'primary.main',
                       textTransform: 'none',
                       fontWeight: 500,
                       px: 3,
+                      borderRadius: 2,
                       transition: 'all 0.2s ease',
                       '&:hover': {
-                        borderColor: isDark ? '#ff9d6b' : '#357ABD',
-                        bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
+                        borderColor: 'primary.dark',
+                        bgcolor: 'rgba(13, 148, 136, 0.06)',
                       },
                     }}
                   >
@@ -166,7 +166,7 @@ export default function ContactsPage() {
           <Typography
             variant="body1"
             sx={{
-              color: isDark ? '#ff8a50' : '#4A90E2',
+              color: 'primary.main',
               lineHeight: 1.7,
               mb: 2,
               fontWeight: 600,

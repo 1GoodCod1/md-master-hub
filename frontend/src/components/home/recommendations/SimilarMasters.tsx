@@ -63,21 +63,18 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({ masterId, limit 
       <Box sx={{ mb: 4, ml: -1 }}>
         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
           <Box
-            sx={(theme) => ({
+            sx={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: 40,
-              height: 40,
-              borderRadius: '50%',
-              bgcolor: theme.palette.mode === 'dark' ? '#ff8a50' : '#4CAF50',
-              color: '#fff',
-              boxShadow: theme.palette.mode === 'dark'
-                ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-                : '0 2px 8px rgba(76, 175, 80, 0.3)',
-            })}
+              width: 44,
+              height: 44,
+              borderRadius: 2,
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+            }}
           >
-            <PeopleAlt sx={{ fontSize: 24 }} />
+            <PeopleAlt sx={{ fontSize: 22 }} />
           </Box>
           <Typography
             variant="h4"

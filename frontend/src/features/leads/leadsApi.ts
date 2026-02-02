@@ -60,6 +60,12 @@ export const leadsApi = api.injectEndpoints({
     leadsUnsubscribeFromAvailability: build.mutation<any, { masterId: string }>({
       query: ({ masterId }) => ({ url: `/leads/unsubscribe-availability/${masterId}`, method: 'POST' }),
     }),
+
+    // Check if client has an active lead to a specific master
+    leadsActiveToMaster: build.query<any, string>({
+      query: (masterId) => ({ url: `/leads/active-to-master/${masterId}`, method: 'GET' }),
+      providesTags: ['Leads'],
+    }),
   }),
 });
 
@@ -71,4 +77,5 @@ export const {
   useLeadsByIdQuery,
   useLeadsSubscribeToAvailabilityMutation,
   useLeadsUnsubscribeFromAvailabilityMutation,
+  useLeadsActiveToMasterQuery,
 } = leadsApi;

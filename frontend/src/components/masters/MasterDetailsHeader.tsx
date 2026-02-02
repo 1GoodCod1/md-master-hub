@@ -29,7 +29,7 @@ export const MasterDetailsHeader = ({
 }: MasterDetailsHeaderProps) => {
     const { t } = useTranslation();
     const theme = useTheme();
-    const isDark = theme.palette.mode === 'dark';
+    const accent = theme.palette.primary.main;
 
     return (
         <PageHeader
@@ -50,14 +50,12 @@ export const MasterDetailsHeader = ({
                                 color: isFavorite ? '#DC143C' : 'text.secondary',
                                 border: '1px solid',
                                 borderColor: isFavorite ? '#DC143C' : 'divider',
-                                bgcolor: isFavorite
-                                    ? (isDark ? 'rgba(220, 20, 60, 0.15)' : 'rgba(220, 20, 60, 0.08)')
-                                    : 'transparent',
+                                bgcolor: isFavorite ? 'rgba(220, 20, 60, 0.1)' : 'transparent',
                                 '&:hover:not(:disabled)': {
                                     bgcolor: isFavorite
-                                        ? (isDark ? 'rgba(220, 20, 60, 0.25)' : 'rgba(220, 20, 60, 0.15)')
-                                        : (isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'),
-                                    borderColor: isFavorite ? '#B22222' : (isDark ? '#ff8a50' : '#4A90E2'),
+                                        ? 'rgba(220, 20, 60, 0.18)'
+                                        : 'rgba(0, 0, 0, 0.04)',
+                                    borderColor: isFavorite ? '#B22222' : accent,
                                     ...(favoriteAnimation ? {} : { transform: 'scale(1.1)' }),
                                 },
                                 transition: favoriteAnimation ? 'none' : 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -66,9 +64,7 @@ export const MasterDetailsHeader = ({
                                     '0%': { transform: 'scale(1)' },
                                     '50%': {
                                         transform: 'scale(1.4)',
-                                        boxShadow: isDark
-                                            ? '0 0 20px rgba(220, 20, 60, 0.8)'
-                                            : '0 0 20px rgba(220, 20, 60, 0.6)',
+                                        boxShadow: '0 0 20px rgba(220, 20, 60, 0.7)',
                                     },
                                     '100%': { transform: 'scale(1.1)' },
                                 },
@@ -82,9 +78,7 @@ export const MasterDetailsHeader = ({
                             {isFavorite ? (
                                 <FavoriteIcon sx={{
                                     color: '#DC143C',
-                                    filter: isDark
-                                        ? 'drop-shadow(0 0 8px rgba(220, 20, 60, 0.8))'
-                                        : 'drop-shadow(0 0 4px rgba(220, 20, 60, 0.5))',
+                                    filter: 'drop-shadow(0 0 6px rgba(220, 20, 60, 0.6))',
                                 }} />
                             ) : (
                                 <FavoriteBorderIcon />
@@ -98,15 +92,12 @@ export const MasterDetailsHeader = ({
                         startIcon={<CalendarTodayIcon />}
                         sx={{
                             fontWeight: 600,
-                            boxShadow: isDark
-                                ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-                                : '0 2px 8px rgba(74, 144, 226, 0.3)',
+                            borderRadius: 2,
+                            boxShadow: '0 2px 12px rgba(13, 148, 136, 0.35)',
                             transition: 'all 0.3s ease',
                             '&:hover': {
                                 transform: 'translateY(-2px)',
-                                boxShadow: isDark
-                                    ? '0 4px 12px rgba(255, 138, 80, 0.4)'
-                                    : '0 4px 12px rgba(74, 144, 226, 0.4)',
+                                boxShadow: '0 4px 16px rgba(13, 148, 136, 0.45)',
                             },
                         }}
                     >
@@ -119,9 +110,10 @@ export const MasterDetailsHeader = ({
                         sx={{
                             borderColor: 'divider',
                             color: 'text.primary',
+                            borderRadius: 2,
                             '&:hover': {
-                                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                                bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
+                                borderColor: accent,
+                                bgcolor: 'rgba(13, 148, 136, 0.06)',
                             },
                         }}
                     >

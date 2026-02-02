@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Badge,
   Box,
   Drawer,
   IconButton,
@@ -19,12 +20,14 @@ import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import SecurityIcon from '@mui/icons-material/Security';
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import PersonIcon from '@mui/icons-material/Person';
+import ChatIcon from '@mui/icons-material/Chat';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
 import { VerificationRequiredBanner } from '@/components/common/VerificationRequiredBanner';
 import { useAppSelector } from '@/app/hooks';
 import { selectRole, selectIsVerified } from '@/features/auth/selectors';
+import { useGetUnreadCountQuery } from '@/features/chat/chatApi';
 
 const drawerWidth = 268;
 
@@ -39,6 +42,7 @@ const getItems = (t: any): NavItem[] => [
   { key: 'overview', label: t('clientDashboard.overview'), to: '/client-dashboard', icon: <DashboardOutlinedIcon /> },
   { key: 'bookings', label: t('clientDashboard.bookings'), to: '/client-dashboard/bookings', icon: <CalendarTodayIcon /> },
   { key: 'leads', label: t('clientDashboard.myLeads'), to: '/client-dashboard/leads', icon: <MailOutlineOutlinedIcon /> },
+  { key: 'chat', label: t('clientDashboard.chat', 'Чаты'), to: '/client-dashboard/chat', icon: <ChatIcon /> },
   { key: 'favorites', label: t('clientDashboard.favorites'), to: '/client-dashboard/favorites', icon: <FavoriteIcon /> },
   { key: 'reports', label: t('clientDashboard.reports'), to: '/client-dashboard/reports', icon: <ReportProblemIcon /> },
   { key: 'profile', label: t('clientDashboard.profile'), to: '/client-dashboard/profile', icon: <PersonIcon /> },
@@ -56,6 +60,13 @@ export function ClientDashboardLayout() {
   const items = getItems(t);
   const role = useAppSelector(selectRole);
   const isVerified = useAppSelector(selectIsVerified);
+  const { data: chatUnreadData } = useGetUnreadCountQuery(undefined, { pollingInterval: 30000 });
+  const unreadChats = chatUnreadData?.count || 0;
+
+  const badgeFor = (key: string) => {
+    if (key === 'chat') return unreadChats;
+    return 0;
+  };
 
   const content = (
     <Box sx={{ p: 2 }}>
@@ -65,6 +76,7 @@ export function ClientDashboardLayout() {
       <List sx={{ mt: 1 }}>
         {items.map((it) => {
           const selected = loc.pathname === it.to;
+          const badge = badgeFor(it.key);
           return (
             <ListItemButton
               key={it.to}
@@ -76,7 +88,15 @@ export function ClientDashboardLayout() {
               sx={{ borderRadius: 2, mb: 0.5 }}
             >
               <ListItemIcon sx={{ minWidth: 38 }}>
-                {it.icon}
+                <Badge
+                  color="primary"
+                  badgeContent={badge}
+                  invisible={!badge}
+                  overlap="circular"
+                  sx={{ '& .MuiBadge-badge': { fontWeight: 800 } }}
+                >
+                  {it.icon}
+                </Badge>
               </ListItemIcon>
               <ListItemText primary={it.label} />
             </ListItemButton>

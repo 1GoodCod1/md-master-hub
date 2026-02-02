@@ -41,9 +41,9 @@ export default function HomePage() {
           component="section"
           sx={{
             position: 'relative',
-            bgcolor: theme.palette.mode === 'dark' ? undefined : theme.palette.grey[50],
-            px: { xs: 3, sm: 4, md: '130px' },
-            pb: { xs: 4, md: 6 },
+            bgcolor: theme.palette.mode === 'dark' ? undefined : 'rgba(248, 247, 244, 0.8)',
+            px: { xs: 3, sm: 4, md: 6, lg: 8 },
+            pb: { xs: 5, md: 8 },
           }}
         >
           <MastersGridSection

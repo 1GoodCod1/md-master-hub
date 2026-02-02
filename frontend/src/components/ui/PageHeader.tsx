@@ -32,7 +32,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, crumbs,
 
       <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', md: 'center' }, justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
         <Box>
-          <Typography variant="h4" sx={{ fontWeight: 800, letterSpacing: -0.5 }}>
+          <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.03em' }}>
             {title}
           </Typography>
           {subtitle ? (

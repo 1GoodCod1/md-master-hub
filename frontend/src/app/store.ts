@@ -7,6 +7,7 @@ import { clearNotificationsStorage, saveNotifications } from '@/features/socket/
 import authReducer from '@/features/auth/authSlice';
 import socketReducer from '@/features/socket/socketSlice';
 import uiReducer from '@/features/ui/uiSlice';
+import chatReducer from '@/features/chat/chatSlice';
 
 
 export const store = configureStore({
@@ -15,6 +16,7 @@ export const store = configureStore({
     auth: authReducer,
     socket: socketReducer,
     ui: uiReducer,
+    chat: chatReducer,
   },
   middleware: (getDefault) => getDefault({ serializableCheck: false }).concat(api.middleware),
 });

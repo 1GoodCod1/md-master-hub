@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 export function useLeadSubmission(masterId: string | undefined, isAuthed: boolean, role: string | null) {
     const navigate = useNavigate();
     const [attach, setAttach] = useState<File[]>([]);
+    const [submittedLeadId, setSubmittedLeadId] = useState<string | null>(null);
     // const [premiumSessionId, setPremiumSessionId] = useState<string | null>(null); // PREMIUM LEAD: commented out
 
     const [uploadMany] = useFilesUploadManyMutation();
@@ -36,7 +37,9 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
                 // premiumPaymentSessionId: premiumSessionId || undefined, // PREMIUM LEAD: commented out
             };
 
-            await createLead(payload).unwrap();
+            const result = await createLead(payload).unwrap();
+            const leadId = result?.data?.id ?? result?.id;
+            setSubmittedLeadId(leadId || null);
             toast.success('Lead sent');
 
             const messageEl = document.getElementById('lead_message') as HTMLInputElement;
@@ -55,11 +58,17 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
         }
     };
 
+    const resetSubmittedLead = () => {
+        setSubmittedLeadId(null);
+    };
+
     return {
         attach,
         setAttach,
         // premiumSessionId, setPremiumSessionId, // PREMIUM LEAD: commented out
         handleSendLead,
         isLoading,
+        submittedLeadId,
+        resetSubmittedLead,
     };
 }

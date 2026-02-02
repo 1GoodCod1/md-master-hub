@@ -1,5 +1,6 @@
 import { Alert, Box, Button, Card, CardContent, CardMedia, Chip, Grid, IconButton, Stack, TextField, Typography, useTheme } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
+import RateReviewIcon from '@mui/icons-material/RateReview';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useTranslation } from 'react-i18next';
@@ -30,7 +31,7 @@ export const MasterDetailsReviews = ({
 }: MasterDetailsReviewsProps) => {
     const { t } = useTranslation();
     const theme = useTheme();
-    const isDark = theme.palette.mode === 'dark';
+    const accent = theme.palette.primary.main;
 
     const {
         reviewRating,
@@ -44,7 +45,11 @@ export const MasterDetailsReviews = ({
     } = reviewSubmission;
 
     return (
-        <SectionCard title={t('masterDetails.reviews')} subtitle={t('masterDetails.reviewsSubtitle')}>
+        <SectionCard
+            title={t('masterDetails.reviews')}
+            subtitle={t('masterDetails.reviewsSubtitle')}
+            icon={<RateReviewIcon sx={{ fontSize: 20 }} />}
+        >
             <Stack spacing={2}>
                 {isClient && canCreateReview && (
                     <>
@@ -54,8 +59,8 @@ export const MasterDetailsReviews = ({
                                     p: 2,
                                     borderRadius: 2,
                                     border: '1px solid',
-                                    borderColor: isDark ? 'rgba(74, 144, 226, 0.3)' : 'rgba(74, 144, 226, 0.25)',
-                                    bgcolor: isDark ? 'rgba(74, 144, 226, 0.06)' : 'rgba(74, 144, 226, 0.04)',
+                                    borderColor: 'rgba(13, 148, 136, 0.25)',
+                                    bgcolor: 'rgba(13, 148, 136, 0.04)',
                                 }}
                             >
                                 <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5 }}>
@@ -73,7 +78,7 @@ export const MasterDetailsReviews = ({
                                                 <StarIcon
                                                     sx={{
                                                         fontSize: 28,
-                                                        color: v <= reviewRating ? '#FFB800' : (isDark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.2)'),
+                                                        color: v <= reviewRating ? 'warning.main' : 'action.disabled',
                                                     }}
                                                 />
                                             </IconButton>
@@ -89,8 +94,9 @@ export const MasterDetailsReviews = ({
                                         onChange={(e) => setReviewComment(e.target.value)}
                                         sx={{
                                             '& .MuiOutlinedInput-root': {
-                                                '&:hover fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' },
-                                                '&.Mui-focused fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' },
+                                                borderRadius: 2,
+                                                '&:hover fieldset': { borderColor: accent },
+                                                '&.Mui-focused fieldset': { borderColor: accent },
                                             },
                                         }}
                                     />
@@ -104,7 +110,8 @@ export const MasterDetailsReviews = ({
                                             sx={{
                                                 borderColor: 'divider',
                                                 color: 'text.secondary',
-                                                '&:hover': { borderColor: isDark ? '#ff8a50' : '#4A90E2', bgcolor: isDark ? 'rgba(255,138,80,0.05)' : 'rgba(74,144,226,0.05)' },
+                                                borderRadius: 2,
+                                                '&:hover': { borderColor: accent, bgcolor: 'rgba(13,148,136,0.06)' },
                                             }}
                                         >
                                             {t('reviews.addPhotos')} ({reviewPhotos.length}/5)
@@ -170,9 +177,8 @@ export const MasterDetailsReviews = ({
                                         onClick={handleCreateReview}
                                         disabled={isSubmitting}
                                         sx={{
-                                            bgcolor: isDark ? '#ff8a50' : '#4A90E2',
+                                            borderRadius: 2,
                                             fontWeight: 600,
-                                            '&:hover': { bgcolor: isDark ? '#ff9d6b' : '#357ABD' },
                                         }}
                                     >
                                         {isSubmitting ? t('common.loading') : t('reviews.submit')}
@@ -206,16 +212,15 @@ export const MasterDetailsReviews = ({
                                 key={review.id}
                                 variant="outlined"
                                 sx={{
-                                    borderRadius: 1.5,
+                                    borderRadius: 2,
                                     bgcolor: 'background.paper',
                                     border: '1px solid',
                                     borderColor: 'divider',
-                                    boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
                                     transition: 'all 0.25s ease',
                                     '&:hover': {
-                                        boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.4)' : '0 4px 12px rgba(0, 0, 0, 0.1)',
+                                        boxShadow: '0 6px 20px rgba(13, 148, 136, 0.1)',
                                         transform: 'translateY(-2px)',
-                                        borderColor: isDark ? 'rgba(255, 138, 80, 0.3)' : 'rgba(74, 144, 226, 0.3)',
+                                        borderColor: 'rgba(13, 148, 136, 0.25)',
                                     },
                                 }}
                             >
@@ -227,12 +232,12 @@ export const MasterDetailsReviews = ({
                                                     {review.clientName || review.clientPhone || t('reviews.anonymous')}
                                                 </Typography>
                                                 <Chip
-                                                    icon={<StarIcon sx={{ color: '#FFB800' }} />}
+                                                    icon={<StarIcon sx={{ color: 'warning.main' }} />}
                                                     label={review.rating}
                                                     size="small"
-                                                    sx={{
-                                                        bgcolor: isDark ? 'rgba(255, 184, 0, 0.2)' : 'rgba(255, 184, 0, 0.1)',
-                                                        color: '#FFB800',
+                                                        sx={{
+                                                        bgcolor: 'rgba(245, 158, 11, 0.12)',
+                                                        color: 'warning.main',
                                                         fontWeight: 600,
                                                     }}
                                                 />

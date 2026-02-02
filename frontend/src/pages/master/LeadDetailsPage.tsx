@@ -1,4 +1,5 @@
-import { Box, Button, Divider, Stack, Typography, Chip, Grid, Card, CardMedia, Paper, Container } from '@mui/material';
+import { Box, Button, Divider, Stack, Typography, Chip, Grid, Card, CardMedia, Paper, Container, CircularProgress, alpha } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import PersonIcon from '@mui/icons-material/Person';
 import PhoneIcon from '@mui/icons-material/Phone';
@@ -6,15 +7,15 @@ import MessageIcon from '@mui/icons-material/Message';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import { useParams, Link as RouterLink } from 'react-router-dom';
+import ChatIcon from '@mui/icons-material/Chat';
+import { useParams, Link as RouterLink, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useLeadsByIdQuery } from '@/features/leads/leadsApi';
+import { useCreateConversationMutation, useGetConversationByLeadIdQuery } from '@/features/chat/chatApi';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatusChip } from '@/components/ui/StatusChip';
-
-// если у тебя уже есть mediaUrl — используй её, чтобы подставлять API_BASE
 import { mediaUrl } from '@/utils/media';
 
 function unwrapLead(data: any) {
@@ -25,10 +26,10 @@ import { decodeId } from '@/utils/id-encoder';
 
 export default function LeadDetailsPage() {
   const { t } = useTranslation();
+  const theme = useTheme();
+  const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const encodedId = id ?? '';
-  
-  // Декодируем ID из URL (поддерживаем и старые UUID для обратной совместимости)
   const decodedId = decodeId(encodedId);
   const leadId = decodedId || encodedId;
   
@@ -37,6 +38,21 @@ export default function LeadDetailsPage() {
   const isValidId = isUuid || decodedId !== null;
 
   const q = useLeadsByIdQuery({ id: leadId }, { skip: !isValidId });
+  const { data: existingConversation } = useGetConversationByLeadIdQuery(leadId, { skip: !isValidId });
+  const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
+
+  const handleOpenChat = async () => {
+    try {
+      if (existingConversation) {
+        navigate(`/dashboard/chat/${existingConversation.id}`);
+        return;
+      }
+      const conversation = await createConversation({ leadId }).unwrap();
+      navigate(`/dashboard/chat/${conversation.id}`);
+    } catch (error: any) {
+      toast.error(error?.data?.message || 'Failed to open chat');
+    }
+  };
 
   if (!leadId || !isValidId) return <ErrorState error={{ message: 'Invalid lead id' } as any} onRetry={() => {}} />;
   if (q.isLoading) return <LoadingState label="Loading lead..." />;
@@ -57,15 +73,34 @@ export default function LeadDetailsPage() {
           { label: 'Details' },
         ]}
         actions={
-          <Button 
-            component={RouterLink} 
-            to="/dashboard/leads" 
-            variant="outlined"
-            startIcon={<ArrowBackIcon />}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
-          >
-            {t('common.back')}
-          </Button>
+          <Stack direction="row" spacing={1.5}>
+            <Button
+              variant="contained"
+              onClick={handleOpenChat}
+              disabled={isCreatingChat}
+              startIcon={isCreatingChat ? <CircularProgress size={16} color="inherit" /> : <ChatIcon />}
+              sx={{
+                borderRadius: 2,
+                textTransform: 'none',
+                fontWeight: 600,
+                boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.35)}`,
+                '&:hover': {
+                  boxShadow: `0 6px 20px ${alpha(theme.palette.primary.main, 0.45)}`,
+                },
+              }}
+            >
+              {existingConversation ? t('leads.openChat', 'Открыть чат') : t('leads.startChat', 'Начать чат')}
+            </Button>
+            <Button 
+              component={RouterLink} 
+              to="/dashboard/leads" 
+              variant="outlined"
+              startIcon={<ArrowBackIcon />}
+              sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
+            >
+              {t('common.back')}
+            </Button>
+          </Stack>
         }
       />
 

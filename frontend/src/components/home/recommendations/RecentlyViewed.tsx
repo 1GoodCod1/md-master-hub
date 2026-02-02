@@ -9,7 +9,6 @@ import { LazyImage } from '@/components/ui/LazyImage';
 import { mediaUrl } from '@/utils/media';
 
 const AVATAR_SIZE = 40;
-const AVATAR_GAP = 8;
 
 interface RecentlyViewedProps {
   limit?: number;
@@ -50,7 +49,7 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
     >
       {/* Заголовок секции - центрированный */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <VisibilityOutlinedIcon sx={{ fontSize: 20, color: isDark ? '#79c0ff' : '#58a6ff' }} />
+        <VisibilityOutlinedIcon sx={{ fontSize: 20, color: 'primary.main' }} />
         <Typography 
           variant="body2" 
           sx={{ 
@@ -112,7 +111,7 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
                     transition: 'transform 0.2s, box-shadow 0.2s',
                     '&:hover': {
                       transform: 'scale(1.1)',
-                      boxShadow: isDark ? '0 2px 8px rgba(123,97,255,0.4)' : '0 2px 8px rgba(107,78,255,0.25)',
+                      boxShadow: '0 2px 12px rgba(13, 148, 136, 0.35)',
                     },
                   }}
                 >

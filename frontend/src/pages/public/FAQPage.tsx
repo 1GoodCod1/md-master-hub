@@ -53,7 +53,7 @@ export default function FAQPage() {
         subtitle={t('faq.subtitle')}
       />
 
-      <Paper elevation={2} sx={{ borderRadius: 2, overflow: 'hidden' }}>
+      <Paper elevation={0} sx={{ borderRadius: 2.5, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
         {faqs.map((faq, index) => (
           <Accordion key={index} sx={{ '&:before': { display: 'none' } }}>
             <AccordionSummary

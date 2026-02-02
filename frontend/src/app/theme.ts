@@ -1,65 +1,78 @@
 import { createTheme, responsiveFontSizes, ThemeOptions } from '@mui/material/styles';
 import type { ColorMode } from '@/features/ui/uiSlice';
 
+/** Premium palette: teal/emerald accent, warm neutrals */
+const LIGHT_ACCENT = '#0D9488';   // Teal - trustworthy, professional
+const LIGHT_ACCENT_HOVER = '#0F766E';
+const DARK_ACCENT = '#14B8A6';   // Emerald
+const DARK_ACCENT_HOVER = '#2DD4BF';
+
 export function buildTheme(mode: ColorMode) {
   const isDark = mode === 'dark';
-  
+
   const options: ThemeOptions = {
     palette: {
       mode,
       ...(isDark
         ? {
             background: {
-              default: '#0f1419',  // Глубокий тёмный, приятный для глаз
-              paper: '#1c2128',   // Карточки — мягкий slate
+              default: '#0F172A',
+              paper: '#1E293B',
             },
             text: {
-              primary: '#e6edf3',  // Мягкий светлый
-              secondary: '#8b949e', // Приглушённый серый
+              primary: '#F1F5F9',
+              secondary: '#94A3B8',
             },
-            divider: 'rgba(255, 255, 255, 0.08)',
+            divider: 'rgba(255, 255, 255, 0.06)',
             action: {
-              hover: 'rgba(255, 255, 255, 0.06)',
-              selected: 'rgba(255, 255, 255, 0.1)',
+              hover: 'rgba(255, 255, 255, 0.05)',
+              selected: 'rgba(255, 255, 255, 0.08)',
             },
           }
         : {
-            background: { default: '#fafafa', paper: '#ffffff' },
+            background: { default: '#F8F7F4', paper: '#FFFFFF' },
+            text: {
+              primary: '#1E293B',
+              secondary: '#64748B',
+            },
           }),
       primary: {
-        main: isDark ? '#58a6ff' : '#4A90E2', // Мягкий синий акцент для dark — приятный и читаемый
-        light: isDark ? '#79c0ff' : '#6BA3E8',
-        dark: isDark ? '#388bfd' : '#357ABD',
-        contrastText: '#ffffff',
+        main: isDark ? DARK_ACCENT : LIGHT_ACCENT,
+        light: isDark ? '#2DD4BF' : '#14B8A6',
+        dark: isDark ? '#0D9488' : LIGHT_ACCENT_HOVER,
+        contrastText: '#FFFFFF',
       },
       warning: {
-        main: '#ff9800',
-        light: '#ffb74d',
-        dark: '#f57c00',
+        main: '#F59E0B',
+        light: '#FBBF24',
+        dark: '#D97706',
       },
       info: {
-        main: '#2196f3',
-        light: '#64b5f6',
-        dark: '#1976d2',
+        main: '#0EA5E9',
+        light: '#38BDF8',
+        dark: '#0284C7',
       },
       success: {
-        main: '#4caf50',
-        light: '#81c784',
-        dark: '#388e3c',
+        main: '#10B981',
+        light: '#34D399',
+        dark: '#059669',
       },
       error: {
-        main: '#f44336',
-        light: '#e57373',
-        dark: '#d32f2f',
+        main: '#EF4444',
+        light: '#F87171',
+        dark: '#DC2626',
       },
     },
-    shape: { borderRadius: 12 },
+    shape: { borderRadius: 14 },
     typography: {
       fontFamily:
-        "Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji'",
-      h4: { fontWeight: 800, letterSpacing: -0.5 },
-      h5: { fontWeight: 800, letterSpacing: -0.4 },
-      h6: { fontWeight: 700, letterSpacing: -0.2 },
+        "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      h1: { fontWeight: 800, letterSpacing: '-0.03em' },
+      h2: { fontWeight: 800, letterSpacing: '-0.025em' },
+      h3: { fontWeight: 700, letterSpacing: '-0.02em' },
+      h4: { fontWeight: 700, letterSpacing: -0.5 },
+      h5: { fontWeight: 700, letterSpacing: -0.4 },
+      h6: { fontWeight: 600, letterSpacing: -0.2 },
     },
     components: {
       MuiPaper: {
@@ -73,7 +86,7 @@ export function buildTheme(mode: ColorMode) {
         defaultProps: { color: 'transparent' },
         styleOverrides: {
           root: {
-            backdropFilter: 'saturate(180%) blur(10px)',
+            backdropFilter: 'saturate(180%) blur(12px)',
             borderBottom: '1px solid',
           },
         },
@@ -82,13 +95,21 @@ export function buildTheme(mode: ColorMode) {
         defaultProps: { disableElevation: true },
         styleOverrides: {
           contained: {
+            textTransform: 'none',
+            fontWeight: 600,
+            borderRadius: 12,
             ...(isDark && {
-              backgroundColor: '#58a6ff',
-              color: '#ffffff',
+              backgroundColor: DARK_ACCENT,
+              color: '#FFFFFF',
               '&:hover': {
-                backgroundColor: '#79c0ff',
+                backgroundColor: DARK_ACCENT_HOVER,
               },
             }),
+          },
+          outlined: {
+            textTransform: 'none',
+            fontWeight: 500,
+            borderRadius: 12,
           },
         },
       },
@@ -96,6 +117,7 @@ export function buildTheme(mode: ColorMode) {
         styleOverrides: {
           root: {
             border: '1px solid',
+            borderRadius: 16,
           },
         },
       },
@@ -103,42 +125,42 @@ export function buildTheme(mode: ColorMode) {
         styleOverrides: {
           root: {
             '& .MuiOutlinedInput-root': {
-              borderRadius: 2,
+              borderRadius: 12,
               '& fieldset': {
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.15)' : '#e8e8e8',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.12)' : '#E2E8F0',
               },
               '&:hover fieldset': {
-                borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : '#4A90E2',
+                borderColor: isDark ? 'rgba(255, 255, 255, 0.2)' : LIGHT_ACCENT,
               },
               '&.Mui-focused fieldset': {
-                borderColor: isDark ? '#58a6ff' : '#4A90E2',
-                borderWidth: '1px',
+                borderColor: isDark ? DARK_ACCENT : LIGHT_ACCENT,
+                borderWidth: '2px',
               },
               '& input:-webkit-autofill': {
-                WebkitBoxShadow: isDark 
-                  ? '0 0 0 1000px #1c2128 inset' 
-                  : '0 0 0 1000px #ffffff inset',
-                WebkitTextFillColor: isDark ? '#e6edf3' : '#1a1a1a',
-                caretColor: isDark ? '#58a6ff' : '#4A90E2',
-                borderRadius: 2,
+                WebkitBoxShadow: isDark
+                  ? '0 0 0 1000px #1E293B inset'
+                  : '0 0 0 1000px #FFFFFF inset',
+                WebkitTextFillColor: isDark ? '#F1F5F9' : '#1E293B',
+                caretColor: isDark ? DARK_ACCENT : LIGHT_ACCENT,
+                borderRadius: 12,
                 transition: 'background-color 5000s ease-in-out 0s',
               },
               '& input:-webkit-autofill:hover': {
-                WebkitBoxShadow: isDark 
-                  ? '0 0 0 1000px #1c2128 inset' 
-                  : '0 0 0 1000px #ffffff inset',
-                WebkitTextFillColor: isDark ? '#e6edf3' : '#1a1a1a',
+                WebkitBoxShadow: isDark
+                  ? '0 0 0 1000px #1E293B inset'
+                  : '0 0 0 1000px #FFFFFF inset',
+                WebkitTextFillColor: isDark ? '#F1F5F9' : '#1E293B',
               },
               '& input:-webkit-autofill:focus': {
-                WebkitBoxShadow: isDark 
-                  ? '0 0 0 1000px #1c2128 inset' 
-                  : '0 0 0 1000px #ffffff inset',
-                WebkitTextFillColor: isDark ? '#e6edf3' : '#1a1a1a',
-                caretColor: isDark ? '#58a6ff' : '#4A90E2',
+                WebkitBoxShadow: isDark
+                  ? '0 0 0 1000px #1E293B inset'
+                  : '0 0 0 1000px #FFFFFF inset',
+                WebkitTextFillColor: isDark ? '#F1F5F9' : '#1E293B',
+                caretColor: isDark ? DARK_ACCENT : LIGHT_ACCENT,
               },
             },
             '& .MuiInputLabel-root.Mui-focused': {
-              color: isDark ? '#58a6ff' : '#4A90E2',
+              color: isDark ? DARK_ACCENT : LIGHT_ACCENT,
             },
           },
         },
@@ -147,7 +169,7 @@ export function buildTheme(mode: ColorMode) {
         styleOverrides: {
           root: {
             '& .MuiTabs-indicator': {
-              backgroundColor: isDark ? '#58a6ff' : '#4A90E2',
+              backgroundColor: isDark ? DARK_ACCENT : LIGHT_ACCENT,
             },
           },
         },
@@ -158,7 +180,7 @@ export function buildTheme(mode: ColorMode) {
             textTransform: 'none',
             fontWeight: 500,
             '&.Mui-selected': {
-              color: isDark ? '#e6edf3' : '#4A90E2',
+              color: isDark ? '#F1F5F9' : LIGHT_ACCENT,
             },
           },
         },

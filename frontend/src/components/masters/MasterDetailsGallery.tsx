@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Card, Grid, Typography, useTheme } from '@mui/material';
+import { Box, Card, Grid, Typography } from '@mui/material';
+import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
 import { SectionCard } from '@/components/ui/SectionCard';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { ErrorState } from '@/components/common/States';
@@ -21,13 +22,12 @@ export const MasterDetailsGallery = ({
     onRetry,
 }: MasterDetailsGalleryProps) => {
     const { t } = useTranslation();
-    const theme = useTheme();
-    const isDark = theme.palette.mode === 'dark';
 
     return (
         <SectionCard
             title={t('masterDetails.gallery')}
             subtitle={t('masterDetails.gallerySubtitle', { count: photos.length })}
+            icon={<PhotoLibraryIcon sx={{ fontSize: 20 }} />}
         >
             {isLoading ? (
                 <Typography color="text.secondary">{t('masterDetails.loadingPhotos')}</Typography>
@@ -36,13 +36,14 @@ export const MasterDetailsGallery = ({
             ) : !photos.length ? (
                 <Box
                     sx={{
-                        height: 220,
+                        height: 200,
                         borderRadius: 2,
                         bgcolor: 'action.hover',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        opacity: 0.8,
+                        border: '2px dashed',
+                        borderColor: 'divider',
                     }}
                 >
                     <Typography color="text.secondary">{t('masterDetails.noPhotosYet')}</Typography>
@@ -56,16 +57,16 @@ export const MasterDetailsGallery = ({
                                 <Card
                                     variant="outlined"
                                     sx={{
-                                        borderRadius: 1,
+                                        borderRadius: 2,
                                         overflow: 'hidden',
                                         bgcolor: 'background.paper',
                                         border: '1px solid',
                                         borderColor: 'divider',
-                                        boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
                                         transition: 'all 0.25s ease',
                                         '&:hover': {
-                                            boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.5)' : '0 4px 12px rgba(0, 0, 0, 0.1)',
-                                            transform: 'translateY(-2px)',
+                                            boxShadow: '0 8px 24px rgba(13, 148, 136, 0.12)',
+                                            transform: 'translateY(-3px)',
+                                            borderColor: 'rgba(13, 148, 136, 0.25)',
                                         },
                                     }}
                                 >

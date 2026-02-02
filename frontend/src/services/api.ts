@@ -182,6 +182,8 @@ export const api = createApi({
     'Verification',
     'VerificationStats',
     'Ideas',
+    'Chat',
+    'ChatMessages',
   ],
   endpoints: () => ({}),
 });

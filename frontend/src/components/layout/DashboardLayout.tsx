@@ -24,6 +24,7 @@ import PushPinIcon from '@mui/icons-material/PushPin';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import SecurityIcon from '@mui/icons-material/Security';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import ChatIcon from '@mui/icons-material/Chat';
 import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import { useTranslation } from 'react-i18next';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
@@ -32,6 +33,7 @@ import { VerificationRequiredBanner } from '@/components/common/VerificationRequ
 import { useAppSelector } from '@/app/hooks';
 import { selectPlan, selectRole, selectIsVerified } from '@/features/auth/selectors';
 import { TariffPlan, hasMinPlan } from '@/features/auth/plan';
+import { useGetUnreadCountQuery } from '@/features/chat/chatApi';
 
 const drawerWidth = 268;
 
@@ -47,6 +49,7 @@ const getItems = (t: any): NavItem[] => [
   { key: 'overview', label: t('dashboard.overview'), to: '/dashboard', icon: <DashboardOutlinedIcon />, minPlan: 'BASIC' },
   { key: 'profile', label: t('dashboard.profile'), to: '/dashboard/profile', icon: <PersonOutlineOutlinedIcon />, minPlan: 'BASIC' },
   { key: 'leads', label: t('dashboard.leads'), to: '/dashboard/leads', icon: <MailOutlineOutlinedIcon />, minPlan: 'BASIC' },
+  { key: 'chat', label: t('dashboard.chat', 'Чаты'), to: '/dashboard/chat', icon: <ChatIcon />, minPlan: 'BASIC' },
   { key: 'reviews', label: t('dashboard.reviews'), to: '/dashboard/reviews', icon: <RateReviewOutlinedIcon />, minPlan: 'BASIC' },
   { key: 'payments', label: t('dashboard.payments'), to: '/dashboard/payments', icon: <PaidOutlinedIcon />, minPlan: 'BASIC' },
   { key: 'analytics', label: t('dashboard.analytics'), to: '/dashboard/analytics', icon: <QueryStatsOutlinedIcon />, minPlan: 'VIP' },
@@ -68,6 +71,8 @@ export function DashboardLayout() {
 
   const unreadLeads = useAppSelector((s) => s.socket.unreadLeads);
   const unreadReviews = useAppSelector((s) => s.socket.unreadReviews);
+  const { data: chatUnreadData } = useGetUnreadCountQuery(undefined, { pollingInterval: 30000 });
+  const unreadChats = chatUnreadData?.count || 0;
   
   const plan: TariffPlan = useAppSelector(selectPlan) ?? 'BASIC';
   const role = useAppSelector(selectRole);
@@ -78,6 +83,7 @@ export function DashboardLayout() {
   const badgeFor = (key: string) => {
     if (key === 'leads') return unreadLeads;
     if (key === 'reviews') return unreadReviews;
+    if (key === 'chat') return unreadChats;
     return 0;
   };
 

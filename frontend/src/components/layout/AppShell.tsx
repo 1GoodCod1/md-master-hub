@@ -144,13 +144,13 @@ export function AppShell() {
         <Box sx={{ display: showNavbar ? 'block' : 'none' }}>
           <AppBar 
             position="sticky" 
-            elevation={2} 
+            elevation={0} 
             sx={{ 
               borderBottom: '1px solid',
               borderColor: 'divider',
-              bgcolor: 'background.paper',
-              backdropFilter: 'blur(10px)',
-              boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+              bgcolor: colorMode === 'dark' ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.85)',
+              backdropFilter: 'saturate(180%) blur(12px)',
+              boxShadow: colorMode === 'dark' ? '0 1px 0 rgba(255,255,255,0.05)' : '0 1px 0 rgba(0,0,0,0.04)',
             }}
           >
         <Toolbar sx={{ py: { xs: 1, sm: 1.5 } }}>
@@ -218,7 +218,7 @@ export function AppShell() {
                     <Button component={RouterLink} to="/login" color="inherit" startIcon={<LoginIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
                       {t('nav.login')}
                     </Button>
-                    <Button component={RouterLink} to="/register" variant="contained" startIcon={<PersonAddIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, boxShadow: '0 2px 8px rgba(74, 144, 226, 0.3)', '&:hover': { boxShadow: '0 4px 12px rgba(74, 144, 226, 0.4)' } }}>
+                    <Button component={RouterLink} to="/register" variant="contained" startIcon={<PersonAddIcon />} sx={{ fontWeight: 600, textTransform: 'none', px: 2.5, borderRadius: 2, boxShadow: '0 2px 12px rgba(13, 148, 136, 0.35)', '&:hover': { boxShadow: '0 4px 16px rgba(13, 148, 136, 0.45)', transform: 'translateY(-1px)' }, transition: 'all 0.2s ease' }}>
                       {t('nav.register')}
                     </Button>
                   </>
@@ -390,8 +390,7 @@ export function AppShell() {
           flexDirection: 'column', 
           minHeight: 'calc(100vh - 64px)', 
           bgcolor: 'background.default',
-          backgroundColor: colorMode === 'dark' ? '#0f1419' : '#fafafa',
-          transition: 'background-color 0.2s ease',
+          transition: 'background-color 0.3s ease',
         }}
       >
         <Box sx={{ flex: 1, py: isDashboardOrAdmin || location.pathname === '/' ? 0 : { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
@@ -417,21 +416,17 @@ export function AppShell() {
           onClick={scrollToTop}
           size="medium"
           aria-label="scroll to top"
-          sx={{
+            sx={{
             position: 'fixed',
             bottom: 'max(16px, env(safe-area-inset-bottom, 16px))',
             right: 'max(16px, env(safe-area-inset-right, 16px))',
             zIndex: 1000,
             bgcolor: 'primary.main',
             color: 'primary.contrastText',
-            boxShadow: colorMode === 'dark' 
-              ? '0 4px 12px rgba(158, 158, 158, 0.3)' 
-              : '0 4px 12px rgba(74, 144, 226, 0.4)',
+            boxShadow: '0 4px 14px rgba(13, 148, 136, 0.4)',
             '&:hover': {
               bgcolor: 'primary.dark',
-              boxShadow: colorMode === 'dark'
-                ? '0 6px 16px rgba(158, 158, 158, 0.4)'
-                : '0 6px 16px rgba(74, 144, 226, 0.5)',
+              boxShadow: '0 6px 20px rgba(13, 148, 136, 0.5)',
               transform: 'translateY(-2px)',
             },
             transition: 'all 0.3s ease',

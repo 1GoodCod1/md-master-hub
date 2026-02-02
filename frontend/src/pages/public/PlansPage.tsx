@@ -64,15 +64,13 @@ export default function PlansPage() {
               justifyContent: 'center',
               width: 80,
               height: 80,
-              borderRadius: '50%',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.1)',
+              borderRadius: 2,
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
               mb: 3,
-              boxShadow: isDark
-                ? '0 4px 12px rgba(255, 138, 80, 0.2)'
-                : '0 4px 12px rgba(74, 144, 226, 0.15)',
             }}
           >
-            <WorkspacePremiumIcon sx={{ fontSize: 40, color: isDark ? '#ff8a50' : '#4A90E2' }} />
+            <WorkspacePremiumIcon sx={{ fontSize: 40 }} />
           </Box>
           <Typography variant="h5" sx={{ fontWeight: 700, mb: 2, color: 'text.primary' }}>
             {t('plans.adminView.title')}
@@ -109,20 +107,18 @@ export default function PlansPage() {
               justifyContent: 'center',
               width: 80,
               height: 80,
-              borderRadius: '50%',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.1)',
+              borderRadius: 2,
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
               mb: 3,
-              boxShadow: isDark
-                ? '0 4px 12px rgba(255, 138, 80, 0.2)'
-                : '0 4px 12px rgba(74, 144, 226, 0.15)',
             }}
           >
-            <WorkspacePremiumIcon sx={{ fontSize: 40, color: isDark ? '#ff8a50' : '#4A90E2' }} />
+            <WorkspacePremiumIcon sx={{ fontSize: 40 }} />
           </Box>
           <Typography variant="h3" sx={{ fontWeight: 700, mb: 2, color: 'text.primary' }}>
             {t('plans.becomeMaster.title')}
           </Typography>
-          <Typography variant="h5" sx={{ fontWeight: 600, mb: 3, color: isDark ? '#ff8a50' : '#4A90E2' }}>
+          <Typography variant="h5" sx={{ fontWeight: 600, mb: 3, color: 'primary.main' }}>
             {t('plans.becomeMaster.comingSoon')}
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mb: 4, maxWidth: 600, mx: 'auto' }}>

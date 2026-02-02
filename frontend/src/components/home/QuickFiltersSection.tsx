@@ -7,7 +7,7 @@ import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import StarBorderOutlinedIcon from '@mui/icons-material/StarBorderOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 
-const filterButtonSx = (isDark: boolean) => ({
+const filterButtonSx = (theme: any) => ({
     textDecoration: 'none',
     borderColor: 'divider',
     color: 'text.primary',
@@ -18,8 +18,8 @@ const filterButtonSx = (isDark: boolean) => ({
     py: 1.25,
     transition: 'all 0.2s ease',
     '&:hover': {
-        borderColor: isDark ? '#ff8a50' : '#4A90E2',
-        bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
+        borderColor: theme.palette.primary.main,
+        bgcolor: 'rgba(13, 148, 136, 0.06)',
     },
 });
 
@@ -36,7 +36,7 @@ export const QuickFiltersSection = () => {
                 p: { xs: 3, md: 4 },
                 border: '1px solid',
                 borderColor: 'divider',
-                boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
+                boxShadow: isDark ? '0 2px 8px rgba(0, 0, 0, 0.2)' : '0 2px 12px rgba(13, 148, 136, 0.06)',
             }}
         >
             <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
@@ -45,14 +45,14 @@ export const QuickFiltersSection = () => {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        width: 40,
-                        height: 40,
-                        borderRadius: '50%',
-                        bgcolor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.15)',
-                        color: isDark ? '#ff8a50' : '#4A90E2',
+                        width: 44,
+                        height: 44,
+                        borderRadius: 2,
+                        bgcolor: 'primary.main',
+                        color: 'primary.contrastText',
                     }}
                 >
-                    <FilterListIcon sx={{ fontSize: 24 }} />
+                    <FilterListIcon sx={{ fontSize: 22 }} />
                 </Box>
                 <Typography variant="h5" sx={{ fontWeight: 600, color: 'text.primary', fontSize: { xs: '1.25rem', md: '1.5rem' } }}>
                     {t('home.quickFilters.title')}
@@ -67,7 +67,7 @@ export const QuickFiltersSection = () => {
                     to="/masters"
                     variant="outlined"
                     startIcon={<PersonOutlineIcon sx={{ color: 'text.secondary' }} />}
-                    sx={filterButtonSx(isDark)}
+                    sx={filterButtonSx(theme)}
                 >
                     {t('home.quickFilters.filterByCategory')}
                 </Button>
@@ -76,7 +76,7 @@ export const QuickFiltersSection = () => {
                     to="/masters"
                     variant="outlined"
                     startIcon={<LocationOnOutlinedIcon sx={{ color: 'text.secondary' }} />}
-                    sx={filterButtonSx(isDark)}
+                    sx={filterButtonSx(theme)}
                 >
                     {t('home.quickFilters.filterByCity')}
                 </Button>
@@ -85,7 +85,7 @@ export const QuickFiltersSection = () => {
                     to="/masters?sortBy=rating&sortOrder=desc"
                     variant="outlined"
                     startIcon={<StarBorderOutlinedIcon sx={{ color: 'text.secondary' }} />}
-                    sx={filterButtonSx(isDark)}
+                    sx={filterButtonSx(theme)}
                 >
                     {t('home.quickFilters.sortByRating')}
                 </Button>
@@ -94,7 +94,7 @@ export const QuickFiltersSection = () => {
                     to="/masters?sortBy=views&sortOrder=desc"
                     variant="outlined"
                     startIcon={<VisibilityOutlinedIcon sx={{ color: 'text.secondary' }} />}
-                    sx={filterButtonSx(isDark)}
+                    sx={filterButtonSx(theme)}
                 >
                     {t('home.quickFilters.sortByViews')}
                 </Button>

@@ -86,7 +86,7 @@ export default function ClientDashboardPage() {
       </Grid>
 
       {/* Recently Viewed */}
-      <RecentlyViewed limit={8} horizontal={true} />
+      <RecentlyViewed limit={8} />
 
       {/* Personalized Recommendations */}
       <RecommendedMasters limit={4} title="You might also like" />

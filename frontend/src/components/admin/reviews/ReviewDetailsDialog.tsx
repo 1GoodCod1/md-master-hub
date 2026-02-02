@@ -20,9 +20,11 @@ import AttachFileIcon from '@mui/icons-material/AttachFile';
 import StarIcon from '@mui/icons-material/Star';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
+import { useTranslation } from 'react-i18next';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { mediaUrl } from '@/utils/media';
 import { SlideTransition } from '@/components/admin/users/SlideTransition';
+import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
 interface ReviewDetailsDialogProps {
   open: boolean;
@@ -37,6 +39,8 @@ export default function ReviewDetailsDialog({
   onClose,
   onToggleVisibility,
 }: ReviewDetailsDialogProps) {
+  const { i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -351,15 +355,7 @@ export default function ReviewDetailsDialog({
                   Created
                 </Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {review.createdAt
-                    ? new Date(review.createdAt).toLocaleString('ru-RU', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })
-                    : '—'}
+                  {review.createdAt ? formatDateTimeLong(review.createdAt, locale) : '—'}
                 </Typography>
               </Box>
             </Grid>
@@ -378,13 +374,7 @@ export default function ReviewDetailsDialog({
                     Updated
                   </Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {new Date(review.updatedAt).toLocaleString('ru-RU', {
-                      day: '2-digit',
-                      month: 'long',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {formatDateTimeLong(review.updatedAt, locale)}
                   </Typography>
                 </Box>
               </Grid>

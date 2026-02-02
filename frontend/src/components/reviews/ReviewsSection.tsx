@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import StarIcon from '@mui/icons-material/Star';
 import { useReviewsForMasterQuery } from '@/features/reviews/reviewsApi';
 import { mediaUrl } from '@/utils/media';
+import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 
 interface ReviewsSectionProps {
   masterId: string;
@@ -46,7 +47,7 @@ export function ReviewsSection({ masterId }: ReviewsSectionProps) {
                 </Stack>
                 {review.createdAt && (
                   <Typography variant="caption" color="text.secondary">
-                    {new Date(review.createdAt).toLocaleDateString()}
+                    {formatDateShort(review.createdAt, locale)}
                   </Typography>
                 )}
               </Stack>

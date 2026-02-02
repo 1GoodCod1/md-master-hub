@@ -6,13 +6,17 @@ import { useMastersMyProfileQuery } from '@/features/masters/mastersApi';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState } from '@/components/common/States';
 import { CardsSkeleton } from '@/components/common/Skeletons';
+import { BOOKING_STATUS_OPTIONS, type BookingStatus } from '@/types/bookings';
+import { formatDateShort, formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
+import { getBookingStatusChipColor } from '@/utils/statusColors';
 import toast from 'react-hot-toast';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import CancelIcon from '@mui/icons-material/Cancel';
 
 export default function BookingsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const [statusFilter, setStatusFilter] = useState<string>('');
 
   const myProfile = useMastersMyProfileQuery();
@@ -27,22 +31,12 @@ export default function BookingsPage() {
 
   const bookingsList = bookings.data?.data ?? bookings.data ?? [];
 
-  const handleStatusChange = async (bookingId: string, newStatus: 'CONFIRMED' | 'COMPLETED' | 'CANCELLED') => {
+  const handleStatusChange = async (bookingId: string, newStatus: BookingStatus) => {
     try {
       await updateStatus({ id: bookingId, status: newStatus }).unwrap();
       toast.success(t('bookings.statusUpdated'));
     } catch (error: any) {
       toast.error(error?.data?.message || error?.message || t('bookings.updateFailed'));
-    }
-  };
-
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'PENDING': return 'warning';
-      case 'CONFIRMED': return 'info';
-      case 'COMPLETED': return 'success';
-      case 'CANCELLED': return 'error';
-      default: return 'default';
     }
   };
 
@@ -67,10 +61,9 @@ export default function BookingsPage() {
             sx={{ minWidth: 200 }}
           >
             <MenuItem value="">{t('common.all')}</MenuItem>
-            <MenuItem value="PENDING">{t('bookings.status.PENDING')}</MenuItem>
-            <MenuItem value="CONFIRMED">{t('bookings.status.CONFIRMED')}</MenuItem>
-            <MenuItem value="COMPLETED">{t('bookings.status.COMPLETED')}</MenuItem>
-            <MenuItem value="CANCELLED">{t('bookings.status.CANCELLED')}</MenuItem>
+            {BOOKING_STATUS_OPTIONS.map((s) => (
+              <MenuItem key={s} value={s}>{t(`bookings.status.${s}`)}</MenuItem>
+            ))}
           </TextField>
         </Stack>
       </Paper>
@@ -99,11 +92,11 @@ export default function BookingsPage() {
                       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
                         <CalendarTodayIcon color="primary" />
                         <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                          {startTime.toLocaleDateString()} {startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - {endTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                          {formatDateShort(startTime, locale)} {formatTimeOnly(startTime, locale)} — {formatTimeOnly(endTime, locale)}
                         </Typography>
                         <Chip
                           label={t(`bookings.status.${booking.status}`)}
-                          color={getStatusColor(booking.status) as any}
+                          color={getBookingStatusChipColor(booking.status)}
                           size="small"
                         />
                       </Stack>

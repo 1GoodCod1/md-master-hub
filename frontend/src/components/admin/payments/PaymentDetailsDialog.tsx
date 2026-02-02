@@ -17,9 +17,11 @@ import PaymentIcon from '@mui/icons-material/Payment';
 import CloseIcon from '@mui/icons-material/Close';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+import { useTranslation } from 'react-i18next';
 import { SlideTransition } from '@/components/admin/users/SlideTransition';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { mediaUrl } from '@/utils/media';
+import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
 interface PaymentDetailsDialogProps {
   open: boolean;
@@ -32,6 +34,8 @@ export default function PaymentDetailsDialog({
   payment,
   onClose,
 }: PaymentDetailsDialogProps) {
+  const { i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -251,15 +255,7 @@ export default function PaymentDetailsDialog({
                   Created
                 </Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {payment.createdAt 
-                    ? new Date(payment.createdAt).toLocaleString('ru-RU', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })
-                    : '—'}
+                  {payment.createdAt ? formatDateTimeLong(payment.createdAt, locale) : '—'}
                 </Typography>
               </Box>
             </Grid>
@@ -278,13 +274,7 @@ export default function PaymentDetailsDialog({
                     Updated
                   </Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {new Date(payment.updatedAt).toLocaleString('ru-RU', {
-                      day: '2-digit',
-                      month: 'long',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {formatDateTimeLong(payment.updatedAt, locale)}
                   </Typography>
                 </Box>
               </Grid>

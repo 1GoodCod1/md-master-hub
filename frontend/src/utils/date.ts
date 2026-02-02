@@ -73,3 +73,19 @@ export function formatTimeOnly(
   const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
   return date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 }
+
+/** Long date+time (e.g. "15 января 2025, 14:30") for verification and details. */
+export function formatDateTimeLong(
+  dateInput: string | Date | null | undefined,
+  locale: string = LOCALE_RU
+): string {
+  if (dateInput == null) return '';
+  const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  return date.toLocaleString(locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}

@@ -20,10 +20,13 @@ import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { AvailabilityControl } from '@/components/master/AvailabilityControl';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsVerified } from '@/features/auth/selectors';
+import { extractItems } from '@/utils/extractItems';
+import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { useState, useRef, useEffect } from 'react';
 
 export default function DashboardPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const isVerified = useAppSelector(selectIsVerified);
   const stats = useMastersMyStatsQuery();
   const leadsStats = useLeadsStatsQuery();
@@ -97,29 +100,19 @@ export default function DashboardPage() {
   } = byStatus;
   
   const analyticsResponse = analytics.data as any;
-  const analyticsData = analyticsResponse?.data || analyticsResponse || {};
-  
-  // Извлекаем массив данных
-  let rawChartData: any[] = [];
-  if (Array.isArray(analyticsData?.data)) {
-    rawChartData = analyticsData.data;
-  } else if (Array.isArray(analyticsData)) {
-    rawChartData = analyticsData;
-  } else if (Array.isArray(analyticsResponse)) {
-    rawChartData = analyticsResponse;
-  }
+  const rawChartData = extractItems(analyticsResponse?.data ?? analyticsResponse);
 
-  // Преобразуем данные для графика Leads
-  const leadsChartData = rawChartData.map((item: any) => ({
-    date: item.date ? (typeof item.date === 'string' ? item.date : new Date(item.date).toLocaleDateString()) : '',
-    value: item.leadsCount || item.leads || 0,
-  }));
+  const toChartPoint = (item: any, getValue: (item: any) => number) => ({
+    date: item?.date ? formatDateShort(item.date, locale) : '',
+    value: getValue(item),
+  });
 
-  // Преобразуем данные для графика Views
-  const viewsChartData = rawChartData.map((item: any) => ({
-    date: item.date ? (typeof item.date === 'string' ? item.date : new Date(item.date).toLocaleDateString()) : '',
-    value: item.viewsCount || item.views || 0,
-  }));
+  const leadsChartData = rawChartData.map((item: any) =>
+    toChartPoint(item, (i) => i?.leadsCount ?? i?.leads ?? 0)
+  );
+  const viewsChartData = rawChartData.map((item: any) =>
+    toChartPoint(item, (i) => i?.viewsCount ?? i?.views ?? 0)
+  );
 
   return (
     <Container maxWidth="xl" sx={{ py: { xs: 3, md: 4 } }}>

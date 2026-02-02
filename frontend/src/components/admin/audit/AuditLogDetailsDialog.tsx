@@ -18,7 +18,9 @@ import PersonIcon from '@mui/icons-material/Person';
 import DescriptionIcon from '@mui/icons-material/Description';
 import LocationOnIcon from '@mui/icons-material/LocationOn';
 import DevicesIcon from '@mui/icons-material/Devices';
+import { useTranslation } from 'react-i18next';
 import { SlideTransition } from '@/components/admin/users/SlideTransition';
+import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
 interface AuditLogDetailsDialogProps {
   open: boolean;
@@ -31,6 +33,8 @@ export default function AuditLogDetailsDialog({
   log,
   onClose,
 }: AuditLogDetailsDialogProps) {
+  const { i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -229,16 +233,7 @@ export default function AuditLogDetailsDialog({
               Created At
             </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {log.createdAt 
-                ? new Date(log.createdAt).toLocaleString('ru-RU', {
-                    day: '2-digit',
-                    month: 'long',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit',
-                  })
-                : '—'}
+              {log.createdAt ? formatDateTimeLong(log.createdAt, locale) : '—'}
             </Typography>
           </Box>
         </Stack>

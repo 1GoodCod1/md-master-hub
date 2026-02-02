@@ -19,8 +19,10 @@ import PhoneIcon from '@mui/icons-material/Phone';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import BlockIcon from '@mui/icons-material/Block';
 import PendingIcon from '@mui/icons-material/Pending';
+import { useTranslation } from 'react-i18next';
 import { mediaUrl } from '@/utils/media';
 import { getRoleGradient, getRoleColor, formatRole } from '@/utils/userUtils';
+import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
 interface UserDetailsDialogProps {
   open: boolean;
@@ -37,6 +39,8 @@ export default function UserDetailsDialog({
   onVerify,
   onBan,
 }: UserDetailsDialogProps) {
+  const { i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -334,13 +338,7 @@ export default function UserDetailsDialog({
                   Account Created
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {new Date(user.createdAt).toLocaleString('ru-RU', {
-                    day: '2-digit',
-                    month: 'long',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {formatDateTimeLong(user.createdAt, locale)}
                 </Typography>
               </Box>
             )}
@@ -359,13 +357,7 @@ export default function UserDetailsDialog({
                   Last Login
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  {new Date(user.lastLoginAt).toLocaleString('ru-RU', {
-                    day: '2-digit',
-                    month: 'long',
-                    year: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {formatDateTimeLong(user.lastLoginAt, locale)}
                 </Typography>
               </Box>
             )}

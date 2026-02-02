@@ -6,6 +6,7 @@ export * from './payments';
 export * from './reviews';
 export * from './ui';
 export * from './admin';
+export * from './bookings';
 
 export type RegisterDto = {
   email: string;

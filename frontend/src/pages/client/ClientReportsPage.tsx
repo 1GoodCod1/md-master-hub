@@ -6,12 +6,15 @@ import { useLeadsMyListQuery } from '@/features/leads/leadsApi';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState } from '@/components/common/States';
 import { CardsSkeleton } from '@/components/common/Skeletons';
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
+import { getStatusColor } from '@/utils/reportUtils';
 import ReportProblemIcon from '@mui/icons-material/ReportProblem';
 import AddIcon from '@mui/icons-material/Add';
 import toast from 'react-hot-toast';
 
 export default function ClientReportsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const [openDialog, setOpenDialog] = useState(false);
   const [openSelectMasterDialog, setOpenSelectMasterDialog] = useState(false);
   const [selectedMaster, setSelectedMaster] = useState<any>(null);
@@ -25,15 +28,6 @@ export default function ClientReportsPage() {
   const reportsList = reports.data?.data ?? reports.data ?? [];
   const leadsList = leads.data?.data ?? leads.data ?? [];
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'PENDING': return 'warning';
-      case 'REVIEWED': return 'info';
-      case 'RESOLVED': return 'success';
-      case 'REJECTED': return 'error';
-      default: return 'default';
-    }
-  };
 
   const handleOpenSelectMasterDialog = () => {
     if (leadsList.length === 0) {
@@ -128,8 +122,8 @@ export default function ClientReportsPage() {
                       </Typography>
                       <Chip
                         label={t(`reports.status.${report.status}`)}
-                        color={getStatusColor(report.status) as any}
                         size="small"
+                        sx={{ bgcolor: getStatusColor(report.status), color: '#fff' }}
                       />
                     </Stack>
                   </Stack>
@@ -145,7 +139,7 @@ export default function ClientReportsPage() {
                     </Typography>
                   )}
                   <Typography variant="caption" color="text.secondary">
-                    {new Date(report.createdAt).toLocaleString()}
+                    {formatDateTimeString(report.createdAt, locale)}
                   </Typography>
                 </Stack>
               </Paper>

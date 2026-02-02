@@ -21,6 +21,7 @@ import {
 } from '@/features/admin/adminApi';
 import { useAppSelector } from '@/app/hooks';
 import { env } from '@/services/env';
+import { formatTimeOnly, formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
@@ -357,7 +358,8 @@ function CpuLoadChart({ load }: { load: number[] }) {
 }
 
 export default function SystemPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const accessToken = useAppSelector((state) => state.auth.tokens?.accessToken);
@@ -737,9 +739,9 @@ title={t('admin.system.systemUptime')}
                       </Typography>
                       <Typography variant="caption" color="text.secondary">
                         Created: {backup.created
-                          ? new Date(backup.created).toLocaleString()
+                          ? formatDateTimeString(backup.created, locale)
                           : backup.modified
-                          ? new Date(backup.modified).toLocaleString()
+                          ? formatDateTimeString(backup.modified, locale)
                           : 'Unknown date'}
                       </Typography>
                     </Stack>

@@ -15,6 +15,7 @@ import WorkIcon from '@mui/icons-material/Work';
 import DescriptionIcon from '@mui/icons-material/Description';
 import EmailIcon from '@mui/icons-material/Email';
 import PhoneIcon from '@mui/icons-material/Phone';
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import { getStatusColor, getStatusBgColor } from '@/utils/reportUtils';
 
 interface ReportCardProps {
@@ -23,7 +24,8 @@ interface ReportCardProps {
 }
 
 export default function ReportCard({ report, onOpenDialog }: ReportCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -75,13 +77,7 @@ export default function ReportCard({ report, onOpenDialog }: ReportCardProps) {
                 {t('admin.reports.report')} #{report.id.slice(0, 8)}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                {new Date(report.createdAt).toLocaleString('ru-RU', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit',
-                })}
+                {formatDateTimeString(report.createdAt, locale)}
               </Typography>
             </Box>
             <Chip

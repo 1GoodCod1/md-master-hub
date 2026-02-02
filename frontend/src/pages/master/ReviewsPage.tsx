@@ -26,7 +26,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { unwrapList } from '@/utils/unwrapList';
-
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import {
   REVIEW_STATUS_OPTIONS,
   type ReviewFilterStatus,
@@ -34,7 +34,8 @@ import {
 import type { SortOrderNewestOldest } from '@/types/ui';
 
 export default function ReviewsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const dispatch = useAppDispatch();
   const [statusFilter, setStatusFilter] = useState<ReviewFilterStatus>('ALL');
   const [sortOrder, setSortOrder] = useState<SortOrderNewestOldest>('newest');
@@ -198,7 +199,7 @@ export default function ReviewsPage() {
                             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                               <AccessTimeIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
                               <Typography variant="body2" color="text.secondary">
-                                {new Date(review.createdAt).toLocaleString()}
+                                {formatDateTimeString(review.createdAt, locale)}
                               </Typography>
                             </Box>
                           )}

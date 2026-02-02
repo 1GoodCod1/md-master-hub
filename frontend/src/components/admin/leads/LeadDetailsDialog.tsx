@@ -18,9 +18,11 @@ import CloseIcon from '@mui/icons-material/Close';
 import PersonIcon from '@mui/icons-material/Person';
 import PhoneIcon from '@mui/icons-material/Phone';
 import MessageIcon from '@mui/icons-material/Message';
+import { useTranslation } from 'react-i18next';
 import { SlideTransition } from '@/components/admin/users/SlideTransition';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { mediaUrl } from '@/utils/media';
+import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
 interface LeadDetailsDialogProps {
   open: boolean;
@@ -29,6 +31,8 @@ interface LeadDetailsDialogProps {
 }
 
 export default function LeadDetailsDialog({ open, lead, onClose }: LeadDetailsDialogProps) {
+  const { i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -215,15 +219,7 @@ export default function LeadDetailsDialog({ open, lead, onClose }: LeadDetailsDi
                   Created
                 </Typography>
                 <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {lead.createdAt
-                    ? new Date(lead.createdAt).toLocaleString('ru-RU', {
-                        day: '2-digit',
-                        month: 'long',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })
-                    : '—'}
+                  {lead.createdAt ? formatDateTimeLong(lead.createdAt, locale) : '—'}
                 </Typography>
               </Box>
             </Grid>
@@ -242,13 +238,7 @@ export default function LeadDetailsDialog({ open, lead, onClose }: LeadDetailsDi
                     Updated
                   </Typography>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {new Date(lead.updatedAt).toLocaleString('ru-RU', {
-                      day: '2-digit',
-                      month: 'long',
-                      year: 'numeric',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    {formatDateTimeLong(lead.updatedAt, locale)}
                   </Typography>
                 </Box>
               </Grid>

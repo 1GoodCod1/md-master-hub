@@ -26,6 +26,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { unwrapList } from '@/utils/unwrapList';
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import {
   PAYMENT_STATUS_OPTIONS,
   type PaymentFilterStatus,
@@ -33,7 +34,8 @@ import {
 import type { SortOrderNewestOldest } from '@/types/ui';
 
 export default function PaymentsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const [statusFilter, setStatusFilter] = useState<PaymentFilterStatus>('ALL');
   const [sortOrder, setSortOrder] = useState<SortOrderNewestOldest>('newest');
   
@@ -42,21 +44,18 @@ export default function PaymentsPage() {
   const allItems = unwrapList(q.data);
   
   const filteredAndSortedItems = useMemo(() => {
-    // Фильтрация по статусу
     let filtered = allItems;
     if (statusFilter !== 'ALL') {
       filtered = allItems.filter((p: { status?: string }) => p.status === statusFilter);
     }
-    
-    // Сортировка по дате
     const sorted = [...filtered].sort((a: any, b: any) => {
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       
       if (sortOrder === 'newest') {
-        return dateB - dateA; // Новые сначала
+        return dateB - dateA; 
       } else {
-        return dateA - dateB; // Старые сначала
+        return dateA - dateB; 
       }
     });
     
@@ -216,7 +215,7 @@ export default function PaymentsPage() {
                             <CalendarTodayIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
                             <Typography variant="body2" color="text.secondary">
                               <strong>{t('payments.paidAt')}:</strong>{' '}
-                              {new Date(payment.paidAt).toLocaleString()}
+                              {formatDateTimeString(payment.paidAt, locale)}
                             </Typography>
                           </Box>
                         )}
@@ -226,7 +225,7 @@ export default function PaymentsPage() {
                             <CalendarTodayIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
                             <Typography variant="body2" color="text.secondary">
                               <strong>{t('payments.expiresAt')}:</strong>{' '}
-                              {new Date(payment.expiresAt).toLocaleString()}
+                              {formatDateTimeString(payment.expiresAt, locale)}
                             </Typography>
                           </Box>
                         )}
@@ -236,7 +235,7 @@ export default function PaymentsPage() {
                             <AccessTimeIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
                             <Typography variant="body2" color="text.secondary">
                               <strong>{t('payments.createdAt')}:</strong>{' '}
-                              {new Date(payment.createdAt).toLocaleString()}
+                              {formatDateTimeString(payment.createdAt, locale)}
                             </Typography>
                           </Box>
                         )}

@@ -35,6 +35,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
 import DownloadIcon from '@mui/icons-material/Download';
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import { LEAD_STATUS_OPTIONS, type LeadStatus, type LeadFilterStatus } from '@/types/leads';
 
 function extractItems(resp: any): any[] {
@@ -53,7 +54,8 @@ function extractItems(resp: any): any[] {
 }
 
 export default function LeadsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const nav = useNavigate();
   const dispatch = useAppDispatch();
   const [status, setStatus] = useState<LeadFilterStatus>('ALL');
@@ -255,7 +257,7 @@ export default function LeadsPage() {
                               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                                 <AccessTimeIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
                                 <Typography variant="body2" color="text.secondary">
-                                  {new Date(lead.createdAt).toLocaleString()}
+                                  {formatDateTimeString(lead.createdAt, locale)}
                                 </Typography>
                               </Box>
                             )}

@@ -29,7 +29,6 @@ export default function ChatPage() {
     conversationId || null,
   );
 
-  // Connect chat socket on mount
   useEffect(() => {
     connectChatSocket(store);
     return () => {
@@ -37,7 +36,6 @@ export default function ChatPage() {
     };
   }, []);
 
-  // Sync with URL
   useEffect(() => {
     if (conversationId && conversationId !== selectedConversation) {
       setSelectedConversation(conversationId);
@@ -54,7 +52,6 @@ export default function ChatPage() {
     navigate('/dashboard/chat');
   };
 
-  // Mobile: show either list or window
   if (isMobile) {
     return (
       <Box sx={{ height: 'calc(100vh - 120px)' }}>
@@ -89,7 +86,6 @@ export default function ChatPage() {
     );
   }
 
-  // Desktop: show list and window side by side
   return (
     <Box sx={{ height: 'calc(100vh - 120px)' }}>
       <PageHeader

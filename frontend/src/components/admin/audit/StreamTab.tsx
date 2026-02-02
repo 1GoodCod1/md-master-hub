@@ -1,6 +1,8 @@
 import { Stack, TextField, Chip, Box, Typography, Paper } from '@mui/material';
-import { LoadingState, ErrorState } from '@/components/common/States';
 import { useTheme } from '@mui/material';
+import { useTranslation } from 'react-i18next';
+import { LoadingState, ErrorState } from '@/components/common/States';
+import { formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 
 interface StreamTabProps {
   streamLimit: number;
@@ -20,6 +22,8 @@ export default function StreamTab({
   stream,
   streamData,
 }: StreamTabProps) {
+  const { i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
 
@@ -124,7 +128,7 @@ export default function StreamTab({
                       )}
                     </Stack>
                     <Typography variant="caption" color="text.secondary">
-                      {log.createdAt ? new Date(log.createdAt).toLocaleTimeString() : '—'}
+                      {log.createdAt ? formatTimeOnly(log.createdAt, locale) : '—'}
                     </Typography>
                   </Stack>
                 </Paper>

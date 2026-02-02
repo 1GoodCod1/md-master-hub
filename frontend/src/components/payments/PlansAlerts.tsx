@@ -1,6 +1,7 @@
 import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { TariffPlan } from '@/features/auth/plan';
+import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { Sparkles } from 'lucide-react';
 
 interface PlansAlertsProps {
@@ -90,7 +91,7 @@ export const PlansAlerts = ({
                     <Typography variant="body2">
                         <strong>{t('plans.currentPlan')}:</strong> {t(`plans.${effectivePlan.toLowerCase()}.name`)}
                         <br />
-                        <strong>{t('plans.expiresAt')}:</strong> {tariffExpiresAt.toLocaleDateString()}
+                        <strong>{t('plans.expiresAt')}:</strong> {formatDateShort(tariffExpiresAt, locale)}
                     </Typography>
                 </Alert>
             )}

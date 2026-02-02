@@ -33,9 +33,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useIdeasListQuery, useIdeaUpdateStatusMutation } from '@/features/ideas/ideasApi';
 import { IdeaStatusFilter, IdeaStatus, type Idea } from '@/types/ideas';
+import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 
 export default function IdeasAdminPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const [selectedIdea, setSelectedIdea] = useState<any>(null);
   const [moderationDialogOpen, setModerationDialogOpen] = useState(false);
   const [newStatus, setNewStatus] = useState<IdeaStatus>(IdeaStatus.APPROVED);
@@ -210,7 +212,7 @@ export default function IdeasAdminPage() {
                     </TableCell>
                     <TableCell>
                       <Typography variant="body2">
-                        {new Date(idea.createdAt).toLocaleDateString('ru-RU')}
+                        {formatDateShort(idea.createdAt, locale)}
                       </Typography>
                     </TableCell>
                     <TableCell align="center">

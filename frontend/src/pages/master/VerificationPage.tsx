@@ -29,6 +29,7 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { useGetMyVerificationStatusQuery, useSubmitVerificationMutation } from '@/features/verification/verificationApi';
 import { useFilesUploadMutation } from '@/features/files/filesApi';
 import { useAuthMeQuery } from '@/features/auth/authApi';
+import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 import { mediaUrl } from '@/utils/media';
 import { UnsavedChangesPrompt } from '@/hooks/useUnsavedChangesPrompt';
 
@@ -45,7 +46,7 @@ const schema = Yup.object({
 });
 
 export default function VerificationPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const statusQuery = useGetMyVerificationStatusQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
@@ -131,13 +132,9 @@ export default function VerificationPage() {
     const docTypeLabel = verification?.documentType 
       ? (documentTypes.find(d => d.value === verification.documentType)?.label || verification.documentType)
       : '-';
-    const submittedDate = verification?.submittedAt ? new Date(verification.submittedAt).toLocaleDateString('ru-RU', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    }) : '';
+    const submittedDate = verification?.submittedAt
+      ? formatDateTimeLong(verification.submittedAt, getLocaleFromLanguage(i18n.language))
+      : '';
 
     const getImageUrl = (file: any) => {
       if (!file) return null;

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { SectionCard } from '@/components/ui/SectionCard';
 import { ErrorState } from '@/components/common/States';
 import { mediaUrl } from '@/utils/media';
+import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 
 interface MasterDetailsReviewsProps {
     reviews: any[];
@@ -29,7 +30,8 @@ export const MasterDetailsReviews = ({
     canCreateReview,
     reviewSubmission,
 }: MasterDetailsReviewsProps) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const locale = getLocaleFromLanguage(i18n.language);
     const theme = useTheme();
     const accent = theme.palette.primary.main;
 
@@ -244,7 +246,7 @@ export const MasterDetailsReviews = ({
                                             </Stack>
                                             {review.createdAt && (
                                                 <Typography variant="caption" color="text.secondary">
-                                                    {new Date(review.createdAt).toLocaleDateString()}
+                                                    {formatDateShort(review.createdAt, locale)}
                                                 </Typography>
                                             )}
                                         </Stack>

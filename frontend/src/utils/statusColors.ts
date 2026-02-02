@@ -59,6 +59,17 @@ export function getLeadStatusColor(status: string, isDark: boolean): string {
   }
 }
 
+/** MUI Chip color for booking status (for use with <Chip color={...} />). */
+export function getBookingStatusChipColor(status: string): 'warning' | 'info' | 'success' | 'error' | 'default' {
+  switch (status) {
+    case 'PENDING': return 'warning';
+    case 'CONFIRMED': return 'info';
+    case 'COMPLETED': return 'success';
+    case 'CANCELLED': return 'error';
+    default: return 'default';
+  }
+}
+
 /**
  * Get status background color for lead status
  */

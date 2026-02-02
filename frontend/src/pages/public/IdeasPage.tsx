@@ -35,6 +35,7 @@ import {
   HourglassEmpty,
   Build,
 } from '@mui/icons-material';
+import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed } from '@/features/auth/selectors';
 import {
@@ -45,7 +46,8 @@ import {
 import { IdeaStatusFilter, IdeaSortBy, IdeaStatus, type Idea } from '@/types/ideas';
 
 export default function IdeasPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const isAuthed = useAppSelector(selectIsAuthed);
 
   const [page, setPage] = useState(1);
@@ -279,7 +281,7 @@ export default function IdeasPage() {
                             {t('ideas.card.author', { name: getAuthorName(idea) })}
                           </Typography>
                           <Typography variant="caption" color="text.secondary">
-                            {new Date(idea.createdAt).toLocaleDateString('ru-RU')}
+                            {formatDateShort(idea.createdAt, locale)}
                           </Typography>
                         </Stack>
 

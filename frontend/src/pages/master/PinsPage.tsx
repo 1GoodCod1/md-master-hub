@@ -32,6 +32,7 @@ import {
 } from '@/features/masters/pinsApi';
 import { useMastersFiltersQuery } from '@/features/masters/mastersApi';
 import { unwrapList } from '@/utils/unwrapList';
+import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -44,7 +45,8 @@ import PushPinIcon from '@mui/icons-material/PushPin';
 import BarChartIcon from '@mui/icons-material/BarChart';
 
 export default function PinsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const [openDialog, setOpenDialog] = useState(false);
   const [pinType, setPinType] = useState<'category' | 'city'>('category');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
@@ -89,26 +91,11 @@ export default function PinsPage() {
   if (pinsLoading) return <LoadingState label="Loading pins..." />;
   if (pinsError) return <ErrorState error={pinsError as any} onRetry={() => {}} />;
 
-  // Убеждаемся, что pins - это массив
   const activePins = Array.isArray(pinsData) ? pinsData : [];
-  
-  // Извлекаем категории и города из ответа API
-  // API может возвращать данные в обертке { data: { categories, cities } } или напрямую
   const fRoot: any = filters;
   const f: any = fRoot?.data ?? fRoot;
-  
   const categories = unwrapList(f?.categories);
   const cities = unwrapList(f?.cities);
-  
-  // Отладочная информация (временно, для диагностики)
-  if (import.meta.env.DEV) {
-    console.log('[PinsPage] Filters data:', filters);
-    console.log('[PinsPage] Unwrapped filters (f):', f);
-    console.log('[PinsPage] Categories:', categories);
-    console.log('[PinsPage] Cities:', cities);
-    console.log('[PinsPage] Filters loading:', filtersLoading);
-  }
-
   const price = pinType === 'category' ? 149 : 199;
   const totalPrice = Math.ceil((price * days) / 30);
 
@@ -280,7 +267,7 @@ export default function PinsPage() {
                             </Stack>
                             <Typography variant="body2" color="text.secondary">
                               <strong>{t('pins.expiresAt', 'Истекает')}:</strong>{' '}
-                              {new Date(pin.expiresAt).toLocaleDateString()}
+                              {formatDateShort(pin.expiresAt, locale)}
                             </Typography>
                           </Stack>
                           <Button

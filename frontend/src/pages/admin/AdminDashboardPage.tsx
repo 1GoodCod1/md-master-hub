@@ -6,6 +6,7 @@ import { MetricCards } from '@/components/ui/MetricCards';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
 import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
+import { getRoleColor } from '@/utils/userUtils';
 import PersonIcon from '@mui/icons-material/Person';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import PaymentIcon from '@mui/icons-material/Payment';
@@ -23,15 +24,6 @@ export default function AdminDashboardPage() {
   const data = q.data?.data || q.data;
   const recent = data?.recent || {};
   const formatDate = (date: string | Date) => formatDateTimeString(date, locale);
-
-  const getRoleColor = (role: string) => {
-    switch (role?.toUpperCase()) {
-      case 'ADMIN': return isDark ? '#ff8a50' : '#DC143C';
-      case 'MASTER': return isDark ? '#ff8a50' : '#4A90E2';
-      case 'CLIENT': return isDark ? '#ff8a50' : '#27AE60';
-      default: return 'text.secondary';
-    }
-  };
 
   return (
     <>
@@ -69,7 +61,7 @@ export default function AdminDashboardPage() {
                         sx={{
                           width: 40,
                           height: 40,
-                          bgcolor: getRoleColor(user.role),
+                          bgcolor: getRoleColor(user.role, isDark),
                           fontSize: '0.875rem',
                         }}
                       >
@@ -89,7 +81,7 @@ export default function AdminDashboardPage() {
                         label={t(`admin.roles.${user.role}`) || user.role}
                         size="small"
                         sx={{
-                          bgcolor: getRoleColor(user.role),
+                          bgcolor: getRoleColor(user.role, isDark),
                           color: '#fff',
                           fontWeight: 600,
                           fontSize: '0.7rem',

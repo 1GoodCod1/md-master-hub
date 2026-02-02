@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useAuditLogsQuery, useAuditStatsQuery, useAuditStreamQuery } from '@/features/audit/auditApi';
+import { formatDateTimeString } from '@/utils/date';
 import toast from 'react-hot-toast';
 
 export function useAdminAudit() {
@@ -45,7 +46,7 @@ export function useAdminAudit() {
       log.actorId || '-',
       log.ip || '-',
       log.ua || '-',
-      log.createdAt ? new Date(log.createdAt).toLocaleString() : '-',
+      formatDateTimeString(log.createdAt),
     ]);
     
     const csvContent = [

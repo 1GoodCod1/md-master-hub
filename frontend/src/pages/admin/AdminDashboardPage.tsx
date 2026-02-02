@@ -5,6 +5,7 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { MetricCards } from '@/components/ui/MetricCards';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import PersonIcon from '@mui/icons-material/Person';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import PaymentIcon from '@mui/icons-material/Payment';
@@ -14,25 +15,14 @@ export default function AdminDashboardPage() {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
+  const locale = getLocaleFromLanguage(i18n.language);
   const q = useAdminDashboardQuery();
   if (q.isLoading) return <LoadingState />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
 
   const data = q.data?.data || q.data;
   const recent = data?.recent || {};
-
-  const localeMap: Record<string, string> = { en: 'en-GB', ru: 'ru-RU', ro: 'ro-RO' };
-  const formatDate = (date: string | Date) => {
-    if (!date) return '—';
-    const locale = localeMap[i18n.language] || i18n.language;
-    return new Date(date).toLocaleString(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
+  const formatDate = (date: string | Date) => formatDateTimeString(date, locale);
 
   const getRoleColor = (role: string) => {
     switch (role?.toUpperCase()) {

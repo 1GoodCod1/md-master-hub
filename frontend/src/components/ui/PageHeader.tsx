@@ -1,15 +1,9 @@
 import React from 'react';
 import { Box, Typography, Breadcrumbs, Link } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
+import type { PageHeaderProps } from '@/types/ui';
 
-type Crumb = { label: string; to?: string };
-
-export interface PageHeaderProps {
-  title: string;
-  subtitle?: string;
-  crumbs?: Crumb[];
-  actions?: React.ReactNode;
-}
+export type { PageHeaderProps };
 
 export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, crumbs, actions }) => {
   return (

@@ -26,16 +26,16 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { unwrapList } from '@/utils/unwrapList';
-
-const STATUS_OPTIONS = ['PENDING', 'SUCCESS', 'FAILED', 'REFUNDED'] as const;
-type Status = (typeof STATUS_OPTIONS)[number];
-type FilterStatus = Status | 'ALL';
-type SortOrder = 'newest' | 'oldest';
+import {
+  PAYMENT_STATUS_OPTIONS,
+  type PaymentFilterStatus,
+} from '@/types/payments';
+import type { SortOrderNewestOldest } from '@/types/ui';
 
 export default function PaymentsPage() {
   const { t } = useTranslation();
-  const [statusFilter, setStatusFilter] = useState<FilterStatus>('ALL');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
+  const [statusFilter, setStatusFilter] = useState<PaymentFilterStatus>('ALL');
+  const [sortOrder, setSortOrder] = useState<SortOrderNewestOldest>('newest');
   
   const q = usePaymentsMyQuery();
 
@@ -45,7 +45,7 @@ export default function PaymentsPage() {
     // Фильтрация по статусу
     let filtered = allItems;
     if (statusFilter !== 'ALL') {
-      filtered = allItems.filter((p: any) => p.status === statusFilter);
+      filtered = allItems.filter((p: { status?: string }) => p.status === statusFilter);
     }
     
     // Сортировка по дате
@@ -123,11 +123,11 @@ export default function PaymentsPage() {
               <Select 
                 label={t('payments.status')} 
                 value={statusFilter} 
-                onChange={(e) => setStatusFilter(e.target.value as FilterStatus)}
+                onChange={(e) => setStatusFilter(e.target.value as PaymentFilterStatus)}
                 sx={{ borderRadius: 2 }}
               >
                 <MenuItem value="ALL">{t('common.all')}</MenuItem>
-                {STATUS_OPTIONS.map((s) => (
+                {PAYMENT_STATUS_OPTIONS.map((s) => (
                   <MenuItem key={s} value={s}>
                     {t(`payments.${s.toLowerCase()}`)}
                   </MenuItem>
@@ -140,7 +140,7 @@ export default function PaymentsPage() {
               <Select 
                 label={t('payments.sortBy')} 
                 value={sortOrder} 
-                onChange={(e) => setSortOrder(e.target.value as SortOrder)}
+                onChange={(e) => setSortOrder(e.target.value as SortOrderNewestOldest)}
                 sx={{ borderRadius: 2 }}
               >
                 <MenuItem value="newest">{t('payments.newest')}</MenuItem>

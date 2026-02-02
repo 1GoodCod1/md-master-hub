@@ -4,6 +4,7 @@ import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
 import PersonIcon from '@mui/icons-material/Person';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import NotesIcon from '@mui/icons-material/Notes';
+import { formatDateShort, formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 import { getBookingStatusColor, getBookingStatusBgColor } from '@/utils/statusColors';
 
 interface BookingCardProps {
@@ -11,8 +12,9 @@ interface BookingCardProps {
 }
 
 export default function BookingCard({ booking }: BookingCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const locale = getLocaleFromLanguage(i18n.language);
   const isDark = theme.palette.mode === 'dark';
 
   const startTime = new Date(booking.startTime);
@@ -50,7 +52,7 @@ export default function BookingCard({ booking }: BookingCardProps) {
                   }}
                 />
                 <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                  {startTime.toLocaleDateString()} {startTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })} - {endTime.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                  {formatDateShort(startTime, locale)} {formatTimeOnly(startTime, locale)} — {formatTimeOnly(endTime, locale)}
                 </Typography>
                 <Chip
                   label={t(`bookings.status.${booking.status}`)}

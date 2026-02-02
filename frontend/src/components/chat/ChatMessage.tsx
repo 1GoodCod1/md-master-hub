@@ -1,42 +1,12 @@
 import { Box, Typography, Avatar, Stack, alpha, Tooltip, IconButton } from '@mui/material';
 import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 import DoneIcon from '@mui/icons-material/Done';
 import DoneAllIcon from '@mui/icons-material/DoneAll';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import DownloadIcon from '@mui/icons-material/Download';
-import type { ChatMessage as ChatMessageType, MessageFile } from '@/features/chat/chatApi';
-import { env } from '@/services/env';
-
-interface ChatMessageProps {
-  message: ChatMessageType;
-  isOwn: boolean;
-  showAvatar?: boolean;
-  avatarUrl?: string;
-  senderName?: string;
-}
-
-function formatTime(dateString: string): string {
-  const date = new Date(dateString);
-  return date.toLocaleTimeString('ru-RU', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-}
-
-function formatFileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function getFileUrl(path: string): string {
-  if (path.startsWith('http')) return path;
-  return `${env.apiUrl?.replace('/api', '')}${path.startsWith('/') ? '' : '/'}${path}`;
-}
-
-function isImageFile(mimetype: string): boolean {
-  return mimetype.startsWith('image/');
-}
+import type { ChatMessageProps as Props, MessageFile } from '@/types/chat';
+import { getFileUrl, formatMessageTime, formatFileSize, isImageFile } from '@/utils/chat';
 
 export default function ChatMessage({
   message,
@@ -44,7 +14,8 @@ export default function ChatMessage({
   showAvatar = true,
   avatarUrl,
   senderName,
-}: ChatMessageProps) {
+}: Props) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const accent = theme.palette.primary.main;
 
@@ -85,9 +56,7 @@ export default function ChatMessage({
               : theme.palette.mode === 'dark'
                 ? alpha(theme.palette.common.white, 0.08)
                 : alpha(theme.palette.common.black, 0.04),
-            color: isOwn
-              ? 'white'
-              : theme.palette.text.primary,
+            color: isOwn ? 'white' : theme.palette.text.primary,
             borderRadius: 2.5,
             borderTopRightRadius: isOwn ? 4 : 20,
             borderTopLeftRadius: isOwn ? 20 : 4,
@@ -99,19 +68,13 @@ export default function ChatMessage({
               : `0 1px 4px ${alpha(theme.palette.common.black, 0.08)}`,
           }}
         >
-          {/* Message content */}
           <Typography
             variant="body2"
-            sx={{
-              whiteSpace: 'pre-wrap',
-              wordBreak: 'break-word',
-              lineHeight: 1.5,
-            }}
+            sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', lineHeight: 1.5 }}
           >
             {message.content}
           </Typography>
 
-          {/* File attachments */}
           {message.files && message.files.length > 0 && (
             <Stack spacing={1} sx={{ mt: 1 }}>
               {message.files.map((mf: MessageFile) => (
@@ -155,14 +118,11 @@ export default function ChatMessage({
                         >
                           {mf.file.filename}
                         </Typography>
-                        <Typography
-                          variant="caption"
-                          sx={{ opacity: 0.7, fontSize: 10 }}
-                        >
+                        <Typography variant="caption" sx={{ opacity: 0.7, fontSize: 10 }}>
                           {formatFileSize(mf.file.size)}
                         </Typography>
                       </Box>
-                      <Tooltip title="Скачать">
+                      <Tooltip title={t('common.download')}>
                         <IconButton
                           size="small"
                           component="a"
@@ -180,7 +140,6 @@ export default function ChatMessage({
             </Stack>
           )}
 
-          {/* Time and read status */}
           <Stack
             direction="row"
             spacing={0.5}
@@ -188,22 +147,15 @@ export default function ChatMessage({
             justifyContent="flex-end"
             sx={{ mt: 0.5 }}
           >
-            <Typography
-              variant="caption"
-              sx={{
-                fontSize: 10,
-                opacity: 0.7,
-              }}
-            >
-              {formatTime(message.createdAt)}
+            <Typography variant="caption" sx={{ fontSize: 10, opacity: 0.7 }}>
+              {formatMessageTime(message.createdAt)}
             </Typography>
-            {isOwn && (
-              message.readAt ? (
+            {isOwn &&
+              (message.readAt ? (
                 <DoneAllIcon sx={{ fontSize: 14, opacity: 0.9 }} />
               ) : (
                 <DoneIcon sx={{ fontSize: 14, opacity: 0.6 }} />
-              )
-            )}
+              ))}
           </Stack>
         </Box>
       </Stack>

@@ -1,8 +1,14 @@
-const API_BASE = (import.meta as any).env?.VITE_API_BASE || 'http://localhost:4000';
+import { env } from '@/services/env';
 
-export const mediaUrl = (p?: string | null) => {
+function getBaseUrl(): string {
+  const url = env.apiUrl ?? '';
+  return url.replace(/\/api\/?$/, '') || 'http://localhost:4000';
+}
+
+export function mediaUrl(p?: string | null): string {
   if (!p) return '';
   if (p.startsWith('http://') || p.startsWith('https://')) return p;
-  if (p.startsWith('/')) return `${API_BASE}${p}`;
-  return `${API_BASE}/${p}`;
-};
+  const base = getBaseUrl();
+  if (p.startsWith('/')) return `${base}${p}`;
+  return `${base}/${p}`;
+}

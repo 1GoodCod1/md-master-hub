@@ -3,10 +3,12 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { clearUnreadReviews } from '@/features/socket/socketSlice';
 import { useAdminReviewsQuery, useAdminModerateReviewMutation } from '@/features/admin/adminApi';
 import { useReviewsUpdateStatusMutation } from '@/features/reviews/reviewsApi';
+import { formatDateTimeString } from '@/utils/date';
 import toast from 'react-hot-toast';
+import { REVIEW_STATUS_OPTIONS, type ReviewStatus } from '@/types/reviews';
 
-export const STATUS_OPTIONS = ['PENDING', 'VISIBLE', 'HIDDEN', 'REPORTED'] as const;
-export type StatusOption = (typeof STATUS_OPTIONS)[number];
+export const STATUS_OPTIONS = REVIEW_STATUS_OPTIONS;
+export type StatusOption = ReviewStatus;
 
 export function useAdminReviews() {
   const dispatch = useAppDispatch();
@@ -135,7 +137,7 @@ export function useAdminReviews() {
       review.rating || '0',
       review.status,
       review.comment || '-',
-      review.createdAt ? new Date(review.createdAt).toLocaleString() : '-',
+      formatDateTimeString(review.createdAt),
     ]);
 
     const csvContent = [

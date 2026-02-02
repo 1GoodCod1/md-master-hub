@@ -1,11 +1,15 @@
 import { useState, useMemo } from 'react';
 import { useLeadsMyListQuery } from '@/features/leads/leadsApi';
 import { extractItems } from '@/utils/extractItems';
+import {
+  LEAD_STATUS_OPTIONS,
+  type LeadStatus,
+  type LeadFilterStatus,
+} from '@/types/leads';
 
-const STATUS_OPTIONS = ['NEW', 'IN_PROGRESS', 'CLOSED', 'SPAM'] as const;
-export type Status = (typeof STATUS_OPTIONS)[number];
-export type FilterStatus = Status | 'ALL';
-export { STATUS_OPTIONS };
+export const STATUS_OPTIONS = LEAD_STATUS_OPTIONS;
+export type Status = LeadStatus;
+export type FilterStatus = LeadFilterStatus;
 
 export function useClientLeads() {
   const [status, setStatus] = useState<FilterStatus>('ALL');

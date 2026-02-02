@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Alert, Button, TextField, Box, Typography, CircularProgress } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 import {
   usePhoneVerificationSendCodeMutation,
   usePhoneVerificationVerifyMutation,
@@ -116,7 +117,7 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
           </Typography>
           {expiresAt && (
             <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
-              {t('security.codeValidUntil')} {expiresAt.toLocaleTimeString(i18n.language === 'ru' ? 'ru-RU' : i18n.language === 'ro' ? 'ro-RO' : 'en-GB')}
+              {t('security.codeValidUntil')} {formatTimeOnly(expiresAt, getLocaleFromLanguage(i18n.language))}
             </Typography>
           )}
           <TextField

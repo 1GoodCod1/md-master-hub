@@ -1,87 +1,31 @@
 import { api } from '@/services/api';
+import type {
+  ChatFile,
+  MessageFile,
+  ChatMessage,
+  LeadInfo,
+  MasterInfo,
+  ClientInfo,
+  Conversation,
+  ConversationDetail,
+  MessagesResponse,
+  SendMessageDto,
+  CreateConversationDto,
+} from '@/types/chat';
 
-export interface ChatFile {
-  id: string;
-  filename: string;
-  path: string;
-  mimetype: string;
-  size: number;
-}
-
-export interface MessageFile {
-  id: string;
-  file: ChatFile;
-}
-
-export interface ChatMessage {
-  id: string;
-  conversationId: string;
-  senderId: string;
-  senderType: 'CLIENT' | 'MASTER';
-  content: string;
-  files: MessageFile[];
-  readAt: string | null;
-  createdAt: string;
-}
-
-export interface LeadInfo {
-  id: string;
-  clientName: string | null;
-  clientPhone: string;
-  message: string;
-  status: string;
-}
-
-export interface MasterInfo {
-  id: string;
-  firstName: string;
-  lastName: string;
-  avatarFile: { path: string } | null;
-}
-
-export interface ClientInfo {
-  id: string;
-  email: string;
-  avatarFile: { path: string } | null;
-}
-
-export interface Conversation {
-  id: string;
-  leadId: string;
-  lead: LeadInfo;
-  master: MasterInfo;
-  client: ClientInfo | null;
-  clientPhone: string | null;
-  lastMessage: ChatMessage | null;
-  unreadCount: number;
-  createdAt: string;
-  updatedAt: string;
-  closedAt: string | null;
-}
-
-export interface ConversationDetail extends Omit<Conversation, 'lastMessage' | 'unreadCount'> {
-  masterId: string;
-  clientId: string | null;
-}
-
-export interface MessagesResponse {
-  messages: ChatMessage[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-}
-
-export interface SendMessageDto {
-  content: string;
-  fileIds?: string[];
-}
-
-export interface CreateConversationDto {
-  leadId: string;
-}
+export type {
+  ChatFile,
+  MessageFile,
+  ChatMessage,
+  LeadInfo,
+  MasterInfo,
+  ClientInfo,
+  Conversation,
+  ConversationDetail,
+  MessagesResponse,
+  SendMessageDto,
+  CreateConversationDto,
+};
 
 function unwrap<T>(response: any): T {
   return response?.data ?? response;

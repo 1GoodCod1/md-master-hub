@@ -16,6 +16,7 @@ import { useCreateConversationMutation, useGetConversationByLeadIdQuery } from '
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatusChip } from '@/components/ui/StatusChip';
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import { mediaUrl } from '@/utils/media';
 
 function unwrapLead(data: any) {
@@ -25,7 +26,7 @@ function unwrapLead(data: any) {
 import { decodeId } from '@/utils/id-encoder';
 
 export default function LeadDetailsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
@@ -66,7 +67,7 @@ export default function LeadDetailsPage() {
     <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
       <PageHeader
         title={t('leads.leadDetailsTitle', { id: String(lead?.id ?? '').slice(0, 8) })}
-        subtitle={lead?.createdAt ? new Date(lead.createdAt).toLocaleString() : ''}
+        subtitle={lead?.createdAt ? formatDateTimeString(lead.createdAt, getLocaleFromLanguage(i18n.language)) : ''}
         crumbs={[
           { label: t('dashboard.title'), to: '/dashboard' },
           { label: t('leads.title'), to: '/dashboard/leads' },

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useAdminPaymentsQuery } from '@/features/admin/adminApi';
+import { formatDateTimeString } from '@/utils/date';
 import toast from 'react-hot-toast';
 
 export function useAdminPayments() {
@@ -46,7 +47,7 @@ export function useAdminPayments() {
       payment.tariffType || payment.plan || payment.type || '-',
       payment.amount || '0',
       payment.currency || 'MDL',
-      payment.createdAt ? new Date(payment.createdAt).toLocaleString() : '-',
+      formatDateTimeString(payment.createdAt),
     ]);
     
     const csvContent = [

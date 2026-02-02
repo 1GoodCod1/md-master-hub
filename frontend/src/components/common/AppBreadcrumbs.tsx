@@ -3,8 +3,7 @@ import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import NavigateNextIcon from '@mui/icons-material/NavigateNext';
-
-type Crumb = { label: string; to?: string };
+import type { Crumb } from '@/types/ui';
 
 const pathToCrumbs: Record<string, (t: TFunction, lastSegment?: string) => Crumb[]> = {
   '/admin': (t) => [{ label: t('nav.admin') }],

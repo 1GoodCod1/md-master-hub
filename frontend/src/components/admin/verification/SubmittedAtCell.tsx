@@ -1,14 +1,13 @@
 import { Typography } from '@mui/material';
+import type { SubmittedAtCellProps } from '@/types/admin';
+import { formatDateTimeString } from '@/utils/date';
 
-interface SubmittedAtCellProps {
-  submittedAt: string | undefined;
-}
+export type { SubmittedAtCellProps };
 
 export default function SubmittedAtCell({ submittedAt }: SubmittedAtCellProps) {
-  const date = submittedAt ? new Date(submittedAt) : null;
   return (
     <Typography variant="body2" color="text.secondary">
-      {date ? date.toLocaleString() : '-'}
+      {submittedAt ? formatDateTimeString(submittedAt) : '—'}
     </Typography>
   );
 }

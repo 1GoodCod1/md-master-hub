@@ -6,19 +6,16 @@ import PersonIcon from '@mui/icons-material/Person';
 import PhoneIcon from '@mui/icons-material/Phone';
 import AccessTimeIcon from '@mui/icons-material/AccessTime';
 import EmailIcon from '@mui/icons-material/Email';
+import { formatDateShort, formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
+import type { LeadCardProps } from '@/types/leads';
 import { encodeId } from '@/utils/id-encoder';
 import { getLeadStatusColor, getLeadStatusBgColor } from '@/utils/statusColors';
 import LeaveReviewButton from './LeaveReviewButton';
 
-interface LeadCardProps {
-  lead: any;
-  onOpenReviewModal: (lead: any) => void;
-  reviewsSubmittedMasterIds: Set<string>;
-}
-
 export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMasterIds }: LeadCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const theme = useTheme();
+  const locale = getLocaleFromLanguage(i18n.language);
   const isDark = theme.palette.mode === 'dark';
 
   const createdAt = new Date(lead.createdAt);
@@ -123,7 +120,7 @@ export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMast
                 }}
               />
               <Typography variant="body2" color="text.secondary">
-                {createdAt.toLocaleDateString()} {createdAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                {formatDateShort(createdAt, locale)} {formatTimeOnly(createdAt, locale)}
               </Typography>
             </Stack>
           </Stack>

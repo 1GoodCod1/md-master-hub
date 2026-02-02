@@ -35,10 +35,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
 import DownloadIcon from '@mui/icons-material/Download';
-
-const STATUS_OPTIONS = ['NEW', 'IN_PROGRESS', 'CLOSED', 'SPAM'] as const;
-type Status = (typeof STATUS_OPTIONS)[number];
-type FilterStatus = Status | 'ALL';
+import { LEAD_STATUS_OPTIONS, type LeadStatus, type LeadFilterStatus } from '@/types/leads';
 
 function extractItems(resp: any): any[] {
   const root = resp?.data ?? resp;
@@ -59,7 +56,7 @@ export default function LeadsPage() {
   const { t } = useTranslation();
   const nav = useNavigate();
   const dispatch = useAppDispatch();
-  const [status, setStatus] = useState<FilterStatus>('ALL');
+  const [status, setStatus] = useState<LeadFilterStatus>('ALL');
 
   useEffect(() => {
     dispatch(clearUnreadLeads());
@@ -93,7 +90,7 @@ export default function LeadsPage() {
     [recentMap],
   );
 
-  const onChangeStatus = async (id: string, next: Status) => {
+  const onChangeStatus = async (id: string, next: LeadStatus) => {
     try {
       await updateStatus({ id, body: { status: next } }).unwrap();
       toast.success(t('leads.statusUpdated'));
@@ -150,11 +147,11 @@ export default function LeadsPage() {
               <Select 
                 label={t('leads.status')} 
                 value={status} 
-                onChange={(e) => setStatus(e.target.value as FilterStatus)}
+                onChange={(e) => setStatus(e.target.value as LeadFilterStatus)}
                 sx={{ borderRadius: 2 }}
               >
                 <MenuItem value="ALL">{t('common.all')}</MenuItem>
-                {STATUS_OPTIONS.map((s) => (
+                {LEAD_STATUS_OPTIONS.map((s) => (
                   <MenuItem key={s} value={s}>
                     {t(`leads.${s.toLowerCase()}` as any)}
                   </MenuItem>
@@ -271,12 +268,12 @@ export default function LeadsPage() {
                             <InputLabel>{t('leads.setStatus')}</InputLabel>
                             <Select
                               label={t('leads.setStatus')}
-                              value={(lead?.status as Status) ?? 'NEW'}
-                              onChange={(e) => onChangeStatus(String(lead.id), e.target.value as Status)}
+                              value={(lead?.status as LeadStatus) ?? 'NEW'}
+                              onChange={(e) => onChangeStatus(String(lead.id), e.target.value as LeadStatus)}
                               disabled={isUpdating}
                               sx={{ borderRadius: 2 }}
                             >
-                              {STATUS_OPTIONS.map((s) => (
+                              {LEAD_STATUS_OPTIONS.map((s) => (
                                 <MenuItem key={s} value={s}>
                                   {t(`leads.${s.toLowerCase()}` as any)}
                                 </MenuItem>

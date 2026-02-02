@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, KeyboardEvent } from 'react';
+import { useState, useRef, useCallback, useEffect, KeyboardEvent } from 'react';
 import {
   Box,
   TextField,
@@ -13,21 +13,18 @@ import { useTheme } from '@mui/material/styles';
 import SendIcon from '@mui/icons-material/Send';
 import AttachFileIcon from '@mui/icons-material/AttachFile';
 import CloseIcon from '@mui/icons-material/Close';
+import { useTranslation } from 'react-i18next';
 import { useFilesUploadManyMutation } from '@/features/files/filesApi';
-
-interface ChatInputProps {
-  onSend: (content: string, fileIds?: string[]) => void;
-  onTyping?: (isTyping: boolean) => void;
-  disabled?: boolean;
-  placeholder?: string;
-}
+import { TYPING_DEBOUNCE_MS, MAX_ATTACH_FILES } from '@/features/chat/constants';
+import type { ChatInputProps } from '@/types/chat';
 
 export default function ChatInput({
   onSend,
   onTyping,
   disabled = false,
-  placeholder = 'Напишите сообщение...',
+  placeholder,
 }: ChatInputProps) {
+  const { t } = useTranslation();
   const theme = useTheme();
   const accent = theme.palette.primary.main;
   const [message, setMessage] = useState('');
@@ -38,18 +35,28 @@ export default function ChatInput({
 
   const [uploadFiles, { isLoading: isUploading }] = useFilesUploadManyMutation();
 
+  const defaultPlaceholder = t('common.writeMessage');
+
   const handleTyping = useCallback(() => {
     if (!onTyping) return;
     onTyping(true);
-
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
-
     typingTimeoutRef.current = setTimeout(() => {
       onTyping(false);
-    }, 2000);
+      typingTimeoutRef.current = null;
+    }, TYPING_DEBOUNCE_MS);
   }, [onTyping]);
+
+  useEffect(() => {
+    return () => {
+      if (typingTimeoutRef.current) {
+        clearTimeout(typingTimeoutRef.current);
+        typingTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   const handleSend = async () => {
     const trimmed = message.trim();
@@ -60,12 +67,16 @@ export default function ChatInput({
     if (files.length > 0) {
       try {
         const result = await uploadFiles({ files }).unwrap();
-        const items = (result as any)?.data?.items ?? (result as any)?.items ?? result;
+        const items = (result as { data?: { items?: unknown[] }; items?: unknown[] })?.data?.items
+          ?? (result as { items?: unknown[] })?.items
+          ?? result;
         if (Array.isArray(items)) {
-          fileIds = [...fileIds, ...items.map((f: any) => f.id).filter(Boolean)];
+          const ids = items
+            .map((f: { id?: string }) => f.id)
+            .filter((id): id is string => Boolean(id));
+          fileIds = [...fileIds, ...ids];
         }
       } catch {
-
         return;
       }
     }
@@ -79,11 +90,12 @@ export default function ChatInput({
       onTyping(false);
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
+        typingTimeoutRef.current = null;
       }
     }
   };
 
-  const handleKeyDown = (e: KeyboardEvent) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -93,7 +105,7 @@ export default function ChatInput({
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(e.target.files || []);
     if (selectedFiles.length > 0) {
-      setFiles((prev) => [...prev, ...selectedFiles].slice(0, 10)); 
+      setFiles((prev) => [...prev, ...selectedFiles].slice(0, MAX_ATTACH_FILES));
     }
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -112,20 +124,15 @@ export default function ChatInput({
         bgcolor: theme.palette.background.paper,
       }}
     >
-      {/* File previews */}
       {files.length > 0 && (
         <Stack
           direction="row"
           spacing={1}
-          sx={{
-            mb: 1.5,
-            flexWrap: 'wrap',
-            gap: 1,
-          }}
+          sx={{ mb: 1.5, flexWrap: 'wrap', gap: 1 }}
         >
           {files.map((file, index) => (
             <Chip
-              key={index}
+              key={`${file.name}-${index}`}
               label={file.name.length > 20 ? `${file.name.slice(0, 17)}...` : file.name}
               size="small"
               onDelete={() => removeFile(index)}
@@ -142,17 +149,13 @@ export default function ChatInput({
       )}
 
       <Stack direction="row" spacing={1} alignItems="flex-end">
-        {/* Attach file button */}
-        <Tooltip title="Прикрепить файл">
+        <Tooltip title={t('common.attachFile')}>
           <IconButton
             onClick={() => fileInputRef.current?.click()}
             disabled={disabled || isUploading}
             sx={{
               color: 'text.secondary',
-              '&:hover': {
-                color: accent,
-                bgcolor: alpha(accent, 0.1),
-              },
+              '&:hover': { color: accent, bgcolor: alpha(accent, 0.1) },
             }}
           >
             <AttachFileIcon />
@@ -168,12 +171,11 @@ export default function ChatInput({
           accept="image/*,.pdf,.doc,.docx,.txt"
         />
 
-        {/* Message input */}
         <TextField
           fullWidth
           multiline
           maxRows={4}
-          placeholder={placeholder}
+          placeholder={placeholder ?? defaultPlaceholder}
           value={message}
           onChange={(e) => {
             setMessage(e.target.value);
@@ -188,21 +190,13 @@ export default function ChatInput({
                 theme.palette.mode === 'dark'
                   ? alpha(theme.palette.common.white, 0.05)
                   : alpha(theme.palette.common.black, 0.03),
-              '& fieldset': {
-                borderColor: 'transparent',
-              },
-              '&:hover fieldset': {
-                borderColor: alpha(accent, 0.3),
-              },
-              '&.Mui-focused fieldset': {
-                borderColor: accent,
-                borderWidth: 1,
-              },
+              '& fieldset': { borderColor: 'transparent' },
+              '&:hover fieldset': { borderColor: alpha(accent, 0.3) },
+              '&.Mui-focused fieldset': { borderColor: accent, borderWidth: 1 },
             },
           }}
         />
 
-        {/* Send button */}
         <IconButton
           onClick={handleSend}
           disabled={disabled || isUploading || (!message.trim() && files.length === 0)}
@@ -211,9 +205,7 @@ export default function ChatInput({
             color: 'white',
             width: 44,
             height: 44,
-            '&:hover': {
-              bgcolor: theme.palette.primary.dark,
-            },
+            '&:hover': { bgcolor: theme.palette.primary.dark },
             '&.Mui-disabled': {
               bgcolor: alpha(accent, 0.3),
               color: alpha(theme.palette.common.white, 0.5),

@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import type { ChatMessage } from './chatApi';
+import { TYPING_TIMEOUT_MS } from './constants';
 
 export interface TypingUser {
   conversationId: string;
@@ -14,9 +15,7 @@ interface ChatState {
   unreadCounts: Record<string, number>;
   typingUsers: TypingUser[];
   recentMessages: ChatMessage[];
-}
-
-const TYPING_TIMEOUT_MS = 5000; 
+} 
 
 const initialState: ChatState = {
   connected: false,

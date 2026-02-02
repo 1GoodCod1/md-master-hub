@@ -2,11 +2,8 @@ import { Badge, IconButton, Tooltip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import ChatIcon from '@mui/icons-material/Chat';
 import { useGetUnreadCountQuery } from '@/features/chat/chatApi';
+import type { ChatBadgeProps } from '@/types/chat';
 import { useNavigate } from 'react-router-dom';
-
-interface ChatBadgeProps {
-  dashboardPath: string;
-}
 
 export default function ChatBadge({ dashboardPath }: ChatBadgeProps) {
   const { t } = useTranslation();

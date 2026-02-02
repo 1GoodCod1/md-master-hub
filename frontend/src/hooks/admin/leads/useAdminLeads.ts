@@ -3,10 +3,12 @@ import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { clearUnreadLeads } from '@/features/socket/socketSlice';
 import { useAdminLeadsQuery } from '@/features/admin/adminApi';
 import { useLeadsUpdateStatusMutation } from '@/features/leads/leadsApi';
+import { LEAD_STATUS_OPTIONS, type LeadStatus } from '@/types/leads';
+import { formatDateTimeString } from '@/utils/date';
 import toast from 'react-hot-toast';
 
-export const STATUS_OPTIONS = ['NEW', 'IN_PROGRESS', 'CLOSED', 'SPAM'] as const;
-export type StatusOption = (typeof STATUS_OPTIONS)[number];
+export const STATUS_OPTIONS = LEAD_STATUS_OPTIONS;
+export type StatusOption = LeadStatus;
 
 export function useAdminLeads() {
   const dispatch = useAppDispatch();
@@ -70,7 +72,7 @@ export function useAdminLeads() {
       lead.master ? `${lead.master.firstName || ''} ${lead.master.lastName || ''}`.trim() : '-',
       lead.message || '-',
       lead.isPremium ? 'Yes' : 'No',
-      lead.createdAt ? new Date(lead.createdAt).toLocaleString() : '-',
+      formatDateTimeString(lead.createdAt),
     ]);
 
     const csvContent = [

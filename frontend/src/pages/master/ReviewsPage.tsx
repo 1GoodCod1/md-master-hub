@@ -27,16 +27,17 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { unwrapList } from '@/utils/unwrapList';
 
-const STATUS_OPTIONS = ['PENDING', 'VISIBLE', 'HIDDEN', 'REPORTED'] as const;
-type Status = (typeof STATUS_OPTIONS)[number];
-type FilterStatus = Status | 'ALL';
-type SortOrder = 'newest' | 'oldest';
+import {
+  REVIEW_STATUS_OPTIONS,
+  type ReviewFilterStatus,
+} from '@/types/reviews';
+import type { SortOrderNewestOldest } from '@/types/ui';
 
 export default function ReviewsPage() {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
-  const [statusFilter, setStatusFilter] = useState<FilterStatus>('ALL');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('newest');
+  const [statusFilter, setStatusFilter] = useState<ReviewFilterStatus>('ALL');
+  const [sortOrder, setSortOrder] = useState<SortOrderNewestOldest>('newest');
   
   const q = useReviewsMyQuery();
 
@@ -119,11 +120,11 @@ export default function ReviewsPage() {
               <Select 
                 label={t('reviews.status')} 
                 value={statusFilter} 
-                onChange={(e) => setStatusFilter(e.target.value as FilterStatus)}
+                onChange={(e) => setStatusFilter(e.target.value as ReviewFilterStatus)}
                 sx={{ borderRadius: 2 }}
               >
                 <MenuItem value="ALL">{t('common.all')}</MenuItem>
-                {STATUS_OPTIONS.map((s) => (
+                {REVIEW_STATUS_OPTIONS.map((s) => (
                   <MenuItem key={s} value={s}>
                     {t(`reviews.${s.toLowerCase()}`)}
                   </MenuItem>
@@ -136,7 +137,7 @@ export default function ReviewsPage() {
               <Select 
                 label={t('reviews.sortBy')} 
                 value={sortOrder} 
-                onChange={(e) => setSortOrder(e.target.value as SortOrder)}
+                onChange={(e) => setSortOrder(e.target.value as SortOrderNewestOldest)}
                 sx={{ borderRadius: 2 }}
               >
                 <MenuItem value="newest">{t('reviews.newest')}</MenuItem>

@@ -26,27 +26,11 @@ import {
   selectTypingUsers,
   markConversationRead,
 } from '@/features/chat/chatSlice';
-import {
-  joinConversation,
-  leaveConversation,
-  sendTyping,
-} from '@/services/chatSocket';
+import { getFileUrl, getOtherPartyFromConversation, isValidConversationId } from '@/utils/chat';
+import { joinConversation, leaveConversation, sendTyping } from '@/services/chatSocket';
+import type { ChatWindowProps } from '@/types/chat';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
-import { env } from '@/services/env';
-
-interface ChatWindowProps {
-  conversationId?: string;
-  onBack?: () => void;
-  currentUserId: string;
-  currentUserRole: 'CLIENT' | 'MASTER';
-}
-
-function getFileUrl(path: string): string {
-  if (!path) return '';
-  if (path.startsWith('http')) return path;
-  return `${env.apiUrl?.replace('/api', '')}${path.startsWith('/') ? '' : '/'}${path}`;
-}
 
 export default function ChatWindow({
   conversationId,
@@ -58,52 +42,45 @@ export default function ChatWindow({
   const dispatch = useAppDispatch();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const accent = theme.palette.primary.main;
-  const isValidConversationId = Boolean(
-    conversationId && 
-    conversationId !== 'undefined' && 
-    conversationId !== 'null' &&
-    conversationId.length > 10
-  );
-  const validConversationId = isValidConversationId ? conversationId : undefined;
+  const isValid = isValidConversationId(conversationId);
+  const validConversationId = isValid ? conversationId : undefined;
 
   const typingUsers = useAppSelector(selectTypingUsers(validConversationId ?? ''));
 
   const { data: conversation, isLoading: loadingConversation } = useGetConversationQuery(
     validConversationId ?? '',
-    { skip: !isValidConversationId }
+    { skip: !isValid }
   );
   const { data: messagesData, isLoading: loadingMessages } = useGetMessagesQuery(
     { id: validConversationId ?? '', page: 1, limit: 100 },
-    { skip: !isValidConversationId }
+    { skip: !isValid }
   );
   const [sendMessage] = useSendMessageMutation();
   const [markAsRead] = useMarkAsReadMutation();
 
   useEffect(() => {
-    if (!isValidConversationId || !validConversationId) return;
-    
+    if (!isValid || !validConversationId) return;
     dispatch(setActiveConversation(validConversationId));
     joinConversation(validConversationId);
-
     return () => {
       dispatch(setActiveConversation(null));
       leaveConversation(validConversationId);
     };
-  }, [validConversationId, isValidConversationId, dispatch]);
+  }, [validConversationId, isValid, dispatch]);
 
   useEffect(() => {
-    if (isValidConversationId && validConversationId) {
+    if (isValid && validConversationId) {
       markAsRead(validConversationId);
       dispatch(markConversationRead(validConversationId));
     }
-  }, [validConversationId, isValidConversationId, markAsRead, dispatch]);
+  }, [validConversationId, isValid, markAsRead, dispatch]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messagesData?.messages]);
 
   const handleSend = async (content: string, fileIds?: string[]) => {
-    if (!isValidConversationId || !validConversationId) return;
+    if (!isValid || !validConversationId) return;
     try {
       await sendMessage({
         conversationId: validConversationId,
@@ -116,11 +93,11 @@ export default function ChatWindow({
   };
 
   const handleTyping = (isTyping: boolean) => {
-    if (!isValidConversationId || !validConversationId) return;
+    if (!isValid || !validConversationId) return;
     sendTyping(validConversationId, isTyping);
   };
 
-  if (!isValidConversationId) {
+  if (!isValid) {
     return (
       <Box
         sx={{
@@ -138,19 +115,10 @@ export default function ChatWindow({
     );
   }
 
-  const otherParty = useMemo(() => {
-    if (!conversation) return null;
-    if (currentUserRole === 'MASTER') {
-      return {
-        name: conversation.lead.clientName || conversation.clientPhone || 'Клиент',
-        avatar: conversation.client?.avatarFile?.path,
-      };
-    }
-    return {
-      name: `${conversation.master.firstName} ${conversation.master.lastName}`,
-      avatar: conversation.master.avatarFile?.path,
-    };
-  }, [conversation, currentUserRole]);
+  const otherParty = useMemo(
+    () => getOtherPartyFromConversation(conversation ?? null, currentUserRole),
+    [conversation, currentUserRole]
+  );
 
   const messages = messagesData?.messages || [];
 
@@ -235,7 +203,7 @@ export default function ChatWindow({
                 variant="caption"
                 sx={{ color: accent, fontStyle: 'italic' }}
               >
-                печатает...
+                {t('common.typing')}
               </Typography>
             ) : (
               conversation?.closedAt && (
@@ -299,7 +267,7 @@ export default function ChatWindow({
               color="text.secondary"
               textAlign="center"
             >
-              Напишите первое сообщение, чтобы начать общение
+              {t('common.firstMessage')}
             </Typography>
           </Box>
         ) : (
@@ -352,7 +320,7 @@ export default function ChatWindow({
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            Этот чат закрыт. Отправка сообщений недоступна.
+            {t('common.chatClosed')}
           </Typography>
         </Box>
       )}

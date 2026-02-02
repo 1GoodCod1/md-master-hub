@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useReportsListQuery, useReportsUpdateStatusMutation } from '@/features/reports/reportsApi';
+import { formatDateTimeString } from '@/utils/date';
 import toast from 'react-hot-toast';
 
 export function useAdminReports() {
@@ -32,7 +33,7 @@ export function useAdminReports() {
       report.client?.email || '-',
       report.master ? `${report.master.firstName || ''} ${report.master.lastName || ''}`.trim() : '-',
       report.description || '-',
-      report.createdAt ? new Date(report.createdAt).toLocaleString() : '-',
+      formatDateTimeString(report.createdAt),
     ]);
 
     const csvContent = [

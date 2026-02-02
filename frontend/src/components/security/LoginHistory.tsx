@@ -12,11 +12,12 @@ import {
 import { CheckCircle, Cancel, Computer, CalendarToday } from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
 import { useSecurityLoginHistoryQuery } from '@/features/security/securityApi';
-
-const localeMap: Record<string, string> = { en: 'en-GB', ru: 'ru-RU', ro: 'ro-RO' };
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
+import { getBrowserName } from '@/utils/browser';
 
 export const LoginHistory: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const { data, isLoading: loading, error: queryError } = useSecurityLoginHistoryQuery();
   
   const history = Array.isArray(data) 
@@ -25,26 +26,7 @@ export const LoginHistory: React.FC = () => {
   
   const error = queryError ? t('security.loadHistoryError') : null;
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    const locale = localeMap[i18n.language] || i18n.language;
-    return date.toLocaleString(locale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  };
-
-  const getBrowserName = (userAgent: string | null) => {
-    if (!userAgent) return 'Unknown';
-    if (userAgent.includes('Chrome')) return 'Chrome';
-    if (userAgent.includes('Firefox')) return 'Firefox';
-    if (userAgent.includes('Safari')) return 'Safari';
-    if (userAgent.includes('Edge')) return 'Edge';
-    return 'Unknown';
-  };
+  const formatDate = (dateString: string) => formatDateTimeString(dateString, locale);
 
   if (loading) {
     return (
@@ -113,7 +95,7 @@ export const LoginHistory: React.FC = () => {
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 0.5 }}>
                       <Computer fontSize="small" sx={{ fontSize: 14 }} />
                       <Typography variant="caption">
-                        {t('security.ipAddress')}: {record.ipAddress || '—'} | {t('security.browser')}: {getBrowserName(record.userAgent)}
+                        {t('security.ipAddress')}: {record.ipAddress || '—'} | {t('security.browser')}: {getBrowserName(record.userAgent ?? null)}
                       </Typography>
                     </Box>
                   </Box>

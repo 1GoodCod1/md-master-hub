@@ -1,5 +1,12 @@
 import { ReactNode } from "react";
 
+export * from './chat';
+export * from './leads';
+export * from './payments';
+export * from './reviews';
+export * from './ui';
+export * from './admin';
+
 export type RegisterDto = {
   email: string;
   phone: string;

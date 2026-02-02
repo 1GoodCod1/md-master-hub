@@ -15,48 +15,9 @@ import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
 import { useGetConversationsQuery, type Conversation } from '@/features/chat/chatApi';
-import { env } from '@/services/env';
-
-interface ChatListProps {
-  onSelectConversation: (conversationId: string) => void;
-  selectedConversationId?: string;
-  userRole: 'CLIENT' | 'MASTER';
-}
-
-function getFileUrl(path: string): string {
-  if (!path) return '';
-  if (path.startsWith('http')) return path;
-  return `${env.apiUrl?.replace('/api', '')}${path.startsWith('/') ? '' : '/'}${path}`;
-}
-
-function formatDate(dateString: string): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffDays === 0) {
-    return date.toLocaleTimeString('ru-RU', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
-  }
-  if (diffDays === 1) {
-    return 'Вчера';
-  }
-  if (diffDays < 7) {
-    return date.toLocaleDateString('ru-RU', { weekday: 'short' });
-  }
-  return date.toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'short',
-  });
-}
-
-function truncateMessage(text: string, maxLength: number = 50): string {
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength - 3) + '...';
-}
+import { getFileUrl, formatMessageDate, truncateMessage, getOtherPartyFromConversation } from '@/utils/chat';
+import { MESSAGE_PREVIEW_MAX_LENGTH } from '@/features/chat/constants';
+import type { ChatListProps } from '@/types/chat';
 
 export default function ChatList({
   onSelectConversation,
@@ -129,25 +90,16 @@ export default function ChatList({
     <List sx={{ py: 0 }}>
       {conversations.map((conv: Conversation) => {
         const isSelected = conv.id === selectedConversationId;
-        
-        const otherParty =
-          userRole === 'MASTER'
-            ? {
-                name: conv.lead.clientName || conv.clientPhone || 'Клиент',
-                avatar: conv.client?.avatarFile?.path,
-              }
-            : {
-                name: `${conv.master.firstName} ${conv.master.lastName}`,
-                avatar: conv.master.avatarFile?.path,
-              };
+        const otherParty = getOtherPartyFromConversation(conv, userRole);
 
         const lastMessagePreview = conv.lastMessage
-          ? truncateMessage(conv.lastMessage.content)
+          ? truncateMessage(conv.lastMessage.content, MESSAGE_PREVIEW_MAX_LENGTH)
           : conv.lead.message
-            ? truncateMessage(conv.lead.message)
-            : 'Начните общение...';
+            ? truncateMessage(conv.lead.message, MESSAGE_PREVIEW_MAX_LENGTH)
+            : t('common.startConversation');
 
         const lastMessageTime = conv.lastMessage?.createdAt || conv.createdAt;
+        const formattedTime = formatMessageDate(lastMessageTime, t('common.yesterday'));
 
         return (
           <ListItemButton
@@ -183,7 +135,7 @@ export default function ChatList({
                 }}
               >
                 <Avatar
-                  src={otherParty.avatar ? getFileUrl(otherParty.avatar) : undefined}
+                  src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined}
                   sx={{
                     width: 48,
                     height: 48,
@@ -192,7 +144,7 @@ export default function ChatList({
                     fontWeight: 600,
                   }}
                 >
-                  {otherParty.name?.[0]?.toUpperCase()}
+                  {otherParty?.name?.[0]?.toUpperCase()}
                 </Avatar>
               </Badge>
             </ListItemAvatar>
@@ -217,7 +169,7 @@ export default function ChatList({
                       maxWidth: '70%',
                     }}
                   >
-                    {otherParty.name}
+                    {otherParty?.name}
                   </Typography>
                   <Typography
                     variant="caption"
@@ -227,7 +179,7 @@ export default function ChatList({
                       flexShrink: 0,
                     }}
                   >
-                    {formatDate(lastMessageTime)}
+                    {formattedTime}
                   </Typography>
                 </Box>
               }

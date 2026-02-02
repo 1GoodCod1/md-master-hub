@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAdminUsersQuery } from '@/features/admin/adminApi';
 import { useUsersToggleVerifyMutation, useUsersToggleBanMutation } from '@/features/users/usersApi';
+import { formatDateTimeString } from '@/utils/date';
 import toast from 'react-hot-toast';
 
 export function useAdminUsers() {
@@ -71,8 +72,8 @@ export function useAdminUsers() {
       user.email,
       user.role,
       user.isVerified && !user.isBanned ? 'Active' : user.isBanned ? 'Blocked' : 'Pending',
-      new Date(user.createdAt).toLocaleString(),
-      user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : 'Never',
+      formatDateTimeString(user.createdAt),
+      user.lastLoginAt ? formatDateTimeString(user.lastLoginAt) : 'Never',
     ]);
 
     const csvContent = [headers.join(','), ...rows.map((row: any[]) => row.map((cell: any) => `"${cell}"`).join(','))].join('\n');

@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useAdminMastersQuery, useAdminUpdateMasterMutation } from '@/features/admin/adminApi';
+import { formatDateTimeString } from '@/utils/date';
 import toast from 'react-hot-toast';
 
 export function useAdminMasters() {
@@ -54,7 +55,7 @@ export function useAdminMasters() {
       master.avgRating || master.rating || '0',
       master.views || '0',
       master.user?.isVerified || master.isVerified ? 'Yes' : 'No',
-      master.createdAt ? new Date(master.createdAt).toLocaleString() : '-',
+      formatDateTimeString(master.createdAt),
     ]);
     
     const csvContent = [

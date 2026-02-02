@@ -1,0 +1,83 @@
+import { env } from '@/services/env';
+import type { Conversation, ConversationDetail, ChatUserRole, OtherPartyDisplay } from '@/types/chat';
+import { MIN_CONVERSATION_ID_LENGTH } from '@/features/chat/constants';
+
+/** Whether the string is a valid conversation ID (not undefined/null and long enough). */
+export function isValidConversationId(id: string | undefined): boolean {
+  return Boolean(
+    id &&
+      id !== 'undefined' &&
+      id !== 'null' &&
+      id.length >= MIN_CONVERSATION_ID_LENGTH
+  );
+}
+
+const LOCALE = 'ru-RU';
+
+/** Build full URL for a file path (relative or absolute). */
+export function getFileUrl(path: string): string {
+  if (!path) return '';
+  if (path.startsWith('http')) return path;
+  const base = env.apiUrl?.replace('/api', '') ?? '';
+  return `${base}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+/** Format date for list preview: time today, yesterday label, weekday, or short date. */
+export function formatMessageDate(dateString: string, yesterdayLabel: string = 'Вчера'): string {
+  const date = new Date(dateString);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (diffDays === 0) {
+    return date.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  }
+  if (diffDays === 1) {
+    return yesterdayLabel;
+  }
+  if (diffDays < 7) {
+    return date.toLocaleDateString(LOCALE, { weekday: 'short' });
+  }
+  return date.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' });
+}
+
+/** Format time only (HH:MM) for message bubble. */
+export function formatMessageTime(dateString: string): string {
+  const date = new Date(dateString);
+  return date.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+}
+
+/** Truncate text with ellipsis. */
+export function truncateMessage(text: string, maxLength: number = 50): string {
+  if (text.length <= maxLength) return text;
+  return text.slice(0, maxLength - 3) + '...';
+}
+
+/** Human-readable file size. */
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Whether mimetype is image (for inline preview). */
+export function isImageFile(mimetype: string): boolean {
+  return mimetype.startsWith('image/');
+}
+
+export function getOtherPartyFromConversation(
+  conversation: Conversation | ConversationDetail | null,
+  userRole: ChatUserRole
+): OtherPartyDisplay | null {
+  if (!conversation) return null;
+  if (userRole === 'MASTER') {
+    return {
+      name: conversation.lead.clientName || conversation.clientPhone || 'Клиент',
+      avatar: conversation.client?.avatarFile?.path,
+    };
+  }
+  return {
+    name: `${conversation.master.firstName} ${conversation.master.lastName}`,
+    avatar: conversation.master.avatarFile?.path,
+  };
+}

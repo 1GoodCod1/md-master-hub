@@ -231,7 +231,7 @@ export const MasterDetailsReviews = ({
                                         <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
                                             <Stack direction="row" spacing={1} alignItems="center">
                                                 <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                                                    {review.clientName || review.clientPhone || t('reviews.anonymous')}
+                                                    {review.clientName || t('reviews.client')}
                                                 </Typography>
                                                 <Chip
                                                     icon={<StarIcon sx={{ color: 'warning.main' }} />}

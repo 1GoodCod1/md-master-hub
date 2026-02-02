@@ -10,7 +10,8 @@ interface ReviewsSectionProps {
 }
 
 export function ReviewsSection({ masterId }: ReviewsSectionProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
   const reviews = useReviewsForMasterQuery({ masterId, status: 'VISIBLE' });
 
   const reviewsList = reviews.data?.data ?? reviews.data ?? [];
@@ -36,7 +37,7 @@ export function ReviewsSection({ masterId }: ReviewsSectionProps) {
               <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
                 <Stack direction="row" spacing={1} alignItems="center">
                   <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                    {review.clientName || review.clientPhone || t('reviews.anonymous')}
+                    {review.clientName || t('reviews.client')}
                   </Typography>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <StarIcon sx={{ fontSize: 18, color: 'warning.main' }} />

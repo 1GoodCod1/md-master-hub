@@ -309,6 +309,11 @@ export const MasterDetailsLeadForm = ({
     );
   }
 
+  // Мастер, смотрящий чужую анкету, не видит призыв «Станьте клиентом»
+  if (role === 'MASTER') {
+    return null;
+  }
+
   if (!isAuthed || role !== 'CLIENT') {
     return (
       <Paper

@@ -1,3 +1,4 @@
+import React from 'react';
 import { Card, CardActionArea, CardContent, Chip, Stack, Typography, Box, useTheme, Tooltip } from '@mui/material';
 import StarIcon from '@mui/icons-material/Star';
 import StarBorderIcon from '@mui/icons-material/StarBorder';
@@ -15,7 +16,7 @@ import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { mastersApi } from '@/features/masters/mastersApi';
 import { useAppDispatch } from '@/app/hooks';
 
-export function MasterCard({ master, compact = false, onlyAvatar = false, reasons, sectionBadge } : {
+export const MasterCard = React.memo(function MasterCard({ master, compact = false, onlyAvatar = false, reasons, sectionBadge } : {
   master: any;
   compact?: boolean;
   onlyAvatar?: boolean;
@@ -378,4 +379,4 @@ export function MasterCard({ master, compact = false, onlyAvatar = false, reason
       </CardActionArea>
     </Card>
   );
-}
+});

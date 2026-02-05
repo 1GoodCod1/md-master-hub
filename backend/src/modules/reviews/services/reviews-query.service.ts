@@ -30,7 +30,11 @@ export class ReviewsQueryService {
                         master: { select: { firstName: true, lastName: true } },
                         client: { select: { firstName: true, lastName: true } },
                         reviewCriteria: true,
-                        reviewFiles: { include: { file: true } },
+                        reviewFiles: {
+                            include: {
+                                file: { select: { id: true, path: true, mimetype: true, filename: true } },
+                            },
+                        },
                     },
                 });
             },

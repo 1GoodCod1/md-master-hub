@@ -119,24 +119,8 @@ export class RegistrationService {
 
     private async prepareMasterRequiredData(citySlugOrName: string, categorySlugOrName: string) {
         const [foundCity, foundCategory] = await Promise.all([
-            this.prisma.city.findFirst({
-                where: {
-                    isActive: true,
-                    OR: [
-                        { slug: { equals: citySlugOrName, mode: 'insensitive' } },
-                        { name: { equals: citySlugOrName, mode: 'insensitive' } },
-                    ],
-                },
-            }),
-            this.prisma.category.findFirst({
-                where: {
-                    isActive: true,
-                    OR: [
-                        { slug: { equals: categorySlugOrName, mode: 'insensitive' } },
-                        { name: { equals: categorySlugOrName, mode: 'insensitive' } },
-                    ],
-                },
-            }),
+            this.findCityBySlugOrName(citySlugOrName),
+            this.findCategoryBySlugOrName(categorySlugOrName),
         ]);
 
         if (!foundCity) throw new BadRequestException(`City "${citySlugOrName}" not found.`);
@@ -145,16 +129,37 @@ export class RegistrationService {
         return { cityId: foundCity.id, categoryId: foundCategory.id };
     }
 
+    private async findCityBySlugOrName(slugOrName: string) {
+        const bySlug = await this.prisma.city.findFirst({
+            where: { isActive: true, slug: { equals: slugOrName, mode: 'insensitive' } },
+        });
+        if (bySlug) return bySlug;
+        return this.prisma.city.findFirst({
+            where: { isActive: true, name: { equals: slugOrName, mode: 'insensitive' } },
+        });
+    }
+
+    private async findCategoryBySlugOrName(slugOrName: string) {
+        const bySlug = await this.prisma.category.findFirst({
+            where: { isActive: true, slug: { equals: slugOrName, mode: 'insensitive' } },
+        });
+        if (bySlug) return bySlug;
+        return this.prisma.category.findFirst({
+            where: { isActive: true, name: { equals: slugOrName, mode: 'insensitive' } },
+        });
+    }
+
     private async generateSlug(tx: any, firstName: string, lastName: string): Promise<string> {
-        const { generateUniqueSlug } = await import('../../shared/utils/slug.js');
+        const { generateUniqueSlugWithDb } = await import('../../shared/utils/slug.js');
         const fullName = `${firstName} ${lastName}`.trim();
 
-        const masters = await tx.master.findMany({
-            select: { slug: true },
+        return generateUniqueSlugWithDb(fullName, async (prefix) => {
+            const rows = await tx.master.findMany({
+                where: { slug: { startsWith: prefix } },
+                select: { slug: true },
+            });
+            return rows.map((m: { slug: string | null }) => m.slug).filter(Boolean);
         });
-        const existingSlugs = masters.map((m: any) => m.slug);
-
-        return generateUniqueSlug(fullName, existingSlugs);
     }
 
     private async assembleResponse(user: any, master: any, city?: string, category?: string) {

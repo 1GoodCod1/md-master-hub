@@ -1,3 +1,4 @@
+import React from 'react';
 import { Card, CardContent, Stack, Box, Typography, Chip, Button, useTheme, Divider } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
@@ -11,7 +12,7 @@ import { encodeId } from '@/utils/id-encoder';
 import { getLeadStatusColor, getLeadStatusBgColor } from '@/utils/statusColors';
 import LeaveReviewButton from './LeaveReviewButton';
 
-export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMasterIds }: LeadCardProps) {
+const LeadCard = React.memo(function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMasterIds }: LeadCardProps) {
   const { t, i18n } = useTranslation();
   const theme = useTheme();
   const locale = getLocaleFromLanguage(i18n.language);
@@ -159,4 +160,5 @@ export default function LeadCard({ lead, onOpenReviewModal, reviewsSubmittedMast
       </CardContent>
     </Card>
   );
-}
+});
+export default LeadCard;

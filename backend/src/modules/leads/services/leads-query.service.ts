@@ -44,7 +44,11 @@ export class LeadsQueryService {
                     where,
                     orderBy: { createdAt: 'desc' },
                     include: {
-                        files: { include: { file: true } },
+                        files: {
+                            include: {
+                                file: { select: { id: true, path: true, mimetype: true, filename: true } },
+                            },
+                        },
                         master: {
                             select: {
                                 id: true,
@@ -75,17 +79,20 @@ export class LeadsQueryService {
             where,
             orderBy: { createdAt: 'desc' },
             include: {
-                files: { include: { file: true } },
-                master: {
+                files: {
                     include: {
-                        user: {
-                            select: {
-                                phone: true,
-                                email: true,
-                            },
-                        },
+                        file: { select: { id: true, path: true, mimetype: true, filename: true } },
+                    },
+                },
+                master: {
+                    select: {
+                        id: true,
+                        firstName: true,
+                        lastName: true,
+                        slug: true,
                         category: { select: { id: true, name: true } },
                         city: { select: { id: true, name: true } },
+                        user: { select: { phone: true, email: true } },
                     },
                 },
             },
@@ -107,7 +114,11 @@ export class LeadsQueryService {
         const lead = await this.prisma.lead.findUnique({
             where: { id: leadId },
             include: {
-                files: { include: { file: true } },
+                files: {
+                    include: {
+                        file: { select: { id: true, path: true, mimetype: true, filename: true } },
+                    },
+                },
                 client: { select: { firstName: true, lastName: true } },
             },
         });

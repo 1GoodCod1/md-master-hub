@@ -44,6 +44,7 @@ export default function ChatWindow({
   const dispatch = useAppDispatch();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const didInitialScrollRef = useRef<string | null>(null);
+  const lastMarkedRef = useRef<string | null>(null);
   const accent = theme.palette.primary.main;
   const isValid = isValidConversationId(conversationId);
   const validConversationId = isValid ? conversationId : undefined;
@@ -72,11 +73,12 @@ export default function ChatWindow({
   }, [validConversationId, isValid, dispatch]);
 
   useEffect(() => {
-    if (isValid && validConversationId) {
-      markAsRead(validConversationId);
-      dispatch(markConversationRead(validConversationId));
-      markAsReadWs(validConversationId);
-    }
+    if (!isValid || !validConversationId) return;
+    if (lastMarkedRef.current === validConversationId) return;
+    lastMarkedRef.current = validConversationId;
+    markAsRead(validConversationId);
+    dispatch(markConversationRead(validConversationId));
+    markAsReadWs(validConversationId);
   }, [validConversationId, isValid, markAsRead, dispatch]);
 
   useEffect(() => {

@@ -24,8 +24,11 @@ export const store = configureStore({
 setupListeners(store.dispatch);
 
 let prevRefresh: string | null = null;
+let prevNotifSig = '';
+
 store.subscribe(() => {
   const st = store.getState();
+
   const current = st.auth.tokens?.refreshToken ?? null;
   if (current !== prevRefresh) {
     if (env.useHttpOnly) {
@@ -35,15 +38,7 @@ store.subscribe(() => {
     }
     prevRefresh = current;
   }
-});
 
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
-
-
-let prevNotifSig = '';
-store.subscribe(() => {
-  const st = store.getState();
   const enabled = st.socket.persistNotifications;
   if (!enabled) {
     clearNotificationsStorage();
@@ -62,3 +57,6 @@ store.subscribe(() => {
     prevNotifSig = sig;
   }
 });
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;

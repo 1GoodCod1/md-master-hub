@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { Box, Grid, Stack, TextField, MenuItem, Button, InputAdornment, Container, Typography, useTheme, Fade } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import TuneIcon from '@mui/icons-material/Tune';
@@ -40,8 +40,14 @@ export default function MastersPage() {
     sortOrder: (urlSortOrder && ['asc', 'desc'].includes(urlSortOrder) ? urlSortOrder : 'desc') as SortOrder,
   });
 
+  const isInitialMount = useRef(true);
+
   // Синхронизируем изменения query с URL (кроме начальной загрузки)
   useEffect(() => {
+    if (isInitialMount.current) {
+      isInitialMount.current = false;
+      return;
+    }
     const params = new URLSearchParams();
     if (query.q.trim()) {
       params.set('q', query.q.trim());

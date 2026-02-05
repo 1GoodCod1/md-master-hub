@@ -68,19 +68,21 @@ export class CategoriesService {
   }
 
   /**
-   * Получение активных мастеров в конкретной категории.
+   * Получение активных мастеров в конкретной категории с пагинацией.
    */
-  async getMasters(categoryId: string) {
-    const [category, masters] = await Promise.all([
+  async getMasters(categoryId: string, page: number = 1, limit: number = 20) {
+    const where = {
+      categoryId,
+      user: {
+        isBanned: false,
+        isVerified: true,
+      },
+    };
+
+    const [category, masters, total] = await Promise.all([
       this.findOne(categoryId),
       this.prisma.master.findMany({
-        where: {
-          categoryId,
-          user: {
-            isBanned: false,
-            isVerified: true,
-          },
-        },
+        where,
         include: {
           category: true,
           city: true,
@@ -93,14 +95,19 @@ export class CategoriesService {
           },
         },
         orderBy: { rating: 'desc' },
-        take: 50,
+        skip: (page - 1) * limit,
+        take: limit,
       }),
+      this.prisma.master.count({ where }),
     ]);
 
     return {
       category,
       masters,
-      total: masters.length,
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
     };
   }
 

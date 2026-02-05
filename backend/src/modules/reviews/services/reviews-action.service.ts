@@ -81,7 +81,11 @@ export class ReviewsActionService {
             },
             include: {
                 reviewCriteria: true,
-                reviewFiles: { include: { file: true } },
+                reviewFiles: {
+                    include: {
+                        file: { select: { id: true, path: true, mimetype: true, filename: true } },
+                    },
+                },
             },
         });
 

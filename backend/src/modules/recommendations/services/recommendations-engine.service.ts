@@ -20,16 +20,22 @@ export class RecommendationsEngineService {
     async calculateScores(userId?: string, sessionId?: string, limit: number = 10) {
         const scores: Map<string, RecommendationScore> = new Map();
 
-        // 1. По просмотрам
-        await this.scoreBasedOnViews(scores, userId, sessionId);
-        // 2. По избранному
-        if (userId) await this.scoreBasedOnFavorites(scores, userId);
-        // 3. По лидам
-        if (userId) await this.scoreBasedOnLeads(scores, userId);
-        // 4. По популярности (рейтинг)
-        await this.scoreBasedOnPopularity(scores);
-        // 5. По категориям интересов
-        await this.scoreBasedOnCategories(scores, userId, sessionId);
+        const userDependent =
+            userId
+                ? Promise.all([
+                    this.scoreBasedOnViews(scores, userId, sessionId),
+                    this.scoreBasedOnPopularity(scores),
+                    this.scoreBasedOnFavorites(scores, userId),
+                    this.scoreBasedOnLeads(scores, userId),
+                    this.scoreBasedOnCategories(scores, userId, sessionId),
+                ])
+                : Promise.all([
+                    this.scoreBasedOnViews(scores, userId, sessionId),
+                    this.scoreBasedOnPopularity(scores),
+                    this.scoreBasedOnCategories(scores, userId, sessionId),
+                ]);
+
+        await userDependent;
 
         // Сортировка и выборка топ-N
         const sortedScores = Array.from(scores.values())

@@ -39,6 +39,7 @@ export const mastersApi = api.injectEndpoints({
       void
     >({
       query: () => ({ url: '/masters/landing-stats', method: 'GET' }),
+      providesTags: ['Masters'],
     }),
     mastersById: build.query<any, { id: string }>({
       query: ({ id }) => ({ url: `/masters/${id}`, method: 'GET' }),

@@ -159,6 +159,8 @@ export const baseQueryWithReauth =
 export const api = createApi({
   reducerPath: 'api',
   baseQuery: baseQueryWithReauth(axiosBaseQuery()),
+  keepUnusedDataFor: 300,
+  refetchOnMountOrArgChange: false,
   tagTypes: [
     'Me',
     'Masters',

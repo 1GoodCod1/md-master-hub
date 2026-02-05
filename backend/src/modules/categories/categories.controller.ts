@@ -31,8 +31,16 @@ export class CategoriesController {
 
   @Get(':id/masters')
   @ApiOperation({ summary: 'Get masters in category' })
-  async getMasters(@Param('id') id: string) {
-    return this.categoriesService.getMasters(id);
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  async getMasters(
+    @Param('id') id: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const pageNum = page ? Math.max(1, parseInt(page, 10) || 1) : 1;
+    const limitNum = limit ? Math.min(100, Math.max(1, parseInt(limit, 10) || 20)) : 20;
+    return this.categoriesService.getMasters(id, pageNum, limitNum);
   }
 
   @Post()

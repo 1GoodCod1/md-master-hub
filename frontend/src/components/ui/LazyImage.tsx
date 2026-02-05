@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, ImgHTMLAttributes } from 'react';
 import { Box, Skeleton } from '@mui/material';
+import { useInView } from '@/hooks/useInView';
 
 interface LazyImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'loading'> {
   src: string;
@@ -29,40 +30,14 @@ export function LazyImage({
   ...props
 }: LazyImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [isInView, setIsInView] = useState(false);
   const [hasError, setHasError] = useState(false);
   const imgRef = useRef<HTMLImageElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerRef, isInView] = useInView('50px', true);
 
   useEffect(() => {
     setIsLoaded(false);
     setHasError(false);
   }, [src]);
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setIsInView(true);
-            observer.disconnect();
-          }
-        });
-      },
-      {
-        rootMargin: '50px',
-        threshold: 0.01,
-      }
-    );
-
-    observer.observe(containerRef.current);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, []);
 
   const handleLoad = () => {
     setIsLoaded(true);

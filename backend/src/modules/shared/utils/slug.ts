@@ -41,3 +41,27 @@ export function generateUniqueSlug(base: string, existingSlugs: string[] = []): 
 
   return slug;
 }
+
+/**
+ * Генерация уникального slug с запросом в БД только по префиксу (O(k) вместо O(n))
+ * @param base Исходная строка (имя)
+ * @param getSlugsWithPrefix Функция, возвращающая slug'и с заданным префиксом
+ */
+export async function generateUniqueSlugWithDb(
+  base: string,
+  getSlugsWithPrefix: (prefix: string) => Promise<string[]>,
+): Promise<string> {
+  const baseSlug = generateSlug(base);
+  const similar = await getSlugsWithPrefix(baseSlug);
+  const existingSet = new Set(similar.filter(Boolean).map((s) => (s || '').toLowerCase()));
+
+  if (!existingSet.has(baseSlug)) return baseSlug;
+
+  let counter = 1;
+  let slug = `${baseSlug}-${counter}`;
+  while (existingSet.has(slug)) {
+    counter++;
+    slug = `${baseSlug}-${counter}`;
+  }
+  return slug;
+}

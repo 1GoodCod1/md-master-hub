@@ -172,17 +172,18 @@ export class MastersProfileService {
 
         // Если обновляется имя, генерируем новый slug
         if (updateDto.firstName || updateDto.lastName) {
-            const { generateUniqueSlug } = await import('../../shared/utils/slug.js');
+            const { generateUniqueSlugWithDb } = await import('../../shared/utils/slug.js');
             const newFirstName = updateDto.firstName ?? master.firstName;
             const newLastName = updateDto.lastName ?? master.lastName;
             const fullName = `${newFirstName} ${newLastName}`.trim();
 
-            const existingSlugs = await this.prisma.master.findMany({
-                where: { id: { not: master.id } },
-                select: { slug: true } as any,
-            }).then((masters: any[]) => masters.map((m: any) => m.slug));
-
-            updateDto.slug = generateUniqueSlug(fullName, existingSlugs);
+            updateDto.slug = await generateUniqueSlugWithDb(fullName, async (prefix) => {
+                const rows = await this.prisma.master.findMany({
+                    where: { slug: { startsWith: prefix }, id: { not: master.id } },
+                    select: { slug: true },
+                });
+                return rows.map((m) => m.slug).filter(Boolean);
+            });
         }
 
         // Устанавливаем profileLastEditedAt при редактировании профиля через форму

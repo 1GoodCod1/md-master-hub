@@ -1,22 +1,18 @@
-import {
-  Paper,
-  Stack,
-  Box,
-  Typography,
-  Chip,
-  Button,
-  Grid,
-  useTheme,
-} from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import ReportProblemIcon from '@mui/icons-material/ReportProblem';
-import PersonIcon from '@mui/icons-material/Person';
-import WorkIcon from '@mui/icons-material/Work';
-import DescriptionIcon from '@mui/icons-material/Description';
-import EmailIcon from '@mui/icons-material/Email';
-import PhoneIcon from '@mui/icons-material/Phone';
+import {
+  AlertTriangle,
+  User,
+  Briefcase,
+  FileText,
+  Mail,
+  Phone,
+} from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
-import { getStatusColor, getStatusBgColor } from '@/utils/reportUtils';
+import { getStatusColor, getStatusBgColor } from '@/utils/reports';
+import { useIsDark } from '@/hooks/useIsDark';
 
 interface ReportCardProps {
   report: any;
@@ -26,254 +22,156 @@ interface ReportCardProps {
 export default function ReportCard({ report, onOpenDialog }: ReportCardProps) {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
+  const statusColor = getStatusColor(report.status);
+  const statusBg = getStatusBgColor(report.status, isDark);
 
   return (
-    <Paper
-      elevation={2}
-      sx={{
-        p: 3,
-        borderRadius: 2,
-        border: '2px solid',
-        borderColor:
-          report.status === 'PENDING'
-            ? isDark
-              ? 'rgba(243, 156, 18, 0.5)'
-              : 'rgba(243, 156, 18, 0.4)'
-            : 'divider',
-        bgcolor: getStatusBgColor(report.status, isDark),
-        transition: 'all 0.3s ease',
-        cursor: 'pointer',
-        '&:hover': {
-          transform: 'translateY(-2px)',
-          boxShadow: isDark
-            ? '0 8px 24px rgba(0, 0, 0, 0.4)'
-            : '0 8px 24px rgba(0, 0, 0, 0.1)',
-          borderColor: isDark ? 'rgba(255, 138, 80, 0.6)' : 'rgba(74, 144, 226, 0.6)',
-        },
-      }}
+    <Card
+      className={`
+        p-6 rounded-lg border-2 cursor-pointer transition-all duration-300
+        hover:-translate-y-0.5 hover:shadow-lg
+        ${report.status === 'PENDING' ? 'border-amber-500/50' : 'border-border'}
+      `}
+      style={{ backgroundColor: statusBg }}
       onClick={() => onOpenDialog(report)}
     >
-      <Stack spacing={2.5}>
-        <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" flexWrap="wrap">
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box
-              sx={{
-                width: 44,
-                height: 44,
-                borderRadius: 2,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                bgcolor: getStatusColor(report.status),
-                boxShadow: `0 3px 10px ${getStatusColor(report.status)}60`,
+      <CardContent className="p-0 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div
+              className="size-11 rounded-lg flex items-center justify-center shrink-0"
+              style={{
+                backgroundColor: statusColor,
+                boxShadow: `0 3px 10px ${statusColor}60`,
               }}
             >
-              <ReportProblemIcon sx={{ fontSize: 24, color: '#fff' }} />
-            </Box>
-            <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary', mb: 0.3 }}>
+              <AlertTriangle className="size-6 text-white" />
+            </div>
+            <div>
+              <p className="font-bold text-foreground leading-tight">
                 {t('admin.reports.report')} #{report.id.slice(0, 8)}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
+              </p>
+              <p className="text-xs text-muted-foreground">
                 {formatDateTimeString(report.createdAt, locale)}
-              </Typography>
-            </Box>
-            <Chip
-              label={t(`admin.reports.status.${report.status}`)}
-              sx={{
-                bgcolor: getStatusColor(report.status),
+              </p>
+            </div>
+            <Badge
+              className="font-semibold text-sm h-8 shrink-0"
+              style={{
+                backgroundColor: statusColor,
                 color: '#fff',
-                fontWeight: 600,
-                fontSize: '0.85rem',
-                height: 32,
-                boxShadow: `0 2px 8px ${getStatusColor(report.status)}40`,
+                boxShadow: `0 2px 8px ${statusColor}40`,
               }}
-            />
-          </Stack>
+            >
+              {t(`admin.reports.status.${report.status}`)}
+            </Badge>
+          </div>
           {report.status === 'PENDING' && (
             <Button
-              variant="contained"
+              variant="default"
+              className="bg-primary hover:bg-primary/90 font-semibold shadow-md"
               onClick={(e) => {
                 e.stopPropagation();
                 onOpenDialog(report);
-              }}
-              sx={{
-                bgcolor: isDark ? '#ff8a50' : '#4A90E2',
-                color: '#fff',
-                fontWeight: 600,
-                px: 3,
-                boxShadow: isDark
-                  ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-                  : '0 2px 8px rgba(74, 144, 226, 0.3)',
-                '&:hover': {
-                  bgcolor: isDark ? '#ff9d6b' : '#357ABD',
-                  boxShadow: isDark
-                    ? '0 4px 12px rgba(255, 138, 80, 0.4)'
-                    : '0 4px 12px rgba(74, 144, 226, 0.4)',
-                },
               }}
             >
               {t('admin.reports.review')}
             </Button>
           )}
-        </Stack>
+        </div>
 
-        <Grid container spacing={2}>
-          <Grid item xs={12} md={6}>
-            <Box
-              sx={{
-                p: 2,
-                borderRadius: 1.5,
-                bgcolor: isDark ? 'rgba(74, 144, 226, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(74, 144, 226, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-              }}
-            >
-              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-                <PersonIcon sx={{ fontSize: 20, color: isDark ? '#6BB6FF' : '#4A90E2' }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  {t('admin.reports.client')}
-                </Typography>
-              </Stack>
-              <Stack spacing={0.5}>
-                {report.client?.email && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 4.5 }}>
-                    <EmailIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
-                    <Typography variant="body2" color="text.secondary">
-                      {report.client.email}
-                    </Typography>
-                  </Box>
-                )}
-                {report.client?.phone && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 4.5 }}>
-                    <PhoneIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
-                    <Typography variant="body2" color="text.secondary">
-                      {report.client.phone}
-                    </Typography>
-                  </Box>
-                )}
-              </Stack>
-            </Box>
-          </Grid>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
+            <div className="flex items-center gap-2 mb-3">
+              <User className="size-5 text-primary" />
+              <span className="text-sm font-bold text-foreground">
+                {t('admin.reports.client')}
+              </span>
+            </div>
+            <div className="space-y-1 ml-7">
+              {report.client?.email && (
+                <div className="flex items-center gap-2">
+                  <Mail className="size-3.5 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">{report.client.email}</span>
+                </div>
+              )}
+              {report.client?.phone && (
+                <div className="flex items-center gap-2">
+                  <Phone className="size-3.5 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">{report.client.phone}</span>
+                </div>
+              )}
+            </div>
+          </div>
 
-          <Grid item xs={12} md={6}>
-            <Box
-              sx={{
-                p: 2,
-                borderRadius: 1.5,
-                bgcolor: isDark ? 'rgba(123, 44, 191, 0.08)' : 'rgba(106, 76, 147, 0.08)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(123, 44, 191, 0.2)' : 'rgba(106, 76, 147, 0.2)',
-              }}
-            >
-              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-                <WorkIcon sx={{ fontSize: 20, color: isDark ? '#BA68C8' : '#9C27B0' }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  {t('admin.reports.master')}
-                </Typography>
-              </Stack>
-              <Stack spacing={0.5}>
-                <Typography variant="body2" sx={{ fontWeight: 600, ml: 4.5 }}>
-                  {report.master?.firstName} {report.master?.lastName}
-                </Typography>
-                {report.master?.user?.email && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 4.5 }}>
-                    <EmailIcon sx={{ fontSize: 14, color: 'text.secondary' }} />
-                    <Typography variant="body2" color="text.secondary">
-                      {report.master.user.email}
-                    </Typography>
-                  </Box>
-                )}
-              </Stack>
-            </Box>
-          </Grid>
-        </Grid>
+          <div className="p-4 rounded-lg bg-purple-500/10 border border-purple-500/20">
+            <div className="flex items-center gap-2 mb-3">
+              <Briefcase className="size-5 text-purple-500" />
+              <span className="text-sm font-bold text-foreground">
+                {t('admin.reports.master')}
+              </span>
+            </div>
+            <div className="space-y-1 ml-7">
+              <span className="text-sm font-semibold">
+                {report.master?.firstName} {report.master?.lastName}
+              </span>
+              {report.master?.user?.email && (
+                <div className="flex items-center gap-2">
+                  <Mail className="size-3.5 text-muted-foreground" />
+                  <span className="text-sm text-muted-foreground">
+                    {report.master.user.email}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
 
-        <Box
-          sx={{
-            p: 2.5,
-            borderRadius: 1.5,
-            bgcolor: isDark ? 'rgba(220, 20, 60, 0.08)' : 'rgba(220, 20, 60, 0.08)',
-            border: '1px solid',
-            borderColor: isDark ? 'rgba(220, 20, 60, 0.2)' : 'rgba(220, 20, 60, 0.2)',
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 1.5 }}>
+        <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/20">
+          <p className="text-sm font-bold text-foreground mb-3">
             {t('admin.reports.reason')}
-          </Typography>
-          <Chip
-            label={report.reason}
-            sx={{
-              bgcolor: isDark ? '#DC143C' : '#E74C3C',
-              color: '#fff',
-              fontWeight: 600,
-              fontSize: '0.85rem',
-              height: 32,
-              px: 2,
-            }}
-          />
-        </Box>
+          </p>
+          <Badge
+            variant="secondary"
+            className="bg-destructive text-destructive-foreground font-semibold h-8"
+          >
+            {report.reason}
+          </Badge>
+        </div>
 
-        <Box
-          sx={{
-            p: 2.5,
-            borderRadius: 1.5,
-            bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-            <DescriptionIcon sx={{ fontSize: 20, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+        <div className="p-4 rounded-lg bg-muted/50 border border-border">
+          <div className="flex items-center gap-2 mb-3">
+            <FileText className="size-5 text-primary" />
+            <span className="text-sm font-bold text-foreground">
               {t('admin.reports.description')}
-            </Typography>
-          </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed">
             {report.description}
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
         {report.evidence && (
-          <Box
-            sx={{
-              p: 2,
-              borderRadius: 1.5,
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-              border: '1px solid',
-              borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-            }}
-          >
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>
+          <div className="p-4 rounded-lg bg-primary/10 border border-primary/20">
+            <p className="text-sm font-bold text-foreground mb-2">
               {t('admin.reports.evidence')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
+            </p>
+            <p className="text-sm text-muted-foreground">
               {JSON.parse(report.evidence).join(', ')}
-            </Typography>
-          </Box>
+            </p>
+          </div>
         )}
 
         {report.notes && (
-          <Box
-            sx={{
-              p: 2,
-              borderRadius: 1.5,
-              bgcolor: isDark ? 'rgba(39, 174, 96, 0.08)' : 'rgba(39, 174, 96, 0.08)',
-              border: '1px solid',
-              borderColor: isDark ? 'rgba(39, 174, 96, 0.2)' : 'rgba(39, 174, 96, 0.2)',
-            }}
-          >
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>
+          <div className="p-4 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+            <p className="text-sm font-bold text-foreground mb-2">
               {t('admin.reports.adminNotes')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary">
-              {report.notes}
-            </Typography>
-          </Box>
+            </p>
+            <p className="text-sm text-muted-foreground">{report.notes}</p>
+          </div>
         )}
-      </Stack>
-    </Paper>
+      </CardContent>
+    </Card>
   );
 }

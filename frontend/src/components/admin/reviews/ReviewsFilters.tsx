@@ -1,6 +1,20 @@
-import { Box, Stack, FormControl, InputLabel, Select, MenuItem, Chip, Tooltip, Button, useTheme } from '@mui/material';
-import DownloadIcon from '@mui/icons-material/Download';
+import { Download } from 'lucide-react';
 import { STATUS_OPTIONS } from '@/hooks/admin/reviews/useAdminReviews';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface ReviewsFiltersProps {
   statusFilter: string;
@@ -15,67 +29,52 @@ export default function ReviewsFilters({
   allReviewsLength,
   onExport,
 }: ReviewsFiltersProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   return (
-    <Box sx={{ mb: 2 }}>
-      <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
-        <Tooltip title="Export reviews to CSV">
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<DownloadIcon />}
-            onClick={onExport}
-            disabled={!allReviewsLength}
-            sx={{
-              borderColor: 'divider',
-              color: 'text.primary',
-              fontWeight: 500,
-              '&:hover': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-              },
-            }}
-          >
-            Export
-          </Button>
+    <div className="mb-4 flex flex-wrap items-center gap-4">
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-block">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onExport}
+                disabled={!allReviewsLength}
+                className="gap-2"
+              >
+                <Download className="size-4" />
+                Export
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Export reviews to CSV</TooltipContent>
         </Tooltip>
-        <FormControl size="small" sx={{ minWidth: 200 }}>
-          <InputLabel>Filter by status</InputLabel>
-          <Select
-            label="Filter by status"
-            value={statusFilter}
-            onChange={(e) => onStatusFilterChange(String(e.target.value))}
-            sx={{
-              '&:hover .MuiOutlinedInput-notchedOutline': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-            }}
-          >
-            <MenuItem value="">All Statuses</MenuItem>
-            {STATUS_OPTIONS.map((s) => (
-              <MenuItem key={s} value={s}>
-                {s}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        {statusFilter && (
-          <Chip
-            label={`Filter: ${statusFilter}`}
-            onDelete={() => onStatusFilterChange('')}
-            sx={{
-              bgcolor: isDark ? 'rgba(74, 144, 226, 0.15)' : 'rgba(74, 144, 226, 0.1)',
-              color: isDark ? '#6BB6FF' : '#4A90E2',
-              fontWeight: 600,
-            }}
-          />
-        )}
-      </Stack>
-    </Box>
+      </TooltipProvider>
+      <Select
+        value={statusFilter || 'all'}
+        onValueChange={(v) => onStatusFilterChange(v === 'all' ? '' : v)}
+      >
+        <SelectTrigger className="w-[200px]">
+          <SelectValue placeholder="Filter by status" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All Statuses</SelectItem>
+          {STATUS_OPTIONS.map((s) => (
+            <SelectItem key={s} value={s}>
+              {s}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {statusFilter && (
+        <Badge
+          variant="secondary"
+          className="font-semibold cursor-pointer hover:bg-primary/20"
+          onClick={() => onStatusFilterChange('')}
+        >
+          Filter: {statusFilter} ×
+        </Badge>
+      )}
+    </div>
   );
 }

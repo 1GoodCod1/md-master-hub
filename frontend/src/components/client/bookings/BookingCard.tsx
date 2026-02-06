@@ -1,126 +1,87 @@
-import { Card, CardContent, Stack, Box, Typography, Chip, Divider, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import PersonIcon from '@mui/icons-material/Person';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import NotesIcon from '@mui/icons-material/Notes';
+import { Calendar, User, Clock, StickyNote } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
+import { useIsDark } from '@/hooks/useIsDark';
 import { formatDateShort, formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 import { getBookingStatusColor, getBookingStatusBgColor } from '@/utils/statusColors';
+import { cn } from '@/lib/utils';
 
 interface BookingCardProps {
-  booking: any;
+  booking: {
+    startTime: string;
+    endTime: string;
+    status: string;
+    master?: { firstName?: string; lastName?: string };
+    notes?: string;
+  };
 }
 
 export default function BookingCard({ booking }: BookingCardProps) {
   const { t, i18n } = useTranslation();
-  const theme = useTheme();
+  const isDark = useIsDark();
   const locale = getLocaleFromLanguage(i18n.language);
-  const isDark = theme.palette.mode === 'dark';
 
   const startTime = new Date(booking.startTime);
   const endTime = new Date(booking.endTime);
   const statusColor = getBookingStatusColor(booking.status, isDark);
   const statusBgColor = getBookingStatusBgColor(booking.status, isDark);
+  const durationMinutes =
+    endTime.getTime() - startTime.getTime() > 0
+      ? Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))
+      : 0;
 
   return (
-    <Card
-      elevation={0}
-      sx={{
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        transition: 'all 0.3s ease',
-        '&:hover': {
-          transform: 'translateY(-4px)',
-          boxShadow: isDark
-            ? '0 8px 24px rgba(0, 0, 0, 0.4)'
-            : '0 8px 24px rgba(0, 0, 0, 0.12)',
-          borderColor: isDark ? '#ff8a50' : '#4A90E2',
-        },
-      }}
-    >
-      <CardContent sx={{ p: 3 }}>
-        <Stack spacing={2}>
-          <Stack direction="row" spacing={2} alignItems="flex-start" justifyContent="space-between">
-            <Box sx={{ flex: 1 }}>
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-                <CalendarTodayIcon
-                  sx={{
-                    fontSize: 20,
-                    color: isDark ? '#ff8a50' : '#4A90E2',
-                  }}
-                />
-                <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                  {formatDateShort(startTime, locale)} {formatTimeOnly(startTime, locale)} — {formatTimeOnly(endTime, locale)}
-                </Typography>
-                <Chip
-                  label={t(`bookings.status.${booking.status}`)}
-                  size="small"
-                  sx={{
-                    bgcolor: statusBgColor,
-                    color: statusColor,
-                    fontWeight: 600,
-                    border: '1px solid',
-                    borderColor: statusColor,
-                    '& .MuiChip-label': {
-                      px: 1.5,
-                    },
-                  }}
-                />
-              </Stack>
-            </Box>
-          </Stack>
-
-          <Divider sx={{ borderColor: 'divider' }} />
-
-          <Stack direction="row" spacing={3} flexWrap="wrap" sx={{ gap: 2 }}>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <PersonIcon
-                sx={{
-                  fontSize: 18,
-                  color: 'text.secondary',
+    <Card className="border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/50">
+      <CardContent className="p-6">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Calendar className="size-5 shrink-0 text-primary" />
+              <span className="text-lg font-semibold">
+                {formatDateShort(startTime, locale)} {formatTimeOnly(startTime, locale)} —{' '}
+                {formatTimeOnly(endTime, locale)}
+              </span>
+              <span
+                className={cn('rounded-md border px-2 py-0.5 text-xs font-semibold')}
+                style={{
+                  backgroundColor: statusBgColor,
+                  color: statusColor,
+                  borderColor: statusColor,
                 }}
-              />
-              <Typography variant="body2" color="text.secondary">
-                <strong>{t('clientDashboard.master')}:</strong>{' '}
-                {booking.master?.firstName} {booking.master?.lastName || '—'}
-              </Typography>
-            </Stack>
+              >
+                {t(`bookings.status.${booking.status}`)}
+              </span>
+            </div>
+          </div>
 
-            <Stack direction="row" spacing={1} alignItems="center">
-              <AccessTimeIcon
-                sx={{
-                  fontSize: 18,
-                  color: 'text.secondary',
-                }}
-              />
-              <Typography variant="body2" color="text.secondary">
-                {endTime.getTime() - startTime.getTime() > 0
-                  ? `${Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))} ${t('bookings.minutes')}`
-                  : '—'}
-              </Typography>
-            </Stack>
-          </Stack>
+          <Separator className="bg-border" />
+
+          <div className="flex flex-wrap gap-6">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <User className="size-4 shrink-0" />
+              <strong className="text-foreground">{t('clientDashboard.master')}:</strong>{' '}
+              {booking.master?.firstName} {booking.master?.lastName || '—'}
+            </div>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="size-4 shrink-0" />
+              {durationMinutes > 0 ? `${durationMinutes} ${t('bookings.minutes')}` : '—'}
+            </div>
+          </div>
 
           {booking.notes && (
             <>
-              <Divider sx={{ borderColor: 'divider' }} />
-              <Stack direction="row" spacing={1} alignItems="flex-start">
-                <NotesIcon
-                  sx={{
-                    fontSize: 18,
-                    color: 'text.secondary',
-                    mt: 0.5,
-                  }}
-                />
-                <Typography variant="body2" color="text.secondary" sx={{ flex: 1 }}>
-                  <strong>{t('bookings.notes')}:</strong> {booking.notes}
-                </Typography>
-              </Stack>
+              <Separator className="bg-border" />
+              <div className="flex items-start gap-2">
+                <StickyNote className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+                <p className="flex-1 text-sm text-muted-foreground">
+                  <strong className="text-foreground">{t('bookings.notes')}:</strong>{' '}
+                  {booking.notes}
+                </p>
+              </div>
             </>
           )}
-        </Stack>
+        </div>
       </CardContent>
     </Card>
   );

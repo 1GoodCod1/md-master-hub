@@ -1,4 +1,4 @@
-import { FormControlLabel, Switch } from '@mui/material';
+import { Switch } from '@/components/ui/switch';
 
 interface ActiveCellProps {
   id: string;
@@ -9,9 +9,6 @@ interface ActiveCellProps {
 export default function ActiveCell({ id, checked, onToggle }: ActiveCellProps) {
   if (!id) return <span />;
   return (
-    <FormControlLabel
-      control={<Switch checked={checked} onChange={() => onToggle(id)} />}
-      label=""
-    />
+    <Switch checked={checked} onCheckedChange={() => onToggle(id)} aria-label="" />
   );
 }

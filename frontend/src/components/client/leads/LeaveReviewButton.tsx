@@ -1,19 +1,17 @@
-import { Button } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { useReviewsCanCreateQuery } from '@/features/reviews/reviewsApi';
+import { Button } from '@/components/ui/button';
 
 interface LeaveReviewButtonProps {
-  lead: any;
-  onOpenModal: (lead: any) => void;
+  lead: { master?: { id?: string }; status?: string };
+  onOpenModal: (lead: unknown) => void;
   reviewsSubmittedMasterIds: Set<string>;
-  isDark: boolean;
 }
 
 export default function LeaveReviewButton({
   lead,
   onOpenModal,
   reviewsSubmittedMasterIds,
-  isDark,
 }: LeaveReviewButtonProps) {
   const { t } = useTranslation();
   const masterId = lead?.master?.id;
@@ -28,14 +26,9 @@ export default function LeaveReviewButton({
 
   return (
     <Button
+      size="sm"
       onClick={() => onOpenModal(lead)}
-      variant="contained"
-      size="small"
-      sx={{
-        bgcolor: isDark ? '#ff8a50' : '#4A90E2',
-        fontWeight: 600,
-        '&:hover': { bgcolor: isDark ? '#ff9d6b' : '#357ABD' },
-      }}
+      className="bg-primary font-semibold hover:bg-primary/90"
     >
       {t('reviews.leaveReview')}
     </Button>

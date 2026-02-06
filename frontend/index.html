@@ -26,22 +26,13 @@
         }
         
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-        document.documentElement.style.backgroundColor = isDark ? '#0F172A' : '#F8F7F4';
-        if (document.body) document.body.style.backgroundColor = isDark ? '#0F172A' : '#F8F7F4';
-        var root = document.getElementById('root');
-        if (root) root.style.backgroundColor = isDark ? '#0F172A' : '#F8F7F4';
+        document.documentElement.classList.toggle('dark', isDark);
       })();
     </script>
     <style>
-      html, body, #root {
-        transition: background-color 0.2s ease;
-      }
-      html[data-theme="dark"], html[data-theme="dark"] body, html[data-theme="dark"] #root {
-        background-color: #0F172A !important;
-      }
-      html[data-theme="light"], html[data-theme="light"] body, html[data-theme="light"] #root {
-        background-color: #F8F7F4 !important;
-      }
+      html, body, #root { transition: background-color 0.2s ease; }
+      html[data-theme="dark"] body, html[data-theme="dark"] #root { background-color: #14120b; }
+      html[data-theme="light"] body, html[data-theme="light"] #root { background-color: hsl(40 25% 97%); }
     </style>
   </head>
   <body>

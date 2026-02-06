@@ -1,12 +1,16 @@
-import { Box, Typography, Avatar, Stack, alpha, Tooltip, IconButton } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { Paperclip, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import DoneIcon from '@mui/icons-material/Done';
-import DoneAllIcon from '@mui/icons-material/DoneAll';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import DownloadIcon from '@mui/icons-material/Download';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import type { ChatMessageProps as Props, MessageFile } from '@/types/chat';
 import { getFileUrl, formatMessageTime, formatFileSize, isImageFile } from '@/utils/chat';
+import { cn } from '@/lib/utils';
 
 export default function ChatMessage({
   message,
@@ -16,149 +20,94 @@ export default function ChatMessage({
   senderName,
 }: Props) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const accent = theme.palette.primary.main;
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: isOwn ? 'flex-end' : 'flex-start',
-        mb: 1.5,
-        px: 1,
-      }}
+    <div
+      className={cn(
+        'mb-3 flex justify-end px-1',
+        !isOwn && 'justify-start',
+      )}
     >
-      <Stack
-        direction={isOwn ? 'row-reverse' : 'row'}
-        spacing={1}
-        alignItems="flex-end"
-        sx={{ maxWidth: '75%' }}
+      <div
+        className={cn(
+          'flex max-w-[75%] items-end gap-2',
+          isOwn && 'flex-row-reverse',
+        )}
       >
         {showAvatar && (
-          <Avatar
-            src={avatarUrl ? getFileUrl(avatarUrl) : undefined}
-            sx={{
-              width: 32,
-              height: 32,
-              bgcolor: isOwn ? accent : alpha(accent, 0.2),
-              color: isOwn ? 'white' : accent,
-              fontSize: 14,
-            }}
-          >
-            {senderName?.[0]?.toUpperCase() || (isOwn ? 'Я' : 'М')}
+          <Avatar className="size-8 shrink-0 text-sm">
+            <AvatarImage src={avatarUrl ? getFileUrl(avatarUrl) : undefined} />
+            <AvatarFallback className="bg-primary/20 text-primary">
+              {senderName?.[0]?.toUpperCase() ?? (isOwn ? 'Я' : 'М')}
+            </AvatarFallback>
           </Avatar>
         )}
 
-        <Box
-          sx={{
-            bgcolor: isOwn
-              ? accent
-              : theme.palette.mode === 'dark'
-                ? alpha(theme.palette.common.white, 0.08)
-                : alpha(theme.palette.common.black, 0.04),
-            color: isOwn ? 'white' : theme.palette.text.primary,
-            borderRadius: 2.5,
-            borderTopRightRadius: isOwn ? 4 : 20,
-            borderTopLeftRadius: isOwn ? 20 : 4,
-            px: 2,
-            py: 1,
-            position: 'relative',
-            boxShadow: isOwn
-              ? `0 2px 8px ${alpha(accent, 0.25)}`
-              : `0 1px 4px ${alpha(theme.palette.common.black, 0.08)}`,
-          }}
+        <div
+          className={cn(
+            'relative rounded-2xl px-3 py-2 shadow-sm',
+            isOwn
+              ? 'rounded-tr-md bg-primary text-primary-foreground'
+              : 'rounded-tl-md bg-muted',
+          )}
         >
-          <Typography
-            variant="body2"
-            sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', lineHeight: 1.5 }}
-          >
+          <p className="whitespace-pre-wrap break-words text-sm leading-snug">
             {message.content}
-          </Typography>
+          </p>
 
           {message.files && message.files.length > 0 && (
-            <Stack spacing={1} sx={{ mt: 1 }}>
+            <div className="mt-2 space-y-2">
               {message.files.map((mf: MessageFile) => (
-                <Box key={mf.id}>
+                <div key={mf.id}>
                   {isImageFile(mf.file.mimetype) ? (
-                    <Box
-                      component="img"
+                    <img
                       src={getFileUrl(mf.file.path)}
                       alt={mf.file.filename}
-                      sx={{
-                        maxWidth: '100%',
-                        maxHeight: 200,
-                        borderRadius: 1,
-                        cursor: 'pointer',
-                      }}
+                      className="max-h-[200px] max-w-full cursor-pointer rounded-md"
                       onClick={() => window.open(getFileUrl(mf.file.path), '_blank')}
                     />
                   ) : (
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1,
-                        p: 1,
-                        borderRadius: 1,
-                        bgcolor: isOwn
-                          ? alpha(theme.palette.common.white, 0.15)
-                          : alpha(accent, 0.08),
-                      }}
+                    <div
+                      className={cn(
+                        'flex items-center gap-2 rounded-md p-2',
+                        isOwn ? 'bg-primary-foreground/15' : 'bg-primary/10',
+                      )}
                     >
-                      <AttachFileIcon sx={{ fontSize: 18 }} />
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
-                        <Typography
-                          variant="caption"
-                          sx={{
-                            display: 'block',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                          }}
-                        >
-                          {mf.file.filename}
-                        </Typography>
-                        <Typography variant="caption" sx={{ opacity: 0.7, fontSize: 10 }}>
-                          {formatFileSize(mf.file.size)}
-                        </Typography>
-                      </Box>
-                      <Tooltip title={t('common.download')}>
-                        <IconButton
-                          size="small"
-                          component="a"
-                          href={getFileUrl(mf.file.path)}
-                          download={mf.file.filename}
-                          sx={{ color: 'inherit' }}
-                        >
-                          <DownloadIcon sx={{ fontSize: 16 }} />
-                        </IconButton>
-                      </Tooltip>
-                    </Box>
+                      <Paperclip className="size-4 shrink-0" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs">{mf.file.filename}</p>
+                        <p className="text-[10px] opacity-70">{formatFileSize(mf.file.size)}</p>
+                      </div>
+                      <TooltipProvider>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <Button variant="ghost" size="icon" className="size-8 shrink-0" asChild>
+                              <a href={getFileUrl(mf.file.path)} download={mf.file.filename}>
+                                <Download className="size-4" />
+                              </a>
+                            </Button>
+                          </TooltipTrigger>
+                          <TooltipContent>{t('common.download')}</TooltipContent>
+                        </Tooltip>
+                      </TooltipProvider>
+                    </div>
                   )}
-                </Box>
+                </div>
               ))}
-            </Stack>
+            </div>
           )}
 
-          <Stack
-            direction="row"
-            spacing={0.5}
-            alignItems="center"
-            justifyContent="flex-end"
-            sx={{ mt: 0.5 }}
-          >
-            <Typography variant="caption" sx={{ fontSize: 10, opacity: 0.7 }}>
-              {formatMessageTime(message.createdAt)}
-            </Typography>
+          <div className="mt-1 flex items-center justify-end gap-1">
+            <span className="text-[10px] opacity-70">{formatMessageTime(message.createdAt)}</span>
             {isOwn &&
               (message.readAt ? (
-                <DoneAllIcon sx={{ fontSize: 14, opacity: 0.9 }} />
+                <span className="inline-flex opacity-90">✓✓</span>
               ) : (
-                <DoneIcon sx={{ fontSize: 14, opacity: 0.6 }} />
+                <span className="inline-flex opacity-60">✓</span>
               ))}
-          </Stack>
-        </Box>
-      </Stack>
-    </Box>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

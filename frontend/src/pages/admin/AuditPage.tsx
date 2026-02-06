@@ -1,18 +1,18 @@
 import { useTranslation } from 'react-i18next';
-import {
-  Tabs,
-  Tab,
-  Box,
-  useTheme,
-  Fade,
-  Tooltip,
-  Button,
-} from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import { Shield, History, Radio, Download } from 'lucide-react';
+import type { GridColDef } from '@/types/dataGrid';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { Button } from '@/components/ui/button';
 import { useAdminAudit } from '@/hooks/admin/audit/useAdminAudit';
 import StatisticsCards from '@/components/admin/audit/StatisticsCards';
 import AuditLogDetailsDialog from '@/components/admin/audit/AuditLogDetailsDialog';
@@ -23,16 +23,10 @@ import ActionCell from '@/components/admin/audit/ActionCell';
 import EntityCell from '@/components/admin/audit/EntityCell';
 import ActorCell from '@/components/admin/audit/ActorCell';
 import IpCell from '@/components/admin/audit/IpCell';
-import CreatedAtCell from '@/components/admin/audit/CreatedAtCell';
-import SecurityIcon from '@mui/icons-material/Security';
-import HistoryIcon from '@mui/icons-material/History';
-import StreamIcon from '@mui/icons-material/Stream';
-import DownloadIcon from '@mui/icons-material/Download';
+import CreatedAtCell from '@/components/admin/common/CreatedAtCell';
 
 export default function AuditPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const {
     tab,
@@ -93,9 +87,8 @@ export default function AuditPage() {
   ];
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <PageHeader title={t('admin.audit.title')} subtitle={t('admin.audit.subtitle')} />
+    <div className="animate-in fade-in duration-200">
+      <PageHeader title={t('admin.audit.title')} subtitle={t('admin.audit.subtitle')} />
         
         {/* Statistics Cards - только для Logs Tab */}
         {tab === 1 && (
@@ -107,28 +100,21 @@ export default function AuditPage() {
         )}
 
         <SectionCard title={t('admin.audit.sectionTitle')} subtitle={t('admin.audit.sectionSubtitle')}>
-          <Tabs 
-            value={tab} 
-            onChange={(_, v) => setTab(v)} 
-            sx={{ 
-              mb: 3,
-              '& .MuiTab-root': {
-                fontWeight: 600,
-                fontSize: '0.95rem',
-                '&.Mui-selected': {
-                  color: isDark ? '#ff8a50' : '#4A90E2',
-                },
-              },
-              '& .MuiTabs-indicator': {
-                backgroundColor: isDark ? '#ff8a50' : '#4A90E2',
-                height: 3,
-              },
-            }}
-          >
-            <Tab label={`📊 ${t('admin.audit.stats')}`} icon={<SecurityIcon />} iconPosition="start" />
-            <Tab label={`📋 ${t('admin.audit.logs')}`} icon={<HistoryIcon />} iconPosition="start" />
-            <Tab label={`🔴 ${t('admin.audit.liveStream')}`} icon={<StreamIcon />} iconPosition="start" />
-          </Tabs>
+          <Tabs value={String(tab)} onValueChange={(v) => setTab(Number(v))} className="mb-6">
+            <TabsList className="grid w-full grid-cols-3 lg:w-auto lg:inline-flex">
+              <TabsTrigger value="0" className="gap-2">
+                <Shield className="size-4" />
+                <span className="hidden sm:inline">📊</span> {t('admin.audit.stats')}
+              </TabsTrigger>
+              <TabsTrigger value="1" className="gap-2">
+                <History className="size-4" />
+                <span className="hidden sm:inline">📋</span> {t('admin.audit.logs')}
+              </TabsTrigger>
+              <TabsTrigger value="2" className="gap-2">
+                <Radio className="size-4" />
+                <span className="hidden sm:inline">🔴</span> {t('admin.audit.liveStream')}
+              </TabsTrigger>
+            </TabsList>
 
           {tab === 0 && (
             <StatsTab
@@ -145,28 +131,25 @@ export default function AuditPage() {
               <ErrorState error={logs.error} onRetry={logs.refetch} />
             ) : (
               <>
-                <Box sx={{ mb: 2, display: 'flex', justifyContent: 'flex-end' }}>
-                  <Tooltip title={t('admin.audit.exportTooltip')}>
-                    <Button
-                      variant="outlined"
-                      size="small"
-                      startIcon={<DownloadIcon />}
-                      onClick={exportToCSV}
-                      disabled={!allLogs.length}
-                      sx={{
-                        borderColor: 'divider',
-                        color: 'text.primary',
-                        fontWeight: 500,
-                        '&:hover': {
-                          borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                          bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-                        },
-                      }}
-                    >
-                      {t('admin.audit.export')}
-                    </Button>
-                  </Tooltip>
-                </Box>
+                <div className="mb-4 flex justify-end">
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={exportToCSV}
+                          disabled={!allLogs.length}
+                          className="gap-2"
+                        >
+                          <Download className="size-4" />
+                          {t('admin.audit.export')}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent>{t('admin.audit.exportTooltip')}</TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </div>
                 <PaginatedDataGrid
                   data={logsData}
                   loading={logs.isLoading}
@@ -181,51 +164,7 @@ export default function AuditPage() {
                   dataGridProps={{
                     onRowDoubleClick: (p: any) => setSelectedLog(p.row),
                     rowHeight: 70,
-                    disableRowSelectionOnClick: true,
                     getRowClassName: (params: any) => params.indexRelativeToCurrentPage % 2 === 0 ? 'even-row' : 'odd-row',
-                    sx: {
-                      '& .MuiDataGrid-cell': {
-                        display: 'flex',
-                        alignItems: 'center',
-                        cursor: 'default',
-                        py: 1.5,
-                        borderBottom: '1px solid',
-                        borderColor: 'divider',
-                        '&:focus': {
-                          outline: 'none',
-                        },
-                      },
-                      '& .MuiDataGrid-row': {
-                        cursor: 'default',
-                        minHeight: '70px !important',
-                        maxHeight: '70px !important',
-                        '&:hover': {
-                          cursor: 'pointer',
-                          bgcolor: isDark ? 'rgba(74, 144, 226, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                        },
-                        '&.even-row': {
-                          bgcolor: isDark ? 'rgba(255, 255, 255, 0.01)' : 'rgba(0, 0, 0, 0.01)',
-                        },
-                      },
-                      '& .MuiDataGrid-columnHeaders': {
-                        bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.03)',
-                        borderBottom: '2px solid',
-                        borderColor: isDark ? 'rgba(74, 144, 226, 0.3)' : 'rgba(74, 144, 226, 0.3)',
-                        minHeight: '56px !important',
-                        maxHeight: '56px !important',
-                      },
-                      '& .MuiDataGrid-columnHeader': {
-                        '&:focus': {
-                          outline: 'none',
-                        },
-                        '&:focus-within': {
-                          outline: 'none',
-                        },
-                      },
-                      '& .MuiDataGrid-virtualScroller': {
-                        marginTop: '56px !important',
-                      },
-                    },
                   }}
                 />
                 
@@ -244,6 +183,7 @@ export default function AuditPage() {
               streamData={streamData}
             />
           )}
+          </Tabs>
         </SectionCard>
 
         <AuditLogDetailsDialog
@@ -251,7 +191,6 @@ export default function AuditPage() {
           log={selectedLog}
           onClose={() => setSelectedLog(null)}
         />
-      </Box>
-    </Fade>
+    </div>
   );
 }

@@ -1,25 +1,15 @@
+import { useTranslation } from 'react-i18next';
+import { Shield, User, FileText, MapPin, Monitor } from 'lucide-react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  IconButton,
-  Chip,
-  Grid,
-  useTheme,
-} from '@mui/material';
-import SecurityIcon from '@mui/icons-material/Security';
-import CloseIcon from '@mui/icons-material/Close';
-import PersonIcon from '@mui/icons-material/Person';
-import DescriptionIcon from '@mui/icons-material/Description';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import DevicesIcon from '@mui/icons-material/Devices';
-import { useTranslation } from 'react-i18next';
-import { SlideTransition } from '@/components/admin/users/SlideTransition';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
 interface AuditLogDetailsDialogProps {
@@ -35,227 +25,101 @@ export default function AuditLogDetailsDialog({
 }: AuditLogDetailsDialogProps) {
   const { i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   if (!log) return null;
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth="md"
-      TransitionComponent={SlideTransition}
-      PaperProps={{
-        sx: {
-          bgcolor: 'background.paper',
-          borderRadius: 2,
-        },
-      }}
-    >
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-          <Box
-            sx={{
-              width: 44,
-              height: 44,
-              borderRadius: 2,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'linear-gradient(135deg, #4A90E2 0%, #357ABD 100%)',
-              boxShadow: '0 3px 10px rgba(74, 144, 226, 0.4)',
-            }}
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        className="max-w-md sm:max-w-lg md:max-w-2xl gap-0 p-0 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200"
+        onPointerDownOutside={onClose}
+        onEscapeKeyDown={onClose}
+      >
+        <DialogHeader className="flex flex-row items-center justify-between gap-4 px-6 pt-6 pb-2">
+          <div className="flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md">
+              <Shield className="size-6" />
+            </div>
+            <DialogTitle className="text-xl font-semibold">Audit Log Details</DialogTitle>
+          </div>
+        </DialogHeader>
+        <div className="px-6 pb-6 space-y-4">
+          <div
+            className="flex flex-wrap justify-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 fill-mode-backwards"
           >
-            <SecurityIcon sx={{ fontSize: 24, color: '#fff' }} />
-          </Box>
-          <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary' }}>
-            Audit Log Details
-          </Typography>
-        </Stack>
-        <IconButton
-          size="small"
-          onClick={onClose}
-          sx={{
-            color: 'text.secondary',
-            '&:hover': {
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-            },
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ p: 3 }}>
-        <Stack spacing={3}>
-          {/* Action and Entity */}
-          <Stack direction="row" spacing={2} justifyContent="center" flexWrap="wrap">
-            <Chip
-              label={log.action || 'UNKNOWN'}
-              sx={{
-                bgcolor: isDark ? 'rgba(74, 144, 226, 0.15)' : 'rgba(74, 144, 226, 0.1)',
-                color: isDark ? '#6BB6FF' : '#4A90E2',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                height: 36,
-                px: 2,
-              }}
-            />
-            <Chip
-              label={log.entity || 'UNKNOWN'}
-              sx={{
-                bgcolor: isDark ? 'rgba(123, 44, 191, 0.15)' : 'rgba(106, 76, 147, 0.1)',
-                color: isDark ? '#BA68C8' : '#9C27B0',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                height: 36,
-                px: 2,
-              }}
-            />
-          </Stack>
+            <Badge variant="secondary" className="font-semibold px-3 py-1">
+              {log.action || 'UNKNOWN'}
+            </Badge>
+            <Badge variant="outline" className="font-semibold px-3 py-1 border-primary/50 text-primary">
+              {log.entity || 'UNKNOWN'}
+            </Badge>
+          </div>
 
-          {/* Actor Information */}
           {log.actorId && (
-            <Box
-              sx={{
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: isDark ? 'rgba(74, 144, 226, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(74, 144, 226, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-              }}
+            <div
+              className="rounded-xl border border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 fill-mode-backwards"
             >
-              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-                <PersonIcon sx={{ fontSize: 20, color: isDark ? '#6BB6FF' : '#4A90E2' }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  Actor
-                </Typography>
-              </Stack>
-              <Typography variant="body2" sx={{ fontFamily: 'monospace', ml: 4.5 }}>
-                {log.actorId}
-              </Typography>
-            </Box>
+              <div className="flex items-center gap-2 mb-2">
+                <User className="size-5 text-primary" />
+                <p className="text-sm font-semibold text-foreground">Actor</p>
+              </div>
+              <p className="text-sm font-mono ml-7">{log.actorId}</p>
+            </div>
           )}
 
-          {/* Entity Details */}
           {log.entityId && (
-            <Box
-              sx={{
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: isDark ? 'rgba(123, 44, 191, 0.08)' : 'rgba(106, 76, 147, 0.08)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(123, 44, 191, 0.2)' : 'rgba(106, 76, 147, 0.2)',
-              }}
+            <div
+              className="rounded-xl border border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 fill-mode-backwards"
             >
-              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-                <DescriptionIcon sx={{ fontSize: 20, color: isDark ? '#BA68C8' : '#9C27B0' }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  Entity ID
-                </Typography>
-              </Stack>
-              <Typography variant="body2" sx={{ fontFamily: 'monospace', ml: 4.5 }}>
-                {log.entityId}
-              </Typography>
-            </Box>
+              <div className="flex items-center gap-2 mb-2">
+                <FileText className="size-5 text-primary" />
+                <p className="text-sm font-semibold text-foreground">Entity ID</p>
+              </div>
+              <p className="text-sm font-mono ml-7">{log.entityId}</p>
+            </div>
           )}
 
-          {/* IP and User Agent */}
-          <Grid container spacing={2}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {log.ip && (
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                  }}
-                >
-                  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                    <LocationOnIcon sx={{ fontSize: 18, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-                    <Typography variant="caption" color="text.secondary">
-                      IP Address
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" sx={{ fontWeight: 600, fontFamily: 'monospace', ml: 3.5 }}>
-                    {log.ip}
-                  </Typography>
-                </Box>
-              </Grid>
+              <div
+                className="rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200 fill-mode-backwards"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <MapPin className="size-4 text-primary" />
+                  <p className="text-muted-foreground text-xs">IP Address</p>
+                </div>
+                <p className="text-sm font-semibold font-mono ml-6">{log.ip}</p>
+              </div>
             )}
             {log.ua && (
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                  }}
-                >
-                  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                    <DevicesIcon sx={{ fontSize: 18, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-                    <Typography variant="caption" color="text.secondary">
-                      User Agent
-                    </Typography>
-                  </Stack>
-                  <Typography 
-                    variant="body2" 
-                    sx={{ 
-                      fontWeight: 500, 
-                      fontSize: '0.75rem',
-                      ml: 3.5,
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    {log.ua}
-                  </Typography>
-                </Box>
-              </Grid>
+              <div
+                className="rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200 fill-mode-backwards"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <Monitor className="size-4 text-primary" />
+                  <p className="text-muted-foreground text-xs">User Agent</p>
+                </div>
+                <p className="text-xs font-medium ml-6 break-words">{log.ua}</p>
+              </div>
             )}
-          </Grid>
+          </div>
 
-          {/* Timestamp */}
-          <Box
-            sx={{
-              p: 2,
-              borderRadius: 1.5,
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
-              border: '1px solid',
-              borderColor: 'divider',
-            }}
+          <div
+            className="rounded-lg border bg-muted/30 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-250 fill-mode-backwards"
           >
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-              Created At
-            </Typography>
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            <p className="text-muted-foreground text-xs mb-0.5">Created At</p>
+            <p className="text-sm font-semibold">
               {log.createdAt ? formatDateTimeLong(log.createdAt, locale) : '—'}
-            </Typography>
-          </Box>
-        </Stack>
+            </p>
+          </div>
+        </div>
+        <Separator />
+        <DialogFooter className="px-6 py-4">
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions sx={{ p: 2.5 }}>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            borderRadius: 2,
-            px: 2,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          Close
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

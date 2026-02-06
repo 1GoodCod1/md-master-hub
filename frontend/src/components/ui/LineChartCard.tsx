@@ -1,5 +1,5 @@
-import { Paper, Typography } from '@mui/material';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
+import { Card, CardContent } from '@/components/ui/card';
 
 type Point = { date: string; value: number };
 
@@ -10,15 +10,15 @@ function toSeries(obj: any): Point[] {
       value: item.value || item.count || item.total || 0,
     }));
   }
-    if (Array.isArray(obj?.series)) return obj.series;
-    if (Array.isArray(obj?.items)) return obj.items;
-    if (Array.isArray(obj?.data)) return obj.data;
+  if (Array.isArray(obj?.series)) return obj.series;
+  if (Array.isArray(obj?.items)) return obj.items;
+  if (Array.isArray(obj?.data)) return obj.data;
   return [];
 }
 
 export function LineChartCard({ title, data }: { title: string; data: any }) {
   const series = toSeries(data);
-  
+
   if (!title) {
     return (
       <ResponsiveContainer width="100%" height="100%">
@@ -26,23 +26,39 @@ export function LineChartCard({ title, data }: { title: string; data: any }) {
           <XAxis dataKey="date" hide={series.length > 14} />
           <YAxis />
           <Tooltip />
-          <Line type="monotone" dataKey="value" dot={false} stroke="#1976d2" strokeWidth={2} />
+          <Line
+            type="monotone"
+            dataKey="value"
+            dot={false}
+            stroke="hsl(var(--primary))"
+            strokeWidth={2}
+          />
         </LineChart>
       </ResponsiveContainer>
     );
   }
-  
+
   return (
-    <Paper variant="outlined" sx={{ p: 2, height: 320 }}>
-      <Typography variant="subtitle1" sx={{ mb: 1 }}>{title}</Typography>
-      <ResponsiveContainer width="100%" height="100%">
-        <LineChart data={series}>
-          <XAxis dataKey="date" hide={series.length > 14} />
-          <YAxis />
-          <Tooltip />
-          <Line type="monotone" dataKey="value" dot={false} stroke="#1976d2" strokeWidth={2} />
-        </LineChart>
-      </ResponsiveContainer>
-    </Paper>
+    <Card className="h-[320px] overflow-hidden">
+      <CardContent className="flex h-full flex-col gap-2 p-4">
+        <p className="text-sm font-medium">{title}</p>
+        <div className="min-h-0 flex-1">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={series}>
+              <XAxis dataKey="date" hide={series.length > 14} />
+              <YAxis />
+              <Tooltip />
+              <Line
+                type="monotone"
+                dataKey="value"
+                dot={false}
+                stroke="hsl(var(--primary))"
+                strokeWidth={2}
+              />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

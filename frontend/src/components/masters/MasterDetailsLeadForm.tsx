@@ -1,35 +1,26 @@
 import { useTranslation } from 'react-i18next';
+import { useState } from 'react';
 import {
-  Box,
-  Button,
-  IconButton,
-  List,
-  ListItem,
-  ListItemSecondaryAction,
-  ListItemText,
-  Stack,
-  TextField,
-  Typography,
-  useTheme,
-  Alert,
-  alpha,
-  Paper,
-  CircularProgress,
-} from '@mui/material';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import DeleteIcon from '@mui/icons-material/Delete';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
-import SendIcon from '@mui/icons-material/Send';
-import ChatIcon from '@mui/icons-material/Chat';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+  Paperclip,
+  Trash2,
+  Heart,
+  Bell,
+  Send,
+  MessageCircle,
+  CheckCircle,
+  Clock,
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import { useLeadsSubscribeToAvailabilityMutation, useLeadsActiveToMasterQuery } from '@/features/leads/leadsApi';
 import { useCreateConversationMutation, useGetConversationByLeadIdQuery } from '@/features/chat/chatApi';
-import { useState } from 'react';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface MasterDetailsLeadFormProps {
   isAuthed: boolean;
@@ -51,8 +42,6 @@ export const MasterDetailsLeadForm = ({
   availabilityStatus,
 }: MasterDetailsLeadFormProps) => {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const accent = theme.palette.primary.main;
   const navigate = useNavigate();
   const [subscribeToAvailability, { isLoading: isSubscribing }] = useLeadsSubscribeToAvailabilityMutation();
   const [subscribed, setSubscribed] = useState(false);
@@ -79,13 +68,11 @@ export const MasterDetailsLeadForm = ({
 
   const handleOpenChat = async () => {
     if (!submittedLeadId) return;
-
     try {
       if (existingConversation) {
         navigate(`/client-dashboard/chat/${existingConversation.id}`);
         return;
       }
-
       const conversation = await createConversation({ leadId: submittedLeadId }).unwrap();
       navigate(`/client-dashboard/chat/${conversation.id}`);
     } catch (error: any) {
@@ -107,7 +94,7 @@ export const MasterDetailsLeadForm = ({
       setClientPhone('');
       setMessage('');
     } catch {
-      // Keep form values on error
+      // keep form values on error
     }
   };
 
@@ -123,13 +110,11 @@ export const MasterDetailsLeadForm = ({
 
   const handleOpenActiveChat = async () => {
     if (!activeLead?.id) return;
-
     try {
       if (existingConversation?.id) {
         navigate(`/client-dashboard/chat/${existingConversation.id}`);
         return;
       }
-
       const conversation = await createConversation({ leadId: activeLead.id }).unwrap();
       navigate(`/client-dashboard/chat/${conversation.id}`);
     } catch (error: any) {
@@ -139,511 +124,217 @@ export const MasterDetailsLeadForm = ({
 
   if (activeLead && !submittedLeadId) {
     return (
-      <Paper
-        elevation={0}
-        sx={{
-          p: 4,
-          borderRadius: 3,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: `0 8px 32px ${alpha(theme.palette.warning.main, 0.08)}`,
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 4,
-            background: `linear-gradient(90deg, ${theme.palette.warning.main} 0%, ${alpha(theme.palette.warning.main, 0.5)} 100%)`,
-          },
-        }}
-      >
-        <Box sx={{ textAlign: 'center' }}>
-          <Box
-            sx={{
-              width: 72,
-              height: 72,
-              borderRadius: '50%',
-              bgcolor: alpha(theme.palette.warning.main, 0.1),
-              color: theme.palette.warning.main,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mx: 'auto',
-              mb: 2,
-            }}
-          >
-            <AccessTimeIcon sx={{ fontSize: 40 }} />
-          </Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, letterSpacing: '-0.02em' }}>
-            У вас есть активная заявка
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3, lineHeight: 1.7 }}>
+      <Card className="border border-amber-200/50 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/5 dark:shadow-none">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
+        <CardContent className="p-6 text-center">
+          <div className="w-16 h-16 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+            <Clock className="h-10 w-10" />
+          </div>
+          <h3 className="text-lg font-bold tracking-tight mb-2">У вас есть активная заявка</h3>
+          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
             Вы уже отправили заявку этому мастеру. Дождитесь её завершения, прежде чем отправлять новую.
-          </Typography>
-          
-          <Stack spacing={2}>
-            <Button
-              variant="contained"
-              size="large"
-              fullWidth
-              onClick={handleOpenActiveChat}
-              disabled={isCreatingChat}
-              startIcon={isCreatingChat ? <CircularProgress size={18} color="inherit" /> : <ChatIcon />}
-              sx={{
-                fontWeight: 600,
-                py: 1.5,
-                borderRadius: 2,
-                textTransform: 'none',
-                boxShadow: `0 4px 14px ${alpha(accent, 0.35)}`,
-                '&:hover': {
-                  boxShadow: `0 6px 20px ${alpha(accent, 0.45)}`,
-                  transform: 'translateY(-1px)',
-                },
-                transition: 'all 0.2s',
-              }}
-            >
+          </p>
+          <div className="space-y-3">
+            <Button size="lg" className="w-full gap-2 font-semibold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500" onClick={handleOpenActiveChat} disabled={isCreatingChat}>
+              {isCreatingChat ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <MessageCircle className="h-4 w-4" />
+              )}
               Перейти в чат с мастером
             </Button>
-
-            <Button
-              variant="outlined"
-              size="large"
-              fullWidth
-              onClick={() => navigate('/client-dashboard/leads')}
-              sx={{
-                fontWeight: 600,
-                py: 1.5,
-                borderRadius: 2,
-                textTransform: 'none',
-                borderColor: alpha(theme.palette.divider, 0.3),
-                '&:hover': {
-                  borderColor: accent,
-                  bgcolor: alpha(accent, 0.04),
-                },
-              }}
-            >
+            <Button variant="outline" size="lg" className="w-full font-semibold border-amber-200/60 dark:border-white/10 hover:border-amber-400 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={() => navigate('/client-dashboard/leads')}>
               Мои заявки
             </Button>
-          </Stack>
-        </Box>
-      </Paper>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
-  // Success state after lead submission
   if (submittedLeadId) {
     return (
-      <Paper
-        elevation={0}
-        sx={{
-          p: 4,
-          borderRadius: 3,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: `0 8px 32px ${alpha(accent, 0.08)}`,
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 4,
-            background: `linear-gradient(90deg, ${theme.palette.success.main} 0%, ${alpha(theme.palette.success.main, 0.5)} 100%)`,
-          },
-        }}
-      >
-        <Box sx={{ textAlign: 'center' }}>
-          <Box
-            sx={{
-              width: 72,
-              height: 72,
-              borderRadius: '50%',
-              bgcolor: alpha(theme.palette.success.main, 0.1),
-              color: theme.palette.success.main,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mx: 'auto',
-              mb: 2,
-            }}
-          >
-            <CheckCircleIcon sx={{ fontSize: 40 }} />
-          </Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, letterSpacing: '-0.02em' }}>
+      <Card className="border border-amber-200/50 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/5 dark:shadow-none">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 to-green-600 dark:from-green-600 dark:to-green-500/80" />
+        <CardContent className="p-6 text-center">
+          <div className="w-16 h-16 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 flex items-center justify-center mx-auto mb-4">
+            <CheckCircle className="h-10 w-10" />
+          </div>
+          <h3 className="text-lg font-bold tracking-tight mb-2">
             {t('masterDetails.leadSentTitle', 'Заявка отправлена!')}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3, lineHeight: 1.7 }}>
+          </h3>
+          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">
             {t('masterDetails.leadSentDesc', 'Мастер получил вашу заявку. Вы можете начать чат для обсуждения деталей.')}
-          </Typography>
-          
-          <Stack spacing={2}>
-            <Button
-              variant="contained"
-              size="large"
-              fullWidth
-              onClick={handleOpenChat}
-              disabled={isCreatingChat}
-              startIcon={isCreatingChat ? <CircularProgress size={18} color="inherit" /> : <ChatIcon />}
-              sx={{
-                fontWeight: 600,
-                py: 1.5,
-                borderRadius: 2,
-                textTransform: 'none',
-                boxShadow: `0 4px 14px ${alpha(accent, 0.35)}`,
-                '&:hover': {
-                  boxShadow: `0 6px 20px ${alpha(accent, 0.45)}`,
-                  transform: 'translateY(-1px)',
-                },
-                transition: 'all 0.2s',
-              }}
-            >
+          </p>
+          <div className="space-y-3">
+            <Button size="lg" className="w-full gap-2 font-semibold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500" onClick={handleOpenChat} disabled={isCreatingChat}>
+              {isCreatingChat ? (
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              ) : (
+                <MessageCircle className="h-4 w-4" />
+              )}
               {t('masterDetails.openChat', 'Открыть чат с мастером')}
             </Button>
-            
-            <Button
-              variant="outlined"
-              size="large"
-              fullWidth
-              onClick={handleSendAnother}
-              sx={{
-                fontWeight: 600,
-                py: 1.5,
-                borderRadius: 2,
-                textTransform: 'none',
-                borderColor: 'divider',
-                '&:hover': {
-                  borderColor: accent,
-                  bgcolor: alpha(accent, 0.04),
-                },
-              }}
-            >
+            <Button variant="outline" size="lg" className="w-full font-semibold border-amber-200/60 dark:border-white/10 hover:border-amber-400 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={handleSendAnother}>
               {t('masterDetails.sendAnother', 'Отправить ещё заявку')}
             </Button>
-          </Stack>
-        </Box>
-      </Paper>
+          </div>
+        </CardContent>
+      </Card>
     );
   }
 
-  // Мастер, смотрящий чужую анкету, не видит призыв «Станьте клиентом»
-  if (role === 'MASTER') {
-    return null;
-  }
+  if (role === 'MASTER') return null;
 
   if (!isAuthed || role !== 'CLIENT') {
     return (
-      <Paper
-        elevation={0}
-        sx={{
-          p: 4,
-          borderRadius: 3,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: `0 8px 32px ${alpha(accent, 0.08)}`,
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            right: 0,
-            height: 4,
-            background: `linear-gradient(90deg, ${accent} 0%, ${alpha(accent, 0.5)} 100%)`,
-          },
-        }}
-      >
-        <Box sx={{ textAlign: 'center' }}>
-          <Box
-            sx={{
-              width: 72,
-              height: 72,
-              borderRadius: 2,
-              bgcolor: alpha(accent, 0.1),
-              color: accent,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              mx: 'auto',
-              mb: 2,
-            }}
-          >
-            <FavoriteIcon sx={{ fontSize: 36 }} />
-          </Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, letterSpacing: '-0.02em' }}>
-            {t('masterDetails.becomeClientTitle')}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3, lineHeight: 1.7 }}>
-            {t('masterDetails.becomeClientDesc')}
-          </Typography>
-          <Button
-            variant="contained"
-            size="large"
-            fullWidth
-            onClick={() => navigate('/register')}
-            endIcon={<SendIcon sx={{ fontSize: 18 }} />}
-            sx={{
-              fontWeight: 600,
-              py: 1.5,
-              borderRadius: 2,
-              textTransform: 'none',
-              boxShadow: `0 4px 14px ${alpha(accent, 0.35)}`,
-              '&:hover': {
-                boxShadow: `0 6px 20px ${alpha(accent, 0.45)}`,
-                transform: 'translateY(-1px)',
-              },
-              transition: 'all 0.2s',
-            }}
-          >
+      <Card className="border border-amber-200/50 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/5 dark:shadow-none">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
+        <CardContent className="p-6 text-center">
+          <div className="w-16 h-16 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+            <Heart className="h-9 w-9" />
+          </div>
+          <h3 className="text-lg font-bold tracking-tight mb-2">{t('masterDetails.becomeClientTitle')}</h3>
+          <p className="text-sm text-muted-foreground mb-6 leading-relaxed">{t('masterDetails.becomeClientDesc')}</p>
+          <Button size="lg" className="w-full gap-2 font-semibold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500" onClick={() => navigate('/register')}>
             {t('masterDetails.registerAsClient')}
+            <Send className="h-4 w-4" />
           </Button>
-        </Box>
-      </Paper>
+        </CardContent>
+      </Card>
     );
   }
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 3,
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        position: 'relative',
-        overflow: 'hidden',
-        boxShadow: `0 8px 32px ${alpha(accent, 0.08)}`,
-        '&::before': {
-          content: '""',
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 4,
-          background: `linear-gradient(90deg, ${accent} 0%, ${alpha(accent, 0.5)} 100%)`,
-        },
-      }}
-    >
-      <Stack spacing={2}>
-        <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: '-0.02em' }}>
-            {t('masterDetails.sendLead')}
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-            {t('masterDetails.sendLeadSubtitle')}
-          </Typography>
-        </Box>
+    <Card className="border border-amber-200/50 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/5 dark:shadow-none">
+      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
+      <CardContent className="p-5 space-y-4">
+        <div>
+          <h3 className="text-lg font-bold tracking-tight">{t('masterDetails.sendLead')}</h3>
+          <p className="text-sm text-muted-foreground mt-0.5">{t('masterDetails.sendLeadSubtitle')}</p>
+        </div>
 
         {!isMasterAvailable && (
-          <Alert
-            severity="warning"
-            variant="outlined"
-            sx={{ borderRadius: 2 }}
-            action={
-              !subscribed && (
+          <Alert className="border-amber-500/40 bg-amber-500/5">
+            <AlertDescription>
+              <p className="font-semibold text-sm">
+                {availabilityStatus === 'BUSY'
+                  ? t('masterDetails.masterBusyAlert', 'Master is currently busy')
+                  : availabilityStatus === 'OFFLINE'
+                    ? t('masterDetails.masterOfflineAlert', 'Master is offline')
+                    : t('masterDetails.masterFullAlert', 'Master has reached maximum leads')}
+              </p>
+              {!subscribed ? (
                 <Button
-                  color="inherit"
-                  size="small"
+                  variant="ghost"
+                  size="sm"
+                  className="mt-2 gap-1 font-semibold text-foreground"
                   onClick={handleSubscribe}
                   disabled={isSubscribing}
-                  startIcon={<NotificationsActiveIcon />}
-                  sx={{ textTransform: 'none', fontWeight: 600 }}
                 >
+                  <Bell className="h-4 w-4" />
                   {t('masterDetails.subscribeNotify', 'Notify me')}
                 </Button>
-              )
-            }
-          >
-            <Typography variant="body2" fontWeight={600}>
-              {availabilityStatus === 'BUSY'
-                ? t('masterDetails.masterBusyAlert', 'Master is currently busy')
-                : availabilityStatus === 'OFFLINE'
-                  ? t('masterDetails.masterOfflineAlert', 'Master is offline')
-                  : t('masterDetails.masterFullAlert', 'Master has reached maximum leads')}
-            </Typography>
-            {subscribed && (
-              <Typography variant="caption" display="block" sx={{ mt: 0.5 }}>
-                ✓ {t('masterDetails.subscriptionConfirmed', 'You will be notified when available')}
-              </Typography>
-            )}
+              ) : (
+                <p className="text-xs mt-1">✓ {t('masterDetails.subscriptionConfirmed', 'You will be notified when available')}</p>
+              )}
+            </AlertDescription>
           </Alert>
         )}
 
-        <TextField
-          id="lead_name"
-          label={t('masterDetails.yourName')}
-          fullWidth
-          disabled={!isMasterAvailable}
-          size="small"
-          value={clientName}
-          onChange={(e) => setClientName(e.target.value)}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              borderRadius: 2,
-              bgcolor: 'background.default',
-              '&:hover fieldset': { borderColor: accent },
-              '&.Mui-focused fieldset': { borderColor: accent },
-            },
-          }}
-        />
-        <TextField
-          id="lead_phone"
-          label={t('masterDetails.phone')}
-          fullWidth
-          disabled={!isMasterAvailable}
-          size="small"
-          value={clientPhone}
-          onChange={(e) => setClientPhone(e.target.value)}
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              borderRadius: 2,
-              bgcolor: 'background.default',
-              '&:hover fieldset': { borderColor: accent },
-              '&.Mui-focused fieldset': { borderColor: accent },
-            },
-          }}
-        />
-        <TextField
-          id="lead_message"
-          label={t('masterDetails.message')}
-          fullWidth
-          multiline
-          minRows={3}
-          disabled={!isMasterAvailable}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          size="small"
-          sx={{
-            '& .MuiOutlinedInput-root': {
-              borderRadius: 2,
-              bgcolor: 'background.default',
-              '&:hover fieldset': { borderColor: accent },
-              '&.Mui-focused fieldset': { borderColor: accent },
-            },
-          }}
-        />
-        <Button
-          variant="outlined"
-          component="label"
-          startIcon={<AttachFileIcon />}
-          disabled={!isMasterAvailable}
-          sx={{
-            borderColor: 'divider',
-            borderRadius: 2,
-            textTransform: 'none',
-            '&:hover': {
-              borderColor: accent,
-              bgcolor: alpha(accent, 0.04),
-            },
-          }}
-        >
-          Attach files (max 10)
-          <input
-            hidden
-            type="file"
-            multiple
-            onChange={(e) => {
-              const list = Array.from(e.target.files ?? []);
-              const currentCount = attach.length;
-              const remaining = 10 - currentCount;
-              if (remaining <= 0) {
-                toast.error('Maximum 10 files allowed');
-                return;
-              }
-              if (list.length > remaining) {
-                toast(`Only ${remaining} more file(s) can be added. ${list.length - remaining} file(s) were ignored.`, {
-                  icon: '⚠️',
-                  duration: 4000,
-                });
-              }
-              const next = list.slice(0, remaining);
-              setAttach([...attach, ...next]);
-              e.target.value = '';
-            }}
+        <div className="space-y-2">
+          <Label htmlFor="lead_name">{t('masterDetails.yourName')}</Label>
+          <Input
+            id="lead_name"
+            value={clientName}
+            onChange={(e) => setClientName(e.target.value)}
+            disabled={!isMasterAvailable}
+            className="rounded-xl"
           />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="lead_phone">{t('masterDetails.phone')}</Label>
+          <Input
+            id="lead_phone"
+            value={clientPhone}
+            onChange={(e) => setClientPhone(e.target.value)}
+            disabled={!isMasterAvailable}
+            className="rounded-xl"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="lead_message">{t('masterDetails.message')}</Label>
+          <Textarea
+            id="lead_message"
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            disabled={!isMasterAvailable}
+            rows={3}
+            className="rounded-xl resize-none"
+          />
+        </div>
+
+        <Button variant="outline" size="sm" className="w-full gap-2 border-amber-200/60 dark:border-white/10 hover:border-amber-400" disabled={!isMasterAvailable} asChild>
+          <label>
+            <Paperclip className="h-4 w-4" />
+            Attach files (max 10)
+            <input
+              type="file"
+              multiple
+              className="hidden"
+              onChange={(e) => {
+                const list = Array.from(e.target.files ?? []);
+                const remaining = 10 - attach.length;
+                if (remaining <= 0) {
+                  toast.error('Maximum 10 files allowed');
+                  return;
+                }
+                if (list.length > remaining) {
+                  toast(`Only ${remaining} more file(s) can be added.`, { icon: '⚠️', duration: 4000 });
+                }
+                setAttach([...attach, ...list.slice(0, remaining)]);
+                e.target.value = '';
+              }}
+            />
+          </label>
         </Button>
 
         {attach.length > 0 && (
-          <Box
-            sx={{
-              p: 1.5,
-              borderRadius: 2,
-              bgcolor: alpha(accent, 0.04),
-              border: '1px solid',
-              borderColor: alpha(accent, 0.15),
-            }}
-          >
-            <Typography variant="caption" sx={{ fontWeight: 600, color: accent, display: 'block', mb: 1 }}>
-              {attach.length} file(s) selected
-            </Typography>
-            <List dense sx={{ p: 0 }}>
+          <div className="rounded-xl border border-amber-200/50 dark:border-amber-500/20 bg-amber-50/80 dark:bg-amber-900/15 p-3 space-y-2">
+            <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">{attach.length} file(s) selected</p>
+            <ul className="space-y-1">
               {attach.map((file: any, index: number) => (
-                <ListItem
+                <li
                   key={index}
-                  sx={{
-                    bgcolor: 'background.paper',
-                    borderRadius: 1,
-                    mb: 0.5,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    '&:last-child': { mb: 0 },
-                  }}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-amber-200/50 dark:border-white/10 bg-card px-3 py-2"
                 >
-                  <ListItemText
-                    primary={
-                      <Typography variant="body2" sx={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {file.name}
-                      </Typography>
-                    }
-                    secondary={
-                      <Typography variant="caption" color="text.secondary">
-                        {(file.size / 1024).toFixed(1)} KB
-                      </Typography>
-                    }
-                  />
-                  <ListItemSecondaryAction>
-                    <IconButton size="small" onClick={() => setAttach(attach.filter((_: any, i: number) => i !== index))} sx={{ color: 'text.secondary' }}>
-                      <DeleteIcon fontSize="small" />
-                    </IconButton>
-                  </ListItemSecondaryAction>
-                </ListItem>
+                  <span className="text-sm font-medium truncate">{file.name}</span>
+                  <span className="text-xs text-muted-foreground shrink-0">{(file.size / 1024).toFixed(1)} KB</span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 shrink-0 text-muted-foreground"
+                    onClick={() => setAttach(attach.filter((_: any, i: number) => i !== index))}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </li>
               ))}
-            </List>
-          </Box>
+            </ul>
+          </div>
         )}
 
         <Button
-          variant="contained"
-          size="large"
-          fullWidth
+          size="lg"
+          className="w-full gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500"
           onClick={handleSubmitLead}
           disabled={isSubmitting || !isMasterAvailable || !clientPhone.trim()}
-          startIcon={<SendIcon />}
-          sx={{
-            fontWeight: 600,
-            py: 1.5,
-            borderRadius: 2,
-            textTransform: 'none',
-            boxShadow: `0 4px 14px ${alpha(accent, 0.35)}`,
-            '&:hover:not(:disabled)': {
-              boxShadow: `0 6px 20px ${alpha(accent, 0.45)}`,
-              transform: 'translateY(-1px)',
-            },
-            transition: 'all 0.2s',
-          }}
         >
+          <Send className="h-4 w-4" />
           {isSubmitting ? t('masterDetails.sendSending') : t('masterDetails.send')}
         </Button>
-      </Stack>
-    </Paper>
+      </CardContent>
+    </Card>
   );
 };

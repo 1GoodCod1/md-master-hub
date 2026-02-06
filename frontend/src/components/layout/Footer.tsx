@@ -1,31 +1,16 @@
-import {
-  Box,
-  Container,
-  Grid,
-  Link,
-  Stack,
-  Typography,
-  TextField,
-  Button,
-  InputAdornment,
-  useTheme,
-  alpha,
-} from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed } from '@/features/auth/selectors';
 import { useState } from 'react';
-import EmailIcon from '@mui/icons-material/Email';
+import { Mail } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 export function Footer() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const isAuthed = useAppSelector(selectIsAuthed);
-  const isDark = theme.palette.mode === 'dark';
-  const accent = theme.palette.primary.main;
-
   const [email, setEmail] = useState('');
 
   const handleNewsletterSubmit = (e: React.FormEvent) => {
@@ -35,214 +20,108 @@ export function Footer() {
     setEmail('');
   };
 
+  const linkClass =
+    'text-sm text-muted-foreground transition-colors hover:text-cta dark:text-muted-foreground dark:hover:text-cta underline-offset-2 hover:underline';
+
   return (
-    <Box
-      component="footer"
-      sx={{
-        mt: 'auto',
-        borderTop: '1px solid',
-        borderColor: 'divider',
-        bgcolor: isDark ? alpha('#0F172A', 0.5) : 'background.paper',
-        width: '100%',
-      }}
-    >
-      {/* Newsletter section */}
-      <Box
-        sx={{
-          py: 4,
-          px: 2,
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          bgcolor: isDark ? alpha(accent, 0.04) : alpha(accent, 0.03),
-        }}
-      >
-        <Container maxWidth="lg">
-          <Box
-            component="form"
+    <footer className="mt-auto w-full border-t border-border bg-card">
+      {/* Newsletter */}
+      <div className="border-b border-border bg-primary/5 px-4 py-6 dark:bg-primary/10">
+        <div className="mx-auto max-w-6xl">
+          <form
             onSubmit={handleNewsletterSubmit}
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              alignItems: { xs: 'stretch', sm: 'center' },
-              gap: 2,
-              maxWidth: 560,
-              mx: 'auto',
-            }}
+            className="mx-auto flex max-w-[560px] flex-col gap-4 sm:flex-row sm:items-center"
           >
-            <Box sx={{ flex: 1 }}>
-              <Typography
-                variant="subtitle1"
-                sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}
-              >
+            <div className="min-w-0 flex-1">
+              <p className="mb-1 font-bold text-foreground">
                 {t('footer.newsletterTitle')}
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
+              </p>
+              <p className="text-sm text-muted-foreground">
                 {t('footer.newsletterDescription')}
-              </Typography>
-            </Box>
-            <Stack direction="row" spacing={1} sx={{ minWidth: { sm: 320 } }}>
-              <TextField
-                size="small"
-                placeholder={t('footer.newsletterPlaceholder')}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                type="email"
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <EmailIcon sx={{ fontSize: 20, color: 'text.secondary' }} />
-                    </InputAdornment>
-                  ),
-                  sx: { borderRadius: 2 },
-                }}
-                sx={{ flex: 1 }}
-              />
-              <Button
-                type="submit"
-                variant="contained"
-                sx={{ borderRadius: 2, fontWeight: 600, textTransform: 'none', minWidth: 120 }}
-              >
+              </p>
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2 sm:min-w-[320px] sm:flex-row">
+              <div className="relative flex-1">
+                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="email"
+                  placeholder={t('footer.newsletterPlaceholder')}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-9 pl-9"
+                />
+              </div>
+              <Button type="submit" className="min-w-[120px] font-semibold bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90">
                 {t('footer.newsletterButton')}
               </Button>
-            </Stack>
-          </Box>
-        </Container>
-      </Box>
+            </div>
+          </form>
+        </div>
+      </div>
 
       {/* Main footer */}
-      <Box sx={{ py: { xs: 4, md: 5 } }}>
-        <Container
-          maxWidth="xl"
-          sx={{
-            mx: 'auto',
-            px: { xs: 2, sm: 3, md: 5 },
-          }}
-        >
-          <Grid container spacing={5} justifyContent="space-between">
-            <Grid item xs={12} md={4}>
-              <Typography
-                variant="h6"
-                sx={{ fontWeight: 800, letterSpacing: '-0.02em', mb: 1.5 }}
-              >
+      <div className="px-4 py-8 md:px-6 md:py-10 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid grid-cols-12 gap-8 justify-between gap-y-8">
+            <div className="col-span-12 md:col-span-4">
+              <h3 className="mb-2 text-lg font-extrabold tracking-tight">
                 {t('appName')}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+              </h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">
                 {t('footer.aboutDescription')}
-              </Typography>
-            </Grid>
+              </p>
+            </div>
 
-            <Grid item xs={6} sm={4} md={2}>
-              <Typography
-                variant="subtitle2"
-                sx={{ fontWeight: 700, mb: 1.5, letterSpacing: '0.02em' }}
-              >
+            <div className="col-span-6 sm:col-span-4 md:col-span-2">
+              <h4 className="mb-2 text-sm font-bold tracking-wide">
                 {t('footer.quickLinks')}
-              </Typography>
-              <Stack spacing={1.5}>
-                <Link
-                  component={RouterLink}
-                  to="/masters"
-                  color="text.secondary"
-                  underline="hover"
-                  sx={{ fontSize: '0.9375rem', '&:hover': { color: accent } }}
-                >
+              </h4>
+              <nav className="flex flex-col gap-2">
+                <RouterLink to="/masters" className={linkClass}>
                   {t('footer.masters')}
-                </Link>
-                <Link
-                  component={RouterLink}
-                  to="/plans"
-                  color="text.secondary"
-                  underline="hover"
-                  sx={{ fontSize: '0.9375rem', '&:hover': { color: accent } }}
-                >
+                </RouterLink>
+                <RouterLink to="/plans" className={linkClass}>
                   {t('footer.plans')}
-                </Link>
-                <Link
-                  component={RouterLink}
-                  to="/how-it-works"
-                  color="text.secondary"
-                  underline="hover"
-                  sx={{ fontSize: '0.9375rem', '&:hover': { color: accent } }}
-                >
+                </RouterLink>
+                <RouterLink to="/how-it-works" className={linkClass}>
                   {t('footer.howItWorks')}
-                </Link>
-                <Link
-                  component={RouterLink}
-                  to="/faq"
-                  color="text.secondary"
-                  underline="hover"
-                  sx={{ fontSize: '0.9375rem', '&:hover': { color: accent } }}
-                >
+                </RouterLink>
+                <RouterLink to="/faq" className={linkClass}>
                   {t('footer.faq')}
-                </Link>
+                </RouterLink>
                 {!isAuthed && (
-                  <Link
-                    component={RouterLink}
-                    to="/login"
-                    color="text.secondary"
-                    underline="hover"
-                    sx={{ fontSize: '0.9375rem', '&:hover': { color: accent } }}
-                  >
+                  <RouterLink to="/login" className={linkClass}>
                     {t('nav.login')}
-                  </Link>
+                  </RouterLink>
                 )}
-              </Stack>
-            </Grid>
+              </nav>
+            </div>
 
-            <Grid item xs={6} sm={4} md={2}>
-              <Typography
-                variant="subtitle2"
-                sx={{ fontWeight: 700, mb: 1.5, letterSpacing: '0.02em' }}
-              >
+            <div className="col-span-6 sm:col-span-4 md:col-span-2">
+              <h4 className="mb-2 text-sm font-bold tracking-wide">
                 {t('footer.support')}
-              </Typography>
-              <Stack spacing={1.5}>
-                <Link
-                  component={RouterLink}
-                  to="/contact"
-                  color="text.secondary"
-                  underline="hover"
-                  sx={{ fontSize: '0.9375rem', '&:hover': { color: accent } }}
-                >
+              </h4>
+              <nav className="flex flex-col gap-2">
+                <RouterLink to="/contact" className={linkClass}>
                   {t('footer.contact')}
-                </Link>
-                <Link
-                  component={RouterLink}
-                  to="/privacy"
-                  color="text.secondary"
-                  underline="hover"
-                  sx={{ fontSize: '0.9375rem', '&:hover': { color: accent } }}
-                >
+                </RouterLink>
+                <RouterLink to="/privacy" className={linkClass}>
                   {t('footer.privacy')}
-                </Link>
-                <Link
-                  component={RouterLink}
-                  to="/terms"
-                  color="text.secondary"
-                  underline="hover"
-                  sx={{ fontSize: '0.9375rem', '&:hover': { color: accent } }}
-                >
+                </RouterLink>
+                <RouterLink to="/terms" className={linkClass}>
                   {t('footer.terms')}
-                </Link>
-              </Stack>
-            </Grid>
-          </Grid>
+                </RouterLink>
+              </nav>
+            </div>
+          </div>
 
-          <Box
-            sx={{
-              mt: 5,
-              pt: 3,
-              borderTop: '1px solid',
-              borderColor: 'divider',
-              textAlign: { xs: 'center', md: 'left' },
-            }}
-          >
-            <Typography variant="body2" color="text.secondary">
+          <div className="mt-10 border-t border-border pt-6 text-center md:text-left">
+            <p className="text-sm text-muted-foreground">
               © {new Date().getFullYear()} {t('appName')}. {t('footer.copyright')}
-            </Typography>
-          </Box>
-        </Container>
-      </Box>
-    </Box>
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
   );
 }

@@ -1,6 +1,21 @@
-import { Stack, Tooltip, Button, Box, TextField, FormControl, InputLabel, Select, MenuItem, FormControlLabel, Switch, useTheme } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import DownloadIcon from '@mui/icons-material/Download';
+import { Search, Download } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface UsersFiltersProps {
   qText: string;
@@ -27,108 +42,71 @@ export default function UsersFilters({
   onBannedChange,
   onExport,
 }: UsersFiltersProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   return (
-    <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center">
-      <Tooltip title="Export users to CSV">
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<DownloadIcon />}
-          onClick={onExport}
-          disabled={!allUsersLength}
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            fontWeight: 500,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          Export
-        </Button>
-      </Tooltip>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <SearchIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2' }} />
-        <TextField 
-          size="small" 
-          label="Search" 
-          value={qText} 
+    <div className="flex flex-wrap items-center gap-4">
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-block">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onExport}
+                disabled={!allUsersLength}
+                className="gap-2"
+              >
+                <Download className="size-4" />
+                Export
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Export users to CSV</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+
+      <div className="relative min-w-[200px]">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <Input
+          placeholder="Search"
+          value={qText}
           onChange={(e) => onQTextChange(e.target.value)}
-          sx={{
-            minWidth: 200,
-            '& .MuiOutlinedInput-root': {
-              '&:hover fieldset': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-              '&.Mui-focused fieldset': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-            },
-          }}
+          className="pl-9"
         />
-      </Box>
-      <FormControl size="small" sx={{ minWidth: 160 }}>
-        <InputLabel>Role</InputLabel>
-        <Select 
-          label="Role" 
-          value={role} 
-          onChange={(e) => onRoleChange(String(e.target.value))}
-          sx={{
-            '&:hover .MuiOutlinedInput-notchedOutline': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-          }}
-        >
-          <MenuItem value="">All Roles</MenuItem>
-          <MenuItem value="MASTER">Master</MenuItem>
-          <MenuItem value="CLIENT">Client</MenuItem>
-          <MenuItem value="ADMIN">Admin</MenuItem>
-        </Select>
-      </FormControl>
+      </div>
 
-      <FormControlLabel
-        control={
-          <Switch
-            checked={verified === true}
-            onChange={(e) => onVerifiedChange(e.target.checked ? true : null)}
-            sx={{
-              '& .MuiSwitch-switchBase.Mui-checked': {
-                color: isDark ? '#ff8a50' : '#4A90E2',
-              },
-              '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                backgroundColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-            }}
-          />
-        }
-        label="Verified only"
-      />
+      <Select value={role || 'all'} onValueChange={(v) => onRoleChange(v === 'all' ? '' : v)}>
+        <SelectTrigger className="w-[160px]">
+          <SelectValue placeholder="Role" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All Roles</SelectItem>
+          <SelectItem value="MASTER">Master</SelectItem>
+          <SelectItem value="CLIENT">Client</SelectItem>
+          <SelectItem value="ADMIN">Admin</SelectItem>
+        </SelectContent>
+      </Select>
 
-      <FormControlLabel
-        control={
-          <Switch
-            checked={banned === true}
-            onChange={(e) => onBannedChange(e.target.checked ? true : null)}
-            sx={{
-              '& .MuiSwitch-switchBase.Mui-checked': {
-                color: '#DC143C',
-              },
-              '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                backgroundColor: '#DC143C',
-              },
-            }}
-          />
-        }
-        label="Banned only"
-      />
-    </Stack>
+      <div className="flex items-center gap-2">
+        <Switch
+          id="verified-only"
+          checked={verified === true}
+          onCheckedChange={(checked) => onVerifiedChange(checked ? true : null)}
+        />
+        <Label htmlFor="verified-only" className="cursor-pointer text-sm font-normal">
+          Verified only
+        </Label>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Switch
+          id="banned-only"
+          checked={banned === true}
+          onCheckedChange={(checked) => onBannedChange(checked ? true : null)}
+        />
+        <Label htmlFor="banned-only" className="cursor-pointer text-sm font-normal">
+          Banned only
+        </Label>
+      </div>
+    </div>
   );
 }

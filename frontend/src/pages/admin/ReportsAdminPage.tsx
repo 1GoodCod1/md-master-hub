@@ -1,4 +1,3 @@
-import { Box, Fade, Grid, Paper } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState } from '@/components/common/States';
@@ -39,60 +38,47 @@ export default function ReportsAdminPage() {
   if (isError) return <ErrorState error={error as any} onRetry={refetch} />;
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <PageHeader title={t('admin.reports.title')} subtitle={t('admin.reports.subtitle')} />
+    <div className="animate-in fade-in duration-200">
+      <PageHeader title={t('admin.reports.title')} subtitle={t('admin.reports.subtitle')} />
 
-        <StatisticsCards
-          totalReports={statistics.totalReports}
-          pendingReports={statistics.pendingReports}
-          reviewedReports={statistics.reviewedReports}
-          resolvedReports={statistics.resolvedReports}
-          rejectedReports={statistics.rejectedReports}
+      <StatisticsCards
+        totalReports={statistics.totalReports}
+        pendingReports={statistics.pendingReports}
+        reviewedReports={statistics.reviewedReports}
+        resolvedReports={statistics.resolvedReports}
+        rejectedReports={statistics.rejectedReports}
+      />
+
+      <div className="mb-6 rounded-xl border border-border p-6">
+        <ReportsFilters
+          statusFilter={statusFilter}
+          onStatusFilterChange={setStatusFilter}
+          reportsListLength={reportsList.length}
+          onExport={exportToCSV}
         />
+      </div>
 
-        <Paper
-          elevation={2}
-          sx={{
-            p: 3,
-            borderRadius: 2,
-            mb: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <ReportsFilters
-            statusFilter={statusFilter}
-            onStatusFilterChange={setStatusFilter}
-            reportsListLength={reportsList.length}
-            onExport={exportToCSV}
-          />
-        </Paper>
+      {reportsList.length === 0 ? (
+        <ReportsEmptyState statusFilter={statusFilter} />
+      ) : (
+        <div className="flex flex-col gap-4">
+          {reportsList.map((report: any) => (
+            <ReportCard key={report.id} report={report} onOpenDialog={handleOpenDialog} />
+          ))}
+        </div>
+      )}
 
-        {reportsList.length === 0 ? (
-          <ReportsEmptyState statusFilter={statusFilter} />
-        ) : (
-          <Grid container spacing={3}>
-            {reportsList.map((report: any) => (
-              <Grid item xs={12} key={report.id}>
-                <ReportCard report={report} onOpenDialog={handleOpenDialog} />
-              </Grid>
-            ))}
-          </Grid>
-        )}
-
-        <ReportReviewDialog
-          open={openDialog}
-          selectedReport={selectedReport}
-          action={action}
-          notes={notes}
-          isLoading={updateStatusLoading}
-          onClose={handleCloseDialog}
-          onActionChange={setAction}
-          onNotesChange={setNotes}
-          onUpdateStatus={handleUpdateStatus}
-        />
-      </Box>
-    </Fade>
+      <ReportReviewDialog
+        open={openDialog}
+        selectedReport={selectedReport}
+        action={action}
+        notes={notes}
+        isLoading={updateStatusLoading}
+        onClose={handleCloseDialog}
+        onActionChange={setAction}
+        onNotesChange={setNotes}
+        onUpdateStatus={handleUpdateStatus}
+      />
+    </div>
   );
 }

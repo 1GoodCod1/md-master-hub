@@ -1,20 +1,15 @@
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
-  Box,
-  Card,
-  CardContent,
-  CardMedia,
-  Chip,
-  Grid,
-  IconButton,
-  Stack,
   Tooltip,
-  Typography,
-} from '@mui/material';
-import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { CheckCircle, Trash2 } from 'lucide-react';
 import { FileDto } from '@/types';
 import { mediaUrl } from '@/utils/media';
-
 
 export function MasterGalleryGrid({
   items,
@@ -34,93 +29,96 @@ export function MasterGalleryGrid({
   const list = Array.isArray(items) ? items.slice(0, max) : [];
 
   return (
-    <Grid container spacing={2}>
-      {list.map((f) => {
-        const isAvatar = avatarFileId && f.id === avatarFileId;
-        const isBusy = busyId === f.id;
+    <TooltipProvider>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {list.map((f) => {
+          const isAvatar = avatarFileId && f.id === avatarFileId;
+          const isBusy = busyId === f.id;
+          const pathOrUrl = (f as FileDto & { path?: string }).path ?? (f as FileDto & { url?: string }).url;
+          const url = pathOrUrl ? (pathOrUrl.startsWith('http') ? pathOrUrl : mediaUrl(pathOrUrl)) : '';
 
-        return (
-          <Grid item xs={12} sm={6} md={4} lg={3} key={f.id}>
-            <Card variant="outlined" sx={{ borderRadius: 3, overflow: 'hidden' }}>
-              <Box
-                onClick={() => window.open(mediaUrl((f as any).path ?? (f as any).url), '_blank')}
-                sx={{
-                  position: 'relative',
-                  cursor: isBusy ? 'default' : 'pointer',
-                  pointerEvents: isBusy ? 'none' : 'auto',
+          return (
+            <Card key={f.id} className="overflow-hidden border-border">
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => !isBusy && window.open(url, '_blank')}
+                onKeyDown={(e) => {
+                  if ((e.key === 'Enter' || e.key === ' ') && !isBusy) {
+                    e.preventDefault();
+                    window.open(url, '_blank');
+                  }
                 }}
+                className={`relative cursor-pointer ${isBusy ? 'pointer-events-none cursor-default' : ''}`}
               >
-                <CardMedia
-                  component="img"
-                  height={180}
-                  image={mediaUrl((f as any).path ?? (f as any).url)}
+                <img
+                  src={url}
                   alt={f.filename}
-                  style={{ objectFit: 'cover' }}
+                  className="h-44 w-full object-cover"
                 />
 
-                <Box sx={{ position: 'absolute', top: 10, left: 10 }}>
-                  {isAvatar ? <Chip size="small" color="success" label="Avatar" /> : null}
-                </Box>
+                {isAvatar && (
+                  <div className="absolute left-2 top-2">
+                    <Badge variant="default" className="bg-emerald-600 text-xs">
+                      Avatar
+                    </Badge>
+                  </div>
+                )}
 
-                <Box sx={{ position: 'absolute', top: 6, right: 6 }}>
-                  <Stack direction="row" spacing={0.5}>
-                    <Tooltip title="Set as avatar">
-                      <span>
-                        <IconButton
-                          size="small"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onSetAvatar(f.id);
-                          }}
-                          disabled={isBusy}
-                          sx={{
-                            bgcolor: 'background.paper',
-                            border: '1px solid',
-                            borderColor: 'divider',
-                          }}
-                        >
-                          <CheckCircleOutlineIcon fontSize="small" />
-                        </IconButton>
-                      </span>
-                    </Tooltip>
+                <div className="absolute right-2 top-2 flex gap-1">
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="secondary"
+                        className="size-8 border border-border bg-background shadow"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onSetAvatar(f.id);
+                        }}
+                        disabled={isBusy}
+                      >
+                        <CheckCircle className="size-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Set as avatar</TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="secondary"
+                        className="size-8 border border-border bg-background shadow"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          onRemove(f.id);
+                        }}
+                        disabled={isBusy}
+                      >
+                        <Trash2 className="size-4" />
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>Remove from gallery</TooltipContent>
+                  </Tooltip>
+                </div>
+              </div>
 
-                    <Tooltip title="Remove from gallery">
-                      <span>
-                        <IconButton
-                          size="small"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            onRemove(f.id);
-                          }}
-                          disabled={isBusy}
-                          sx={{
-                            bgcolor: 'background.paper',
-                            border: '1px solid',
-                            borderColor: 'divider',
-                          }}
-                        >
-                          <DeleteOutlineIcon fontSize="small" />
-                        </IconButton>
-                      </span>
-                    </Tooltip>
-                  </Stack>
-                </Box>
-              </Box>
-
-              <CardContent sx={{ py: 1.25 }}>
-                <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap title={f.filename}>
+              <CardContent className="space-y-0.5 py-3">
+                <p className="truncate text-sm font-bold" title={f.filename}>
                   {f.filename}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
+                </p>
+                <p className="text-xs text-muted-foreground">
                   {f.size ? `${Math.round(f.size / 1024)} KB` : '—'}
-                </Typography>
+                </p>
               </CardContent>
             </Card>
-          </Grid>
-        );
-      })}
-    </Grid>
+          );
+        })}
+      </div>
+    </TooltipProvider>
   );
 }

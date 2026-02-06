@@ -4,22 +4,14 @@ import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed, selectRole, selectRestoring, selectPlan } from './selectors';
 import { LoadingState } from '@/components/common/States';
 import { TariffPlan, hasMinPlan } from '@/features/auth/plan';
-import { Box, Fade } from '@mui/material';
 import { useAuthMeQuery } from './authApi';
 
 function LoadingProfileWithReload({ label = 'Loading profile...' }: { label?: string }) {
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    // Через 800ms начинаем fade-out
-    const fadeTimer = setTimeout(() => {
-      setFadeOut(true);
-    }, 800);
-
-    const reloadTimer = setTimeout(() => {
-      window.location.reload();
-    }, 1000);
-
+    const fadeTimer = setTimeout(() => setFadeOut(true), 800);
+    const reloadTimer = setTimeout(() => window.location.reload(), 1000);
     return () => {
       clearTimeout(fadeTimer);
       clearTimeout(reloadTimer);
@@ -27,23 +19,11 @@ function LoadingProfileWithReload({ label = 'Loading profile...' }: { label?: st
   }, []);
 
   return (
-    <Box sx={{
-      minHeight: '100vh',
-      bgcolor: 'background.default',
-      transition: 'background-color 0.3s ease'
-    }}>
-      <Fade in={!fadeOut} timeout={200}>
-        <Box sx={{
-          display: 'flex',
-          gap: 2,
-          alignItems: 'center',
-          justifyContent: 'center',
-          minHeight: '100vh'
-        }}>
-          <LoadingState label={label} />
-        </Box>
-      </Fade>
-    </Box>
+    <div className="flex min-h-screen items-center justify-center gap-4 bg-background transition-colors duration-300">
+      <div className={fadeOut ? 'opacity-0 transition-opacity duration-200' : 'opacity-100 transition-opacity duration-200'}>
+        <LoadingState label={label} />
+      </div>
+    </div>
   );
 }
 
@@ -69,11 +49,9 @@ export function PublicRoute() {
   if (isAuthed && !role) return <LoadingProfileWithReload />;
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <Outlet />
-      </Box>
-    </Fade>
+    <div className="animate-in fade-in duration-200">
+      <Outlet />
+    </div>
   );
 }
 
@@ -93,11 +71,9 @@ export function PlanRoute({ min }: { min: TariffPlan }) {
   }
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <Outlet />
-      </Box>
-    </Fade>
+    <div className="animate-in fade-in duration-200">
+      <Outlet />
+    </div>
   );
 }
 
@@ -138,11 +114,9 @@ export function MasterRoute() {
   if (role !== 'MASTER') return <Navigate to="/" replace />;
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <Outlet />
-      </Box>
-    </Fade>
+    <div className="animate-in fade-in duration-200">
+      <Outlet />
+    </div>
   );
 }
 
@@ -184,10 +158,8 @@ export function AdminRoute() {
   if (role !== 'ADMIN') return <Navigate to="/" replace />;
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <Outlet />
-      </Box>
-    </Fade>
+    <div className="animate-in fade-in duration-200">
+      <Outlet />
+    </div>
   );
 }

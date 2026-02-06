@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
+import { Star, TrendingUp, Gauge, Loader2 } from 'lucide-react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  Box,
-  Slider,
-  Alert,
-  Stack,
-  Chip,
-  CircularProgress,
-} from '@mui/material';
-import { Star, TrendingUp, Speed } from '@mui/icons-material';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Slider } from '@/components/ui/slider';
+import { Badge } from '@/components/ui/badge';
 import { usePaymentsCreatePremiumLeadCheckoutMutation } from '@/features/payments/paymentsApi';
 
 interface PremiumLeadPaymentProps {
@@ -40,7 +37,6 @@ export const PremiumLeadPayment: React.FC<PremiumLeadPaymentProps> = ({
   const handlePayment = async () => {
     try {
       const response = await createCheckout({ masterId, amount }).unwrap();
-      
       if (response.url) {
         onSuccess(response.sessionId);
         window.location.href = response.url;
@@ -51,141 +47,108 @@ export const PremiumLeadPayment: React.FC<PremiumLeadPaymentProps> = ({
   };
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Star sx={{ color: 'warning.main' }} />
-          <Typography variant="h6">Приоритетный лид</Typography>
-        </Box>
-      </DialogTitle>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Star className="size-5 text-amber-500" />
+            Приоритетный лид
+          </DialogTitle>
+        </DialogHeader>
 
-      <DialogContent>
-        <Alert severity="info" sx={{ mb: 3 }}>
-          Приоритетный лид получает максимальное внимание мастера!
-        </Alert>
+        <div className="space-y-6 py-2">
+          <Alert className="rounded-lg">
+            <AlertDescription>Приоритетный лид получает максимальное внимание мастера!</AlertDescription>
+          </Alert>
 
-        <Typography variant="body2" color="text.secondary" gutterBottom>
-          Мастер: <strong>{masterName}</strong>
-        </Typography>
+          <p className="text-sm text-muted-foreground">
+            Мастер: <strong className="text-foreground">{masterName}</strong>
+          </p>
 
-        <Box sx={{ my: 3 }}>
-          <Typography variant="body2" gutterBottom>
-            Сумма: <strong>{amount} MDL</strong>
-          </Typography>
-          <Slider
-            value={amount}
-            onChange={(_, value) => setAmount(value as number)}
-            min={50}
-            max={100}
-            step={5}
-            marks={[
-              { value: 50, label: '50 MDL' },
-              { value: 75, label: '75 MDL' },
-              { value: 100, label: '100 MDL' },
-            ]}
-            sx={{ mt: 2 }}
-          />
-        </Box>
+          <div className="space-y-4">
+            <p className="text-sm">
+              Сумма: <strong>{amount} MDL</strong>
+            </p>
+            <Slider
+              value={[amount]}
+              onValueChange={([v]) => setAmount(v ?? 75)}
+              min={50}
+              max={100}
+              step={5}
+              className="w-full"
+            />
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>50 MDL</span>
+              <span>75 MDL</span>
+              <span>100 MDL</span>
+            </div>
+          </div>
 
-        <Stack spacing={2}>
-          <Box
-            sx={{
-              p: 2,
-              border: 1,
-              borderColor: 'divider',
-              borderRadius: 2,
-              bgcolor: 'background.paper',
-            }}
-          >
-            <Stack direction="row" justifyContent="space-between" sx={{ mb: 1 }}>
-              <Typography variant="body2" color="text.secondary">
-                Мастер получит:
-              </Typography>
-              <Typography variant="body1" fontWeight="bold" color="success.main">
-                {masterAmount} MDL
-              </Typography>
-            </Stack>
-            <Stack direction="row" justifyContent="space-between">
-              <Typography variant="body2" color="text.secondary">
-                Комиссия платформы (25%):
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {platformFee} MDL
-              </Typography>
-            </Stack>
-          </Box>
+          <div className="space-y-4 rounded-lg border border-border bg-muted/30 p-4">
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Мастер получит:</span>
+              <span className="font-bold text-emerald-600 dark:text-emerald-400">{masterAmount} MDL</span>
+            </div>
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>Комиссия платформы (25%):</span>
+              <span>{platformFee} MDL</span>
+            </div>
+          </div>
 
-          <Typography variant="h6" sx={{ mt: 2 }}>
-            Преимущества приоритетного лида:
-          </Typography>
+          <h3 className="text-base font-semibold">Преимущества приоритетного лида:</h3>
 
-          <Stack spacing={1.5}>
-            <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-              <Speed sx={{ color: 'primary.main', fontSize: 20 }} />
-              <Box>
-                <Typography variant="body2" fontWeight="600">
-                  Быстрый ответ
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
+          <div className="space-y-4">
+            <div className="flex gap-3">
+              <Gauge className="mt-0.5 size-5 shrink-0 text-primary" />
+              <div>
+                <p className="text-sm font-semibold">Быстрый ответ</p>
+                <p className="text-xs text-muted-foreground">
                   Мастер видит что лид оплачен и отвечает в первую очередь
-                </Typography>
-              </Box>
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-              <TrendingUp sx={{ color: 'success.main', fontSize: 20 }} />
-              <Box>
-                <Typography variant="body2" fontWeight="600">
-                  Высокий приоритет
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <TrendingUp className="mt-0.5 size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <div>
+                <p className="text-sm font-semibold">Высокий приоритет</p>
+                <p className="text-xs text-muted-foreground">
                   Ваш запрос показывается первым в списке лидов мастера
-                </Typography>
-              </Box>
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'flex-start' }}>
-              <Star sx={{ color: 'warning.main', fontSize: 20 }} />
-              <Box>
-                <Typography variant="body2" fontWeight="600">
-                  Золотая метка
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
+                </p>
+              </div>
+            </div>
+            <div className="flex gap-3">
+              <Star className="mt-0.5 size-5 shrink-0 fill-amber-400 text-amber-500" />
+              <div>
+                <p className="text-sm font-semibold">Золотая метка</p>
+                <p className="text-xs text-muted-foreground">
                   Ваш лид выделяется среди остальных запросов
-                </Typography>
-              </Box>
-            </Box>
-          </Stack>
+                </p>
+              </div>
+            </div>
+          </div>
 
-          <Chip
-            label="💎 Рекомендуем для срочных заказов"
-            color="primary"
-            size="small"
-            sx={{ mt: 2 }}
-          />
-        </Stack>
+          <Badge className="w-fit" variant="secondary">
+            💎 Рекомендуем для срочных заказов
+          </Badge>
+        </div>
+
+        <DialogFooter className="gap-2 pt-4">
+          <Button variant="outline" onClick={onClose} disabled={isLoading}>
+            Отмена
+          </Button>
+          <Button
+            onClick={handlePayment}
+            disabled={isLoading}
+            className="bg-gradient-to-r from-pink-500 to-orange-500 text-white shadow-md hover:from-pink-600 hover:to-orange-600"
+          >
+            {isLoading ? (
+              <Loader2 className="size-5 animate-spin" />
+            ) : (
+              `Оплатить ${amount} MDL`
+            )}
+          </Button>
+        </DialogFooter>
       </DialogContent>
-
-      <DialogActions sx={{ px: 3, pb: 2 }}>
-        <Button onClick={onClose} disabled={isLoading}>
-          Отмена
-        </Button>
-        <Button
-          variant="contained"
-          onClick={handlePayment}
-          disabled={isLoading}
-          sx={{
-            background: 'linear-gradient(45deg, #FE6B8B 30%, #FF8E53 90%)',
-            boxShadow: '0 3px 5px 2px rgba(255, 105, 135, .3)',
-          }}
-        >
-          {isLoading ? (
-            <CircularProgress size={24} color="inherit" />
-          ) : (
-            `Оплатить ${amount} MDL`
-          )}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };

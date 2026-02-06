@@ -1,108 +1,108 @@
-import { Alert, Button, Stack, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { Sparkles } from 'lucide-react';
 import { TariffPlan } from '@/features/auth/plan';
 import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
-import { Sparkles } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 
 interface PlansAlertsProps {
-    isAuthed: boolean;
-    effectivePlan: TariffPlan;
-    tariffExpiresAt: Date | null;
-    isExpired: boolean;
-    pendingUpgrade: any;
-    confirmLoading: boolean;
-    cancelLoading: boolean;
-    onConfirmUpgrade: () => void;
-    onCancelUpgrade: () => void;
-    lifetimePremium?: boolean;
+  isAuthed: boolean;
+  effectivePlan: TariffPlan;
+  tariffExpiresAt: Date | null;
+  isExpired: boolean;
+  pendingUpgrade: { to: string; hoursRemaining?: number } | null;
+  confirmLoading: boolean;
+  cancelLoading: boolean;
+  onConfirmUpgrade: () => void;
+  onCancelUpgrade: () => void;
+  lifetimePremium?: boolean;
 }
 
 export const PlansAlerts = ({
-    isAuthed,
-    effectivePlan,
-    tariffExpiresAt,
-    isExpired,
-    pendingUpgrade,
-    confirmLoading,
-    cancelLoading,
-    onConfirmUpgrade,
-    onCancelUpgrade,
-    lifetimePremium = false,
+  isAuthed,
+  effectivePlan,
+  tariffExpiresAt,
+  isExpired,
+  pendingUpgrade,
+  confirmLoading,
+  cancelLoading,
+  onConfirmUpgrade,
+  onCancelUpgrade,
+  lifetimePremium = false,
 }: PlansAlertsProps) => {
-    const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = getLocaleFromLanguage(i18n.language);
 
-    if (!isAuthed) return null;
+  if (!isAuthed) return null;
 
-    return (
-        <Stack spacing={2}>
-            {lifetimePremium && (
-                <Alert 
-                    severity="success" 
-                    sx={{ 
-                        borderRadius: 2,
-                        background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-                        color: 'white',
-                        '& .MuiAlert-icon': {
-                            color: 'white',
-                        }
-                    }}
-                    icon={<Sparkles size={24} />}
-                >
-                    <Typography variant="body2" fontWeight="bold">
-                        {t('plans.lifetimePremium')}
-                    </Typography>
-                </Alert>
-            )}
+  return (
+    <div className="flex flex-col gap-4">
+      {lifetimePremium && (
+        <Alert
+          className="rounded-lg border-0 bg-gradient-to-br from-violet-500 to-purple-700 text-white [&>svg]:text-white"
+        >
+          <Sparkles className="h-5 w-5" />
+          <AlertDescription>
+            <span className="font-bold">{t('plans.lifetimePremium')}</span>
+          </AlertDescription>
+        </Alert>
+      )}
 
-            {pendingUpgrade && (
-                <Alert severity="warning" sx={{ borderRadius: 2 }}>
-                    <Stack spacing={2}>
-                        <Typography variant="body2">
-                            <strong>{t('plans.pendingUpgradeTitle')}:</strong> {t('plans.pendingUpgradeMessage', {
-                                tariff: pendingUpgrade.to,
-                                hours: Math.ceil(pendingUpgrade.hoursRemaining || 0)
-                            })}
-                        </Typography>
-                        <Stack direction="row" spacing={2}>
-                            <Button
-                                variant="contained"
-                                color="primary"
-                                size="small"
-                                disabled={confirmLoading}
-                                onClick={onConfirmUpgrade}
-                            >
-                                {t('plans.confirmUpgrade')}
-                            </Button>
-                            <Button
-                                variant="outlined"
-                                size="small"
-                                disabled={cancelLoading}
-                                onClick={onCancelUpgrade}
-                            >
-                                {t('plans.cancelUpgrade')}
-                            </Button>
-                        </Stack>
-                    </Stack>
-                </Alert>
-            )}
+      {pendingUpgrade && (
+        <Alert className="rounded-lg border-amber-500/50 bg-amber-500/10 text-foreground">
+          <AlertDescription className="flex flex-col gap-3">
+            <span className="text-sm">
+              <strong>{t('plans.pendingUpgradeTitle')}:</strong>{' '}
+              {t('plans.pendingUpgradeMessage', {
+                tariff: pendingUpgrade.to,
+                hours: Math.ceil(pendingUpgrade.hoursRemaining ?? 0),
+              })}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="default"
+                size="sm"
+                disabled={confirmLoading}
+                onClick={onConfirmUpgrade}
+              >
+                {t('plans.confirmUpgrade')}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={cancelLoading}
+                onClick={onCancelUpgrade}
+              >
+                {t('plans.cancelUpgrade')}
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      )}
 
-            {effectivePlan !== 'BASIC' && tariffExpiresAt && !isExpired && !pendingUpgrade && !lifetimePremium && (
-                <Alert severity="info" sx={{ borderRadius: 2 }}>
-                    <Typography variant="body2">
-                        <strong>{t('plans.currentPlan')}:</strong> {t(`plans.${effectivePlan.toLowerCase()}.name`)}
-                        <br />
-                        <strong>{t('plans.expiresAt')}:</strong> {formatDateShort(tariffExpiresAt, locale)}
-                    </Typography>
-                </Alert>
-            )}
+      {effectivePlan !== 'BASIC' &&
+        tariffExpiresAt &&
+        !isExpired &&
+        !pendingUpgrade &&
+        !lifetimePremium && (
+          <Alert className="rounded-lg border-primary/30 bg-primary/5">
+            <AlertDescription className="text-sm">
+              <strong>{t('plans.currentPlan')}:</strong>{' '}
+              {t(`plans.${effectivePlan.toLowerCase()}.name`)}
+              <br />
+              <strong>{t('plans.expiresAt')}:</strong>{' '}
+              {formatDateShort(tariffExpiresAt, locale)}
+            </AlertDescription>
+          </Alert>
+        )}
 
-            {isExpired && effectivePlan === 'BASIC' && (
-                <Alert severity="warning" sx={{ borderRadius: 2 }}>
-                    <Typography variant="body2">
-                        {t('plans.tariffExpired')}
-                    </Typography>
-                </Alert>
-            )}
-        </Stack>
-    );
+      {isExpired && effectivePlan === 'BASIC' && (
+        <Alert variant="destructive" className="rounded-lg">
+          <AlertDescription className="text-sm">
+            {t('plans.tariffExpired')}
+          </AlertDescription>
+        </Alert>
+      )}
+    </div>
+  );
 };

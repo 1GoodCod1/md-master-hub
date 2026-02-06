@@ -1,5 +1,5 @@
-import { Button } from '@mui/material';
-import VisibilityIcon from '@mui/icons-material/Visibility';
+import { Eye } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
 interface ActionsCellProps {
   id: string;
@@ -8,12 +8,8 @@ interface ActionsCellProps {
 
 export default function ActionsCell({ id, onReview }: ActionsCellProps) {
   return (
-    <Button
-      variant="outlined"
-      size="small"
-      startIcon={<VisibilityIcon />}
-      onClick={() => onReview(id)}
-    >
+    <Button variant="outline" size="sm" className="gap-1.5" onClick={() => onReview(id)}>
+      <Eye className="size-4" />
       Review
     </Button>
   );

@@ -1,8 +1,9 @@
-import { Box, Fade, Paper, Typography } from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@/types/dataGrid';
+import { ShieldCheck } from 'lucide-react';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAdminVerificationRequests } from '@/hooks/admin/verification/useAdminVerificationRequests';
 import ReviewDialog from '@/components/admin/verification/ReviewDialog';
 import MasterCell from '@/components/admin/verification/MasterCell';
@@ -10,11 +11,10 @@ import EmailCell from '@/components/admin/verification/EmailCell';
 import PhoneCell from '@/components/admin/verification/PhoneCell';
 import DocumentTypeCell from '@/components/admin/verification/DocumentTypeCell';
 import DocumentNumberCell from '@/components/admin/verification/DocumentNumberCell';
-import SubmittedAtCell from '@/components/admin/verification/SubmittedAtCell';
+import CreatedAtCell from '@/components/admin/common/CreatedAtCell';
 import ActionsCell from '@/components/admin/verification/ActionsCell';
 import { useGetVerificationStatsQuery } from '@/features/verification/verificationApi';
 import { useTranslation } from 'react-i18next';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
 
 export default function VerificationRequestsPage() {
   const { t } = useTranslation();
@@ -95,7 +95,7 @@ export default function VerificationRequestsPage() {
       headerName: t('verification.submittedAt'),
       minWidth: 180,
       renderCell: (params) => (
-        <SubmittedAtCell submittedAt={params.row.submittedAt} />
+        <CreatedAtCell createdAt={params.row.submittedAt} />
       ),
     },
     {
@@ -112,52 +112,41 @@ export default function VerificationRequestsPage() {
   if (isLoading) return <LoadingState />;
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
+  const isWarningBanner = approvedCount < first100Limit;
+
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <PageHeader 
-          title={t('verification.requestsTitle')} 
-          subtitle={t('verification.requestsSubtitle')}
+    <div className="animate-in fade-in duration-200">
+      <PageHeader
+        title={t('verification.requestsTitle')}
+        subtitle={t('verification.requestsSubtitle')}
+      />
+
+      {/* First 100 banner — одобрено N/100 */}
+      <div
+        className="mb-6 flex items-center gap-4 rounded-xl border-2 p-4"
+        style={{
+          borderColor: isWarningBanner ? 'var(--warning, #eab308)' : 'var(--border)',
+          background: isWarningBanner
+            ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(234, 88, 12, 0.06) 100%)'
+            : undefined,
+        }}
+      >
+        <ShieldCheck
+          className="size-8 shrink-0"
+          style={{ color: isWarningBanner ? 'var(--warning, #eab308)' : 'var(--muted-foreground)' }}
         />
+        <div>
+          <p className="font-semibold text-foreground">
+            {t('verification.first100Banner', { count: approvedCount, total: first100Limit })}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {t('verification.first100BannerHint')}
+          </p>
+        </div>
+      </div>
 
-        {/* First 100 banner — одобрено N/100 */}
-        <Paper
-          elevation={0}
-          sx={{
-            mb: 3,
-            borderRadius: 2,
-            border: '2px solid',
-            borderColor: approvedCount < first100Limit ? 'warning.main' : 'divider',
-            bgcolor: 'background.paper',
-            background: approvedCount < first100Limit
-              ? 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(234, 88, 12, 0.06) 100%)'
-              : undefined,
-            p: 2,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 2,
-          }}
-        >
-          <VerifiedUserIcon sx={{ color: approvedCount < first100Limit ? 'warning.main' : 'text.secondary', fontSize: 32 }} />
-          <Box>
-            <Typography variant="body1" sx={{ fontWeight: 600 }}>
-              {t('verification.first100Banner', { count: approvedCount, total: first100Limit })}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-              {t('verification.first100BannerHint')}
-            </Typography>
-          </Box>
-        </Paper>
-
-        <Paper
-          sx={{
-            p: 3,
-            borderRadius: 2,
-            bgcolor: 'background.paper',
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
+      <Card className="border">
+        <CardContent className="p-6">
           <PaginatedDataGrid
             data={{ items: verifications, meta }}
             loading={isLoading}
@@ -169,23 +158,23 @@ export default function VerificationRequestsPage() {
               setLimit(newLimit);
             }}
           />
-        </Paper>
+        </CardContent>
+      </Card>
 
-        <ReviewDialog
-          open={reviewDialogOpen}
-          detail={detail}
-          isLoadingDetail={isLoadingDetail}
-          detailError={detailError}
-          onRefetchDetail={refetchDetail}
-          decision={decision}
-          notes={notes}
-          isReviewing={isReviewing}
-          onDecisionChange={setDecision}
-          onNotesChange={setNotes}
-          onClose={handleCloseDialog}
-          onReview={handleReview}
-        />
-      </Box>
-    </Fade>
+      <ReviewDialog
+        open={reviewDialogOpen}
+        detail={detail}
+        isLoadingDetail={isLoadingDetail}
+        detailError={detailError}
+        onRefetchDetail={refetchDetail}
+        decision={decision}
+        notes={notes}
+        isReviewing={isReviewing}
+        onDecisionChange={setDecision}
+        onNotesChange={setNotes}
+        onClose={handleCloseDialog}
+        onReview={handleReview}
+      />
+    </div>
   );
 }

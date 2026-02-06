@@ -1,21 +1,8 @@
-import { Box, CircularProgress, Fade } from '@mui/material';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed, selectRestoring, selectRole } from '@/features/auth/selectors';
 import { useAuthMeQuery } from '@/features/auth/authApi';
-
-const LoadingSpinner = () => (
-  <Box sx={{ 
-    display: 'flex', 
-    justifyContent: 'center', 
-    alignItems: 'center', 
-    minHeight: '100vh',
-    bgcolor: 'background.default',
-    transition: 'background-color 0.3s ease'
-  }}>
-    <CircularProgress />
-  </Box>
-);
+import { LoadingState } from '@/components/common/States';
 
 export function ClientRoute() {
   const isAuthed = useAppSelector(selectIsAuthed);
@@ -23,21 +10,19 @@ export function ClientRoute() {
   const restoring = useAppSelector(selectRestoring);
   useAuthMeQuery(undefined, { skip: !isAuthed });
 
-  if (restoring) return <LoadingSpinner />;
+  if (restoring) return <LoadingState fullScreen />;
   if (!isAuthed) return <Navigate to="/login" replace />;
-  if (!role) return <LoadingSpinner />;
+  if (!role) return <LoadingState fullScreen />;
 
   if (role === 'CLIENT') {
     return (
-      <Fade in timeout={200}>
-        <Box>
-          <Outlet />
-        </Box>
-      </Fade>
+      <div className="animate-in fade-in duration-200">
+        <Outlet />
+      </div>
     );
   }
   if (role === 'MASTER') return <Navigate to="/dashboard" replace />;
   if (role === 'ADMIN') return <Navigate to="/admin" replace />;
-  
+
   return <Navigate to="/" replace />;
 }

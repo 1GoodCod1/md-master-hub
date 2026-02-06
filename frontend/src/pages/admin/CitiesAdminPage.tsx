@@ -1,12 +1,12 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Paper, Stack, Typography } from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@/types/dataGrid';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAdminCities } from '@/hooks/admin/cities/useAdminCities';
 import CityUpsertDialog from '@/components/admin/cities/CityUpsertDialog';
 import BulkActions from '@/components/admin/common/BulkActions';
@@ -94,42 +94,39 @@ export default function CitiesAdminPage() {
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <>
+    <div className="animate-in fade-in duration-200">
       <PageHeader title={t('admin.cities.title')} subtitle={t('admin.cities.subtitle')} />
       <SectionCard title={t('admin.cities.citiesList')} subtitle={t('admin.cities.citiesSubtitle')}>
-        <Paper variant="outlined" sx={{ p: 2 }}>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            gap={1}
-            alignItems={{ sm: 'center' }}
-            justifyContent="space-between"
-          >
-            <Typography variant="subtitle1">{t('admin.cities.list')}</Typography>
-            <BulkActions
-              bulkIdsLength={bulkIds.length}
-              onCreate={() => setCreateOpen(true)}
-              onToggle={bulkToggle}
-              onDelete={bulkDelete}
-            />
-          </Stack>
+        <Card className="border">
+          <CardContent className="p-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <p className="font-medium text-foreground">{t('admin.cities.list')}</p>
+              <BulkActions
+                bulkIdsLength={bulkIds.length}
+                onCreate={() => setCreateOpen(true)}
+                onToggle={bulkToggle}
+                onDelete={bulkDelete}
+              />
+            </div>
 
-          <PaginatedDataGrid
-            data={data}
-            loading={isFetching}
-            error={error}
-            page={1}
-            limit={100}
-            columns={columns as any}
-            onPageChange={() => {}}
-            height={620}
-            dataGridProps={{
-              checkboxSelection: true,
-              disableRowSelectionOnClick: true,
-              rowSelectionModel: selection,
-              onRowSelectionModelChange: (m) => setSelection(m),
-            }}
-          />
-        </Paper>
+            <PaginatedDataGrid
+              data={data}
+              loading={isFetching}
+              error={error}
+              page={1}
+              limit={100}
+              columns={columns as any}
+              onPageChange={() => {}}
+              height={620}
+              dataGridProps={{
+                checkboxSelection: true,
+                disableRowSelectionOnClick: true,
+                rowSelectionModel: selection,
+                onRowSelectionModelChange: (m) => setSelection(m),
+              }}
+            />
+          </CardContent>
+        </Card>
 
         <CityUpsertDialog
           open={createOpen}
@@ -162,6 +159,6 @@ export default function CitiesAdminPage() {
           onConfirm={handleConfirm}
         />
       </SectionCard>
-    </>
+    </div>
   );
 }

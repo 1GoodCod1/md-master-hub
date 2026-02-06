@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { useNavigate, Navigate } from 'react-router-dom';
-import { Button, Typography, Box, Container } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { motion } from 'framer-motion';
 import { Formik } from 'formik';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
@@ -9,15 +8,15 @@ import { selectIsAuthed } from '@/features/auth/selectors';
 import LoginHeader from '@/components/auth/login/LoginHeader';
 import LoginForm from '@/components/auth/login/LoginForm';
 import { useLoginForm, type LoginFormValues } from '@/hooks/auth/login/useLoginForm';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 export default function LoginPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
   const isAuthed = useAppSelector(selectIsAuthed);
   const role = useAppSelector((s) => s.auth.role);
   const restoring = useAppSelector((s) => s.auth.restoring);
-  const isDark = theme.palette.mode === 'dark';
 
   const form = useLoginForm();
 
@@ -36,69 +35,67 @@ export default function LoginPage() {
 
   if (restoring) {
     return (
-      <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: { xs: 4, md: 8 } }}>
-        <Container maxWidth="sm">
-          <Box
-            sx={{
-              borderRadius: 3,
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'background.paper',
-              p: 4,
-              boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
-            }}
+      <div className="min-h-screen bg-background py-8 md:py-12">
+        <div className="container max-w-md mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
           >
-            <Typography variant="h5" sx={{ fontWeight: 600, mb: 1, color: 'text.primary' }}>
-              {t('auth.login.title')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-              {t('auth.login.restoring')}
-            </Typography>
-            <Button disabled variant="contained" fullWidth size="large">
-              ...
-            </Button>
-          </Box>
-        </Container>
-      </Box>
+            <Card className="border-border shadow-sm">
+              <CardContent className="p-6">
+                <h2 className="text-xl font-semibold text-foreground mb-1">
+                  {t('auth.login.title')}
+                </h2>
+                <p className="text-sm text-muted-foreground mb-4">
+                  {t('auth.login.restoring')}
+                </p>
+                <Button disabled className="w-full" size="lg">
+                  ...
+                </Button>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: { xs: 4, md: 8 } }}>
-      <Container maxWidth="sm">
-        <Box
-          sx={{
-            borderRadius: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
-            p: { xs: 3, md: 5 },
-          }}
+    <div className="min-h-screen bg-background py-8 md:py-12">
+      <div className="container max-w-md mx-auto px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
         >
-          <LoginHeader />
+          <Card className="border-border dark:border-white/[0.08] shadow-sm overflow-hidden">
+            <CardContent className="p-6 md:p-8">
+              <LoginHeader />
 
-          <Formik<LoginFormValues>
-            initialValues={form.initialValues}
-            validationSchema={form.validationSchema}
-            onSubmit={form.onSubmit}
-            enableReinitialize
-          >
-            {({ handleSubmit }) => (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSubmit(e);
-                }}
-                method="post"
-                noValidate
+              <Formik<LoginFormValues>
+                initialValues={form.initialValues}
+                validationSchema={form.validationSchema}
+                onSubmit={form.onSubmit}
+                enableReinitialize
               >
-                <LoginForm isSubmitting={form.isSubmitting} />
-              </form>
-            )}
-          </Formik>
-        </Box>
-      </Container>
-    </Box>
+                {({ handleSubmit }) => (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSubmit(e);
+                    }}
+                    method="post"
+                    noValidate
+                  >
+                    <LoginForm isSubmitting={form.isSubmitting} />
+                  </form>
+                )}
+              </Formik>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Fade, useTheme } from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@/types/dataGrid';
+import { useIsDark } from '@/hooks/useIsDark';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -17,12 +17,11 @@ import TariffCell from '@/components/admin/masters/TariffCell';
 import RatingCell from '@/components/admin/masters/RatingCell';
 import ViewsCell from '@/components/admin/masters/ViewsCell';
 import StatusCell from '@/components/admin/masters/StatusCell';
-import CreatedAtCell from '@/components/admin/masters/CreatedAtCell';
+import CreatedAtCell from '@/components/admin/common/CreatedAtCell';
 
 export default function MastersAdminPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
 
   const {
     page,
@@ -123,9 +122,8 @@ export default function MastersAdminPage() {
   const hasFilters = Boolean(verified || featured || qText);
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <PageHeader title={t('admin.masters.title')} subtitle={t('admin.masters.subtitle')} />
+    <div className="animate-in fade-in duration-200">
+      <PageHeader title={t('admin.masters.title')} subtitle={t('admin.masters.subtitle')} />
 
         <StatisticsCards
           totalMasters={statistics.totalMasters}
@@ -235,7 +233,6 @@ export default function MastersAdminPage() {
           onClose={() => setSelectedMaster(null)}
           onUpdate={doUpdate}
         />
-      </Box>
-    </Fade>
+    </div>
   );
 }

@@ -1,4 +1,3 @@
-import { Box, Typography } from '@mui/material';
 import type { CreatedAtCellProps } from '@/types/admin';
 import { formatDateTime } from '@/utils/date';
 
@@ -8,23 +7,15 @@ const DEFAULT_LOCALE = 'ru-RU';
 
 export default function CreatedAtCell({ createdAt, locale = DEFAULT_LOCALE }: CreatedAtCellProps) {
   if (!createdAt) {
-    return (
-      <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.9rem' }}>
-        —
-      </Typography>
-    );
+    return <span className="text-sm text-muted-foreground">—</span>;
   }
 
   const { dateStr, timeStr } = formatDateTime(createdAt, locale);
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.3 }}>
-      <Typography variant="body2" sx={{ color: 'text.primary', fontWeight: 600, fontSize: '0.9rem' }}>
-        {dateStr}
-      </Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.75rem' }}>
-        {timeStr}
-      </Typography>
-    </Box>
+    <div className="flex flex-col gap-0.5">
+      <span className="text-sm font-semibold text-foreground">{dateStr}</span>
+      <span className="text-xs text-muted-foreground">{timeStr}</span>
+    </div>
   );
 }

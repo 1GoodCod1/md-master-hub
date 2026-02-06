@@ -1,27 +1,5 @@
 import { useState } from 'react';
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Chip,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  TextField,
-  Typography,
-  Alert,
-  Paper,
-  Container,
-  Divider,
-} from '@mui/material';
+import { MapPin, FolderOpen, Trash2, Plus, Pin, BarChart3 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import {
@@ -31,18 +9,40 @@ import {
   useCreatePinCheckoutMutation,
 } from '@/features/masters/pinsApi';
 import { useMastersFiltersQuery } from '@/features/masters/mastersApi';
-import { unwrapList } from '@/utils/unwrapList';
+import { unwrapList } from '@/utils/data';
 import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { StatCard } from '@/components/ui/StatCard';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import CategoryIcon from '@mui/icons-material/Category';
-import DeleteIcon from '@mui/icons-material/Delete';
-import AddIcon from '@mui/icons-material/Add';
-import PushPinIcon from '@mui/icons-material/PushPin';
-import BarChartIcon from '@mui/icons-material/BarChart';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+
+interface PinItem {
+  id: string;
+  category?: { name: string };
+  city?: { name: string };
+  expiresAt?: string;
+}
 
 export default function PinsPage() {
   const { t, i18n } = useTranslation();
@@ -73,8 +73,9 @@ export default function PinsPage() {
       } else {
         toast.error('Failed to create checkout session');
       }
-    } catch (error: any) {
-      toast.error(error?.data?.message || 'Failed to create pin');
+    } catch (err: unknown) {
+      const msg = err && typeof err === 'object' && 'data' in err && (err as { data?: { message?: string } }).data?.message;
+      toast.error((msg as string) || 'Failed to create pin');
     }
   };
 
@@ -83,329 +84,252 @@ export default function PinsPage() {
       await deletePin({ id: pinId }).unwrap();
       toast.success('Pin deleted successfully');
       setDeleteConfirm(null);
-    } catch (error: any) {
-      toast.error(error?.data?.message || 'Failed to delete pin');
+    } catch (err: unknown) {
+      const msg = err && typeof err === 'object' && 'data' in err && (err as { data?: { message?: string } }).data?.message;
+      toast.error((msg as string) || 'Failed to delete pin');
     }
   };
 
   if (pinsLoading) return <LoadingState label="Loading pins..." />;
-  if (pinsError) return <ErrorState error={pinsError as any} onRetry={() => {}} />;
+  if (pinsError) return <ErrorState error={pinsError as Error} onRetry={() => {}} />;
 
-  const activePins = Array.isArray(pinsData) ? pinsData : [];
-  const fRoot: any = filters;
-  const f: any = fRoot?.data ?? fRoot;
-  const categories = unwrapList(f?.categories);
-  const cities = unwrapList(f?.cities);
+  const activePins: PinItem[] = Array.isArray(pinsData) ? pinsData : [];
+  const fRoot = filters as { data?: { categories?: unknown; cities?: unknown }; categories?: unknown; cities?: unknown } | undefined;
+  const f = fRoot?.data ?? fRoot;
+  const categories = unwrapList(f?.categories) as { id: string; name: string }[];
+  const cities = unwrapList(f?.cities) as { id: string; name: string }[];
   const price = pinType === 'category' ? 149 : 199;
   const totalPrice = Math.ceil((price * days) / 30);
 
+  const sectionHeader = (icon: React.ReactNode, title: string, subtitle: string) => (
+    <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+      {icon}
+      <div>
+        <h2 className="text-base font-bold">{title}</h2>
+        <p className="text-sm text-muted-foreground">{subtitle}</p>
+      </div>
+    </div>
+  );
+
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
+    <div className="mx-auto max-w-5xl px-4 py-6 md:py-8">
       <PageHeader
         title={t('pins.title', 'Закрепление в топ-3')}
         subtitle={t('pins.subtitle', 'Закрепите свой профиль в топ-3 результатов поиска')}
         actions={
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setOpenDialog(true)}
-            sx={{ borderRadius: 2, textTransform: 'none', fontWeight: 600 }}
-          >
+          <Button onClick={() => setOpenDialog(true)} className="gap-2 font-semibold">
+            <Plus className="size-4" />
             {t('pins.create', 'Создать закрепление')}
           </Button>
         }
       />
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={4}>
-          <Paper
-            elevation={0}
-            sx={{
-              borderRadius: 4,
-              border: '1px solid',
-              borderColor: 'divider',
-              overflow: 'hidden',
-              bgcolor: 'background.paper',
-              boxShadow: (theme) => theme.palette.mode === 'dark' 
-                ? '0 4px 20px rgba(0,0,0,0.3)' 
-                : '0 4px 20px rgba(0,0,0,0.08)',
-            }}
-          >
-            <Box
-              sx={{
-                px: { xs: 3, sm: 4 },
-                py: 3,
-                background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-              }}
-            >
-              <BarChartIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
-              <Box>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-                  {t('pins.stats', 'Статистика')}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-                  {t('pins.statsSubtitle', 'Общая информация')}
-                </Typography>
-              </Box>
-            </Box>
-            <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
-              <Stack spacing={3}>
-                <StatCard
-                  title={t('pins.active', 'Активные')}
-                  value={stats?.active || 0}
-                  icon={<PushPinIcon sx={{ color: 'success.main', opacity: 0.7 }} />}
-                />
-                <Divider />
-                <StatCard
-                  title={t('pins.expired', 'Истекшие')}
-                  value={stats?.expired || 0}
-                  icon={<PushPinIcon sx={{ color: 'text.secondary', opacity: 0.7 }} />}
-                />
-                <Divider />
-                <StatCard
-                  title={t('pins.total', 'Всего')}
-                  value={stats?.total || 0}
-                  icon={<BarChartIcon sx={{ color: 'primary.main', opacity: 0.7 }} />}
-                />
-              </Stack>
-            </Box>
-          </Paper>
-        </Grid>
+      <div className="grid gap-6 md:grid-cols-3">
+        <Card className="overflow-hidden border-border shadow-sm">
+          {sectionHeader(
+            <BarChart3 className="size-5 text-primary opacity-80" />,
+            t('pins.stats', 'Статистика'),
+            t('pins.statsSubtitle', 'Общая информация')
+          )}
+          <CardContent className="space-y-4 px-4 py-6 sm:px-6">
+            <StatCard
+              title={t('pins.active', 'Активные')}
+              value={stats?.active ?? 0}
+              icon={<Pin className="size-5 text-emerald-600 opacity-70 dark:text-emerald-400" />}
+            />
+            <Separator />
+            <StatCard
+              title={t('pins.expired', 'Истекшие')}
+              value={stats?.expired ?? 0}
+              icon={<Pin className="size-5 text-muted-foreground opacity-70" />}
+            />
+            <Separator />
+            <StatCard
+              title={t('pins.total', 'Всего')}
+              value={stats?.total ?? 0}
+              icon={<BarChart3 className="size-5 text-primary opacity-70" />}
+            />
+          </CardContent>
+        </Card>
 
-        <Grid item xs={12} md={8}>
-          <Paper
-            elevation={0}
-            sx={{
-              borderRadius: 4,
-              border: '1px solid',
-              borderColor: 'divider',
-              overflow: 'hidden',
-              bgcolor: 'background.paper',
-              boxShadow: (theme) => theme.palette.mode === 'dark' 
-                ? '0 4px 20px rgba(0,0,0,0.3)' 
-                : '0 4px 20px rgba(0,0,0,0.08)',
-            }}
-          >
-            <Box
-              sx={{
-                px: { xs: 3, sm: 4 },
-                py: 3,
-                background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-              }}
-            >
-              <PushPinIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
-              <Box>
-                <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-                  {t('pins.activePins', 'Активные закрепления')}
-                </Typography>
-                <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-                  {t('pins.activePinsSubtitle', 'Ваши текущие закрепления')}
-                </Typography>
-              </Box>
-            </Box>
-            <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
-              {activePins.length === 0 ? (
-                <Alert severity="info" sx={{ borderRadius: 2 }}>
-                  {t('pins.noPins', 'У вас пока нет активных закреплений')}
-                </Alert>
-              ) : (
-                <Stack spacing={2.5}>
-                  {activePins.map((pin: any) => (
-                    <Card 
-                      key={pin.id} 
-                      elevation={0}
-                      sx={{
-                        borderRadius: 3,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        transition: 'all 0.2s ease',
-                        '&:hover': {
-                          boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                          borderColor: 'primary.main',
-                        },
-                      }}
-                    >
-                      <CardContent sx={{ p: 3 }}>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
-                          <Stack spacing={1.5} sx={{ flex: 1 }}>
-                            <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-                              {pin.category ? (
-                                <>
-                                  <CategoryIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.7 }} />
-                                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                                    {pin.category.name}
-                                  </Typography>
-                                  <Chip 
-                                    size="small" 
-                                    label={t('pins.category', 'Категория')}
-                                    sx={{ fontWeight: 600 }}
-                                  />
-                                </>
-                              ) : (
-                                <>
-                                  <LocationOnIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.7 }} />
-                                  <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                                    {pin.city.name}
-                                  </Typography>
-                                  <Chip 
-                                    size="small" 
-                                    label={t('pins.city', 'Город')}
-                                    sx={{ fontWeight: 600 }}
-                                  />
-                                </>
-                              )}
-                            </Stack>
-                            <Typography variant="body2" color="text.secondary">
-                              <strong>{t('pins.expiresAt', 'Истекает')}:</strong>{' '}
-                              {formatDateShort(pin.expiresAt, locale)}
-                            </Typography>
-                          </Stack>
-                          <Button
-                            variant="outlined"
-                            color="error"
-                            size="medium"
-                            startIcon={<DeleteIcon />}
-                            onClick={() => setDeleteConfirm(pin.id)}
-                            sx={{
-                              borderRadius: 2,
-                              textTransform: 'none',
-                              fontWeight: 600,
-                            }}
-                          >
-                            {t('common.delete', 'Удалить')}
-                          </Button>
-                        </Stack>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </Stack>
-              )}
-            </Box>
-          </Paper>
-        </Grid>
-      </Grid>
+        <Card className="overflow-hidden border-border shadow-sm md:col-span-2">
+          {sectionHeader(
+            <Pin className="size-5 text-primary opacity-80" />,
+            t('pins.activePins', 'Активные закрепления'),
+            t('pins.activePinsSubtitle', 'Ваши текущие закрепления')
+          )}
+          <CardContent className="px-4 py-6 sm:px-6">
+            {activePins.length === 0 ? (
+              <Alert className="rounded-lg">
+                <AlertDescription>{t('pins.noPins', 'У вас пока нет активных закреплений')}</AlertDescription>
+              </Alert>
+            ) : (
+              <div className="space-y-4">
+                {activePins.map((pin) => (
+                  <Card key={pin.id} className="border-border transition-all hover:border-primary hover:shadow-md">
+                    <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          {pin.category ? (
+                            <>
+                              <FolderOpen className="size-5 text-primary opacity-70" />
+                              <span className="text-base font-bold">{pin.category.name}</span>
+                              <Badge variant="secondary" className="font-semibold">
+                                {t('pins.category', 'Категория')}
+                              </Badge>
+                            </>
+                          ) : (
+                            <>
+                              <MapPin className="size-5 text-primary opacity-70" />
+                              <span className="text-base font-bold">{pin.city?.name}</span>
+                              <Badge variant="secondary" className="font-semibold">
+                                {t('pins.city', 'Город')}
+                              </Badge>
+                            </>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground">
+                          <strong>{t('pins.expiresAt', 'Истекает')}:</strong>{' '}
+                          {formatDateShort(pin.expiresAt ?? '', locale)}
+                        </p>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="default"
+                        className="gap-2 border-destructive text-destructive hover:bg-destructive hover:text-destructive-foreground"
+                        onClick={() => setDeleteConfirm(pin.id)}
+                      >
+                        <Trash2 className="size-4" />
+                        {t('common.delete', 'Удалить')}
+                      </Button>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
 
-      {/* Dialog для создания закрепления */}
-      <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>{t('pins.create', 'Создать закрепление')}</DialogTitle>
-        <DialogContent>
-          <Stack spacing={3} sx={{ mt: 1 }}>
-            <FormControl fullWidth>
-              <InputLabel>{t('pins.type', 'Тип закрепления')}</InputLabel>
+      <Dialog open={openDialog} onOpenChange={setOpenDialog}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('pins.create', 'Создать закрепление')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>{t('pins.type', 'Тип закрепления')}</Label>
               <Select
                 value={pinType}
-                onChange={(e) => {
-                  setPinType(e.target.value as 'category' | 'city');
+                onValueChange={(v) => {
+                  setPinType(v as 'category' | 'city');
                   setSelectedCategoryId('');
                   setSelectedCityId('');
                 }}
               >
-                <MenuItem value="category">
-                  {t('pins.category', 'Категория')} - 149 MDL/мес
-                </MenuItem>
-                <MenuItem value="city">
-                  {t('pins.city', 'Город')} - 199 MDL/мес
-                </MenuItem>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="category">{t('pins.category', 'Категория')} - 149 MDL/мес</SelectItem>
+                  <SelectItem value="city">{t('pins.city', 'Город')} - 199 MDL/мес</SelectItem>
+                </SelectContent>
               </Select>
-            </FormControl>
+            </div>
 
             {pinType === 'category' ? (
-              <FormControl fullWidth>
-                <InputLabel>{t('pins.selectCategory', 'Выберите категорию')}</InputLabel>
+              <div className="space-y-2">
+                <Label>{t('pins.selectCategory', 'Выберите категорию')}</Label>
                 <Select
                   value={selectedCategoryId}
-                  onChange={(e) => setSelectedCategoryId(e.target.value)}
+                  onValueChange={setSelectedCategoryId}
                   disabled={filtersLoading}
                 >
-                  {filtersLoading ? (
-                    <MenuItem disabled>{t('common.loading', 'Загрузка...')}</MenuItem>
-                  ) : categories.length === 0 ? (
-                    <MenuItem disabled>{t('pins.noCategories', 'Нет доступных категорий')}</MenuItem>
-                  ) : (
-                    categories.map((cat: any) => (
-                      <MenuItem key={cat.id} value={cat.id}>
-                        {cat.name}
-                      </MenuItem>
-                    ))
-                  )}
+                  <SelectTrigger>
+                    <SelectValue placeholder={filtersLoading ? t('common.loading', 'Загрузка...') : t('pins.selectCategory')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.length === 0 ? null : (
+                      categories.map((cat) => (
+                        <SelectItem key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
                 </Select>
-              </FormControl>
+              </div>
             ) : (
-              <FormControl fullWidth>
-                <InputLabel>{t('pins.selectCity', 'Выберите город')}</InputLabel>
+              <div className="space-y-2">
+                <Label>{t('pins.selectCity', 'Выберите город')}</Label>
                 <Select
                   value={selectedCityId}
-                  onChange={(e) => setSelectedCityId(e.target.value)}
+                  onValueChange={setSelectedCityId}
                   disabled={filtersLoading}
                 >
-                  {filtersLoading ? (
-                    <MenuItem disabled>{t('common.loading', 'Загрузка...')}</MenuItem>
-                  ) : cities.length === 0 ? (
-                    <MenuItem disabled>{t('pins.noCities', 'Нет доступных городов')}</MenuItem>
-                  ) : (
-                    cities.map((city: any) => (
-                      <MenuItem key={city.id} value={city.id}>
-                        {city.name}
-                      </MenuItem>
-                    ))
-                  )}
+                  <SelectTrigger>
+                    <SelectValue placeholder={filtersLoading ? t('common.loading', 'Загрузка...') : t('pins.selectCity')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cities.length === 0 ? null : (
+                      cities.map((city) => (
+                        <SelectItem key={city.id} value={city.id}>
+                          {city.name}
+                        </SelectItem>
+                      ))
+                    )}
+                  </SelectContent>
                 </Select>
-              </FormControl>
+              </div>
             )}
 
-            <TextField
-              label={t('pins.duration', 'Длительность (дней)')}
-              type="number"
-              value={days}
-              onChange={(e) => setDays(Number(e.target.value))}
-              inputProps={{ min: 30 }}
-              helperText={t('pins.minDuration', 'Минимум 30 дней')}
-              fullWidth
-            />
+            <div className="space-y-2">
+              <Label htmlFor="pins-days">{t('pins.duration', 'Длительность (дней)')}</Label>
+              <Input
+                id="pins-days"
+                type="number"
+                min={30}
+                value={days}
+                onChange={(e) => setDays(Number(e.target.value))}
+              />
+              <p className="text-xs text-muted-foreground">{t('pins.minDuration', 'Минимум 30 дней')}</p>
+            </div>
 
-            <Alert severity="info">
-              <Typography variant="body2">
+            <Alert className="rounded-lg">
+              <AlertDescription>
                 {t('pins.priceInfo', 'Стоимость')}: {totalPrice} MDL за {days} {t('pins.days', 'дней')}
                 <br />
                 ({price} MDL/мес)
-              </Typography>
+              </AlertDescription>
             </Alert>
-          </Stack>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpenDialog(false)}>
+              {t('common.cancel', 'Отмена')}
+            </Button>
+            <Button
+              onClick={handleCreatePin}
+              disabled={
+                checkoutLoading ||
+                (pinType === 'category' ? !selectedCategoryId : !selectedCityId) ||
+                days < 30
+              }
+            >
+              {checkoutLoading ? t('common.loading', 'Загрузка...') : t('pins.pay', 'Оплатить')}
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenDialog(false)}>{t('common.cancel', 'Отмена')}</Button>
-          <Button
-            variant="contained"
-            onClick={handleCreatePin}
-            disabled={checkoutLoading || (pinType === 'category' ? !selectedCategoryId : !selectedCityId) || days < 30}
-          >
-            {checkoutLoading ? t('common.loading', 'Загрузка...') : t('pins.pay', 'Оплатить')}
-          </Button>
-        </DialogActions>
       </Dialog>
 
-      {/* Confirm Dialog для удаления */}
       {deleteConfirm && (
         <ConfirmDialog
           open={true}
           onClose={() => setDeleteConfirm(null)}
-          onConfirm={async () => {
-            await handleDelete(deleteConfirm);
-          }}
+          onConfirm={async () => handleDelete(deleteConfirm)}
           title={t('pins.deleteConfirm', 'Удалить закрепление?')}
           description={t('pins.deleteMessage', 'Вы уверены, что хотите удалить это закрепление?')}
         />
       )}
-    </Container>
+    </div>
   );
 }

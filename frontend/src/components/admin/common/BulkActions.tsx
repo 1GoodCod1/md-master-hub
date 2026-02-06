@@ -1,4 +1,5 @@
-import { Stack, Button, Divider } from '@mui/material';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 interface BulkActionsProps {
   bulkIdsLength: number;
@@ -9,17 +10,15 @@ interface BulkActionsProps {
 
 export default function BulkActions({ bulkIdsLength, onCreate, onToggle, onDelete }: BulkActionsProps) {
   return (
-    <Stack direction="row" gap={1} flexWrap="wrap">
-      <Button variant="contained" onClick={onCreate}>
-        Create
-      </Button>
-      <Divider flexItem orientation="vertical" sx={{ display: { xs: 'none', sm: 'block' } }} />
-      <Button onClick={onToggle} disabled={!bulkIdsLength}>
+    <div className="flex flex-wrap items-center gap-2">
+      <Button onClick={onCreate}>Create</Button>
+      <Separator orientation="vertical" className="hidden h-6 sm:block" />
+      <Button variant="outline" onClick={onToggle} disabled={!bulkIdsLength}>
         Toggle selected
       </Button>
-      <Button color="error" onClick={onDelete} disabled={!bulkIdsLength}>
+      <Button variant="destructive" onClick={onDelete} disabled={!bulkIdsLength}>
         Delete selected
       </Button>
-    </Stack>
+    </div>
   );
 }

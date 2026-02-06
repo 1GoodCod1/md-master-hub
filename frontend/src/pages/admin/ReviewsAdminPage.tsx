@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Fade, useTheme } from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@/types/dataGrid';
+import { useIsDark } from '@/hooks/useIsDark';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -16,13 +16,12 @@ import ClientCell from '@/components/admin/reviews/ClientCell';
 import MasterCell from '@/components/admin/reviews/MasterCell';
 import RatingCell from '@/components/admin/reviews/RatingCell';
 import CommentCell from '@/components/admin/reviews/CommentCell';
-import CreatedAtCell from '@/components/admin/users/CreatedAtCell';
+import CreatedAtCell from '@/components/admin/common/CreatedAtCell';
 import { StatusChip } from '@/components/ui/StatusChip';
 
 export default function ReviewsAdminPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
 
   const {
     page,
@@ -107,9 +106,8 @@ export default function ReviewsAdminPage() {
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <PageHeader title={t('admin.reviews.title')} subtitle={t('admin.reviews.subtitle')} />
+    <div className="animate-in fade-in duration-200">
+      <PageHeader title={t('admin.reviews.title')} subtitle={t('admin.reviews.subtitle')} />
 
         <StatisticsCards
           totalReviews={statistics.totalReviews}
@@ -265,7 +263,6 @@ export default function ReviewsAdminPage() {
           onClose={() => setSelectedReview(null)}
           onToggleVisibility={() => handleToggleVisibility(selectedReview)}
         />
-      </Box>
-    </Fade>
+    </div>
   );
 }

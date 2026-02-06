@@ -1,8 +1,6 @@
-import { Box, Tabs, Tab } from '@mui/material';
-import PersonAddIcon from '@mui/icons-material/PersonAdd';
-import BusinessIcon from '@mui/icons-material/Business';
-import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
+import { UserPlus, Briefcase } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface RoleTabsProps {
   value: number;
@@ -11,43 +9,32 @@ interface RoleTabsProps {
 
 export default function RoleTabs({ value, onChange }: RoleTabsProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const valueStr = value === 0 ? '0' : '1';
 
   return (
-    <Box
-      sx={{
-        mb: 4,
-        borderRadius: 2,
-        overflow: 'hidden',
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.03)',
-      }}
-    >
+    <div className="mb-6 overflow-hidden rounded-xl border-2 border-amber-400/90 dark:border-white/[0.08] bg-amber-100/90 dark:bg-white/[0.03] shadow-lg shadow-amber-900/10 dark:shadow-none ring-2 ring-amber-200/50 dark:ring-transparent">
       <Tabs
-        value={value}
-        onChange={(_, v) => onChange(v === 0 ? 'CLIENT' : 'MASTER')}
-        variant="fullWidth"
-        sx={{
-          '& .MuiTabs-indicator': { display: 'none' },
-          '& .MuiTab-root': {
-            py: 2.5,
-            fontWeight: 600,
-            fontSize: '1rem',
-            color: 'text.secondary',
-            '&.Mui-selected': {
-              color: isDark ? '#ff8a50' : '#4a90e2',
-              bgcolor: 'background.paper',
-              borderRadius: 0,
-            },
-            transition: 'all 0.2s',
-          },
-        }}
+        value={valueStr}
+        onValueChange={(v) => onChange(v === '0' ? 'CLIENT' : 'MASTER')}
+        className="w-full"
       >
-        <Tab icon={<PersonAddIcon />} iconPosition="start" label={t('auth.registerClient.title')} />
-        <Tab icon={<BusinessIcon />} iconPosition="start" label={t('auth.register.masterTitle')} />
+        <TabsList className="h-auto w-full justify-stretch rounded-none border-0 bg-transparent p-1">
+          <TabsTrigger
+            value="0"
+            className="flex-1 gap-2 py-5 text-base font-semibold text-muted-foreground cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:bg-amber-200/70 dark:hover:bg-white/5 data-[state=active]:bg-white data-[state=active]:text-amber-700 data-[state=active]:dark:bg-card data-[state=active]:dark:text-amber-600 data-[state=active]:shadow-md data-[state=active]:rounded-lg"
+          >
+            <UserPlus className="h-5 w-5 transition-colors duration-500" />
+            {t('auth.registerClient.title')}
+          </TabsTrigger>
+          <TabsTrigger
+            value="1"
+            className="flex-1 gap-2 py-5 text-base font-semibold text-muted-foreground cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] hover:bg-amber-200/70 dark:hover:bg-white/5 data-[state=active]:bg-white data-[state=active]:text-amber-700 data-[state=active]:dark:bg-card data-[state=active]:dark:text-amber-600 data-[state=active]:shadow-md data-[state=active]:rounded-lg"
+          >
+            <Briefcase className="h-5 w-5 transition-colors duration-500" />
+            {t('auth.register.masterTitle')}
+          </TabsTrigger>
+        </TabsList>
       </Tabs>
-    </Box>
+    </div>
   );
 }

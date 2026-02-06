@@ -1,41 +1,20 @@
-import { Box, Typography } from '@mui/material';
-import LockIcon from '@mui/icons-material/Lock';
 import { useTranslation } from 'react-i18next';
+import { Lock } from 'lucide-react';
 
 export default function ResetPasswordHeader() {
   const { t } = useTranslation();
 
   return (
-    <Box sx={{ textAlign: 'center', mb: 4 }}>
-      <Box
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 56,
-          height: 56,
-          borderRadius: '50%',
-          bgcolor: '#f5f8fc',
-          mb: 2,
-        }}
-      >
-        <LockIcon sx={{ fontSize: 28, color: '#4A90E2' }} />
-      </Box>
-      <Typography
-        variant="h4"
-        component="h1"
-        sx={{
-          fontWeight: 600,
-          color: '#1a1a1a',
-          mb: 1,
-          fontSize: { xs: '1.75rem', md: '2rem' },
-        }}
-      >
+    <div className="mb-8 text-center">
+      <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-amber-100/80 dark:bg-amber-800/30 shadow-md transition-all hover:scale-105 hover:shadow-lg">
+        <Lock className="h-7 w-7 text-amber-700 dark:text-amber-600" strokeWidth={2} />
+      </div>
+      <h1 className="mb-2 text-2xl font-semibold text-foreground md:text-3xl">
         {t('auth.resetPassword.title')}
-      </Typography>
-      <Typography variant="body1" sx={{ color: '#666', fontWeight: 400 }}>
+      </h1>
+      <p className="text-muted-foreground">
         {t('auth.resetPassword.subtitle')}
-      </Typography>
-    </Box>
+      </p>
+    </div>
   );
 }

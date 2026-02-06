@@ -1,23 +1,11 @@
-import {
-  Box,
-  Button,
-  Stack,
-  Typography,
-  useTheme,
-  TextField,
-  InputAdornment,
-  Paper,
-  alpha,
-} from '@mui/material';
+import { useState, FormEvent, useMemo } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
-import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
-import WhatshotOutlinedIcon from '@mui/icons-material/WhatshotOutlined';
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import { useState, FormEvent, useMemo } from 'react';
+import { Search, MapPin, Flame, ClipboardList, ArrowRight } from 'lucide-react';
 import { useMastersLandingStatsQuery } from '@/features/masters/mastersApi';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 
 interface HeroSectionProps {
   isAuthed: boolean;
@@ -25,11 +13,7 @@ interface HeroSectionProps {
 
 export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
-  const isDark = theme.palette.mode === 'dark';
-  const accent = theme.palette.primary.main;
-
   const [searchQuery, setSearchQuery] = useState('');
   const [locationQuery, setLocationQuery] = useState('');
   const { data: landingStats } = useMastersLandingStatsQuery();
@@ -82,362 +66,148 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
   };
 
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        overflow: 'hidden',
-        py: { xs: 5, sm: 6, md: 8 },
-        px: { xs: 2, sm: 3 },
-        textAlign: 'center',
-      }}
-    >
+    <div className="relative overflow-hidden py-12 sm:py-14 md:py-16 px-4 sm:px-6 text-center">
       {/* Gradient mesh background */}
-      <Box
-        sx={{
-          position: 'absolute',
-          inset: 0,
-          background: isDark
-            ? `
-              radial-gradient(ellipse 80% 50% at 50% -20%, ${alpha(accent, 0.15)} 0%, transparent 50%),
-              radial-gradient(ellipse 60% 40% at 90% 50%, ${alpha(accent, 0.08)} 0%, transparent 50%),
-              radial-gradient(ellipse 50% 30% at 10% 80%, ${alpha(accent, 0.06)} 0%, transparent 50%)
-            `
-            : `
-              radial-gradient(ellipse 80% 50% at 50% -20%, ${alpha(accent, 0.12)} 0%, transparent 50%),
-              radial-gradient(ellipse 60% 40% at 90% 50%, ${alpha(accent, 0.08)} 0%, transparent 50%),
-              radial-gradient(ellipse 50% 30% at 10% 80%, ${alpha(accent, 0.05)} 0%, transparent 50%)
-            `,
-          pointerEvents: 'none',
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `
+            radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.12) 0%, transparent 50%),
+            radial-gradient(ellipse 60% 40% at 90% 50%, hsl(var(--primary) / 0.08) 0%, transparent 50%),
+            radial-gradient(ellipse 50% 30% at 10% 80%, hsl(var(--primary) / 0.06) 0%, transparent 50%)
+          `,
         }}
       />
 
       {/* Status pill */}
-      <Box
-        component="span"
-        sx={{
-          display: 'inline-flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          gap: 1,
-          px: 2,
-          py: 1,
-          mb: 3,
-          borderRadius: '9999px',
-          bgcolor: isDark ? alpha('#fff', 0.06) : alpha(accent, 0.08),
-          border: '1px solid',
-          borderColor: isDark ? alpha('#fff', 0.08) : alpha(accent, 0.12),
-          color: 'text.secondary',
-          fontSize: '0.875rem',
-          fontWeight: 600,
-          position: 'relative',
-          zIndex: 1,
-        }}
+      <span
+        className={cn(
+          'inline-flex items-center justify-center gap-2 px-4 py-2 mb-6 rounded-full border',
+          'bg-primary/10 border-primary/20 text-muted-foreground text-sm font-semibold relative z-10'
+        )}
       >
-        <Box
-          sx={{
-            width: 8,
-            height: 8,
-            borderRadius: '50%',
-            bgcolor: 'success.main',
-            flexShrink: 0,
-            animation: 'pulse 2s ease-in-out infinite',
-            '@keyframes pulse': {
-              '0%, 100%': { opacity: 1 },
-              '50%': { opacity: 0.5 },
-            },
-          }}
-        />
-        <WhatshotOutlinedIcon sx={{ fontSize: 18, color: accent }} />
+        <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0" />
+        <Flame className="w-4 h-4 text-primary shrink-0" strokeWidth={2} />
         {stats.statusText}
-      </Box>
+      </span>
 
       {/* Headline */}
-      <Typography
-        variant="h3"
-        component="h1"
-        sx={{
-          fontWeight: 700,
-          color: 'text.primary',
-          mb: 1,
-          fontSize: { xs: '1.75rem', sm: '2.25rem', md: '2.75rem' },
-          lineHeight: 1.15,
-          letterSpacing: '-0.03em',
-          position: 'relative',
-          zIndex: 1,
-        }}
-      >
+      <h1 className="relative z-10 font-bold text-foreground mb-1 text-2xl sm:text-3xl md:text-4xl leading-tight tracking-tight">
         {t('home.heroTitleLine1')}
-      </Typography>
-      <Typography
-        component="span"
-        sx={{
-          display: 'block',
-          fontWeight: 800,
-          fontSize: { xs: '2rem', sm: '2.75rem', md: '3.25rem' },
-          lineHeight: 1.1,
-          letterSpacing: '-0.03em',
-          mb: 2,
-          position: 'relative',
-          zIndex: 1,
-        }}
-      >
-        <Box component="span" sx={{ color: accent }}>
-          {t('home.heroTitleLine2Masters')}{' '}
-        </Box>
-        <Box component="span" sx={{ color: 'text.primary' }}>
-          {t('home.heroTitleLine2From')}
-        </Box>
-      </Typography>
+      </h1>
+      <p className="relative z-10 block font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight tracking-tight mb-4">
+        <span className="text-primary">{t('home.heroTitleLine2Masters')} </span>
+        <span className="text-foreground">{t('home.heroTitleLine2From')}</span>
+      </p>
 
-      <Typography
-        variant="body1"
-        sx={{
-          color: 'text.secondary',
-          fontWeight: 400,
-          mb: 4,
-          maxWidth: '560px',
-          mx: 'auto',
-          lineHeight: 1.65,
-          fontSize: { xs: '0.9375rem', md: '1.0625rem' },
-          position: 'relative',
-          zIndex: 1,
-        }}
-      >
+      <p className="relative z-10 text-muted-foreground font-normal mb-8 max-w-[560px] mx-auto leading-relaxed text-[0.9375rem] md:text-[1.0625rem]">
         {t('home.subtitle')}
-      </Typography>
+      </p>
 
       {/* Search bar - glass style */}
-      <Paper
-        component="form"
+      <form
         onSubmit={handleSearch}
-        elevation={0}
-        sx={{
-          display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          alignItems: 'stretch',
-          maxWidth: 680,
-          mx: 'auto',
-          mb: 3,
-          borderRadius: 3,
-          overflow: 'hidden',
-          border: '1px solid',
-          borderColor: isDark ? alpha('#fff', 0.1) : alpha(accent, 0.2),
-          bgcolor: isDark ? alpha('#1E293B', 0.8) : alpha('#fff', 0.9),
-          backdropFilter: 'blur(12px)',
-          boxShadow: isDark
-            ? '0 8px 32px rgba(0,0,0,0.3)'
-            : '0 8px 32px rgba(13, 148, 136, 0.12)',
-          position: 'relative',
-          zIndex: 1,
-        }}
+        className={cn(
+          'relative z-10 flex flex-col sm:flex-row items-stretch max-w-[680px] mx-auto mb-6 rounded-2xl overflow-hidden',
+          'border border-border bg-card/90 dark:bg-card/80 backdrop-blur-xl',
+          'shadow-lg dark:shadow-black/30'
+        )}
       >
-        <TextField
-          fullWidth
-          placeholder={t('home.searchPlaceholder')}
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          size="medium"
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <SearchOutlinedIcon sx={{ color: 'text.secondary', fontSize: 22 }} />
-              </InputAdornment>
-            ),
-            sx: {
-              borderRight: { sm: '1px solid' },
-              borderColor: { sm: 'divider' },
-              '& fieldset': { border: 'none' },
-            },
-          }}
-          sx={{ flex: { sm: '1 1 0' } }}
-        />
-        <TextField
-          fullWidth
-          placeholder={t('home.locationPlaceholder')}
-          value={locationQuery}
-          onChange={(e) => setLocationQuery(e.target.value)}
-          size="medium"
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <LocationOnOutlinedIcon sx={{ color: 'text.secondary', fontSize: 22 }} />
-              </InputAdornment>
-            ),
-            sx: {
-              borderRight: { sm: '1px solid' },
-              borderColor: { sm: 'divider' },
-              '& fieldset': { border: 'none' },
-            },
-          }}
-          sx={{ flex: { sm: '1 1 0' } }}
-        />
+        <div className="flex flex-1 items-center border-b sm:border-b-0 sm:border-r border-border">
+          <Search className="ml-3 h-5 w-5 text-primary/70 shrink-0" strokeWidth={2} />
+          <Input
+            placeholder={t('home.searchPlaceholder')}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="border-0 rounded-none focus-visible:ring-0 bg-transparent h-12"
+          />
+        </div>
+        <div className="flex flex-1 items-center border-b sm:border-b-0 sm:border-r border-border">
+          <MapPin className="ml-3 h-5 w-5 text-primary/70 shrink-0" strokeWidth={2} />
+          <Input
+            placeholder={t('home.locationPlaceholder')}
+            value={locationQuery}
+            onChange={(e) => setLocationQuery(e.target.value)}
+            className="border-0 rounded-none focus-visible:ring-0 bg-transparent h-12"
+          />
+        </div>
         <Button
           type="submit"
-          variant="contained"
-          size="large"
-          endIcon={<ArrowForwardIcon />}
-          sx={{
-            borderRadius: 0,
-            minWidth: { xs: '100%', sm: 140 },
-            py: 1.75,
-            fontWeight: 600,
-            textTransform: 'none',
-            fontSize: '1rem',
-          }}
+          size="lg"
+          className="rounded-none min-h-12 min-w-full sm:min-w-[140px] text-base font-semibold tracking-wide gap-2 shadow-md hover:shadow-lg transition-all bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90"
         >
           {t('home.searchButton')}
+          <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.5} />
         </Button>
-      </Paper>
+      </form>
 
       {/* CTA buttons */}
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        justifyContent="center"
-        sx={{ mb: 5, position: 'relative', zIndex: 1 }}
-      >
+      <div className="relative z-10 flex flex-col sm:flex-row gap-3 justify-center mb-10">
         <Button
-          component={RouterLink}
-          to="/masters"
-          variant="contained"
-          size="large"
-          startIcon={<SearchOutlinedIcon />}
-          sx={{
-            px: 4,
-            py: 1.5,
-            borderRadius: 2,
-            textTransform: 'none',
-            fontSize: '1rem',
-            fontWeight: 600,
-            boxShadow: `0 4px 14px ${alpha(accent, 0.4)}`,
-            '&:hover': {
-              boxShadow: `0 6px 20px ${alpha(accent, 0.5)}`,
-              transform: 'translateY(-2px)',
-            },
-            transition: 'all 0.3s ease',
-          }}
+          asChild
+          size="lg"
+          className="px-6 py-6 text-base font-semibold tracking-wide shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all gap-2 bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90"
         >
-          {t('home.findMasters')}
+          <RouterLink to="/masters">
+            <Search className="h-5 w-5 shrink-0" strokeWidth={2} />
+            {t('home.findMasters')}
+          </RouterLink>
         </Button>
         {!isAuthed && (
           <Button
-            component={RouterLink}
-            to="/plans"
-            variant="outlined"
-            size="large"
-            startIcon={<AssignmentOutlinedIcon />}
-            sx={{
-              borderColor: isDark ? alpha('#fff', 0.25) : alpha(accent, 0.4),
-              color: accent,
-              px: 4,
-              py: 1.5,
-              borderRadius: 2,
-              textTransform: 'none',
-              fontSize: '1rem',
-              fontWeight: 600,
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                borderColor: accent,
-                bgcolor: alpha(accent, 0.08),
-              },
-            }}
+            asChild
+            variant="outline"
+            size="lg"
+            className="px-6 py-6 text-base font-semibold tracking-wide gap-2 border-2 border-cta text-cta hover:bg-cta/10 hover:text-cta dark:border-cta dark:text-cta dark:hover:bg-cta/15 dark:hover:text-cta"
           >
-            {t('home.viewPlans')}
+            <RouterLink to="/plans">
+              <ClipboardList className="h-5 w-5 shrink-0" strokeWidth={2} />
+              {t('home.viewPlans')}
+            </RouterLink>
           </Button>
         )}
-      </Stack>
+      </div>
 
       {/* Stats cards */}
-      <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        justifyContent="center"
-        flexWrap="wrap"
-        useFlexGap
-        sx={{ gap: 2, position: 'relative', zIndex: 1 }}
-      >
+      <div className="relative z-10 flex flex-col sm:flex-row flex-wrap justify-center gap-3">
         {[
           { value: stats.verified, labelKey: 'statVerified' },
           { value: stats.projects, labelKey: 'statProjects' },
           { value: stats.rating, labelKey: 'statRating' },
           { value: stats.support, labelKey: 'statSupport' },
         ].map(({ value, labelKey }) => (
-          <Paper
+          <div
             key={labelKey}
-            elevation={0}
-            sx={{
-              px: 3,
-              py: 2,
-              minWidth: { xs: '100%', sm: 130 },
-              maxWidth: 180,
-              borderRadius: 2,
-              border: '1px solid',
-              borderColor: isDark ? alpha('#fff', 0.06) : alpha(accent, 0.12),
-              bgcolor: isDark ? alpha('#1E293B', 0.6) : alpha('#fff', 0.8),
-              backdropFilter: 'blur(8px)',
-              transition: 'all 0.25s ease',
-              '&:hover': {
-                borderColor: alpha(accent, 0.3),
-                transform: 'translateY(-2px)',
-              },
-            }}
+            className={cn(
+              'px-6 py-4 min-w-[130px] max-w-[180px] rounded-xl border border-border/80',
+              'bg-card/80 dark:bg-card/60 backdrop-blur-sm',
+              'transition-all duration-250 hover:border-primary/30 hover:-translate-y-0.5'
+            )}
           >
-            <Typography
-              sx={{
-                fontWeight: 800,
-                fontSize: '1.5rem',
-                color: accent,
-                letterSpacing: '-0.02em',
-              }}
-            >
-              {value}
-            </Typography>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              sx={{ fontWeight: 500, mt: 0.25 }}
-            >
+            <p className="font-extrabold text-2xl text-primary tracking-tight">{value}</p>
+            <p className="text-sm text-muted-foreground font-medium mt-0.5">
               {t(`home.${labelKey}`)}
-            </Typography>
-          </Paper>
+            </p>
+          </div>
         ))}
-      </Stack>
+      </div>
 
       {!isAuthed && (
-        <Stack
-          direction="row"
-          spacing={2}
-          justifyContent="center"
-          sx={{ mt: 4, position: 'relative', zIndex: 1 }}
-        >
-          <Button
-            component={RouterLink}
+        <div className="relative z-10 flex flex-row gap-6 justify-center mt-8">
+          <RouterLink
             to="/login"
-            variant="text"
-            sx={{
-              color: 'text.secondary',
-              textTransform: 'none',
-              fontWeight: 500,
-              '&:hover': { color: accent },
-            }}
+            className="text-sm font-semibold text-cta underline underline-offset-4 decoration-cta/60 hover:decoration-cta dark:text-cta dark:decoration-cta/60 dark:hover:decoration-cta transition-colors"
           >
             {t('home.masterLogin')}
-          </Button>
-          <Button
-            component={RouterLink}
+          </RouterLink>
+          <RouterLink
             to="/register"
-            variant="text"
-            sx={{
-              color: 'text.secondary',
-              textTransform: 'none',
-              fontWeight: 500,
-              '&:hover': { color: accent },
-            }}
+            className="text-sm font-semibold text-cta underline underline-offset-4 decoration-cta/60 hover:decoration-cta dark:text-cta dark:decoration-cta/60 dark:hover:decoration-cta transition-colors"
           >
             {t('nav.register')}
-          </Button>
-        </Stack>
+          </RouterLink>
+        </div>
       )}
-    </Box>
+    </div>
   );
 };

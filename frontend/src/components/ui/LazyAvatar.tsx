@@ -1,6 +1,4 @@
 // import React, { useState, useEffect, useRef } from 'react';
-// import { Avatar, AvatarProps, Skeleton } from '@mui/material';
-
 // interface LazyAvatarProps extends AvatarProps {
 //   src?: string;
 //   placeholder?: React.ReactNode;

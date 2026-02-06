@@ -1,7 +1,8 @@
-import { Alert, AlertTitle, Button, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import { ShieldCheck } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 
 type Role = 'MASTER' | 'CLIENT';
 
@@ -10,45 +11,36 @@ interface VerificationRequiredBannerProps {
   isVerified: boolean;
 }
 
-export function VerificationRequiredBanner({ role, isVerified }: VerificationRequiredBannerProps) {
+export function VerificationRequiredBanner({
+  role,
+  isVerified,
+}: VerificationRequiredBannerProps) {
   const { t } = useTranslation();
 
   if (isVerified) return null;
   if (role !== 'MASTER' && role !== 'CLIENT') return null;
 
-  const verificationPath = role === 'MASTER' ? '/dashboard/verification' : '/client-dashboard/profile';
-  const messageKey = role === 'MASTER'
-    ? 'verificationBanner.messageMaster'
-    : 'verificationBanner.messageClient';
+  const verificationPath =
+    role === 'MASTER' ? '/dashboard/verification' : '/client-dashboard/profile';
+  const messageKey =
+    role === 'MASTER'
+      ? 'verificationBanner.messageMaster'
+      : 'verificationBanner.messageClient';
 
   return (
-    <Alert
-      severity="warning"
-      icon={<VerifiedUserIcon />}
-      sx={{
-        borderRadius: 2,
-        mb: 2,
-        '& .MuiAlert-message': { width: '100%' },
-      }}
-    >
-      <AlertTitle sx={{ fontWeight: 700 }}>
+    <Alert className="mb-4 rounded-lg border-amber-500/50 bg-amber-500/10">
+      <ShieldCheck className="h-4 w-4" />
+      <AlertTitle className="font-bold">
         {t('verificationBanner.title')}
       </AlertTitle>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, mt: 0.5 }}>
-        <span>
-          {t(messageKey)}
-        </span>
-        <Button
-          component={RouterLink}
-          to={verificationPath}
-          variant="contained"
-          size="small"
-          color="warning"
-          sx={{ fontWeight: 600, flexShrink: 0 }}
-        >
-          {t('verificationBanner.verifyNow')}
+      <AlertDescription className="mt-1 flex flex-wrap items-center gap-3">
+        <span className="flex-1">{t(messageKey)}</span>
+        <Button asChild size="sm" className="shrink-0 bg-amber-600 font-semibold hover:bg-amber-700">
+          <RouterLink to={verificationPath}>
+            {t('verificationBanner.verifyNow')}
+          </RouterLink>
         </Button>
-      </Box>
+      </AlertDescription>
     </Alert>
   );
 }

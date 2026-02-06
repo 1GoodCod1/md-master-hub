@@ -1,18 +1,20 @@
 import React from 'react';
+import { Formik } from 'formik';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  MenuItem,
-  FormControlLabel,
-  Switch,
-} from '@mui/material';
-import { Formik } from 'formik';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import * as Yup from 'yup';
 import { FormikTextField } from '@/components/ui/FormikTextField';
+import { FormikSelect } from '@/components/ui/FormikSelect';
+import { FormikTextarea } from '@/components/ui/FormikTextarea';
+import { Textarea } from '@/components/ui/textarea';
 import type { CreateTariffDto } from '@/features/tariffs/tariffsApi';
 
 const Schema = Yup.object({
@@ -52,11 +54,14 @@ export default function UpsertDialog({
   }, [initial.features]);
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle sx={{ fontWeight: 800 }}>
-        {mode === 'create' ? 'Create tariff' : 'Edit tariff'}
-      </DialogTitle>
-      <Formik
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="font-extrabold">
+            {mode === 'create' ? 'Create tariff' : 'Edit tariff'}
+          </DialogTitle>
+        </DialogHeader>
+        <Formik
         initialValues={initial}
         enableReinitialize
         validationSchema={Schema}
@@ -71,69 +76,73 @@ export default function UpsertDialog({
           }
         }}
       >
-        {({ values, isSubmitting, submitForm, setFieldValue, errors, touched }) => (
+        {({ values, isSubmitting, submitForm, setFieldValue, setFieldTouched, errors, touched }) => (
           <>
-            <DialogContent sx={{ pt: 2 }}>
-              <Stack gap={2}>
+            <div className="flex flex-col gap-4 py-2 max-h-[70vh] overflow-y-auto">
                 <FormikTextField label="Name" name="name" placeholder="VIP Plan" />
-                <FormikTextField
+                <FormikSelect
                   label="Type"
                   name="type"
-                  select
+                  options={[
+                    { value: 'BASIC', label: 'BASIC' },
+                    { value: 'VIP', label: 'VIP' },
+                    { value: 'PREMIUM', label: 'PREMIUM' },
+                  ]}
                   fullWidth
-                >
-                  <MenuItem value="BASIC">BASIC</MenuItem>
-                  <MenuItem value="VIP">VIP</MenuItem>
-                  <MenuItem value="PREMIUM">PREMIUM</MenuItem>
-                </FormikTextField>
+                />
                 <FormikTextField label="Price (display)" name="price" placeholder="199 MDL / month" />
                 <FormikTextField label="Amount (numeric)" name="amount" type="number" placeholder="199" />
                 <FormikTextField label="Days" name="days" type="number" placeholder="30" />
                 <FormikTextField label="Stripe Price ID" name="stripePriceId" placeholder="price_xxx" />
-                <FormikTextField
+                <FormikTextarea
                   label="Description"
                   name="description"
                   placeholder="Optional description..."
-                  multiline
-                  minRows={2}
+                  rows={2}
+                  className="w-full"
                 />
-                <FormikTextField
-                  label="Features (one per line)"
-                  name="features"
-                  multiline
-                  minRows={5}
-                  value={featuresText}
-                  onChange={(e) => {
-                    setFeaturesText(e.target.value);
-                    const features = e.target.value.split('\n').filter((f) => f.trim());
-                    setFieldValue('features', features);
-                  }}
-                  error={touched.features && Boolean(errors.features)}
-                  helperText={touched.features && errors.features ? String(errors.features) : 'Enter one feature per line'}
-                />
+                <div className="flex flex-col gap-1.5">
+                  <Label className={touched.features && errors.features ? 'text-destructive' : undefined}>
+                    Features (one per line)
+                  </Label>
+                  <Textarea
+                    value={featuresText}
+                    onChange={(e) => {
+                      setFeaturesText(e.target.value);
+                      const features = e.target.value.split('\n').filter((f) => f.trim());
+                      setFieldValue('features', features);
+                    }}
+                    onBlur={() => setFieldTouched('features', true)}
+                    placeholder="Enter one feature per line"
+                    rows={5}
+                    className={touched.features && errors.features ? 'border-destructive' : ''}
+                  />
+                  <p className={touched.features && errors.features ? 'text-sm text-destructive' : 'text-sm text-muted-foreground'}>
+                    {touched.features && errors.features ? String(errors.features) : 'Enter one feature per line'}
+                  </p>
+                </div>
                 <FormikTextField label="Sort order" name="sortOrder" type="number" />
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={Boolean(values.isActive)}
-                      onChange={(e) => setFieldValue('isActive', e.target.checked)}
-                    />
-                  }
-                  label="Active"
-                />
-              </Stack>
-            </DialogContent>
-            <DialogActions sx={{ px: 3, pb: 2 }}>
-              <Button onClick={onClose} disabled={isSubmitting}>
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="tariff-active"
+                    checked={Boolean(values.isActive)}
+                    onCheckedChange={(checked) => setFieldValue('isActive', checked)}
+                  />
+                  <Label htmlFor="tariff-active">Active</Label>
+                </div>
+            </div>
+            <DialogFooter className="gap-2 sm:gap-0">
+              <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
                 Cancel
               </Button>
-              <Button onClick={submitForm} variant="contained" disabled={isSubmitting}>
+              <Button onClick={submitForm} disabled={isSubmitting}>
                 {mode === 'create' ? 'Create' : 'Save'}
               </Button>
-            </DialogActions>
+            </DialogFooter>
           </>
         )}
       </Formik>
+      </DialogContent>
     </Dialog>
   );
 }

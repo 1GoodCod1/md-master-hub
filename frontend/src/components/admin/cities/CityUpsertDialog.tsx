@@ -1,7 +1,16 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Stack, Switch, FormControlLabel } from '@mui/material';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { FormikTextField } from '@/components/ui/FormikTextField';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import type { CreateCityDto } from '@/types';
 
 const Schema = Yup.object({
@@ -26,9 +35,12 @@ export default function CityUpsertDialog({
   onSubmit,
 }: CityUpsertDialogProps) {
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ fontWeight: 800 }}>{mode === 'create' ? 'Create city' : 'Edit city'}</DialogTitle>
-      <Formik
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-extrabold">{mode === 'create' ? 'Create city' : 'Edit city'}</DialogTitle>
+        </DialogHeader>
+        <Formik
         initialValues={initial}
         enableReinitialize
         validationSchema={Schema}
@@ -44,32 +56,30 @@ export default function CityUpsertDialog({
       >
         {({ values, isSubmitting, submitForm, setFieldValue }) => (
           <>
-            <DialogContent sx={{ pt: 2 }}>
-              <Stack gap={2}>
-                <FormikTextField label="Name" name="name" placeholder="Chișinău" />
-                <FormikTextField label="Slug" name="slug" placeholder="chisinau" />
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={Boolean(values.isActive)}
-                      onChange={(e) => setFieldValue('isActive', e.target.checked)}
-                    />
-                  }
-                  label="Active"
+            <div className="flex flex-col gap-4 py-2">
+              <FormikTextField label="Name" name="name" placeholder="Chișinău" />
+              <FormikTextField label="Slug" name="slug" placeholder="chisinau" />
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="city-active"
+                  checked={Boolean(values.isActive)}
+                  onCheckedChange={(checked) => setFieldValue('isActive', checked)}
                 />
-              </Stack>
-            </DialogContent>
-            <DialogActions sx={{ px: 3, pb: 2 }}>
-              <Button onClick={onClose} disabled={isSubmitting}>
+                <Label htmlFor="city-active">Active</Label>
+              </div>
+            </div>
+            <DialogFooter className="gap-2 sm:gap-0">
+              <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
                 Cancel
               </Button>
-              <Button onClick={submitForm} variant="contained" disabled={isSubmitting}>
+              <Button onClick={submitForm} disabled={isSubmitting}>
                 {mode === 'create' ? 'Create' : 'Save'}
               </Button>
-            </DialogActions>
+            </DialogFooter>
           </>
         )}
       </Formik>
+      </DialogContent>
     </Dialog>
   );
 }

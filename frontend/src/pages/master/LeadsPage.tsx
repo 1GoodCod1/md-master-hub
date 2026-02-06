@@ -1,25 +1,5 @@
 import { useEffect, useMemo, useState, useCallback } from 'react';
-import {
-  Button,
-  Card,
-  CardContent,
-  Divider,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-  Stack,
-  Typography,
-  Paper,
-  Box,
-  Container
-} from '@mui/material';
-import ContentCopyIcon from '@mui/icons-material/ContentCopy';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import PersonIcon from '@mui/icons-material/Person';
-import PhoneIcon from '@mui/icons-material/Phone';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import FilterListIcon from '@mui/icons-material/FilterList';
+import { Copy, ExternalLink, User, Phone, Clock, Filter, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -34,22 +14,35 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
-import DownloadIcon from '@mui/icons-material/Download';
 import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import { LEAD_STATUS_OPTIONS, type LeadStatus, type LeadFilterStatus } from '@/types/leads';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { cn } from '@/lib/utils';
 
-function extractItems(resp: any): any[] {
-  const root = resp?.data ?? resp;
-  if (!root) return [];
+function extractItems(resp: unknown): unknown[] {
+  const root = (resp as { data?: unknown })?.data ?? resp;
+  if (!root || typeof root !== 'object') return [];
 
   if (Array.isArray(root)) return root;
-  if (Array.isArray(root.items)) return root.items;
-  if (Array.isArray(root.rows)) return root.rows;
+  const r = root as { items?: unknown[]; rows?: unknown[] };
+  if (Array.isArray(r.items)) return r.items;
+  if (Array.isArray(r.rows)) return r.rows;
 
-  const nested = root?.data ?? root?.result ?? null;
+  const nested = (root as { data?: unknown; result?: unknown }).data ?? (root as { result?: unknown }).result ?? null;
   if (Array.isArray(nested)) return nested;
-  if (Array.isArray(nested?.items)) return nested.items;
-
+  if (nested && typeof nested === 'object' && Array.isArray((nested as { items?: unknown[] }).items)) {
+    return (nested as { items: unknown[] }).items;
+  }
   return [];
 }
 
@@ -65,29 +58,25 @@ export default function LeadsPage() {
   }, [dispatch]);
 
   const recentMap = useAppSelector((s) => s.socket.recent.leads);
-  
   const plan = useAppSelector(selectPlan) ?? 'BASIC';
   const isPremium = plan === 'PREMIUM';
-  
+
   const myProfile = useMastersMyProfileQuery();
-  const masterId = (myProfile.data as any)?.data?.id ?? (myProfile.data as any)?.id ?? null;
+  const masterId = (myProfile.data as { data?: { id?: string }; id?: string })?.data?.id ?? (myProfile.data as { id?: string })?.id ?? null;
   const accessToken = useAppSelector((state) => state.auth.tokens?.accessToken);
 
-  const params = useMemo(() => {
-    if (status === 'ALL') return undefined;
-    return { status };
-  }, [status]);
+  const params = useMemo(() => (status === 'ALL' ? undefined : { status }), [status]);
 
   const { data, isLoading, isError, error, refetch } = useLeadsMyListQuery(params);
-  const items = extractItems(data);
+  const items = extractItems(data) as { id?: string; clientName?: string; clientPhone?: string; createdAt?: string; message?: string; status?: string }[];
 
   const [updateStatus, { isLoading: isUpdating }] = useLeadsUpdateStatusMutation();
 
   const isRecent = useCallback(
     (id: string) => {
-      const t = recentMap?.[id];
-      if (!t) return false;
-      return Date.now() - t < RECENT_TTL;
+      const ts = recentMap?.[id];
+      if (!ts) return false;
+      return Date.now() - ts < RECENT_TTL;
     },
     [recentMap],
   );
@@ -96,262 +85,183 @@ export default function LeadsPage() {
     try {
       await updateStatus({ id, body: { status: next } }).unwrap();
       toast.success(t('leads.statusUpdated'));
-    } catch (e: any) {
-      toast.error(e?.data?.message || e?.message || t('leads.updateStatusFailed'));
+    } catch (e: unknown) {
+      const msg = e && typeof e === 'object' && 'data' in e && (e as { data?: { message?: string } }).data?.message;
+      toast.error((msg as string) || (e instanceof Error ? e.message : t('leads.updateStatusFailed')));
     }
   };
 
   if (isLoading) return <LoadingState label={t('leads.loadingLeads')} />;
-  if (isError) return <ErrorState  error={error} onRetry={refetch} />;
+  if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
+    <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
       <PageHeader title={t('leads.title')} subtitle={t('leads.subtitle')} />
-      
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 4,
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.palette.mode === 'dark' 
-            ? '0 4px 20px rgba(0,0,0,0.3)' 
-            : '0 4px 20px rgba(0,0,0,0.08)',
-        }}
-      >
-        {/* Header Section */}
-        <Box
-          sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 2,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <FilterListIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
-            <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-              {t('leads.myLeads')}
-            </Typography>
-          </Box>
-          
-          <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
-            <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel>{t('leads.status')}</InputLabel>
-              <Select 
-                label={t('leads.status')} 
-                value={status} 
-                onChange={(e) => setStatus(e.target.value as LeadFilterStatus)}
-                sx={{ borderRadius: 2 }}
-              >
-                <MenuItem value="ALL">{t('common.all')}</MenuItem>
-                {LEAD_STATUS_OPTIONS.map((s) => (
-                  <MenuItem key={s} value={s}>
-                    {t(`leads.${s.toLowerCase()}` as any)}
-                  </MenuItem>
-                ))}
+
+      <Card className="overflow-hidden border-border shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            <Filter className="size-5 text-primary opacity-80" />
+            <h2 className="text-lg font-bold text-foreground">{t('leads.myLeads')}</h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Label className="sr-only">{t('leads.status')}</Label>
+              <Select value={status} onValueChange={(v) => setStatus(v as LeadFilterStatus)}>
+                <SelectTrigger className="min-w-[180px] rounded-lg">
+                  <SelectValue placeholder={t('leads.status')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">{t('common.all')}</SelectItem>
+                  {LEAD_STATUS_OPTIONS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {t(`leads.${s.toLowerCase()}` as 'leads.new' | 'leads.in_progress' | 'leads.closed' | 'leads.spam')}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
               </Select>
-            </FormControl>
-            
+            </div>
+
             {isPremium && masterId && (
               <>
                 <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<DownloadIcon />}
+                  variant="outline"
+                  size="sm"
                   onClick={async () => {
                     try {
-                      await exportService.exportLeadsCSV(masterId, accessToken);
+                      await exportService.exportLeadsCSV(masterId, accessToken ?? undefined);
                       toast.success(t('export.leadsCSVSuccess'));
-                    } catch (error: any) {
-                      toast.error(error?.message || t('export.exportFailed'));
+                    } catch (err: unknown) {
+                      toast.error(err instanceof Error ? err.message : t('export.exportFailed'));
                     }
                   }}
                 >
+                  <Download className="mr-2 size-4" />
                   {t('export.exportCSV')}
                 </Button>
                 <Button
-                  variant="outlined"
-                  size="small"
-                  startIcon={<DownloadIcon />}
+                  variant="outline"
+                  size="sm"
                   onClick={async () => {
                     try {
-                      await exportService.exportLeadsExcel(masterId, accessToken);
+                      await exportService.exportLeadsExcel(masterId, accessToken ?? undefined);
                       toast.success(t('export.leadsExcelSuccess'));
-                    } catch (error: any) {
-                      toast.error(error?.message || t('export.exportFailed'));
+                    } catch (err: unknown) {
+                      toast.error(err instanceof Error ? err.message : t('export.exportFailed'));
                     }
                   }}
                 >
+                  <Download className="mr-2 size-4" />
                   {t('export.exportExcel')}
                 </Button>
               </>
             )}
-          </Stack>
-        </Box>
+          </div>
+        </div>
 
-        {/* Content Section */}
-        <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
-          {!items.length ? (
+        <CardContent className="px-4 py-6 sm:px-6">
+          {items.length === 0 ? (
             <EmptyState title={t('leads.noLeadsYet')} description={t('leads.noLeadsDescription')} />
           ) : (
-            <Stack spacing={2.5}>
-              {items.map((lead: any) => (
+            <div className="space-y-4">
+              {items.map((lead) => (
                 <Card
                   key={lead.id}
-                  elevation={0}
+                  className={cn(
+                    'cursor-default border-border transition-all duration-200 hover:border-primary hover:shadow-md',
+                    isRecent(String(lead.id)) && 'bg-primary/5',
+                  )}
                   onMouseEnter={() => {
                     if (lead?.id) {
                       dispatch(leadsApi.util.prefetch('leadsById', { id: String(lead.id) }, { force: false }));
                     }
                   }}
-                  sx={{
-                    borderRadius: 3,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    backgroundColor: isRecent(String(lead.id)) 
-                      ? 'rgba(25, 118, 210, 0.04)' 
-                      : 'background.paper',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                      borderColor: 'primary.main',
-                    },
-                  }}
                 >
-                  <CardContent sx={{ p: 3 }}>
-                    <Stack spacing={2.5}>
-                      {/* Header Row */}
-                      <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
-                        spacing={2}
-                        justifyContent="space-between"
-                        alignItems={{ xs: 'flex-start', sm: 'center' }}
-                      >
-                        <Stack spacing={1.5} sx={{ flex: 1 }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                            <PersonIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.7 }} />
-                            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                              {lead?.clientName ?? 'Lead'}
-                            </Typography>
-                          </Box>
-                          
-                          <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ gap: 1 }}>
-                            {lead?.clientPhone && (
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <PhoneIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
-                                <Typography variant="body2" color="text.secondary">
-                                  {lead.clientPhone}
-                                </Typography>
-                              </Box>
-                            )}
-                            {lead?.createdAt && (
-                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                <AccessTimeIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
-                                <Typography variant="body2" color="text.secondary">
-                                  {formatDateTimeString(lead.createdAt, locale)}
-                                </Typography>
-                              </Box>
-                            )}
-                          </Stack>
-                        </Stack>
+                  <CardContent className="space-y-4 p-4 sm:p-6">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="space-y-2">
+                        <div className="flex items-center gap-2">
+                          <User className="size-5 text-primary opacity-70" />
+                          <span className="text-lg font-bold">{lead?.clientName ?? 'Lead'}</span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                          {lead?.clientPhone && (
+                            <span className="flex items-center gap-1">
+                              <Phone className="size-4 opacity-70" />
+                              {lead.clientPhone}
+                            </span>
+                          )}
+                          {lead?.createdAt && (
+                            <span className="flex items-center gap-1">
+                              <Clock className="size-4 opacity-70" />
+                              {formatDateTimeString(lead.createdAt, locale)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
 
-                        <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap">
-                          <StatusChip kind="lead" value={lead?.status} />
-                          <FormControl size="small" sx={{ minWidth: 180 }}>
-                            <InputLabel>{t('leads.setStatus')}</InputLabel>
-                            <Select
-                              label={t('leads.setStatus')}
-                              value={(lead?.status as LeadStatus) ?? 'NEW'}
-                              onChange={(e) => onChangeStatus(String(lead.id), e.target.value as LeadStatus)}
-                              disabled={isUpdating}
-                              sx={{ borderRadius: 2 }}
-                            >
-                              {LEAD_STATUS_OPTIONS.map((s) => (
-                                <MenuItem key={s} value={s}>
-                                  {t(`leads.${s.toLowerCase()}` as any)}
-                                </MenuItem>
-                              ))}
-                            </Select>
-                          </FormControl>
-                        </Stack>
-                      </Stack>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusChip kind="lead" value={lead?.status} />
+                        <Select
+                          value={(lead?.status as LeadStatus) ?? 'NEW'}
+                          onValueChange={(v) => onChangeStatus(String(lead.id), v as LeadStatus)}
+                          disabled={isUpdating}
+                        >
+                          <SelectTrigger className="min-w-[160px] rounded-lg">
+                            <SelectValue placeholder={t('leads.setStatus')} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {LEAD_STATUS_OPTIONS.map((s) => (
+                              <SelectItem key={s} value={s}>
+                                {t(`leads.${s.toLowerCase()}` as 'leads.new' | 'leads.in_progress' | 'leads.closed' | 'leads.spam')}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
 
-                      {/* Message */}
-                      {lead?.message ? (
-                        <>
-                          <Divider sx={{ my: 0.5 }} />
-                          <Box
-                            sx={{
-                              p: 2,
-                              borderRadius: 2,
-                              backgroundColor: 'action.hover',
-                              border: '1px solid',
-                              borderColor: 'divider',
-                            }}
-                          >
-                            <Typography variant="body1" sx={{ fontWeight: 500, lineHeight: 1.6 }}>
-                              {lead.message}
-                            </Typography>
-                          </Box>
-                        </>
-                      ) : null}
+                    {lead?.message && (
+                      <>
+                        <Separator />
+                        <div className="rounded-lg border border-border bg-muted/50 p-4">
+                          <p className="font-medium leading-relaxed">{lead.message}</p>
+                        </div>
+                      </>
+                    )}
 
-                      {/* Actions */}
-                      {lead?.id ? (
-                        <Stack direction="row" spacing={1.5} sx={{ pt: 1 }}>
-                          <Button
-                            variant="outlined"
-                            size="medium"
-                            startIcon={<ContentCopyIcon />}
-                            onClick={() => {
-                              navigator.clipboard.writeText(String(lead.id));
-                              toast.success(t('common.copied'));
-                            }}
-                            sx={{
-                              borderRadius: 2,
-                              textTransform: 'none',
-                              fontWeight: 600,
-                            }}
-                          >
-                            {t('leads.copyId')}
-                          </Button>
-
-                          <Button
-                            variant="contained"
-                            size="medium"
-                            endIcon={<OpenInNewIcon />}
-                            onClick={() => nav(`/dashboard/leads/${encodeId(String(lead.id))}`)}
-                            sx={{
-                              borderRadius: 2,
-                              textTransform: 'none',
-                              fontWeight: 600,
-                              boxShadow: '0 4px 12px rgba(25, 118, 210, 0.3)',
-                              '&:hover': {
-                                boxShadow: '0 6px 16px rgba(25, 118, 210, 0.4)',
-                              },
-                            }}
-                          >
-                            {t('leads.open')}
-                          </Button>
-                        </Stack>
-                      ) : null}
-                    </Stack>
+                    {lead?.id && (
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            navigator.clipboard.writeText(String(lead.id));
+                            toast.success(t('common.copied'));
+                          }}
+                          className="font-semibold"
+                        >
+                          <Copy className="mr-2 size-4" />
+                          {t('leads.copyId')}
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={() => nav(`/dashboard/leads/${encodeId(String(lead.id))}`)}
+                          className="font-semibold"
+                        >
+                          {t('leads.open')}
+                          <ExternalLink className="ml-2 size-4" />
+                        </Button>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}
-            </Stack>
+            </div>
           )}
-        </Box>
-      </Paper>
-    </Container>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

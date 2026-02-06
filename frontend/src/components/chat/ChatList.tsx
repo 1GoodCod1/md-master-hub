@@ -1,25 +1,24 @@
-import {
-  Box,
-  List,
-  ListItemButton,
-  ListItemAvatar,
-  ListItemText,
-  Avatar,
-  Typography,
-  Badge,
-  Skeleton,
-  alpha,
-  Chip,
-  Tooltip,
-} from '@mui/material';
-import { useTheme } from '@mui/material/styles';
+import { MessageCircle, Circle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import ChatBubbleOutlineIcon from '@mui/icons-material/ChatBubbleOutline';
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useGetConversationsQuery, type Conversation } from '@/features/chat/chatApi';
-import { getFileUrl, formatMessageDate, truncateMessage, getOtherPartyFromConversation, groupConversationsByContact } from '@/utils/chat';
+import {
+  getFileUrl,
+  formatMessageDate,
+  truncateMessage,
+  getOtherPartyFromConversation,
+  groupConversationsByContact,
+} from '@/utils/chat';
 import { MESSAGE_PREVIEW_MAX_LENGTH } from '@/features/chat/constants';
 import type { ChatListProps } from '@/types/chat';
+import { cn } from '@/lib/utils';
 
 export default function ChatList({
   onSelectConversation,
@@ -27,8 +26,6 @@ export default function ChatList({
   userRole,
 }: ChatListProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const accent = theme.palette.primary.main;
   const ns = userRole === 'CLIENT' ? 'clientDashboard' : 'dashboard';
 
   const { data: conversationsData, isLoading } = useGetConversationsQuery();
@@ -38,59 +35,36 @@ export default function ChatList({
 
   if (isLoading) {
     return (
-      <Box sx={{ p: 2 }}>
+      <div className="space-y-4 p-4">
         {[1, 2, 3, 4].map((i) => (
-          <Box key={i} sx={{ display: 'flex', gap: 2, mb: 2 }}>
-            <Skeleton variant="circular" width={48} height={48} />
-            <Box sx={{ flex: 1 }}>
-              <Skeleton width="60%" height={20} />
-              <Skeleton width="80%" height={16} sx={{ mt: 0.5 }} />
-            </Box>
-          </Box>
+          <div key={i} className="flex gap-3">
+            <div className="size-12 shrink-0 animate-pulse rounded-full bg-muted" />
+            <div className="flex-1 space-y-2">
+              <div className="h-5 w-[60%] animate-pulse rounded bg-muted" />
+              <div className="h-4 w-[80%] animate-pulse rounded bg-muted" />
+            </div>
+          </div>
         ))}
-      </Box>
+      </div>
     );
   }
 
   if (conversations.length === 0) {
     return (
-      <Box
-        sx={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          p: 4,
-          textAlign: 'center',
-        }}
-      >
-        <Box
-          sx={{
-            width: 80,
-            height: 80,
-            borderRadius: '50%',
-            bgcolor: alpha(accent, 0.1),
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            mb: 2,
-          }}
-        >
-          <ChatBubbleOutlineIcon sx={{ fontSize: 36, color: accent }} />
-        </Box>
-        <Typography variant="h6" color="text.secondary" gutterBottom>
+      <div className="flex h-full flex-col items-center justify-center p-6 text-center">
+        <div className="mb-4 flex size-20 items-center justify-center rounded-full bg-primary/10">
+          <MessageCircle className="size-9 text-primary" />
+        </div>
+        <h3 className="text-lg font-semibold text-muted-foreground">
           {t(`${ns}.noActiveChats`)}
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          {t(`${ns}.noActiveChatsHint`)}
-        </Typography>
-      </Box>
+        </h3>
+        <p className="text-sm text-muted-foreground">{t(`${ns}.noActiveChatsHint`)}</p>
+      </div>
     );
   }
 
   return (
-    <List sx={{ py: 0 }}>
+    <ul className="py-0">
       {conversations.map((conv: Conversation) => {
         const isSelected = conv.id === selectedConversationId;
         const otherParty = getOtherPartyFromConversation(conv, userRole);
@@ -105,145 +79,91 @@ export default function ChatList({
         const formattedTime = formatMessageDate(lastMessageTime, t('common.yesterday'));
 
         return (
-          <ListItemButton
-            key={conv.id}
-            onClick={() => onSelectConversation(conv.id)}
-            selected={isSelected}
-            sx={{
-              py: 1.5,
-              px: 2,
-              borderBottom: `1px solid ${alpha(theme.palette.divider, 0.08)}`,
-              '&.Mui-selected': {
-                bgcolor: alpha(accent, 0.08),
-                '&:hover': {
-                  bgcolor: alpha(accent, 0.12),
-                },
-              },
-              '&:hover': {
-                bgcolor: alpha(theme.palette.action.hover, 0.5),
-              },
-            }}
-          >
-            <ListItemAvatar>
-              <Badge
-                badgeContent={conv.unreadCount}
-                color="primary"
-                max={99}
-                sx={{
-                  '& .MuiBadge-badge': {
-                    fontSize: 10,
-                    height: 18,
-                    minWidth: 18,
-                  },
-                }}
-              >
-                <Box sx={{ position: 'relative' }}>
-                  <Avatar
-                    src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined}
-                    sx={{
-                      width: 48,
-                      height: 48,
-                      bgcolor: alpha(accent, 0.15),
-                      color: accent,
-                      fontWeight: 600,
-                    }}
+          <li key={conv.id}>
+            <button
+              type="button"
+              className={cn(
+                'flex w-full items-center gap-3 border-b border-border/50 px-4 py-3 text-left transition-colors hover:bg-muted/50',
+                isSelected && 'bg-primary/10 hover:bg-primary/15',
+              )}
+              onClick={() => onSelectConversation(conv.id)}
+            >
+              <div className="relative shrink-0">
+                {conv.unreadCount > 0 && (
+                  <Badge
+                    className="absolute -right-1 -top-1 size-5 min-w-5 justify-center rounded-full p-0 text-[10px]"
+                    variant="default"
                   >
+                    {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
+                  </Badge>
+                )}
+                <Avatar className="size-12 bg-primary/15 text-primary">
+                  <AvatarImage src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined} />
+                  <AvatarFallback className="font-semibold">
                     {otherParty?.name?.[0]?.toUpperCase()}
-                  </Avatar>
-                  {userRole === 'CLIENT' && otherParty?.isOnline !== undefined && (
-                    <Tooltip title={otherParty.isOnline ? t('master.status.online') : t('master.status.offline')} arrow>
-                      <FiberManualRecordIcon
-                        sx={{
-                          position: 'absolute',
-                          bottom: 0,
-                          right: 0,
-                          fontSize: 14,
-                          color: otherParty.isOnline ? '#22c55e' : '#9ca3af',
-                          bgcolor: 'background.paper',
-                          borderRadius: '50%',
-                        }}
-                      />
+                  </AvatarFallback>
+                </Avatar>
+                {userRole === 'CLIENT' && otherParty?.isOnline !== undefined && (
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <span className="absolute bottom-0 right-0 flex size-3.5 items-center justify-center rounded-full border-2 border-background">
+                          <Circle
+                            className={cn(
+                              'size-2 fill-current',
+                              otherParty.isOnline ? 'text-green-500' : 'text-muted-foreground',
+                            )}
+                          />
+                        </span>
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        {otherParty.isOnline ? t('master.status.online') : t('master.status.offline')}
+                      </TooltipContent>
                     </Tooltip>
-                  )}
-                </Box>
-              </Badge>
-            </ListItemAvatar>
+                  </TooltipProvider>
+                )}
+              </div>
 
-            <ListItemText
-              sx={{ ml: 1 }}
-              primary={
-                <Box
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Typography
-                    variant="subtitle2"
-                    sx={{
-                      fontWeight: conv.unreadCount > 0 ? 700 : 500,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      maxWidth: '70%',
-                    }}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={cn(
+                      'truncate text-sm',
+                      conv.unreadCount > 0 ? 'font-bold' : 'font-medium',
+                    )}
                   >
                     {otherParty?.name}
-                  </Typography>
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: conv.unreadCount > 0 ? accent : 'text.secondary',
-                      fontWeight: conv.unreadCount > 0 ? 600 : 400,
-                      flexShrink: 0,
-                    }}
+                  </span>
+                  <span
+                    className={cn(
+                      'shrink-0 text-xs',
+                      conv.unreadCount > 0 ? 'font-semibold text-primary' : 'text-muted-foreground',
+                    )}
                   >
                     {formattedTime}
-                  </Typography>
-                </Box>
-              }
-              secondary={
-                <Box
-                  sx={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    mt: 0.25,
-                  }}
-                >
-                  <Typography
-                    variant="body2"
-                    sx={{
-                      color: conv.unreadCount > 0 ? 'text.primary' : 'text.secondary',
-                      fontWeight: conv.unreadCount > 0 ? 500 : 400,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      maxWidth: conv.closedAt ? '65%' : '100%',
-                    }}
+                  </span>
+                </div>
+                <div className="mt-0.5 flex items-center justify-between gap-2">
+                  <span
+                    className={cn(
+                      'truncate text-xs',
+                      conv.unreadCount > 0 ? 'font-medium text-foreground' : 'text-muted-foreground',
+                      conv.closedAt ? 'max-w-[65%]' : 'max-w-full',
+                    )}
                   >
                     {lastMessagePreview}
-                  </Typography>
+                  </span>
                   {conv.closedAt && (
-                    <Chip
-                      size="small"
-                      label={t('common.closedChat')}
-                      sx={{
-                        height: 16,
-                        fontSize: 9,
-                        ml: 1,
-                        bgcolor: alpha(theme.palette.error.main, 0.1),
-                        color: theme.palette.error.main,
-                      }}
-                    />
+                    <Badge variant="destructive" className="shrink-0 text-[9px]">
+                      {t('common.closedChat')}
+                    </Badge>
                   )}
-                </Box>
-              }
-            />
-          </ListItemButton>
+                </div>
+              </div>
+            </button>
+          </li>
         );
       })}
-    </List>
+    </ul>
   );
 }

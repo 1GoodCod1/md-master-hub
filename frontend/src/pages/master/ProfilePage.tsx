@@ -1,13 +1,8 @@
-import { Box, Button, Stack, Alert, Paper, Typography, Divider, Container } from '@mui/material';
 import { Formik } from 'formik';
 import * as yup from 'yup';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import PersonIcon from '@mui/icons-material/Person';
-import LocationCityIcon from '@mui/icons-material/LocationCity';
-import WorkIcon from '@mui/icons-material/Work';
-import DescriptionIcon from '@mui/icons-material/Description';
-import SaveIcon from '@mui/icons-material/Save';
+import { User, MapPin, Briefcase, FileText, Save } from 'lucide-react';
 import { useMastersMyProfileQuery, useMastersUpdateMyProfileMutation } from '@/features/masters/mastersApi';
 import { useCategoriesListQuery } from '@/features/categories/categoriesApi';
 import { useCitiesListQuery } from '@/features/cities/citiesApi';
@@ -15,8 +10,13 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { FormikTextField } from '@/components/ui/FormikTextField';
 import { FormikSelect } from '@/components/ui/FormikSelect';
-import { unwrapList } from '@/utils/unwrapList';
+import { FormikTextarea } from '@/components/ui/FormikTextarea';
+import { unwrapList } from '@/utils/data';
 import { UnsavedChangesPrompt } from '@/hooks/useUnsavedChangesPrompt';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 
 const schema = yup.object({
   firstName: yup.string().optional(),
@@ -78,54 +78,22 @@ export default function ProfilePage() {
   };
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
+    <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
       <PageHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
-      
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 4,
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.palette.mode === 'dark' 
-            ? '0 4px 20px rgba(0,0,0,0.3)' 
-            : '0 4px 20px rgba(0,0,0,0.08)',
-        }}
-      >
-        {/* Header Section */}
-        <Box
-          sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-            {t('profile.profileDetails')}
-          </Typography>
-        </Box>
 
-        {/* Content Section */}
-        <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
+      <Card className="overflow-hidden border-border shadow-sm">
+        <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+          <h2 className="text-lg font-bold text-foreground">{t('profile.profileDetails')}</h2>
+        </div>
+        <CardContent className="px-4 py-6 sm:px-6">
           {isLocked && (
-            <Alert 
-              severity="info" 
-              sx={{ 
-                mb: 3,
-                borderRadius: 2,
-                '& .MuiAlert-icon': {
-                  alignItems: 'center',
-                },
-              }}
-            >
-              {t('profile.lockedMessageDays', { 
-                days: Math.max(0, minDaysBetweenUpdates - (daysSinceUpdate || 0)),
-                maxPerMonth: 2 
-              })}
+            <Alert className="mb-6 rounded-lg">
+              <AlertDescription>
+                {t('profile.lockedMessageDays', {
+                  days: Math.max(0, minDaysBetweenUpdates - (daysSinceUpdate ?? 0)),
+                  maxPerMonth: 2,
+                })}
+              </AlertDescription>
             </Alert>
           )}
 
@@ -135,149 +103,101 @@ export default function ProfilePage() {
             validationSchema={schema}
             onSubmit={async (values) => {
               try {
-                await update(values as any).unwrap();
+                await update(values as { firstName?: string; lastName?: string; description?: string; cityId?: string; categoryId?: string; experienceYears?: number }).unwrap();
                 toast.success(t('profile.saved'));
                 q.refetch();
-              } catch (e: any) {
-                toast.error(e?.data?.message || e?.message || t('profile.saveFailed'));
+              } catch (e: unknown) {
+                const msg = e && typeof e === 'object' && 'data' in e && (e as { data?: { message?: string } }).data?.message;
+                toast.error((msg as string) || (e instanceof Error ? e.message : t('profile.saveFailed')));
               }
             }}
           >
             {({ handleSubmit, dirty }) => (
               <>
                 <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm')} />
-                <form onSubmit={handleSubmit}>
-                <Stack spacing={3.5}>
-                  {/* Personal Information Section */}
-                  <Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                      <PersonIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.8 }} />
-                      <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.75rem' }}>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div>
+                    <div className="mb-3 flex items-center gap-2">
+                      <User className="size-5 text-primary opacity-80" />
+                      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t('profile.personalInfo')}
-                      </Typography>
-                    </Box>
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                      <Box sx={{ flex: 1 }}>
-                        <FormikTextField 
-                          name="firstName" 
-                          label={t('profile.firstName')} 
-                          disabled={!!isLocked}
-                          fullWidth
-                        />
-                      </Box>
-                      <Box sx={{ flex: 1 }}>
-                        <FormikTextField 
-                          name="lastName" 
-                          label={t('profile.lastName')} 
-                          disabled={!!isLocked}
-                          fullWidth
-                        />
-                      </Box>
-                    </Stack>
-                  </Box>
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <FormikTextField name="firstName" label={t('profile.firstName')} disabled={!!isLocked} fullWidth />
+                      <FormikTextField name="lastName" label={t('profile.lastName')} disabled={!!isLocked} fullWidth />
+                    </div>
+                  </div>
 
-                  <Divider sx={{ my: 1 }} />
+                  <Separator />
 
-                  {/* Location & Category Section */}
-                  <Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                      <LocationCityIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.8 }} />
-                      <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.75rem' }}>
+                  <div>
+                    <div className="mb-3 flex items-center gap-2">
+                      <MapPin className="size-5 text-primary opacity-80" />
+                      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t('profile.locationCategory')}
-                      </Typography>
-                    </Box>
-                    <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-                      <Box sx={{ flex: 1 }}>
-                        <FormikSelect
-                          name="cityId"
-                          label={t('profile.city')}
-                          options={cityOptions}
-                          disabled={!!isLocked || !!citiesQuery.isLoading}
-                          fullWidth
-                        />
-                      </Box>
-                      <Box sx={{ flex: 1 }}>
-                        <FormikSelect
-                          name="categoryId"
-                          label={t('profile.category')}
-                          options={categoryOptions}
-                          disabled={!!isLocked || !!categoriesQuery.isLoading}
-                          fullWidth
-                        />
-                      </Box>
-                    </Stack>
-                  </Box>
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <FormikSelect
+                        name="cityId"
+                        label={t('profile.city')}
+                        options={cityOptions}
+                        disabled={!!isLocked || !!citiesQuery.isLoading}
+                        fullWidth
+                      />
+                      <FormikSelect
+                        name="categoryId"
+                        label={t('profile.category')}
+                        options={categoryOptions}
+                        disabled={!!isLocked || !!categoriesQuery.isLoading}
+                        fullWidth
+                      />
+                    </div>
+                  </div>
 
-                  <Divider sx={{ my: 1 }} />
+                  <Separator />
 
-                  {/* Experience Section */}
-                  <Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                      <WorkIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.8 }} />
-                      <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.75rem' }}>
+                  <div>
+                    <div className="mb-3 flex items-center gap-2">
+                      <Briefcase className="size-5 text-primary opacity-80" />
+                      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t('profile.experience')}
-                      </Typography>
-                    </Box>
-                    <FormikTextField 
-                      name="experienceYears" 
-                      label={t('profile.experienceYears')} 
+                      </span>
+                    </div>
+                    <FormikTextField
+                      name="experienceYears"
+                      label={t('profile.experienceYears')}
                       type="number"
                       disabled={!!isLocked}
                       fullWidth
                     />
-                  </Box>
+                  </div>
 
-                  <Divider sx={{ my: 1 }} />
+                  <Separator />
 
-                  {/* Description Section */}
-                  <Box>
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-                      <DescriptionIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.8 }} />
-                      <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: 0.5, fontSize: '0.75rem' }}>
+                  <div>
+                    <div className="mb-3 flex items-center gap-2">
+                      <FileText className="size-5 text-primary opacity-80" />
+                      <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t('profile.description')}
-                      </Typography>
-                    </Box>
-                    <FormikTextField 
-                      name="description" 
-                      label={t('profile.description')} 
-                      multiline 
-                      minRows={5}
-                      fullWidth
-                    />
-                  </Box>
+                      </span>
+                    </div>
+                    <FormikTextarea name="description" label={t('profile.description')} rows={5} className="w-full" />
+                  </div>
 
-                  {/* Save Button */}
-                  <Box sx={{ display: 'flex', justifyContent: 'center', pt: 2 }}>
-                    <Button 
-                      type="submit" 
-                      variant="contained" 
-                      size="medium"
-                      disabled={upd.isLoading}
-                      startIcon={<SaveIcon />}
-                      sx={{ 
-                        minWidth: 140,
-                        px: 4,
-                        py: 1.25,
-                        borderRadius: 2,
-                        textTransform: 'none',
-                        fontWeight: 600,
-                        fontSize: '0.9375rem',
-                        boxShadow: '0 4px 12px rgba(25, 118, 210, 0.3)',
-                        '&:hover': {
-                          boxShadow: '0 6px 16px rgba(25, 118, 210, 0.4)',
-                        },
-                      }}
-                    >
+                  <div className="flex justify-center pt-2">
+                    <Button type="submit" disabled={upd.isLoading} className="min-w-[140px] font-semibold">
+                      <Save className="mr-2 size-4" />
                       {upd.isLoading ? t('common.saving') : t('common.save')}
                     </Button>
-                  </Box>
-                </Stack>
-              </form>
+                  </div>
+                </form>
               </>
             )}
           </Formik>
-        </Box>
-      </Paper>
-    </Container>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

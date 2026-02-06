@@ -1,18 +1,22 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Alert, Button, TextField, Box, Typography, CircularProgress } from '@mui/material';
+import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Loader2 } from 'lucide-react';
 import { formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 import {
   usePhoneVerificationSendCodeMutation,
   usePhoneVerificationVerifyMutation,
 } from '@/features/security/securityApi';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface PhoneVerificationProps {
   onVerified?: () => void;
   onAlreadyVerified?: () => void;
 }
 
-export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified, onAlreadyVerified }) => {
+export function PhoneVerification({ onVerified, onAlreadyVerified }: PhoneVerificationProps) {
   const { t, i18n } = useTranslation();
   const [step, setStep] = useState<'initial' | 'code'>('initial');
   const [code, setCode] = useState('');
@@ -35,19 +39,21 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
   const sendCode = async () => {
     setError(null);
     setSuccess(null);
-
     try {
       const response = await sendCodeMutation().unwrap();
       setExpiresAt(new Date(response.expiresAt));
       setStep('code');
       setSuccess(t('security.codeSent'));
-    } catch (err: any) {
-      const msg = String(err?.data?.message || err?.message || '');
+    } catch (err: unknown) {
+      const dataMsg = err && typeof err === 'object' && 'data' in err
+        ? (err as { data?: { message?: string } }).data?.message
+        : null;
+      const msg = String(dataMsg ?? (err instanceof Error ? err.message : ''));
       if (msg.toLowerCase().includes('already verified')) {
         onAlreadyVerified?.();
         return;
       }
-      setError(err?.data?.message || t('security.sendCodeError'));
+      setError(dataMsg ?? t('security.sendCodeError'));
     }
   };
 
@@ -56,9 +62,7 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
       setError(t('security.enterCodeError'));
       return;
     }
-
     setError(null);
-
     try {
       await verifyCodeMutation({ code }).unwrap();
       setSuccess(t('security.phoneVerified'));
@@ -66,92 +70,81 @@ export const PhoneVerification: React.FC<PhoneVerificationProps> = ({ onVerified
       verifiedTimeoutRef.current = setTimeout(() => {
         onVerified?.();
       }, 1500);
-    } catch (err: any) {
-      const msg = String(err?.data?.message || err?.message || '');
+    } catch (err: unknown) {
+      const dataMsg = err && typeof err === 'object' && 'data' in err
+        ? (err as { data?: { message?: string } }).data?.message
+        : null;
+      const msg = String(dataMsg ?? (err instanceof Error ? err.message : ''));
       if (msg.toLowerCase().includes('already verified')) {
         onAlreadyVerified?.();
         return;
       }
-      setError(err?.data?.message || t('security.invalidCode'));
+      setError(dataMsg ?? t('security.invalidCode'));
     }
   };
 
   return (
-    <Box sx={{ maxWidth: 400, mx: 'auto', mt: 4 }}>
-      <Typography variant="h5" gutterBottom>
-        {t('security.phoneVerification')}
-      </Typography>
+    <div className="mx-auto mt-8 max-w-md">
+      <h3 className="mb-4 text-xl font-semibold">{t('security.phoneVerification')}</h3>
 
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {error}
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
 
       {success && (
-        <Alert severity="success" sx={{ mb: 2 }}>
-          {success}
+        <Alert className="mb-4 border-emerald-500/30 bg-emerald-500/10">
+          <AlertDescription>{success}</AlertDescription>
         </Alert>
       )}
 
       {step === 'initial' && (
-        <Box>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <div>
+          <p className="mb-4 text-sm text-muted-foreground">
             {t('security.phoneVerificationDescription')}
-          </Typography>
-          <Button
-            variant="contained"
-            fullWidth
-            onClick={sendCode}
-            disabled={loading}
-          >
-            {loading ? <CircularProgress size={24} /> : t('security.sendCode')}
+          </p>
+          <Button className="w-full" onClick={sendCode} disabled={loading}>
+            {loading ? <Loader2 className="size-6 animate-spin" /> : t('security.sendCode')}
           </Button>
-        </Box>
+        </div>
       )}
 
       {step === 'code' && (
-        <Box>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        <div>
+          <p className="mb-4 text-sm text-muted-foreground">
             {t('security.enterCodeDescription')}
-          </Typography>
+          </p>
           {expiresAt && (
-            <Typography variant="caption" color="text.secondary" sx={{ mb: 2, display: 'block' }}>
+            <p className="mb-4 block text-xs text-muted-foreground">
               {t('security.codeValidUntil')} {formatTimeOnly(expiresAt, getLocaleFromLanguage(i18n.language))}
-            </Typography>
+            </p>
           )}
-          <TextField
-            fullWidth
-            label={t('security.codeLabel')}
+          <Label htmlFor="phone-code" className="mb-2 block">
+            {t('security.codeLabel')}
+          </Label>
+          <Input
+            id="phone-code"
+            className="mb-4"
             value={code}
             onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
             placeholder="123456"
-            sx={{ mb: 2 }}
-            inputProps={{
-              maxLength: 6,
-              inputMode: 'numeric',
-              pattern: '[0-9]*',
-            }}
+            maxLength={6}
+            inputMode="numeric"
+            autoComplete="one-time-code"
           />
           <Button
-            variant="contained"
-            fullWidth
+            className="mb-2 w-full"
             onClick={verifyCode}
             disabled={loading || code.length !== 6}
-            sx={{ mb: 1 }}
           >
-            {loading ? <CircularProgress size={24} /> : t('security.verify')}
+            {loading ? <Loader2 className="size-6 animate-spin" /> : t('security.verify')}
           </Button>
-          <Button
-            variant="text"
-            fullWidth
-            onClick={sendCode}
-            disabled={loading}
-          >
+          <Button variant="ghost" className="w-full" onClick={sendCode} disabled={loading}>
             {t('security.resendCode')}
           </Button>
-        </Box>
+        </div>
       )}
-    </Box>
+    </div>
   );
-};
+}

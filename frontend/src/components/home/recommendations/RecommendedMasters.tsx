@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Typography, Grid, Stack, useTheme } from '@mui/material';
-import { TrendingUp } from '@mui/icons-material';
+import { TrendingUp } from 'lucide-react';
 import { useRecommendationsPersonalizedQuery } from '@/features/recommendations/recommendationsApi';
 import { MasterCard } from '@/components/ui/MasterCard';
 import { CardsSkeleton } from '@/components/common/Skeletons';
@@ -18,8 +17,6 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
   showReasons = true,
 }) => {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const { data, isLoading } = useRecommendationsPersonalizedQuery({ limit });
   const sectionTitle = title ?? t('home.recommendedForYou');
 
@@ -31,69 +28,45 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
     return [];
   }, [data]);
 
-  const defaultIconBg = isDark ? '#ff8a50' : '#4A90E2';
-  const iconShadow = isDark ? '0 2px 8px rgba(255, 138, 80, 0.3)' : '0 2px 8px rgba(74, 144, 226, 0.3)';
-
   return (
-    <Box sx={{ mb: { xs: 6, md: 10 } }}>
-      <Box sx={{ mb: 4, ml: -1 }}>
-        <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 40,
-              height: 40,
-              borderRadius: '50%',
-              bgcolor: defaultIconBg,
-              color: '#fff',
-              boxShadow: iconShadow,
-            }}
-          >
-            <TrendingUp sx={{ fontSize: 24 }} />
-          </Box>
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: 600,
-              color: 'text.primary',
-              fontSize: { xs: '1.5rem', md: '1.75rem' },
-            }}
-          >
+    <section className="mb-10 md:mb-16">
+      <div className="-ml-1 mb-6">
+        <div className="mb-2 flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md dark:bg-orange-500 dark:text-white">
+            <TrendingUp className="h-6 w-6 shrink-0" strokeWidth={2} />
+          </span>
+          <h2 className="text-2xl font-semibold text-foreground md:text-[1.75rem]">
             {sectionTitle}
-          </Typography>
-        </Stack>
-        <Typography
-          variant="body1"
-          sx={{
-            color: 'text.secondary',
-            fontWeight: 400,
-            ml: 6,
-          }}
-        >
+          </h2>
+        </div>
+        <p className="ml-14 text-muted-foreground">
           {t('home.recommendedSubtitle')}
-        </Typography>
-      </Box>
+        </p>
+      </div>
 
       {isLoading ? (
         <CardsSkeleton count={4} />
       ) : !masters?.length ? null : (
-        <Grid container spacing={3}>
+        <div className="grid grid-cols-12 gap-6">
           {masters.slice(0, 4).map((m: any) => (
-            <Grid key={m.id} item xs={12} sm={6} md={3}>
+            <div
+              key={m.id}
+              className="col-span-12 sm:col-span-6 md:col-span-3"
+            >
               <MasterCard
                 master={{
                   ...m,
-                  displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('common.masterCard.masterNameFallback'),
+                  displayName:
+                    `${m?.firstName || ''} ${m?.lastName || ''}`.trim() ||
+                    t('common.masterCard.masterNameFallback'),
                 }}
                 compact
                 reasons={showReasons ? m.reasons : undefined}
               />
-            </Grid>
+            </div>
           ))}
-        </Grid>
+        </div>
       )}
-    </Box>
+    </section>
   );
 };

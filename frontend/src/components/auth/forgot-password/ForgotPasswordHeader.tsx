@@ -1,60 +1,20 @@
-import { Box, Typography } from '@mui/material';
-import LockResetIcon from '@mui/icons-material/LockReset';
-import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
+import { KeyRound } from 'lucide-react';
 
 export default function ForgotPasswordHeader() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Box sx={{ textAlign: 'center', mb: 4 }}>
-      <Box
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 64,
-          height: 64,
-          borderRadius: '50%',
-          bgcolor: isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.1)',
-          mb: 2,
-          boxShadow: isDark
-            ? '0 4px 12px rgba(255, 138, 80, 0.2)'
-            : '0 4px 12px rgba(74, 144, 226, 0.15)',
-          transition: 'all 0.3s ease',
-          '&:hover': {
-            transform: 'scale(1.05)',
-            boxShadow: isDark
-              ? '0 6px 16px rgba(255, 138, 80, 0.3)'
-              : '0 6px 16px rgba(74, 144, 226, 0.25)',
-          },
-        }}
-      >
-        <LockResetIcon
-          sx={{
-            fontSize: 32,
-            color: isDark ? '#ff8a50' : '#4A90E2',
-            transition: 'all 0.3s ease',
-          }}
-        />
-      </Box>
-      <Typography
-        variant="h4"
-        component="h1"
-        sx={{
-          fontWeight: 600,
-          color: 'text.primary',
-          mb: 1,
-          fontSize: { xs: '1.75rem', md: '2rem' },
-        }}
-      >
+    <div className="mb-8 text-center">
+      <div className="mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-amber-100/80 dark:bg-amber-800/30 shadow-md transition-all hover:scale-105 hover:shadow-lg">
+        <KeyRound className="h-8 w-8 text-amber-700 dark:text-amber-600" strokeWidth={2} />
+      </div>
+      <h1 className="mb-2 text-2xl font-semibold text-foreground md:text-3xl">
         {t('auth.forgotPassword.title')}
-      </Typography>
-      <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 400 }}>
+      </h1>
+      <p className="text-muted-foreground">
         {t('auth.forgotPassword.subtitle')}
-      </Typography>
-    </Box>
+      </p>
+    </div>
   );
 }

@@ -1,7 +1,8 @@
 import React from 'react';
-import { Paper, PaperProps, Box, Typography, alpha, useTheme } from '@mui/material';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
-export interface SectionCardProps extends PaperProps {
+export interface SectionCardProps extends React.HTMLAttributes<HTMLDivElement> {
   title?: string;
   subtitle?: string;
   actions?: React.ReactNode;
@@ -14,90 +15,43 @@ export const SectionCard: React.FC<SectionCardProps> = ({
   actions,
   icon,
   children,
-  sx,
+  className,
   ...rest
 }) => {
-  const theme = useTheme();
-  const accent = theme.palette.primary.main;
-
   return (
-    <Paper
-      elevation={0}
-      variant="outlined"
-      sx={{
-        p: 3,
-        borderRadius: 2.5,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        position: 'relative',
-        overflow: 'hidden',
-        transition: 'all 0.25s ease',
-        '&::before': icon
-          ? {
-              content: '""',
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              bottom: 0,
-              width: 3,
-              bgcolor: alpha(accent, 0.5),
-              borderRadius: '0 2px 2px 0',
-            }
-          : {},
-        '&:hover': {
-          borderColor: alpha(accent, 0.2),
-          boxShadow: `0 4px 20px ${alpha(accent, 0.06)}`,
-        },
-        ...sx,
-      }}
+    <Card
+      className={cn(
+        'relative overflow-hidden transition-all duration-250 border-border dark:border-white/[0.08] hover:border-primary/20 dark:hover:border-amber-500/20 hover:shadow-[0_4px_20px_hsl(var(--primary)/0.06)]',
+        icon && 'border-l-4 border-l-primary/50 dark:border-l-amber-500/50',
+        className
+      )}
       {...rest}
     >
-      {(title || actions) ? (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-            gap: 2,
-            mb: 2,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
+      {(title || actions) && (
+        <CardHeader className="flex flex-row items-start justify-between gap-4 pb-2">
+          <div className="flex items-start gap-3">
             {icon && (
-              <Box
-                sx={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 1.5,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  bgcolor: alpha(accent, 0.1),
-                  color: accent,
-                  flexShrink: 0,
-                }}
-              >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary">
                 {icon}
-              </Box>
+              </span>
             )}
-            <Box>
-              {title ? (
-                <Typography variant="h6" sx={{ fontWeight: 700, letterSpacing: '-0.02em' }}>
-                  {title}
-                </Typography>
-              ) : null}
-              {subtitle ? (
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+            <div>
+              {title && (
+                <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+              )}
+              {subtitle && (
+                <p className="mt-0.5 text-sm text-muted-foreground">
                   {subtitle}
-                </Typography>
-              ) : null}
-            </Box>
-          </Box>
-          {actions ? <Box sx={{ flexShrink: 0 }}>{actions}</Box> : null}
-        </Box>
-      ) : null}
-      {children}
-    </Paper>
+                </p>
+              )}
+            </div>
+          </div>
+          {actions && <div className="shrink-0">{actions}</div>}
+        </CardHeader>
+      )}
+      <CardContent className={!title && !actions ? 'pt-6' : undefined}>
+        {children}
+      </CardContent>
+    </Card>
   );
 };

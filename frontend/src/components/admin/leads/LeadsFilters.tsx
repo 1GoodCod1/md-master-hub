@@ -1,6 +1,20 @@
-import { Stack, FormControl, InputLabel, Select, MenuItem, TextField, Button, Tooltip, useTheme } from '@mui/material';
-import DownloadIcon from '@mui/icons-material/Download';
+import { Download } from 'lucide-react';
 import { STATUS_OPTIONS } from '@/hooks/admin/leads/useAdminLeads';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface LeadsFiltersProps {
   status: string;
@@ -23,92 +37,54 @@ export default function LeadsFilters({
   onDateToChange,
   onExport,
 }: LeadsFiltersProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   return (
-    <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center">
-      <Tooltip title="Export leads to CSV">
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<DownloadIcon />}
-          onClick={onExport}
-          disabled={!allLeadsLength}
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            fontWeight: 500,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          Export
-        </Button>
-      </Tooltip>
-      <FormControl size="small" sx={{ minWidth: 180 }}>
-        <InputLabel>Status</InputLabel>
-        <Select
-          label="Status"
-          value={status}
-          onChange={(e) => onStatusChange(String(e.target.value))}
-          sx={{
-            '&:hover .MuiOutlinedInput-notchedOutline': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-          }}
-        >
-          <MenuItem value="">All Statuses</MenuItem>
+    <div className="flex flex-wrap items-center gap-4">
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-block">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onExport}
+                disabled={!allLeadsLength}
+                className="gap-2"
+              >
+                <Download className="size-4" />
+                Export
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Export leads to CSV</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <Select value={status || 'all'} onValueChange={(v) => onStatusChange(v === 'all' ? '' : v)}>
+        <SelectTrigger className="w-[180px]">
+          <SelectValue placeholder="Status" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">All Statuses</SelectItem>
           {STATUS_OPTIONS.map((s) => (
-            <MenuItem key={s} value={s}>
+            <SelectItem key={s} value={s}>
               {s.replace('_', ' ')}
-            </MenuItem>
+            </SelectItem>
           ))}
-        </Select>
-      </FormControl>
-      <TextField
-        size="small"
-        label="Date from (YYYY-MM-DD)"
+        </SelectContent>
+      </Select>
+      <Input
+        type="date"
+        className="w-[180px]"
         value={dateFrom}
         onChange={(e) => onDateFromChange(e.target.value)}
-        type="date"
-        InputLabelProps={{ shrink: true }}
-        sx={{
-          minWidth: 180,
-          '& .MuiOutlinedInput-root': {
-            '&:hover fieldset': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-            '&.Mui-focused fieldset': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-          },
-        }}
+        aria-label="Date from (YYYY-MM-DD)"
       />
-      <TextField
-        size="small"
-        label="Date to (YYYY-MM-DD)"
+      <Input
+        type="date"
+        className="w-[180px]"
         value={dateTo}
         onChange={(e) => onDateToChange(e.target.value)}
-        type="date"
-        InputLabelProps={{ shrink: true }}
-        sx={{
-          minWidth: 180,
-          '& .MuiOutlinedInput-root': {
-            '&:hover fieldset': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-            '&.Mui-focused fieldset': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-          },
-        }}
+        aria-label="Date to (YYYY-MM-DD)"
       />
-    </Stack>
+    </div>
   );
 }

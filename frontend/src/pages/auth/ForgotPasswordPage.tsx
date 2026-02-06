@@ -1,44 +1,41 @@
-import { Box, Container, useTheme } from '@mui/material';
+import { motion } from 'framer-motion';
 import { Formik } from 'formik';
 import ForgotPasswordHeader from '@/components/auth/forgot-password/ForgotPasswordHeader';
 import ForgotPasswordForm from '@/components/auth/forgot-password/ForgotPasswordForm';
 import { useForgotPasswordForm, type ForgotPasswordFormValues } from '@/hooks/auth/forgot-password/useForgotPasswordForm';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function ForgotPasswordPage() {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   const form = useForgotPasswordForm();
 
   return (
-    <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: { xs: 4, md: 8 } }}>
-      <Container maxWidth="sm">
-        <Box
-          sx={{
-            borderRadius: 3,
-            border: '1px solid',
-            borderColor: 'divider',
-            bgcolor: 'background.paper',
-            boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
-            p: { xs: 3, md: 5 },
-          }}
+    <div className="min-h-screen bg-background py-8 md:py-12">
+      <div className="container max-w-md mx-auto px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
         >
-          <ForgotPasswordHeader />
+          <Card className="border-border dark:border-white/[0.08] shadow-sm overflow-hidden">
+            <CardContent className="p-6 md:p-8">
+              <ForgotPasswordHeader />
 
-          <Formik<ForgotPasswordFormValues>
-            initialValues={form.initialValues}
-            validationSchema={form.validationSchema}
-            onSubmit={form.onSubmit}
-            enableReinitialize
-          >
-            {({ handleSubmit }) => (
-              <form onSubmit={handleSubmit}>
-                <ForgotPasswordForm isSubmitting={form.isSubmitting} />
-              </form>
-            )}
-          </Formik>
-        </Box>
-      </Container>
-    </Box>
+              <Formik<ForgotPasswordFormValues>
+                initialValues={form.initialValues}
+                validationSchema={form.validationSchema}
+                onSubmit={form.onSubmit}
+                enableReinitialize
+              >
+                {({ handleSubmit }) => (
+                  <form onSubmit={handleSubmit}>
+                    <ForgotPasswordForm isSubmitting={form.isSubmitting} />
+                  </form>
+                )}
+              </Formik>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </div>
   );
 }

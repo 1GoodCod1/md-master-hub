@@ -1,56 +1,40 @@
-import { 
-  Container, 
-  Grid, 
-  Card, 
-  CardContent, 
-  Typography
-} from '@mui/material';
+import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
 import { LoginHistory } from '@/components/security/LoginHistory';
 import { ChangePasswordForm } from '@/components/security/ChangePasswordForm';
-import { useTranslation } from 'react-i18next';
 
 export default function SecuritySettingsPage() {
   const { t } = useTranslation();
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
+    <div className="mx-auto max-w-6xl py-6 md:py-8">
       <PageHeader
         title={t('security.settingsTitle')}
         subtitle={t('security.subtitle')}
       />
 
-      <Grid container spacing={3}>
-        {/* Change Password Section */}
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                {t('security.changePassword')}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {t('security.changePasswordDescription')}
-              </Typography>
-              <ChangePasswordForm />
-            </CardContent>
-          </Card>
-        </Grid>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Card className="border-border">
+          <CardContent className="pt-6">
+            <h2 className="mb-1 text-lg font-semibold">{t('security.changePassword')}</h2>
+            <p className="mb-6 text-sm text-muted-foreground">
+              {t('security.changePasswordDescription')}
+            </p>
+            <ChangePasswordForm />
+          </CardContent>
+        </Card>
 
-        {/* Login History Section */}
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardContent>
-              <Typography variant="h6" gutterBottom>
-                {t('security.loginHistory')}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                {t('security.loginHistoryDescription')}
-              </Typography>
-              <LoginHistory />
-            </CardContent>
-          </Card>
-        </Grid>
-      </Grid>
-    </Container>
+        <Card className="border-border">
+          <CardContent className="pt-6">
+            <h2 className="mb-1 text-lg font-semibold">{t('security.loginHistory')}</h2>
+            <p className="mb-6 text-sm text-muted-foreground">
+              {t('security.loginHistoryDescription')}
+            </p>
+            <LoginHistory />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
   );
 }

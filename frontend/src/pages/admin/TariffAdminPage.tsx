@@ -1,14 +1,15 @@
 import React from 'react';
-import { Button, Paper } from '@mui/material';
-import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { Link as RouterLink } from 'react-router-dom';
+import { ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@/types/dataGrid';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { useAdminTariffs } from '@/hooks/admin/tariffs/useAdminTariffs';
 import UpsertDialog from '@/components/admin/tariffs/UpsertDialog';
 import BulkActions from '@/components/admin/tariffs/BulkActions';
@@ -105,26 +106,22 @@ export default function TariffAdminPage() {
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
 
   return (
-    <>
+    <div className="animate-in fade-in duration-200">
       <PageHeader
         title={t('admin.tariffs.title')}
         subtitle={t('admin.tariffs.subtitle')}
         actions={
-          <Button
-            component={RouterLink}
-            to="/plans"
-            target="_blank"
-            rel="noopener noreferrer"
-            variant="outlined"
-            size="small"
-            startIcon={<OpenInNewIcon />}
-          >
-            {t('admin.tariffs.viewPublicPage')}
+          <Button variant="outline" size="sm" asChild>
+            <RouterLink to="/plans" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2">
+              <ExternalLink className="size-4" />
+              {t('admin.tariffs.viewPublicPage')}
+            </RouterLink>
           </Button>
         }
       />
       <SectionCard title={t('admin.tariffs.title')} subtitle={t('admin.tariffs.subtitle')}>
-        <Paper variant="outlined" sx={{ p: 2 }}>
+        <Card className="border">
+          <CardContent className="p-4">
           <BulkActions
             bulkIdsLength={bulkIds.length}
             onCreate={() => setCreateOpen(true)}
@@ -147,7 +144,8 @@ export default function TariffAdminPage() {
               onRowSelectionModelChange: (m) => setSelection(m),
             }}
           />
-        </Paper>
+          </CardContent>
+        </Card>
 
         <UpsertDialog
           open={createOpen}
@@ -207,6 +205,6 @@ export default function TariffAdminPage() {
           onConfirm={handleConfirm}
         />
       </SectionCard>
-    </>
+    </div>
   );
 }

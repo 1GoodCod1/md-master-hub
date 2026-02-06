@@ -1,6 +1,6 @@
-import { Stack, Chip, useTheme } from '@mui/material';
-import StarIcon from '@mui/icons-material/Star';
+import { Star } from 'lucide-react';
 import { StatusChip } from '@/components/ui/StatusChip';
+import { Badge } from '@/components/ui/badge';
 
 interface StatusCellProps {
   status: string;
@@ -8,27 +8,15 @@ interface StatusCellProps {
 }
 
 export default function StatusCell({ status, isPremium }: StatusCellProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   return (
-    <Stack direction="column" spacing={0.5} alignItems="center">
+    <div className="flex flex-col gap-1 items-center">
       <StatusChip kind="lead" value={String(status ?? '')} />
       {isPremium && (
-        <Chip
-          icon={<StarIcon sx={{ fontSize: 14, color: '#FFB800' }} />}
-          label="Premium"
-          size="small"
-          sx={{
-            bgcolor: isDark ? 'rgba(255, 184, 0, 0.2)' : 'rgba(255, 184, 0, 0.15)',
-            color: '#FFB800',
-            fontWeight: 600,
-            fontSize: '0.7rem',
-            height: 20,
-            borderRadius: 1,
-          }}
-        />
+        <Badge variant="secondary" className="text-amber-600 bg-amber-500/20 border-amber-500/30 gap-1 text-[10px] h-5 font-semibold">
+          <Star className="size-3" />
+          Premium
+        </Badge>
       )}
-    </Stack>
+    </div>
   );
 }

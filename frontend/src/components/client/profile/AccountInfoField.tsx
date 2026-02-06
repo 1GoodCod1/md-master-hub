@@ -1,6 +1,5 @@
-import { Box, Stack, Typography } from '@mui/material';
-import { ReactNode } from 'react';
-import VerifiedIcon from '@mui/icons-material/Verified';
+import type { ReactNode } from 'react';
+import { CheckCircle } from 'lucide-react';
 
 interface AccountInfoFieldProps {
   icon: ReactNode;
@@ -10,35 +9,24 @@ interface AccountInfoFieldProps {
   verificationComponent?: ReactNode;
 }
 
-export default function AccountInfoField({ 
-  icon, 
-  label, 
-  value, 
-  verified, 
-  verificationComponent 
+export default function AccountInfoField({
+  icon,
+  label,
+  value,
+  verified,
+  verificationComponent,
 }: AccountInfoFieldProps) {
   return (
-    <Box>
-      <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1 }}>
+    <div>
+      <div className="mb-1 flex flex-row items-center gap-2">
         {icon}
-        <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.5 }}>
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
           {label}
-        </Typography>
-        {verified && (
-          <VerifiedIcon sx={{ fontSize: 18, color: 'success.main' }} />
-        )}
-      </Stack>
-      <Typography
-        variant="body1"
-        sx={{
-          fontWeight: 500,
-          color: 'text.primary',
-          pl: 4.5,
-        }}
-      >
-        {value}
-      </Typography>
+        </span>
+        {verified && <CheckCircle className="size-4 text-emerald-600 dark:text-emerald-400" />}
+      </div>
+      <div className="pl-9 font-medium text-foreground">{value}</div>
       {verificationComponent}
-    </Box>
+    </div>
   );
 }

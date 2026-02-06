@@ -1,32 +1,29 @@
-import { Container, Typography, Box, Stack, Button, useTheme, Fade } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import EmailIcon from '@mui/icons-material/Email';
-import PhoneIcon from '@mui/icons-material/Phone';
-import TelegramIcon from '@mui/icons-material/Telegram';
-import { Link } from '@mui/material';
+import { motion } from 'framer-motion';
+import { Mail, Phone, Send } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 export default function ContactsPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const contacts = [
     {
-      icon: <EmailIcon sx={{ fontSize: 28 }} />,
+      icon: Mail,
       title: t('contact.email'),
       value: 'support@moldmasters.md',
       link: 'mailto:support@moldmasters.md',
       description: t('contact.emailDescription'),
     },
     {
-      icon: <PhoneIcon sx={{ fontSize: 28 }} />,
+      icon: Phone,
       title: t('contact.phone'),
       value: '+373 22 123 456',
       link: 'tel:+37322123456',
       description: t('contact.phoneDescription'),
     },
     {
-      icon: <TelegramIcon sx={{ fontSize: 28 }} />,
+      icon: Send,
       title: t('contact.telegram'),
       value: '@moldmasters_support',
       link: 'https://t.me/moldmasters_support',
@@ -35,157 +32,79 @@ export default function ContactsPage() {
   ];
 
   return (
-    <Fade in timeout={400}>
-      <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', py: { xs: 4, md: 8 } }}>
-      <Container maxWidth="md">
-        <Box sx={{ textAlign: 'center', mb: { xs: 4, md: 6 } }}>
-          <Typography
-            variant="h3"
-            component="h1"
-            sx={{
-              fontWeight: 600,
-              color: 'text.primary',
-              mb: 2,
-              fontSize: { xs: '2rem', md: '2.5rem' },
-              lineHeight: 1.2,
-            }}
-          >
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className="min-h-screen bg-background py-8 md:py-12"
+    >
+      <div className="container max-w-2xl mx-auto px-4">
+        <div className="text-center mb-8 md:mb-12">
+          <h1 className="text-3xl md:text-4xl font-semibold text-foreground mb-3">
             {t('contact.title')}
-          </Typography>
-          <Typography
-            variant="h6"
-            sx={{
-              color: 'text.secondary',
-              fontWeight: 400,
-              maxWidth: '600px',
-              mx: 'auto',
-              lineHeight: 1.6,
-            }}
-          >
+          </h1>
+          <p className="text-muted-foreground font-normal max-w-[600px] mx-auto leading-relaxed">
             {t('contact.subtitle')}
-          </Typography>
-        </Box>
+          </p>
+        </div>
 
-        <Stack spacing={3}>
-          {contacts.map((contact, index) => (
-            <Box
-              key={index}
-              sx={{
-                borderRadius: 3,
-                border: '1px solid',
-                borderColor: 'divider',
-                bgcolor: 'background.paper',
-                boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
-                p: 3,
-                transition: 'all 0.25s ease',
-                '&:hover': {
-                  boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.5)' : '0 4px 12px rgba(0, 0, 0, 0.1)',
-                  transform: 'translateY(-2px)',
-                },
-              }}
-            >
-              <Stack direction="row" spacing={3} alignItems="flex-start">
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    width: 64,
-                    height: 64,
-                    borderRadius: 2,
-                    bgcolor: 'primary.main',
-                    color: 'primary.contrastText',
-                    flexShrink: 0,
-                    '& .MuiSvgIcon-root': { color: 'inherit', fontSize: 28 },
-                  }}
-                >
-                  {contact.icon}
-                </Box>
-                <Box sx={{ flex: 1 }}>
-                  <Typography
-                    variant="h6"
-                    sx={{
-                      fontWeight: 600,
-                      color: 'text.primary',
-                      mb: 1,
-                      fontSize: '1.25rem',
-                    }}
-                  >
-                    {contact.title}
-                  </Typography>
-                  <Typography
-                    variant="body1"
-                    sx={{
-                      color: 'text.secondary',
-                      mb: 1.5,
-                      fontSize: '1rem',
-                    }}
-                  >
-                    {contact.description}
-                  </Typography>
-                  <Button
-                    component={Link}
-                    href={contact.link}
-                    target={contact.link.startsWith('http') ? '_blank' : undefined}
-                    rel={contact.link.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    variant="outlined"
-                    sx={{
-                      borderColor: 'primary.main',
-                      color: 'primary.main',
-                      textTransform: 'none',
-                      fontWeight: 500,
-                      px: 3,
-                      borderRadius: 2,
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        borderColor: 'primary.dark',
-                        bgcolor: 'rgba(13, 148, 136, 0.06)',
-                      },
-                    }}
-                  >
-                    {contact.value}
-                  </Button>
-                </Box>
-              </Stack>
-            </Box>
-          ))}
-        </Stack>
+        <div className="space-y-4">
+          {contacts.map((contact, index) => {
+            const Icon = contact.icon;
+            return (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.08, duration: 0.35 }}
+              >
+                <Card className="border-border overflow-hidden transition-all duration-250 hover:shadow-lg hover:-translate-y-0.5">
+                  <CardContent className="p-6">
+                    <div className="flex flex-row gap-4 items-start">
+                      <div className="flex items-center justify-center w-16 h-16 rounded-xl bg-primary text-primary-foreground shrink-0">
+                        <Icon className="h-7 w-7" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-xl font-semibold text-foreground mb-1">
+                          {contact.title}
+                        </h3>
+                        <p className="text-muted-foreground mb-3">{contact.description}</p>
+                        <Button variant="outline" asChild className="border-primary text-primary hover:bg-primary/10">
+                          <a
+                            href={contact.link}
+                            target={contact.link.startsWith('http') ? '_blank' : undefined}
+                            rel={contact.link.startsWith('http') ? 'noopener noreferrer' : undefined}
+                          >
+                            {contact.value}
+                          </a>
+                        </Button>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </div>
 
-        <Box
-          sx={{
-            mt: 6,
-            textAlign: 'center',
-            p: 4,
-            borderRadius: 3,
-            bgcolor: 'background.paper',
-            border: '1px solid',
-            borderColor: 'divider',
-            boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.3)' : '0 1px 3px rgba(0, 0, 0, 0.05)',
-          }}
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.35 }}
+          className="mt-10 text-center"
         >
-          <Typography
-            variant="body1"
-            sx={{
-              color: 'primary.main',
-              lineHeight: 1.7,
-              mb: 2,
-              fontWeight: 600,
-              fontSize: '1.1rem',
-            }}
-          >
-            {t('contact.workingHours')}
-          </Typography>
-          <Typography
-            variant="body2"
-            sx={{
-              color: 'text.secondary',
-            }}
-          >
-            {t('contact.responseTime')}
-          </Typography>
-        </Box>
-      </Container>
-      </Box>
-    </Fade>
+          <Card className="border-border">
+            <CardContent className="p-6">
+              <p className="text-primary font-semibold text-lg mb-2 leading-relaxed">
+                {t('contact.workingHours')}
+              </p>
+              <p className="text-muted-foreground text-sm">
+                {t('contact.responseTime')}
+              </p>
+            </CardContent>
+          </Card>
+        </motion.div>
+      </div>
+    </motion.div>
   );
 }

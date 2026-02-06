@@ -1,16 +1,23 @@
 import { useState } from 'react';
-import { Container, Grid, Paper, Typography, Box, Button, Stack, TextField, Chip, Alert, Fade } from '@mui/material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import { motion } from 'framer-motion';
+import { CalendarDays } from 'lucide-react';
 import { useMastersByIdQuery } from '@/features/masters/mastersApi';
 import { useBookingsCreateMutation, useBookingsAvailableSlotsQuery } from '@/features/bookings/bookingsApi';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed } from '@/features/auth/selectors';
-import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState } from '@/components/common/States';
 import { DetailSkeleton } from '@/components/common/Skeletons';
 import toast from 'react-hot-toast';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent } from '@/components/ui/card';
+import { Textarea } from '@/components/ui/textarea';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 export default function BookingPage() {
   const { t } = useTranslation();
@@ -48,7 +55,6 @@ export default function BookingPage() {
       toast.error(t('bookings.selectDateTime'));
       return;
     }
-
     if (!clientPhone) {
       toast.error(t('bookings.phoneRequired'));
       return;
@@ -77,116 +83,131 @@ export default function BookingPage() {
   };
 
   return (
-    <Fade in timeout={400}>
-      <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
-      <PageHeader
-        title={t('bookings.title')}
-        subtitle={t('bookings.subtitle', { name: `${m?.firstName} ${m?.lastName}`.trim() })}
-      />
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className="container max-w-3xl mx-auto py-6 md:py-8 px-4"
+    >
+      <div className="mb-8">
+        <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+          {t('bookings.title')}
+        </h1>
+        <p className="text-muted-foreground mt-1">
+          {t('bookings.subtitle', { name: `${m?.firstName} ${m?.lastName}`.trim() })}
+        </p>
+      </div>
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={6}>
-          <Paper elevation={2} sx={{ p: 3, borderRadius: 2 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Card className="border-border">
+          <CardContent className="p-6">
+            <h2 className="text-lg font-bold mb-4 text-foreground">
               {t('bookings.selectDateTime')}
-            </Typography>
+            </h2>
 
-            <Stack spacing={2}>
-              <TextField
-                fullWidth
-                type="date"
-                label={t('bookings.selectDate')}
-                value={selectedDate}
-                onChange={(e) => setSelectedDate(e.target.value)}
-                InputLabelProps={{ shrink: true }}
-                inputProps={{ min: new Date().toISOString().split('T')[0] }}
-              />
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="booking-date">{t('bookings.selectDate')}</Label>
+                <Input
+                  id="booking-date"
+                  type="date"
+                  value={selectedDate}
+                  onChange={(e) => setSelectedDate(e.target.value)}
+                  min={new Date().toISOString().split('T')[0]}
+                  className="w-full"
+                />
+              </div>
 
               {selectedDate && (
-                <Box>
-                  <Typography variant="subtitle2" sx={{ mb: 1, fontWeight: 600 }}>
-                    {t('bookings.availableSlots')}
-                  </Typography>
-                  <Grid container spacing={1}>
+                <div>
+                  <Label className="mb-2 block font-semibold">{t('bookings.availableSlots')}</Label>
+                  <div className="flex flex-wrap gap-2">
                     {slots.map((slot: any, index: number) => {
                       const slotDate = new Date(slot.start);
                       const hour = slotDate.getHours();
                       const isSelected = selectedHour === hour;
 
                       return (
-                        <Grid item key={index}>
-                          <Chip
-                            label={`${hour.toString().padStart(2, '0')}:00`}
-                            onClick={() => setSelectedHour(hour)}
-                            color={isSelected ? 'primary' : 'default'}
-                            disabled={!slot.available}
-                            variant={isSelected ? 'filled' : 'outlined'}
-                          />
-                        </Grid>
+                        <Badge
+                          key={index}
+                          variant={isSelected ? 'default' : 'outline'}
+                          className={cn(
+                            'cursor-pointer transition-all',
+                            !slot.available && 'opacity-50 cursor-not-allowed'
+                          )}
+                          onClick={() => slot.available && setSelectedHour(hour)}
+                        >
+                          {hour.toString().padStart(2, '0')}:00
+                        </Badge>
                       );
                     })}
-                  </Grid>
-                </Box>
+                  </div>
+                </div>
               )}
-            </Stack>
-          </Paper>
-        </Grid>
+            </div>
+          </CardContent>
+        </Card>
 
-        <Grid item xs={12} md={6}>
-          <Paper elevation={2} sx={{ p: 3, borderRadius: 2 }}>
-            <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>
+        <Card className="border-border">
+          <CardContent className="p-6">
+            <h2 className="text-lg font-bold mb-4 text-foreground">
               {t('bookings.contactInfo')}
-            </Typography>
+            </h2>
 
-            <Stack spacing={2}>
-              <TextField
-                fullWidth
-                label={t('bookings.phone')}
-                value={clientPhone}
-                onChange={(e) => setClientPhone(e.target.value)}
-                required
-                placeholder="+37360000000"
-              />
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="booking-phone">{t('bookings.phone')} *</Label>
+                <Input
+                  id="booking-phone"
+                  value={clientPhone}
+                  onChange={(e) => setClientPhone(e.target.value)}
+                  placeholder="+37360000000"
+                  className="w-full"
+                />
+              </div>
 
-              <TextField
-                fullWidth
-                label={t('bookings.name')}
-                value={clientName}
-                onChange={(e) => setClientName(e.target.value)}
-                placeholder={t('bookings.namePlaceholder')}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="booking-name">{t('bookings.name')}</Label>
+                <Input
+                  id="booking-name"
+                  value={clientName}
+                  onChange={(e) => setClientName(e.target.value)}
+                  placeholder={t('bookings.namePlaceholder')}
+                  className="w-full"
+                />
+              </div>
 
-              <TextField
-                fullWidth
-                multiline
-                rows={3}
-                label={t('bookings.notes')}
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-                placeholder={t('bookings.notesPlaceholder')}
-              />
+              <div className="space-y-2">
+                <Label htmlFor="booking-notes">{t('bookings.notes')}</Label>
+                <Textarea
+                  id="booking-notes"
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder={t('bookings.notesPlaceholder')}
+                  rows={3}
+                  className="w-full resize-none"
+                />
+              </div>
 
               {!isAuthed && (
-                <Alert severity="info">
-                  {t('bookings.loginHint')}
+                <Alert className="border-primary/30 bg-primary/5">
+                  <AlertDescription>{t('bookings.loginHint')}</AlertDescription>
                 </Alert>
               )}
 
               <Button
-                variant="contained"
-                size="large"
-                fullWidth
+                size="lg"
+                className="w-full gap-2"
                 onClick={handleBooking}
                 disabled={createState.isLoading || !selectedDate || selectedHour === null || !clientPhone}
-                startIcon={<CalendarTodayIcon />}
               >
+                <CalendarDays className="h-4 w-4" />
                 {createState.isLoading ? t('common.loading') : t('bookings.createBooking')}
               </Button>
-            </Stack>
-          </Paper>
-        </Grid>
-      </Grid>
-      </Container>
-    </Fade>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </motion.div>
   );
 }

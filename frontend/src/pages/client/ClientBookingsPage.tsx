@@ -1,4 +1,3 @@
-import { Container, Grid } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState } from '@/components/common/States';
@@ -12,10 +11,10 @@ export default function ClientBookingsPage() {
   const { bookingsList, isLoading, isError, error, refetch } = useClientBookings();
 
   if (isLoading) return <CardsSkeleton count={5} />;
-  if (isError) return <ErrorState error={error as any} onRetry={refetch} />;
+  if (isError) return <ErrorState error={error as Error} onRetry={refetch} />;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
+    <div className="mx-auto max-w-6xl py-6 md:py-8">
       <PageHeader
         title={t('clientDashboard.myBookings')}
         subtitle={t('clientDashboard.bookingsSubtitle')}
@@ -24,14 +23,12 @@ export default function ClientBookingsPage() {
       {bookingsList.length === 0 ? (
         <BookingsEmptyState />
       ) : (
-        <Grid container spacing={3}>
-          {bookingsList.map((booking: any) => (
-            <Grid item xs={12} key={booking.id}>
-              <BookingCard booking={booking} />
-            </Grid>
+        <div className="flex flex-col gap-6">
+          {bookingsList.map((booking: { id: string; startTime: string; endTime: string; status: string; master?: { firstName?: string; lastName?: string }; notes?: string }) => (
+            <BookingCard key={booking.id} booking={booking} />
           ))}
-        </Grid>
+        </div>
       )}
-    </Container>
+    </div>
   );
 }

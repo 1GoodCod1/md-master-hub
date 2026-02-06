@@ -1,9 +1,8 @@
-import { Card, CardContent, Stack, Typography } from '@mui/material';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import TrendingDownIcon from '@mui/icons-material/TrendingDown';
-import RemoveIcon from '@mui/icons-material/Remove';
+import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { cn } from '@/lib/utils';
 
-interface StatCardProps {
+export interface StatCardProps {
   title: string;
   value: string | number;
   trend?: 'up' | 'down' | 'stable';
@@ -13,45 +12,30 @@ interface StatCardProps {
 }
 
 export function StatCard({ title, value, trend, changePercent, subtitle, icon }: StatCardProps) {
-  const getTrendColor = () => {
-    if (trend === 'up') return 'success.main';
-    if (trend === 'down') return 'error.main';
-    return 'text.secondary';
-  };
-
-  const getTrendIcon = () => {
-    if (trend === 'up') return <TrendingUpIcon fontSize="small" />;
-    if (trend === 'down') return <TrendingDownIcon fontSize="small" />;
-    return <RemoveIcon fontSize="small" />;
-  };
+  const trendColor =
+    trend === 'up' ? 'text-emerald-600 dark:text-emerald-400' : trend === 'down' ? 'text-destructive' : 'text-muted-foreground';
+  const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : Minus;
 
   return (
-    <Card variant="outlined">
-      <CardContent>
-        <Stack spacing={1}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="body2" color="text.secondary">
-              {title}
-            </Typography>
+    <Card className="border-border">
+      <CardContent className="pt-6">
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-row items-center justify-between gap-2">
+            <span className="text-sm text-muted-foreground">{title}</span>
             {icon}
-          </Stack>
-          <Typography variant="h4" fontWeight={800}>
-            {value}
-          </Typography>
-          {subtitle && (
-            <Typography variant="caption" color="text.secondary">
-              {subtitle}
-            </Typography>
+          </div>
+          <span className="text-2xl font-extrabold tracking-tight">{value}</span>
+          {subtitle && <span className="text-xs text-muted-foreground">{subtitle}</span>}
+          {trend != null && changePercent !== undefined && (
+            <div className={cn('flex flex-row items-center gap-1', trendColor)}>
+              <TrendIcon className="size-4 shrink-0" />
+              <span className="text-xs font-semibold">
+                {changePercent > 0 ? '+' : ''}
+                {changePercent.toFixed(1)}%
+              </span>
+            </div>
           )}
-          {trend && changePercent !== undefined && (
-            <Stack direction="row" spacing={0.5} alignItems="center" sx={{ color: getTrendColor() }}>
-              {getTrendIcon()}
-              <Typography variant="caption" fontWeight={600}>
-                {changePercent > 0 ? '+' : ''}{changePercent.toFixed(1)}%
-              </Typography>
-            </Stack>
-          )}
-        </Stack>
+        </div>
       </CardContent>
     </Card>
   );

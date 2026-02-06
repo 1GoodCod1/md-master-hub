@@ -1,39 +1,37 @@
 import { useState } from 'react';
-import {
-  Container,
-  Typography,
-  Paper,
-  Box,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Chip,
-  Button,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  TextField,
-  Stack,
-  Alert,
-  IconButton,
-  Tooltip,
-  CircularProgress,
-} from '@mui/material';
-import {
-  Check,
-  Close,
-  HourglassEmpty,
-  Build,
-  Visibility,
-} from '@mui/icons-material';
 import { useTranslation } from 'react-i18next';
+import { Check, X, Hourglass, Wrench, Eye, Loader2 } from 'lucide-react';
 import { useIdeasListQuery, useIdeaUpdateStatusMutation } from '@/features/ideas/ideasApi';
 import { IdeaStatusFilter, IdeaStatus, type Idea } from '@/types/ideas';
 import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 export default function IdeasAdminPage() {
   const { t, i18n } = useTranslation();
@@ -78,31 +76,31 @@ export default function IdeasAdminPage() {
     }
   };
 
-  const getStatusColor = (status: IdeaStatus) => {
+  const getStatusVariant = (status: IdeaStatus): 'default' | 'secondary' | 'destructive' | 'outline' => {
     switch (status) {
       case IdeaStatus.PENDING:
-        return 'warning';
+        return 'secondary';
       case IdeaStatus.APPROVED:
-        return 'success';
-      case IdeaStatus.REJECTED:
-        return 'error';
-      case IdeaStatus.IMPLEMENTED:
-        return 'info';
-      default:
         return 'default';
+      case IdeaStatus.REJECTED:
+        return 'destructive';
+      case IdeaStatus.IMPLEMENTED:
+        return 'outline';
+      default:
+        return 'secondary';
     }
   };
 
   const getStatusIcon = (status: IdeaStatus) => {
     switch (status) {
       case IdeaStatus.PENDING:
-        return <HourglassEmpty fontSize="small" />;
+        return <Hourglass className="size-3.5" />;
       case IdeaStatus.APPROVED:
-        return <Check fontSize="small" />;
+        return <Check className="size-3.5" />;
       case IdeaStatus.REJECTED:
-        return <Close fontSize="small" />;
+        return <X className="size-3.5" />;
       case IdeaStatus.IMPLEMENTED:
-        return <Build fontSize="small" />;
+        return <Wrench className="size-3.5" />;
       default:
         return null;
     }
@@ -124,204 +122,180 @@ export default function IdeasAdminPage() {
   };
 
   const getAuthorName = (idea: any) => {
-    if (idea.author.masterProfile) {
+    if (idea.author?.masterProfile) {
       return `${idea.author.masterProfile.firstName} ${idea.author.masterProfile.lastName}`;
     }
-    return idea.author.email;
+    return idea.author?.email ?? '—';
   };
 
   return (
-    <Container maxWidth="xl" sx={{ py: 4 }}>
-      <Typography variant="h4" gutterBottom fontWeight="bold">
-        💡 {t('ideas.admin.title')}
-      </Typography>
+    <div className="animate-in fade-in duration-200">
+      <PageHeader title={`💡 ${t('ideas.admin.title')}`} subtitle="" />
 
       {isLoading && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress />
-        </Box>
+        <div className="flex justify-center py-12">
+          <Loader2 className="size-8 animate-spin text-muted-foreground" />
+        </div>
       )}
 
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {t('ideas.errors.loadFailed')}
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>{t('ideas.errors.loadFailed')}</AlertDescription>
         </Alert>
       )}
 
       {!isLoading && data?.ideas && (
-        <TableContainer component={Paper}>
-          <Table>
-            <TableHead>
-              <TableRow>
-                <TableCell>{t('ideas.admin.table.title')}</TableCell>
-                <TableCell>{t('ideas.admin.table.description')}</TableCell>
-                <TableCell>{t('ideas.admin.table.author')}</TableCell>
-                <TableCell>{t('ideas.admin.table.status')}</TableCell>
-                <TableCell align="center">{t('ideas.admin.table.votes')}</TableCell>
-                <TableCell>{t('ideas.admin.table.date')}</TableCell>
-                <TableCell align="center">{t('ideas.admin.table.actions')}</TableCell>
-              </TableRow>
-            </TableHead>
-            <TableBody>
-              {data.ideas.length === 0 ? (
+        <Card className="border">
+          <CardContent className="p-0">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={7} align="center">
-                    <Typography color="text.secondary" py={2}>
-                      {t('ideas.admin.noIdeas')}
-                    </Typography>
-                  </TableCell>
+                  <TableHead>{t('ideas.admin.table.title')}</TableHead>
+                  <TableHead>{t('ideas.admin.table.description')}</TableHead>
+                  <TableHead>{t('ideas.admin.table.author')}</TableHead>
+                  <TableHead>{t('ideas.admin.table.status')}</TableHead>
+                  <TableHead className="text-center">{t('ideas.admin.table.votes')}</TableHead>
+                  <TableHead>{t('ideas.admin.table.date')}</TableHead>
+                  <TableHead className="text-center">{t('ideas.admin.table.actions')}</TableHead>
                 </TableRow>
-              ) : (
-                data.ideas.map((idea: Idea) => (
-                  <TableRow key={idea.id} hover>
-                    <TableCell>
-                      <Typography variant="body2" fontWeight="medium">
-                        {idea.title}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{
-                          maxWidth: 300,
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                          whiteSpace: 'nowrap',
-                        }}
-                      >
-                        {idea.description}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">{getAuthorName(idea)}</Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        {idea.author.role}
-                      </Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Chip
-                        label={getStatusLabel(idea.status)}
-                        color={getStatusColor(idea.status)}
-                        size="small"
-                        icon={getStatusIcon(idea.status) || undefined}
-                      />
-                    </TableCell>
-                    <TableCell align="center">
-                      <Typography variant="h6">{idea.votesCount}</Typography>
-                    </TableCell>
-                    <TableCell>
-                      <Typography variant="body2">
-                        {formatDateShort(idea.createdAt, locale)}
-                      </Typography>
-                    </TableCell>
-                    <TableCell align="center">
-                      <Tooltip title={t('ideas.admin.moderate')}>
-                        <IconButton
-                          size="small"
-                          color="primary"
-                          onClick={() => handleOpenModeration(idea)}
-                        >
-                          <Visibility />
-                        </IconButton>
-                      </Tooltip>
+              </TableHeader>
+              <TableBody>
+                {data.ideas.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={7} className="h-24 text-center text-muted-foreground">
+                      {t('ideas.admin.noIdeas')}
                     </TableCell>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TableContainer>
+                ) : (
+                  data.ideas.map((idea: Idea) => (
+                    <TableRow key={idea.id}>
+                      <TableCell>
+                        <span className="font-medium">{idea.title}</span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="max-w-[300px] truncate block text-muted-foreground">
+                          {idea.description}
+                        </span>
+                      </TableCell>
+                      <TableCell>
+                        <span className="block text-sm">{getAuthorName(idea)}</span>
+                        <span className="text-xs text-muted-foreground">{idea.author?.role}</span>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={getStatusVariant(idea.status)} className="gap-1">
+                          {getStatusIcon(idea.status)}
+                          {getStatusLabel(idea.status)}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-center font-semibold">
+                        {idea.votesCount}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {formatDateShort(idea.createdAt, locale)}
+                      </TableCell>
+                      <TableCell className="text-center">
+                        <TooltipProvider>
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="size-8"
+                                onClick={() => handleOpenModeration(idea)}
+                              >
+                                <Eye className="size-4" />
+                              </Button>
+                            </TooltipTrigger>
+                            <TooltipContent>{t('ideas.admin.moderate')}</TooltipContent>
+                          </Tooltip>
+                        </TooltipProvider>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
       )}
 
-      {/* Moderation Dialog */}
-      <Dialog
-        open={moderationDialogOpen}
-        onClose={() => !isUpdating && setModerationDialogOpen(false)}
-        maxWidth="md"
-        fullWidth
-      >
-        <DialogTitle>{t('ideas.admin.moderateTitle')}</DialogTitle>
-        <DialogContent>
+      <Dialog open={moderationDialogOpen} onOpenChange={(open) => !isUpdating && setModerationDialogOpen(open)}>
+        <DialogContent className="max-w-md sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t('ideas.admin.moderateTitle')}</DialogTitle>
+          </DialogHeader>
           {selectedIdea && (
-            <Stack spacing={3} sx={{ mt: 1 }}>
-              <Box>
-                <Typography variant="h6" gutterBottom>
-                  {selectedIdea.title}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {selectedIdea.description}
-                </Typography>
-              </Box>
+            <div className="flex flex-col gap-4 py-2">
+              <div>
+                <h4 className="font-semibold text-foreground">{selectedIdea.title}</h4>
+                <p className="text-sm text-muted-foreground mt-1">{selectedIdea.description}</p>
+              </div>
 
-              <Box>
-                <Typography variant="body2" color="text.secondary">
-                  {t('ideas.card.author', { name: getAuthorName(selectedIdea) })}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {t('ideas.admin.table.votes')}: {selectedIdea.votesCount}
-                </Typography>
-              </Box>
+              <div className="text-sm text-muted-foreground">
+                <p>{t('ideas.card.author', { name: getAuthorName(selectedIdea) })}</p>
+                <p>{t('ideas.admin.table.votes')}: {selectedIdea.votesCount}</p>
+              </div>
 
-              <Box>
-                <Typography variant="subtitle2" gutterBottom>
-                  {t('ideas.admin.newStatus')}
-                </Typography>
-                <Stack direction="row" spacing={1}>
+              <div>
+                <Label className="text-sm font-medium">{t('ideas.admin.newStatus')}</Label>
+                <div className="flex flex-wrap gap-2 mt-2">
                   <Button
-                    variant={newStatus === IdeaStatus.APPROVED ? 'contained' : 'outlined'}
-                    color="success"
+                    variant={newStatus === IdeaStatus.APPROVED ? 'default' : 'outline'}
+                    size="sm"
                     onClick={() => setNewStatus(IdeaStatus.APPROVED)}
-                    startIcon={<Check />}
+                    className="gap-1"
                   >
+                    <Check className="size-4" />
                     {t('ideas.admin.approve')}
                   </Button>
                   <Button
-                    variant={newStatus === IdeaStatus.REJECTED ? 'contained' : 'outlined'}
-                    color="error"
+                    variant={newStatus === IdeaStatus.REJECTED ? 'destructive' : 'outline'}
+                    size="sm"
                     onClick={() => setNewStatus(IdeaStatus.REJECTED)}
-                    startIcon={<Close />}
+                    className="gap-1"
                   >
+                    <X className="size-4" />
                     {t('ideas.admin.reject')}
                   </Button>
                   <Button
-                    variant={newStatus === IdeaStatus.IMPLEMENTED ? 'contained' : 'outlined'}
-                    color="info"
+                    variant={newStatus === IdeaStatus.IMPLEMENTED ? 'secondary' : 'outline'}
+                    size="sm"
                     onClick={() => setNewStatus(IdeaStatus.IMPLEMENTED)}
-                    startIcon={<Build />}
+                    className="gap-1"
                   >
+                    <Wrench className="size-4" />
                     {t('ideas.admin.markImplemented')}
                   </Button>
-                </Stack>
-              </Box>
+                </div>
+              </div>
 
-              <TextField
-                label={t('ideas.admin.adminNoteField')}
-                fullWidth
-                multiline
-                rows={3}
-                value={adminNote}
-                onChange={(e) => setAdminNote(e.target.value)}
-                placeholder={t('ideas.admin.adminNotePlaceholder')}
-                inputProps={{ maxLength: 500 }}
-                helperText={t('ideas.admin.adminNoteHelper', { count: adminNote.length })}
-              />
-            </Stack>
+              <div className="space-y-2">
+                <Label htmlFor="admin-note">{t('ideas.admin.adminNoteField')}</Label>
+                <Textarea
+                  id="admin-note"
+                  rows={3}
+                  value={adminNote}
+                  onChange={(e) => setAdminNote(e.target.value)}
+                  placeholder={t('ideas.admin.adminNotePlaceholder')}
+                  maxLength={500}
+                  className="resize-none"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('ideas.admin.adminNoteHelper', { count: adminNote.length })}
+                </p>
+              </div>
+            </div>
           )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setModerationDialogOpen(false)} disabled={isUpdating}>
+              {t('ideas.admin.cancel')}
+            </Button>
+            <Button onClick={handleUpdateStatus} disabled={isUpdating}>
+              {isUpdating ? <Loader2 className="size-4 animate-spin" /> : t('ideas.admin.save')}
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setModerationDialogOpen(false)} disabled={isUpdating}>
-            {t('ideas.admin.cancel')}
-          </Button>
-          <Button
-            onClick={handleUpdateStatus}
-            variant="contained"
-            disabled={isUpdating}
-          >
-            {isUpdating ? <CircularProgress size={24} /> : t('ideas.admin.save')}
-          </Button>
-        </DialogActions>
       </Dialog>
-    </Container>
+    </div>
   );
 }

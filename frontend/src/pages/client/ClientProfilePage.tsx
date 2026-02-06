@@ -1,4 +1,3 @@
-import { Container, Grid } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -41,26 +40,25 @@ function ClientProfilePage() {
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
+    <div className="mx-auto max-w-6xl py-6 md:py-8">
       <PageHeader
         title={t('clientProfile.title')}
         subtitle={t('clientProfile.subtitle')}
       />
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={5}>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+        <div className="md:col-span-5">
           <AvatarSection avatarUrl={avatarUrl} avatarPath={avatarPath} />
-        </Grid>
-
-        <Grid item xs={12} md={7}>
+        </div>
+        <div className="md:col-span-7">
           <AccountInfoSection
             user={user}
             phoneVerified={phoneVerified}
             onPhoneVerified={handlePhoneVerified}
             onPhoneAlreadyVerified={handlePhoneAlreadyVerified}
           />
-        </Grid>
-      </Grid>
+        </div>
+      </div>
 
       <PhotoGallerySection
         photoItems={photoItems}
@@ -79,7 +77,7 @@ function ClientProfilePage() {
         onRemovePhoto={handleRemovePhoto}
         onPhotosRefetch={photosRefetch}
       />
-    </Container>
+    </div>
   );
 }
 

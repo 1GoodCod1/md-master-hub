@@ -1,5 +1,4 @@
-import { Box, Typography, useTheme } from '@mui/material';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import { DollarSign } from 'lucide-react';
 
 interface AmountCellProps {
   amount: number | string | undefined;
@@ -7,21 +6,14 @@ interface AmountCellProps {
 }
 
 export default function AmountCell({ amount, currency }: AmountCellProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-  
   const amountValue = amount ?? 0;
   const currencyValue = currency || 'MDL';
-  
+
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-      <AttachMoneyIcon sx={{ fontSize: 18, color: isDark ? '#27AE60' : '#2ECC71' }} />
-      <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary', fontSize: '0.95rem' }}>
-        {amountValue}
-      </Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.75rem', fontWeight: 600 }}>
-        {currencyValue}
-      </Typography>
-    </Box>
+    <div className="flex items-center gap-1">
+      <DollarSign className="size-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+      <span className="text-sm font-bold text-foreground">{amountValue}</span>
+      <span className="text-xs text-muted-foreground font-semibold">{currencyValue}</span>
+    </div>
   );
 }

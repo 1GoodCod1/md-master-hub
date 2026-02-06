@@ -1,7 +1,5 @@
 import React from 'react';
-import { Button, Stack, Paper, Box, Container, Typography, Alert } from '@mui/material';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
+import { CloudUpload, ImageIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
@@ -17,6 +15,10 @@ import {
   useMastersSetAvatarMutation,
 } from '@/features/masters/masterPhotosApi';
 import { TariffPlan, maxPhotosForPlan } from '@/features/auth/plan';
+import type { FileDto } from '@/types';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function FilesPage() {
   const { t } = useTranslation();
@@ -29,8 +31,20 @@ export default function FilesPage() {
   const isVerified = useAppSelector(selectIsVerified);
   const limit = maxPhotosForPlan(plan);
 
-  const busyId = (setAvatarState as any)?.originalArgs?.fileId || (removeState as any)?.originalArgs?.fileId || null;
+  const busyId =
+    (setAvatarState as { originalArgs?: { fileId?: string } })?.originalArgs?.fileId ??
+    (removeState as { originalArgs?: { fileId?: string } })?.originalArgs?.fileId ??
+    null;
   const busy = up.isLoading || setAvatarState.isLoading || removeState.isLoading;
+
+  const avatarFileId = photos.data?.avatarFileId ?? null;
+  const items = Array.isArray(photos.data?.items) ? photos.data.items : [];
+  const reached = items.length >= limit;
+
+  const normalizedItems: FileDto[] = items.map((f: FileDto & { url?: string }) => ({
+    ...f,
+    path: f.path ?? f.url ?? '',
+  }));
 
   async function onPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -50,8 +64,10 @@ export default function FilesPage() {
       await upload({ file }).unwrap();
       toast.success(t('files.uploadedSuccess'));
       photos.refetch();
-    } catch (err: any) {
-      toast.error(err?.data?.message ?? err?.message ?? t('files.uploadFailed'));
+    } catch (err: unknown) {
+      const msg =
+        err && typeof err === 'object' && 'data' in err && (err as { data?: { message?: string } }).data?.message;
+      toast.error((msg as string) || (err instanceof Error ? err.message : t('files.uploadFailed')));
     } finally {
       e.target.value = '';
     }
@@ -60,142 +76,60 @@ export default function FilesPage() {
   if (photos.isLoading) return <LoadingState />;
   if (photos.isError) return <ErrorState error={photos.error} onRetry={photos.refetch} />;
 
-  const avatarFileId = photos.data?.avatarFileId ?? null;
-  const items = Array.isArray(photos.data?.items) ? photos.data.items : [];
-
-  const reached = items.length >= limit;
-
-  const normalizedItems = items.map((f: any) => ({
-    ...f,
-    path: f.path ?? f.url,
-  }));
-
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
-      <PageHeader 
-        title={t('files.title')} 
-        subtitle={t('files.subtitle', { limit })} 
-      />
+    <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
+      <PageHeader title={t('files.title')} subtitle={t('files.subtitle', { limit })} />
 
-      {/* Upload Section */}
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 4,
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.palette.mode === 'dark' 
-            ? '0 4px 20px rgba(0,0,0,0.3)' 
-            : '0 4px 20px rgba(0,0,0,0.08)',
-          mb: 3,
-        }}
-      >
-        <Box
-          sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 2,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <CloudUploadIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
-            <Box>
-              <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-                {t('files.upload')}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-                {t('files.uploadSubtitle')}
-              </Typography>
-            </Box>
-          </Box>
-          <Button
-            component="label"
-            variant="contained"
-            disabled={up.isLoading || reached || !isVerified}
-            startIcon={<CloudUploadIcon />}
-            sx={{
-              borderRadius: 2,
-              textTransform: 'none',
-              fontWeight: 600,
-              boxShadow: reached ? 'none' : '0 4px 12px rgba(25, 118, 210, 0.3)',
-              '&:hover': {
-                boxShadow: reached ? 'none' : '0 6px 16px rgba(25, 118, 210, 0.4)',
-              },
-            }}
-          >
-            {!isVerified
-              ? t('files.uploadDisabledVerification')
-              : reached
-                ? t('files.limitReachedButton', { current: items.length, limit })
-                : up.isLoading
-                  ? t('files.uploadingButton')
-                  : t('files.uploadImageButton')
-            }
-            <input hidden type="file" accept="image/*" onChange={onPick} disabled={!isVerified} />
+      <Card className="mb-6 overflow-hidden border-border shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+          <div>
+            <div className="flex items-center gap-2">
+              <CloudUpload className="size-5 text-primary opacity-80" />
+              <h2 className="text-lg font-bold">{t('files.upload')}</h2>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">{t('files.uploadSubtitle')}</p>
+          </div>
+          <Button asChild variant="default" disabled={up.isLoading || reached || !isVerified} className="font-semibold">
+            <label className="flex cursor-pointer items-center gap-2">
+              <CloudUpload className="size-4" />
+              {!isVerified
+                ? t('files.uploadDisabledVerification')
+                : reached
+                  ? t('files.limitReachedButton', { current: items.length, limit })
+                  : up.isLoading
+                    ? t('files.uploadingButton')
+                    : t('files.uploadImageButton')}
+              <input
+                type="file"
+                accept="image/*"
+                onChange={onPick}
+                disabled={!isVerified}
+                className="hidden"
+              />
+            </label>
           </Button>
-        </Box>
-        <Box sx={{ px: { xs: 3, sm: 4 }, py: 3 }}>
-          <Alert severity="info" sx={{ borderRadius: 2 }}>
-            <Stack spacing={1}>
-              <Typography variant="body2">• {t('files.onlyImagesRule')}</Typography>
-              <Typography variant="body2">• {t('files.galleryLimitRule', { limit, current: items.length })}</Typography>
-              <Typography variant="body2">• {t('files.setAnyPhotoAsAvatarRule')}</Typography>
-            </Stack>
+        </div>
+        <CardContent className="px-4 py-4 sm:px-6">
+          <Alert className="rounded-lg">
+            <AlertDescription className="space-y-1">
+              <p>• {t('files.onlyImagesRule')}</p>
+              <p>• {t('files.galleryLimitRule', { limit, current: items.length })}</p>
+              <p>• {t('files.setAnyPhotoAsAvatarRule')}</p>
+            </AlertDescription>
           </Alert>
-        </Box>
-      </Paper>
+        </CardContent>
+      </Card>
 
-      {/* Gallery Section */}
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 4,
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.palette.mode === 'dark' 
-            ? '0 4px 20px rgba(0,0,0,0.3)' 
-            : '0 4px 20px rgba(0,0,0,0.08)',
-        }}
-      >
-        <Box
-          sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-          }}
-        >
-          <PhotoLibraryIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
-          <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-              {t('files.myGallery')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-              {t('files.myGallerySubtitle')}
-            </Typography>
-          </Box>
-        </Box>
-        <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
-          {photos.isLoading ? (
-            <LoadingState label={t('files.loadingGallery')} />
-          ) : photos.isError ? (
-            <ErrorState error={(photos as any).error} onRetry={(photos as any).refetch} />
-          ) : !items.length ? (
+      <Card className="overflow-hidden border-border shadow-sm">
+        <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+          <ImageIcon className="size-5 text-primary opacity-80" />
+          <div>
+            <h2 className="text-lg font-bold">{t('files.myGallery')}</h2>
+            <p className="text-sm text-muted-foreground">{t('files.myGallerySubtitle')}</p>
+          </div>
+        </div>
+        <CardContent className="px-4 py-6 sm:px-6">
+          {!items.length ? (
             <EmptyState
               title={t('files.noPhotosYet')}
               description={t('files.noPhotosDescription', { limit })}
@@ -211,8 +145,10 @@ export default function FilesPage() {
                   await setAvatar({ fileId }).unwrap();
                   toast.success(t('files.avatarUpdated'));
                   photos.refetch();
-                } catch (e: any) {
-                  toast.error(e?.data?.message ?? e?.message ?? t('files.failedToSetAvatar'));
+                } catch (e: unknown) {
+                  const msg =
+                    e && typeof e === 'object' && 'data' in e && (e as { data?: { message?: string } }).data?.message;
+                  toast.error((msg as string) || (e instanceof Error ? e.message : t('files.failedToSetAvatar')));
                 }
               }}
               onRemove={async (fileId) => {
@@ -220,14 +156,16 @@ export default function FilesPage() {
                   await removePhoto({ fileId }).unwrap();
                   toast.success(t('files.removeFromGallery'));
                   photos.refetch();
-                } catch (e: any) {
-                  toast.error(e?.data?.message ?? e?.message ?? t('files.failedToRemovePhoto'));
+                } catch (e: unknown) {
+                  const msg =
+                    e && typeof e === 'object' && 'data' in e && (e as { data?: { message?: string } }).data?.message;
+                  toast.error((msg as string) || (e instanceof Error ? e.message : t('files.failedToRemovePhoto')));
                 }
               }}
             />
           )}
-        </Box>
-      </Paper>
-    </Container>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

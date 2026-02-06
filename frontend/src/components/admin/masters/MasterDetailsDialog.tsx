@@ -1,26 +1,16 @@
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  Chip,
-  IconButton,
-  Grid,
-  Avatar,
-  useTheme,
-} from '@mui/material';
-import StarIcon from '@mui/icons-material/Star';
-import CloseIcon from '@mui/icons-material/Close';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CategoryIcon from '@mui/icons-material/Category';
-import LocationOnIcon from '@mui/icons-material/LocationOn';
-import PhoneIcon from '@mui/icons-material/Phone';
-import EmailIcon from '@mui/icons-material/Email';
-import { SlideTransition } from '@/components/admin/users/SlideTransition';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { Star, CheckCircle, LayoutGrid, MapPin, Phone, Mail } from 'lucide-react';
+import { StarRatingDisplay } from '@/components/admin/common/StarRatingDisplay';
 import { mediaUrl } from '@/utils/media';
 
 interface MasterDetailsDialogProps {
@@ -38,339 +28,163 @@ export default function MasterDetailsDialog({
   onClose,
   onUpdate,
 }: MasterDetailsDialogProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   if (!master) return null;
 
   const avatarPath = master.avatarFile?.path || master.user?.avatarFile?.path;
   const avatarUrl = avatarPath ? mediaUrl(avatarPath) : master.avatarUrl;
+  const tariff = master?.tariffType ?? master?.tariff ?? master?.plan ?? 'BASIC';
+  const tariffUpper = String(tariff).toUpperCase();
+  const rating = master.avgRating ?? master.rating;
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth="md"
-      TransitionComponent={SlideTransition}
-      PaperProps={{
-        sx: {
-          bgcolor: 'background.paper',
-          borderRadius: 2,
-        },
-      }}
-    >
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-        <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary' }}>
-          Master Details
-        </Typography>
-        <IconButton
-          size="small"
-          onClick={onClose}
-          sx={{
-            color: 'text.secondary',
-            '&:hover': {
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-            },
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ p: 3 }}>
-        <Stack spacing={3}>
-          {/* Master Avatar and Basic Info */}
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, pb: 2, borderBottom: '1px solid', borderColor: 'divider' }}>
-            <Avatar
-              src={avatarUrl}
-              sx={{
-                width: 80,
-                height: 80,
-                background: avatarUrl 
-                  ? 'transparent' 
-                  : 'linear-gradient(135deg, #7B2CBF 0%, #9D4EDD 100%)',
-                fontSize: '2rem',
-                fontWeight: 600,
-                borderRadius: 2,
-                border: avatarUrl ? '3px solid' : 'none',
-                borderColor: avatarUrl ? 'divider' : 'transparent',
-                boxShadow: '0 4px 12px rgba(123, 44, 191, 0.3)',
-                '& img': {
-                  objectFit: 'cover',
-                },
-              }}
-            >
-              {!avatarUrl && (master.firstName?.[0]?.toUpperCase() || 'M')}
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        className="max-w-md sm:max-w-lg md:max-w-2xl gap-0 p-0 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200"
+        onPointerDownOutside={onClose}
+        onEscapeKeyDown={onClose}
+      >
+        <DialogHeader className="px-6 pt-6 pb-2">
+          <DialogTitle className="text-xl font-semibold">Master Details</DialogTitle>
+        </DialogHeader>
+        <div className="px-6 pb-6 space-y-4">
+          <div
+            className="flex items-center gap-4 pb-4 border-b animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 fill-mode-backwards"
+          >
+            <Avatar className="size-20 rounded-lg border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-2xl font-semibold shadow-md">
+              <AvatarImage src={avatarUrl} className="object-cover" />
+              <AvatarFallback>{master.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
             </Avatar>
-            <Box sx={{ flex: 1 }}>
-              <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
+            <div className="flex-1 min-w-0 space-y-1">
+              <p className="text-lg font-semibold text-foreground truncate">
                 {`${master.firstName || ''} ${master.lastName || ''}`.trim() || master.fullName || '—'}
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              </p>
+              <p className="text-sm text-muted-foreground truncate">
                 {master.user?.email || master.email || '—'}
-              </Typography>
-              <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
-                {(() => {
-                  const tariff = master?.tariffType || 
-                                 master?.tariff || 
-                                 master?.plan || 
-                                 'BASIC';
-                  const tariffUpper = String(tariff).toUpperCase();
-                  
-                  return (
-                    <Chip
-                      label={tariffUpper}
-                      size="small"
-                      sx={{
-                        bgcolor: tariffUpper === 'VIP' 
-                          ? '#DC143C' 
-                          : tariffUpper === 'PREMIUM'
-                          ? '#F39C12'
-                          : isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.08)',
-                        color: tariffUpper === 'BASIC' ? 'text.secondary' : '#fff',
-                        fontWeight: 600,
-                        borderRadius: 2,
-                        boxShadow: tariffUpper === 'VIP' 
-                          ? '0 2px 8px rgba(220, 20, 60, 0.3)'
-                          : tariffUpper === 'PREMIUM'
-                          ? '0 2px 8px rgba(243, 156, 18, 0.3)'
-                          : 'none',
-                      }}
-                    />
-                  );
-                })()}
+              </p>
+              <div className="flex flex-wrap gap-1.5 items-center">
+                <Badge
+                  variant={tariffUpper === 'BASIC' ? 'secondary' : 'default'}
+                  className="font-semibold"
+                >
+                  {tariffUpper}
+                </Badge>
                 {(master.user?.isVerified || master.isVerified) && (
-                  <Chip
-                    icon={<CheckCircleIcon sx={{ fontSize: 16, color: '#fff' }} />}
-                    label="Verified"
-                    size="small"
-                    sx={{
-                      bgcolor: isDark ? '#27AE60' : '#2ECC71',
-                      color: '#fff',
-                      fontWeight: 600,
-                      borderRadius: 2,
-                      boxShadow: '0 2px 6px rgba(39, 174, 96, 0.3)',
-                    }}
-                  />
+                  <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white gap-1">
+                    <CheckCircle className="size-4" />
+                    Verified
+                  </Badge>
                 )}
                 {master.isFeatured && (
-                  <Chip
-                    icon={<StarIcon sx={{ fontSize: 16, color: '#fff' }} />}
-                    label="Featured"
-                    size="small"
-                    sx={{
-                      bgcolor: '#DC143C',
-                      color: '#fff',
-                      fontWeight: 600,
-                      borderRadius: 2,
-                      boxShadow: '0 2px 6px rgba(220, 20, 60, 0.3)',
-                    }}
-                  />
+                  <Badge variant="destructive" className="gap-1">
+                    <Star className="size-4" />
+                    Featured
+                  </Badge>
                 )}
-              </Stack>
-            </Box>
-          </Box>
+              </div>
+            </div>
+          </div>
 
-          {/* Profile Information */}
-          <Grid container spacing={2}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {master.category && (
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: isDark ? 'rgba(74, 144, 226, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(74, 144, 226, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                  }}
-                >
-                  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                    <CategoryIcon sx={{ fontSize: 20, color: isDark ? '#6BB6FF' : '#4A90E2' }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                      Category
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" color="text.secondary" sx={{ ml: 4.5 }}>
-                    {master.category.name}
-                  </Typography>
-                </Box>
-              </Grid>
+              <div
+                className="rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 fill-mode-backwards"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <LayoutGrid className="size-5 text-primary" />
+                  <p className="text-sm font-semibold text-foreground">Category</p>
+                </div>
+                <p className="text-sm text-muted-foreground ml-7">{master.category.name}</p>
+              </div>
             )}
-
             {master.city && (
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: isDark ? 'rgba(156, 39, 176, 0.08)' : 'rgba(156, 39, 176, 0.08)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(156, 39, 176, 0.2)' : 'rgba(156, 39, 176, 0.2)',
-                  }}
-                >
-                  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                    <LocationOnIcon sx={{ fontSize: 20, color: isDark ? '#BA68C8' : '#9C27B0' }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                      City
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" color="text.secondary" sx={{ ml: 4.5 }}>
-                    {master.city.name}
-                  </Typography>
-                </Box>
-              </Grid>
+              <div
+                className="rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 fill-mode-backwards"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <MapPin className="size-5 text-primary" />
+                  <p className="text-sm font-semibold text-foreground">City</p>
+                </div>
+                <p className="text-sm text-muted-foreground ml-7">{master.city.name}</p>
+              </div>
             )}
-
             {master.phone && (
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                  }}
-                >
-                  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                    <PhoneIcon sx={{ fontSize: 20, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                      Phone
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" color="text.secondary" sx={{ ml: 4.5 }}>
-                    {master.phone}
-                  </Typography>
-                </Box>
-              </Grid>
+              <div
+                className="rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 fill-mode-backwards"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <Phone className="size-5 text-primary" />
+                  <p className="text-sm font-semibold text-foreground">Phone</p>
+                </div>
+                <p className="text-sm text-muted-foreground ml-7">{master.phone}</p>
+              </div>
             )}
-
             {(master.user?.email || master.email) && (
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                  }}
-                >
-                  <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-                    <EmailIcon sx={{ fontSize: 20, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-                    <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                      Email
-                    </Typography>
-                  </Stack>
-                  <Typography variant="body2" color="text.secondary" sx={{ ml: 4.5 }}>
-                    {master.user?.email || master.email}
-                  </Typography>
-                </Box>
-              </Grid>
+              <div
+                className="rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 fill-mode-backwards"
+              >
+                <div className="flex items-center gap-2 mb-1">
+                  <Mail className="size-5 text-primary" />
+                  <p className="text-sm font-semibold text-foreground">Email</p>
+                </div>
+                <p className="text-sm text-muted-foreground ml-7 truncate">
+                  {master.user?.email || master.email}
+                </p>
+              </div>
             )}
-          </Grid>
+          </div>
 
-          {/* Statistics */}
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: 2,
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
-              border: '1px solid',
-              borderColor: 'divider',
-            }}
+          <div
+            className="rounded-xl border bg-muted/30 p-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200 fill-mode-backwards"
           >
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 2 }}>
-              Statistics
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                  Rating
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {master.avgRating || master.rating 
-                    ? `⭐ ${(master.avgRating || master.rating).toFixed(1)}` 
-                    : 'No reviews'}
-                </Typography>
-              </Grid>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                  Reviews
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {master.reviewCount || 0}
-                </Typography>
-              </Grid>
-              <Grid item xs={6} sm={3}>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                  Views
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {(master.views || 0).toLocaleString()}
-                </Typography>
-              </Grid>
+            <p className="text-sm font-semibold text-foreground mb-3">Statistics</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+              <div>
+                <p className="text-muted-foreground text-xs mb-0.5">Rating</p>
+                {rating != null ? (
+                  <div className="flex items-center gap-1">
+                    <StarRatingDisplay value={Number(rating)} size="sm" />
+                    <span className="font-semibold">{(Number(rating)).toFixed(1)}</span>
+                  </div>
+                ) : (
+                  <p className="font-medium">No reviews</p>
+                )}
+              </div>
+              <div>
+                <p className="text-muted-foreground text-xs mb-0.5">Reviews</p>
+                <p className="font-semibold">{master.reviewCount ?? 0}</p>
+              </div>
+              <div>
+                <p className="text-muted-foreground text-xs mb-0.5">Views</p>
+                <p className="font-semibold">{(master.views ?? 0).toLocaleString()}</p>
+              </div>
               {master.experienceYears !== undefined && (
-                <Grid item xs={6} sm={3}>
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                    Experience
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                <div>
+                  <p className="text-muted-foreground text-xs mb-0.5">Experience</p>
+                  <p className="font-semibold">
                     {master.experienceYears} {master.experienceYears === 1 ? 'year' : 'years'}
-                  </Typography>
-                </Grid>
+                  </p>
+                </div>
               )}
-            </Grid>
-          </Box>
+            </div>
+          </div>
 
-          {/* Description */}
           {master.description && (
-            <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>
-                Description
-              </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'pre-wrap' }}>
-                {master.description}
-              </Typography>
-            </Box>
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-300 fill-mode-backwards">
+              <p className="text-sm font-semibold text-foreground mb-1">Description</p>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{master.description}</p>
+            </div>
           )}
-        </Stack>
+        </div>
+        <Separator />
+        <DialogFooter className="px-6 py-4 gap-2">
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+          <Button disabled={isLoading} onClick={onUpdate}>
+            {isLoading ? 'Updating...' : 'Update Master'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions sx={{ p: 2.5, gap: 1 }}>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            borderRadius: 2,
-            px: 2,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          Close
-        </Button>
-        <Button
-          variant="contained"
-          disabled={isLoading}
-          onClick={onUpdate}
-          sx={{
-            bgcolor: isDark ? '#ff8a50' : '#4A90E2',
-            color: '#fff',
-            fontWeight: 600,
-            borderRadius: 2,
-            px: 2,
-            '&:hover': {
-              bgcolor: isDark ? '#ff9d6b' : '#357ABD',
-            },
-          }}
-        >
-          {isLoading ? 'Updating...' : 'Update Master'}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

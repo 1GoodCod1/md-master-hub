@@ -1,7 +1,7 @@
 import { useBookingsMyBookingsQuery } from '@/features/bookings/bookingsApi';
 import { useFavoritesCountQuery } from '@/features/favorites/favoritesApi';
 import { useLeadsMyListQuery } from '@/features/leads/leadsApi';
-import { extractItems } from '@/utils/extractItems';
+import { extractItems } from '@/utils/data';
 
 export function useClientDashboard() {
   const bookings = useBookingsMyBookingsQuery();

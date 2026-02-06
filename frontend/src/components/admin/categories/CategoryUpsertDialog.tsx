@@ -1,7 +1,17 @@
-import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Stack, Switch, FormControlLabel } from '@mui/material';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { FormikTextField } from '@/components/ui/FormikTextField';
+import { FormikTextarea } from '@/components/ui/FormikTextarea';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
 import type { CreateCategoryDto } from '@/types';
 
 const Schema = Yup.object({
@@ -29,61 +39,62 @@ export default function CategoryUpsertDialog({
   onSubmit,
 }: CategoryUpsertDialogProps) {
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ fontWeight: 800 }}>
-        {mode === 'create' ? 'Create category' : 'Edit category'}
-      </DialogTitle>
-      <Formik
-        initialValues={initial}
-        enableReinitialize
-        validationSchema={Schema}
-        onSubmit={async (values, helpers) => {
-          try {
-            await onSubmit(values);
-            helpers.setSubmitting(false);
-            onClose();
-          } catch {
-            helpers.setSubmitting(false);
-          }
-        }}
-      >
-        {({ values, isSubmitting, submitForm, setFieldValue }) => (
-          <>
-            <DialogContent sx={{ pt: 2 }}>
-              <Stack gap={2}>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-extrabold">
+            {mode === 'create' ? 'Create category' : 'Edit category'}
+          </DialogTitle>
+        </DialogHeader>
+        <Formik
+          initialValues={initial}
+          enableReinitialize
+          validationSchema={Schema}
+          onSubmit={async (values, helpers) => {
+            try {
+              await onSubmit(values);
+              helpers.setSubmitting(false);
+              onClose();
+            } catch {
+              helpers.setSubmitting(false);
+            }
+          }}
+        >
+          {({ values, isSubmitting, submitForm, setFieldValue }) => (
+            <>
+              <div className="flex flex-col gap-4 py-2">
                 <FormikTextField label="Name" name="name" placeholder="Plumber" />
                 <FormikTextField label="Slug" name="slug" placeholder="plumber" />
-                <FormikTextField
+                <FormikTextarea
                   label="Description"
                   name="description"
                   placeholder="Optional description..."
-                  multiline
-                  minRows={3}
+                  rows={3}
+                  className="w-full"
                 />
                 <FormikTextField label="Icon" name="icon" placeholder="Optional icon url/name" />
                 <FormikTextField label="Sort order" name="sortOrder" type="number" />
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={Boolean(values.isActive)}
-                      onChange={(e) => setFieldValue('isActive', e.target.checked)}
-                    />
-                  }
-                  label="Active"
-                />
-              </Stack>
-            </DialogContent>
-            <DialogActions sx={{ px: 3, pb: 2 }}>
-              <Button onClick={onClose} disabled={isSubmitting}>
-                Cancel
-              </Button>
-              <Button onClick={submitForm} variant="contained" disabled={isSubmitting}>
-                {mode === 'create' ? 'Create' : 'Save'}
-              </Button>
-            </DialogActions>
-          </>
-        )}
-      </Formik>
+                <div className="flex items-center space-x-2">
+                  <Switch
+                    id="category-active"
+                    checked={Boolean(values.isActive)}
+                    onCheckedChange={(checked) => setFieldValue('isActive', checked)}
+                  />
+                  <Label htmlFor="category-active">Active</Label>
+                </div>
+              </div>
+              <DialogFooter className="gap-2 sm:gap-0">
+                <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
+                  Cancel
+                </Button>
+                <Button onClick={submitForm} disabled={isSubmitting}>
+                  {mode === 'create' ? 'Create' : 'Save'}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </Formik>
+      </DialogContent>
     </Dialog>
   );
 }

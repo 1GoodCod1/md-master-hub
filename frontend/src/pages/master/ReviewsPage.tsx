@@ -1,22 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Card,
-  CardContent,
-  Divider,
-  Stack,
-  Typography,
-  Paper,
-  Box,
-  Container,
-  FormControl,
-  InputLabel,
-  MenuItem,
-  Select,
-} from '@mui/material';
-import StarIcon from '@mui/icons-material/Star';
-import PersonIcon from '@mui/icons-material/Person';
-import AccessTimeIcon from '@mui/icons-material/AccessTime';
-import FilterListIcon from '@mui/icons-material/FilterList';
+import { User, Star, Clock, Filter } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch } from '@/app/hooks';
 import { clearUnreadReviews } from '@/features/socket/socketSlice';
@@ -25,7 +8,16 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { StatusChip } from '@/components/ui/StatusChip';
-import { unwrapList } from '@/utils/unwrapList';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { StarRatingDisplay } from '@/components/admin/common/StarRatingDisplay';
+import { unwrapList } from '@/utils/data';
 import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import {
   REVIEW_STATUS_OPTIONS,
@@ -39,7 +31,7 @@ export default function ReviewsPage() {
   const dispatch = useAppDispatch();
   const [statusFilter, setStatusFilter] = useState<ReviewFilterStatus>('ALL');
   const [sortOrder, setSortOrder] = useState<SortOrderNewestOldest>('newest');
-  
+
   const q = useReviewsMyQuery();
 
   useEffect(() => {
@@ -47,26 +39,17 @@ export default function ReviewsPage() {
   }, [dispatch]);
 
   const allItems = unwrapList(q.data);
-  
+
   const filteredAndSortedItems = useMemo(() => {
-    // Фильтрация по статусу
     let filtered = allItems;
     if (statusFilter !== 'ALL') {
       filtered = allItems.filter((r: any) => r.status === statusFilter);
     }
-    
-    // Сортировка по дате
     const sorted = [...filtered].sort((a: any, b: any) => {
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
-      
-      if (sortOrder === 'newest') {
-        return dateB - dateA; // Новые сначала
-      } else {
-        return dateA - dateB; // Старые сначала
-      }
+      return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
     });
-    
     return sorted;
   }, [allItems, statusFilter, sortOrder]);
 
@@ -74,209 +57,129 @@ export default function ReviewsPage() {
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
-      <PageHeader 
-        title={t('reviews.title')} 
-        subtitle={t('reviews.subtitle')} 
-      />
-      
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 4,
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.palette.mode === 'dark' 
-            ? '0 4px 20px rgba(0,0,0,0.3)' 
-            : '0 4px 20px rgba(0,0,0,0.08)',
-        }}
-      >
-        {/* Header Section */}
-        <Box
-          sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 2,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <FilterListIcon sx={{ color: 'primary.main', opacity: 0.8 }} />
-            <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-              {t('reviews.myReviews')}
-            </Typography>
-          </Box>
-          
-          <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ gap: 2 }}>
-            <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel>{t('reviews.status')}</InputLabel>
-              <Select 
-                label={t('reviews.status')} 
-                value={statusFilter} 
-                onChange={(e) => setStatusFilter(e.target.value as ReviewFilterStatus)}
-                sx={{ borderRadius: 2 }}
-              >
-                <MenuItem value="ALL">{t('common.all')}</MenuItem>
-                {REVIEW_STATUS_OPTIONS.map((s) => (
-                  <MenuItem key={s} value={s}>
-                    {t(`reviews.${s.toLowerCase()}`)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            
-            <FormControl size="small" sx={{ minWidth: 180 }}>
-              <InputLabel>{t('reviews.sortBy')}</InputLabel>
-              <Select 
-                label={t('reviews.sortBy')} 
-                value={sortOrder} 
-                onChange={(e) => setSortOrder(e.target.value as SortOrderNewestOldest)}
-                sx={{ borderRadius: 2 }}
-              >
-                <MenuItem value="newest">{t('reviews.newest')}</MenuItem>
-                <MenuItem value="oldest">{t('reviews.oldest')}</MenuItem>
-              </Select>
-            </FormControl>
-          </Stack>
-        </Box>
+    <div className="max-w-4xl mx-auto py-6 md:py-8 px-4">
+      <PageHeader title={t('reviews.title')} subtitle={t('reviews.subtitle')} />
 
-        {/* Content Section */}
-        <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
+      <div className="rounded-2xl border bg-card overflow-hidden shadow-sm animate-in fade-in duration-200">
+        <div className="px-4 sm:px-6 py-6 bg-gradient-to-br from-primary/5 to-primary/10 border-b flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <Filter className="size-5 text-primary opacity-80" />
+            <h2 className="text-lg font-bold text-foreground">{t('reviews.myReviews')}</h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ReviewFilterStatus)}>
+              <SelectTrigger className="w-[180px] h-9" aria-label={t('reviews.status')}>
+                <SelectValue placeholder={t('reviews.status')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ALL">{t('common.all')}</SelectItem>
+                {REVIEW_STATUS_OPTIONS.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {t(`reviews.${s.toLowerCase()}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrderNewestOldest)}>
+              <SelectTrigger className="w-[180px] h-9" aria-label={t('reviews.sortBy')}>
+                <SelectValue placeholder={t('reviews.sortBy')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="newest">{t('reviews.newest')}</SelectItem>
+                <SelectItem value="oldest">{t('reviews.oldest')}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+
+        <div className="px-4 sm:px-6 py-6">
           {!filteredAndSortedItems.length ? (
-            <EmptyState 
-              title={t('reviews.noReviewsYet')} 
-              description={t('reviews.noReviewsDescription')} 
+            <EmptyState
+              title={t('reviews.noReviewsYet')}
+              description={t('reviews.noReviewsDescription')}
             />
           ) : (
-            <Stack spacing={2.5}>
-              {filteredAndSortedItems.map((review: any) => (
+            <div className="flex flex-col gap-4">
+              {filteredAndSortedItems.map((review: any, idx: number) => (
                 <Card
                   key={review.id}
-                  elevation={0}
-                  sx={{
-                    borderRadius: 3,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-                      borderColor: 'primary.main',
-                    },
-                  }}
+                  className="rounded-xl border transition-all duration-200 hover:shadow-md hover:border-primary animate-in fade-in slide-in-from-bottom-2 duration-300 fill-mode-backwards"
+                  style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }}
                 >
-                  <CardContent sx={{ p: 3 }}>
-                    <Stack spacing={2.5}>
-                      {/* Header Row */}
-                      <Stack
-                        direction={{ xs: 'column', sm: 'row' }}
-                        spacing={2}
-                        justifyContent="space-between"
-                        alignItems={{ xs: 'flex-start', sm: 'center' }}
-                      >
-                        <Stack spacing={1.5} sx={{ flex: 1 }}>
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-                            <PersonIcon sx={{ fontSize: 20, color: 'primary.main', opacity: 0.7 }} />
-                            <Typography variant="h6" sx={{ fontWeight: 700 }}>
-                              {review?.clientName?.trim() ||
-                                (review?.client && [review.client.firstName, review.client.lastName].filter(Boolean).join(' ').trim()) ||
-                                t('reviews.client')}
-                            </Typography>
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                              <StarIcon sx={{ fontSize: 20, color: 'warning.main' }} />
-                              <Typography variant="h6" sx={{ fontWeight: 700, color: 'warning.main' }}>
-                                {review?.rating ?? '—'}
-                              </Typography>
-                            </Box>
-                          </Box>
-                          
-                          {review?.createdAt && (
-                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                              <AccessTimeIcon sx={{ fontSize: 16, color: 'text.secondary', opacity: 0.7 }} />
-                              <Typography variant="body2" color="text.secondary">
-                                {formatDateTimeString(review.createdAt, locale)}
-                              </Typography>
-                            </Box>
-                          )}
-                        </Stack>
+                  <CardContent className="p-4 sm:p-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <div className="space-y-2 flex-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <User className="size-5 text-primary opacity-70 shrink-0" />
+                          <span className="font-semibold text-foreground">
+                            {review?.clientName?.trim() ||
+                              (review?.client &&
+                                [review.client.firstName, review.client.lastName].filter(Boolean).join(' ').trim()) ||
+                              t('reviews.client')}
+                          </span>
+                          <div className="flex items-center gap-1">
+                            <StarRatingDisplay value={review?.rating ?? 0} size="sm" />
+                            <span className="font-semibold text-amber-600 dark:text-amber-400">
+                              {review?.rating ?? '—'}
+                            </span>
+                          </div>
+                        </div>
+                        {review?.createdAt && (
+                          <div className="flex items-center gap-1 text-muted-foreground text-sm">
+                            <Clock className="size-4 opacity-70" />
+                            {formatDateTimeString(review.createdAt, locale)}
+                          </div>
+                        )}
+                      </div>
+                      <StatusChip kind="review" value={review?.status} />
+                    </div>
 
-                        <StatusChip kind="review" value={review?.status} />
-                      </Stack>
+                    {review?.reviewCriteria?.length > 0 && (
+                      <>
+                        <div className="my-3 border-t" />
+                        <div>
+                          <p className="text-sm font-semibold text-muted-foreground mb-2">
+                            {t('reviews.detailedRatings')}
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {review.reviewCriteria.map((crit: any) => (
+                              <div
+                                key={crit.id}
+                                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50 border"
+                              >
+                                <span className="text-sm font-semibold capitalize">
+                                  {t(`reviews.criteria.${crit.criteria}`)}
+                                </span>
+                                <span className="flex items-center gap-0.5">
+                                  <Star className="size-4 text-amber-500 fill-amber-500" />
+                                  <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
+                                    {crit.rating}
+                                  </span>
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </>
+                    )}
 
-                      {/* Review Criteria */}
-                      {review?.reviewCriteria && review.reviewCriteria.length > 0 && (
-                        <>
-                          <Divider sx={{ my: 0.5 }} />
-                          <Box>
-                            <Typography variant="subtitle2" sx={{ fontWeight: 600, mb: 1.5, color: 'text.secondary' }}>
-                              {t('reviews.detailedRatings')}
-                            </Typography>
-                            <Stack direction="row" spacing={2} flexWrap="wrap" sx={{ gap: 1.5 }}>
-                              {review.reviewCriteria.map((crit: any) => (
-                                <Box
-                                  key={crit.id}
-                                  sx={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 1,
-                                    px: 2,
-                                    py: 1,
-                                    borderRadius: 2,
-                                    backgroundColor: 'action.hover',
-                                    border: '1px solid',
-                                    borderColor: 'divider',
-                                  }}
-                                >
-                                  <Typography variant="body2" sx={{ fontWeight: 600, textTransform: 'capitalize' }}>
-                                    {t(`reviews.criteria.${crit.criteria}`)}
-                                  </Typography>
-                                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                                    <StarIcon sx={{ fontSize: 16, color: 'warning.main' }} />
-                                    <Typography variant="body2" sx={{ fontWeight: 700, color: 'warning.main' }}>
-                                      {crit.rating}
-                                    </Typography>
-                                  </Box>
-                                </Box>
-                              ))}
-                            </Stack>
-                          </Box>
-                        </>
-                      )}
-
-                      {/* Comment */}
-                      {review?.comment ? (
-                        <>
-                          <Divider sx={{ my: 0.5 }} />
-                          <Box
-                            sx={{
-                              p: 2.5,
-                              borderRadius: 2,
-                              backgroundColor: 'action.hover',
-                              border: '1px solid',
-                              borderColor: 'divider',
-                            }}
-                          >
-                            <Typography variant="body1" sx={{ fontWeight: 500, lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
-                              {review.comment}
-                            </Typography>
-                          </Box>
-                        </>
-                      ) : null}
-                    </Stack>
+                    {review?.comment && (
+                      <>
+                        <div className="my-3 border-t" />
+                        <div className="p-4 rounded-lg bg-muted/30 border">
+                          <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
+                            {review.comment}
+                          </p>
+                        </div>
+                      </>
+                    )}
                   </CardContent>
                 </Card>
               ))}
-            </Stack>
+            </div>
           )}
-        </Box>
-      </Paper>
-    </Container>
+        </div>
+      </div>
+    </div>
   );
 }

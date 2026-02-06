@@ -1,7 +1,9 @@
-import { Stack, Button, MenuItem } from '@mui/material';
 import { FormikTextField } from '@/components/ui/FormikTextField';
+import { FormikSelect } from '@/components/ui/FormikSelect';
+import { FormikTextarea } from '@/components/ui/FormikTextarea';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 
 interface CityOption {
   id?: string;
@@ -50,9 +52,20 @@ export default function RegisterForm({
   const getCategoryValue = (c: CategoryOption) => c.value ?? c.slug ?? c.id ?? c.name;
 
   return (
-    <Stack spacing={3}>
-      <FormikTextField name="email" label={t('auth.register.email')} type="email" autoComplete="email" fullWidth />
-      <FormikTextField name="phone" label={t('auth.register.phone')} autoComplete="tel" fullWidth />
+    <div className="flex flex-col gap-6">
+      <FormikTextField
+        name="email"
+        label={t('auth.register.email')}
+        type="email"
+        autoComplete="email"
+        fullWidth
+      />
+      <FormikTextField
+        name="phone"
+        label={t('auth.register.phone')}
+        autoComplete="tel"
+        fullWidth
+      />
       <FormikTextField
         name="password"
         label={t('auth.register.password')}
@@ -60,81 +73,74 @@ export default function RegisterForm({
         autoComplete="new-password"
         fullWidth
       />
-
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-        <FormikTextField name="firstName" label={t('auth.register.firstName')} fullWidth />
-        <FormikTextField name="lastName" label={t('auth.register.lastName')} fullWidth />
-      </Stack>
+      <div className="flex flex-col gap-4 sm:flex-row">
+        <FormikTextField
+          name="firstName"
+          label={t('auth.register.firstName')}
+          fullWidth
+        />
+        <FormikTextField
+          name="lastName"
+          label={t('auth.register.lastName')}
+          fullWidth
+        />
+      </div>
 
       {!isClient && (
         <>
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <FormikTextField
+          <div className="flex flex-col gap-4 sm:flex-row">
+            <FormikSelect
               name="city"
               label={t('auth.register.city')}
-              select
+              placeholder={t('auth.register.notSelected')}
+              options={[
+                { value: '', label: t('auth.register.notSelected') },
+                ...cities.map((c) => ({ value: getCityValue(c), label: getCityLabel(c) })),
+              ]}
               disabled={optionsLoading || cities.length === 0}
               fullWidth
-            >
-              <MenuItem value="">{t('auth.register.notSelected')}</MenuItem>
-              {cities.map((c) => (
-                <MenuItem key={c.id ?? c.slug ?? c.name} value={getCityValue(c)}>
-                  {getCityLabel(c)}
-                </MenuItem>
-              ))}
-            </FormikTextField>
-
-            <FormikTextField
+            />
+            <FormikSelect
               name="category"
               label={t('auth.register.category')}
-              select
+              placeholder={t('auth.register.notSelected')}
+              options={[
+                { value: '', label: t('auth.register.notSelected') },
+                ...categories.map((c) => ({ value: getCategoryValue(c), label: getCategoryLabel(c) })),
+              ]}
               disabled={optionsLoading || categories.length === 0}
               fullWidth
-            >
-              <MenuItem value="">{t('auth.register.notSelected')}</MenuItem>
-              {categories.map((c) => (
-                <MenuItem key={c.id ?? c.slug ?? c.name} value={getCategoryValue(c)}>
-                  {getCategoryLabel(c)}
-                </MenuItem>
-              ))}
-            </FormikTextField>
-          </Stack>
-
-          <FormikTextField
+            />
+          </div>
+          <FormikTextarea
             name="description"
             label={t('auth.register.description')}
-            multiline
-            minRows={4}
-            fullWidth
+            rows={4}
+            className="w-full"
           />
         </>
       )}
 
       <Button
         type="submit"
-        variant="contained"
-        size="large"
-        fullWidth
+        size="lg"
         disabled={isSubmitting}
-        sx={{ py: 1.6, fontSize: '1.05rem', fontWeight: 600 }}
+        className="w-full py-6 text-base font-semibold rounded-lg shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-700 dark:text-white dark:hover:bg-amber-600"
       >
         {isSubmitting ? t('auth.register.creating') : t('auth.register.submit')}
       </Button>
 
-      <Stack alignItems="center" mt={4} spacing={1.5}>
-        <div style={{ color: 'text.secondary' }}>
+      <div className="mt-6 flex flex-col items-center gap-3 border-t border-amber-200/40 dark:border-white/[0.08] pt-6">
+        <p className="text-sm text-muted-foreground">
           {t('auth.register.haveAccount')}
-        </div>
-        <Button
-          component={RouterLink}
+        </p>
+        <RouterLink
           to="/login"
-          variant="outlined"
-          color="inherit"
-          sx={{ px: 5, textTransform: 'none' }}
+          className="inline-flex items-center justify-center rounded-lg h-11 px-5 py-2 text-sm font-semibold shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-700 dark:text-white dark:hover:bg-amber-600"
         >
           {t('auth.login.title')}
-        </Button>
-      </Stack>
-    </Stack>
+        </RouterLink>
+      </div>
+    </div>
   );
 }

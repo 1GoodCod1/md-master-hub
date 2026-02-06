@@ -1,18 +1,18 @@
-import { Card, CardContent, Stack, Box, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
 
-interface DashboardMetricCardProps {
+export interface DashboardMetricCardProps {
   to: string;
   icon: ReactNode;
   value: string | number;
   label: string;
   description: string;
-  iconBgColor: string;
-  iconColor: string;
-  iconBoxShadow: string;
-  hoverBorderColor: string;
-  hoverBoxShadow: string;
+  iconBgColor?: string;
+  iconColor?: string;
+  iconBoxShadow?: string;
+  hoverBorderColor?: string;
+  hoverBoxShadow?: string;
 }
 
 export default function DashboardMetricCard({
@@ -28,55 +28,39 @@ export default function DashboardMetricCard({
   hoverBoxShadow,
 }: DashboardMetricCardProps) {
   return (
-    <Card
-      elevation={0}
-      component={RouterLink}
+    <RouterLink
       to={to}
-      sx={{
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        textDecoration: 'none',
-        height: '100%',
-        transition: 'all 0.3s ease',
-        '&:hover': {
-          transform: 'translateY(-6px)',
-          boxShadow: hoverBoxShadow,
-          borderColor: hoverBorderColor,
-        },
-      }}
+      className={cn(
+        'block h-full rounded-xl border border-border bg-card p-6 text-card-foreground shadow no-underline transition-all duration-200 hover:-translate-y-1 hover:shadow-lg',
+        hoverBorderColor && 'hover:border-[var(--hover-border)]',
+        hoverBoxShadow && 'hover:shadow-[var(--hover-shadow)]'
+      )}
+      style={
+        {
+          '--hover-border': hoverBorderColor,
+          '--hover-shadow': hoverBoxShadow,
+        } as React.CSSProperties
+      }
     >
-      <CardContent sx={{ p: 3 }}>
-        <Stack spacing={2}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
-              bgcolor: iconBgColor,
-              color: iconColor,
-              boxShadow: iconBoxShadow,
-            }}
-          >
-            {icon}
-          </Box>
-          <Box>
-            <Typography variant="h3" sx={{ fontWeight: 800, mb: 0.5, color: 'text.primary' }}>
-              {value}
-            </Typography>
-            <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.secondary' }}>
-              {label}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>
-              {description}
-            </Typography>
-          </Box>
-        </Stack>
-      </CardContent>
-    </Card>
+      <div className="flex flex-col gap-4">
+        <span
+          className="flex size-14 items-center justify-center rounded-full"
+          style={{
+            backgroundColor: iconBgColor,
+            color: iconColor,
+            boxShadow: iconBoxShadow,
+          }}
+        >
+          {icon}
+        </span>
+        <div>
+          <p className="text-2xl font-extrabold tracking-tight text-foreground">
+            {value}
+          </p>
+          <p className="font-semibold text-muted-foreground">{label}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+        </div>
+      </div>
+    </RouterLink>
   );
 }

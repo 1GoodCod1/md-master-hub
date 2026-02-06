@@ -1,67 +1,57 @@
 import { useState } from 'react';
-import {
-  Badge,
-  Box,
-  Drawer,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Stack,
-  Typography,
-  useMediaQuery,
-} from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Users,
+  Wrench,
+  Mail,
+  MessageSquareQuote,
+  AlertTriangle,
+  CreditCard,
+  Folder,
+  Building2,
+  DollarSign,
+  BarChart2,
+  BadgeCheck,
+  Lightbulb,
+  Shield,
+  Settings,
+  FileCheck,
+  Menu,
+} from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useIsMdUp } from '@/hooks/useMediaQuery';
 import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
-import { useTheme } from '@mui/material/styles';
-import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined';
-import EngineeringOutlinedIcon from '@mui/icons-material/EngineeringOutlined';
-import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
-import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
-import ReportProblemIcon from '@mui/icons-material/ReportProblem';
-import PaidOutlinedIcon from '@mui/icons-material/PaidOutlined';
-import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
-import LocationCityOutlinedIcon from '@mui/icons-material/LocationCityOutlined';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import QueryStatsOutlinedIcon from '@mui/icons-material/QueryStatsOutlined';
-import SettingsSuggestOutlinedIcon from '@mui/icons-material/SettingsSuggestOutlined';
-import PolicyOutlinedIcon from '@mui/icons-material/PolicyOutlined';
-import SecurityIcon from '@mui/icons-material/Security';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import LightbulbOutlinedIcon from '@mui/icons-material/LightbulbOutlined';
-import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 
-const drawerWidth = 286;
-
-const items = [
-  { key: 'dashboard', to: '/admin', icon: <DashboardOutlinedIcon /> },
-  { key: 'users', to: '/admin/users', icon: <GroupOutlinedIcon /> },
-  { key: 'masters', to: '/admin/masters', icon: <EngineeringOutlinedIcon /> },
-  { key: 'leads', to: '/admin/leads', icon: <MailOutlineOutlinedIcon /> },
-  { key: 'reviews', to: '/admin/reviews', icon: <RateReviewOutlinedIcon /> },
-  { key: 'reports', to: '/admin/reports', icon: <ReportProblemIcon /> },
-  { key: 'payments', to: '/admin/payments', icon: <PaidOutlinedIcon /> },
-  { key: 'categories', to: '/admin/categories', icon: <CategoryOutlinedIcon /> },
-  { key: 'cities', to: '/admin/cities', icon: <LocationCityOutlinedIcon /> },
-  { key: 'tariffs', to: '/admin/tariffs', icon: <AttachMoneyIcon /> },
-  { key: 'analytics', to: '/admin/analytics', icon: <QueryStatsOutlinedIcon /> },
-  { key: 'verificationRequests', to: '/admin/verification-requests', icon: <VerifiedUserIcon /> },
-  { key: 'ideas', to: '/admin/ideas', icon: <LightbulbOutlinedIcon /> },
-  { key: 'security', to: '/admin/security', icon: <SecurityIcon /> },
-  { key: 'system', to: '/admin/system', icon: <SettingsSuggestOutlinedIcon /> },
-  { key: 'audit', to: '/admin/audit', icon: <PolicyOutlinedIcon /> },
+const items: { key: string; to: string; icon: React.ReactNode }[] = [
+  { key: 'dashboard', to: '/admin', icon: <LayoutDashboard className="size-5" /> },
+  { key: 'users', to: '/admin/users', icon: <Users className="size-5" /> },
+  { key: 'masters', to: '/admin/masters', icon: <Wrench className="size-5" /> },
+  { key: 'leads', to: '/admin/leads', icon: <Mail className="size-5" /> },
+  { key: 'reviews', to: '/admin/reviews', icon: <MessageSquareQuote className="size-5" /> },
+  { key: 'reports', to: '/admin/reports', icon: <AlertTriangle className="size-5" /> },
+  { key: 'payments', to: '/admin/payments', icon: <CreditCard className="size-5" /> },
+  { key: 'categories', to: '/admin/categories', icon: <Folder className="size-5" /> },
+  { key: 'cities', to: '/admin/cities', icon: <Building2 className="size-5" /> },
+  { key: 'tariffs', to: '/admin/tariffs', icon: <DollarSign className="size-5" /> },
+  { key: 'analytics', to: '/admin/analytics', icon: <BarChart2 className="size-5" /> },
+  { key: 'verificationRequests', to: '/admin/verification-requests', icon: <BadgeCheck className="size-5" /> },
+  { key: 'ideas', to: '/admin/ideas', icon: <Lightbulb className="size-5" /> },
+  { key: 'security', to: '/admin/security', icon: <Shield className="size-5" /> },
+  { key: 'system', to: '/admin/system', icon: <Settings className="size-5" /> },
+  { key: 'audit', to: '/admin/audit', icon: <FileCheck className="size-5" /> },
 ];
 
 export function AdminLayout() {
   const { t } = useTranslation();
-  const loc = useLocation();
-  const nav = useNavigate();
-  const theme = useTheme();
-  const isMdUp = useMediaQuery(theme.breakpoints.up('md'));
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isMdUp = useIsMdUp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const unreadLeads = useAppSelector((s) => s.socket.unreadLeads);
@@ -73,81 +63,89 @@ export function AdminLayout() {
     return 0;
   };
 
-  const content = (
-    <Box sx={{ p: 2 }}>
-      <Typography variant="overline" sx={{ opacity: 0.7, letterSpacing: 1 }}>
-        {t('nav.admin')}
-      </Typography>
-      <List sx={{ mt: 1 }}>
+  const navContent = (
+    <div className="p-4">
+      <span className="text-xs font-medium uppercase tracking-widest opacity-70 text-muted-foreground">{t('nav.admin')}</span>
+      <nav className="mt-2 flex flex-col gap-0.5" aria-label={t('nav.admin')}>
         {items.map((it) => {
-          const selected = loc.pathname === it.to;
+          const selected = location.pathname === it.to;
           const badge = badgeFor(it.key);
+          const label = t(`admin.nav.${it.key}`);
           return (
-            <ListItemButton
+            <Button
               key={it.to}
-              selected={selected}
+              variant="ghost"
+              className={cn(
+                'h-auto justify-start gap-3 rounded-lg px-3 py-2.5 font-normal',
+                selected && 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary'
+              )}
               onClick={() => {
-                nav(it.to);
+                navigate(it.to);
                 setMobileOpen(false);
               }}
-              sx={{ borderRadius: 2, mb: 0.5 }}
+              asChild={isMdUp}
             >
-              <ListItemIcon sx={{ minWidth: 38 }}>
-                <Badge
-                  color="primary"
-                  badgeContent={badge}
-                  invisible={!badge}
-                  overlap="circular"
-                  sx={{ '& .MuiBadge-badge': { fontWeight: 800 } }}
-                >
-                  {it.icon}
-                </Badge>
-              </ListItemIcon>
-              <ListItemText primary={(it as any).label || t(`admin.nav.${it.key}`)} />
-            </ListItemButton>
+              {isMdUp ? (
+                <RouterLink to={it.to}>
+                  <span className="relative flex shrink-0 items-center justify-center">
+                    {it.icon}
+                    {badge > 0 && (
+                      <Badge className="absolute -right-1 -top-1 size-5 justify-center rounded-full p-0 text-[10px] font-bold">
+                        {badge > 99 ? '99+' : badge}
+                      </Badge>
+                    )}
+                  </span>
+                  <span className="truncate">{label}</span>
+                </RouterLink>
+              ) : (
+                <>
+                  <span className="relative flex shrink-0 items-center justify-center">
+                    {it.icon}
+                    {badge > 0 && (
+                      <Badge className="absolute -right-1 -top-1 size-5 justify-center rounded-full p-0 text-[10px] font-bold">
+                        {badge > 99 ? '99+' : badge}
+                      </Badge>
+                    )}
+                  </span>
+                  <span className="truncate">{label}</span>
+                </>
+              )}
+            </Button>
           );
         })}
-      </List>
-    </Box>
+      </nav>
+    </div>
   );
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 0, md: 2 }, height: '100%', minHeight: 0 }}>
+    <div className="flex h-full min-h-0 flex-col gap-0 md:flex-row md:gap-4">
       {!isMdUp && (
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ py: 1, px: 1, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
-          <IconButton onClick={() => setMobileOpen(true)} size="medium" aria-label="Menu" sx={{ minWidth: 44, minHeight: 44 }}>
-            <MenuOutlinedIcon />
-          </IconButton>
-          <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.1rem' }}>
-            {t('nav.admin')}
-          </Typography>
-        </Stack>
+        <div className="flex shrink-0 items-center gap-2 border-b border-border py-2 px-2">
+          <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => setMobileOpen(true)} aria-label={t('nav.admin')}>
+            <Menu className="size-5" />
+          </Button>
+          <h2 className="text-lg font-extrabold">{t('nav.admin')}</h2>
+        </div>
       )}
 
-      <Box component="nav" sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}>
-        <Drawer
-          variant={isMdUp ? 'permanent' : 'temporary'}
-          open={isMdUp ? true : mobileOpen}
-          onClose={() => setMobileOpen(false)}
-          ModalProps={{ keepMounted: true }}
-          sx={{
-            '& .MuiDrawer-paper': {
-              width: drawerWidth,
-              boxSizing: 'border-box',
-              borderRadius: isMdUp ? 3 : 0,
-              mr: 2,
-              borderColor: 'divider',
-            },
-          }}
-        >
-          {content}
-        </Drawer>
-      </Box>
+      <aside className="hidden w-[286px] shrink-0 md:block" aria-label={t('nav.admin')}>
+        <div className="sticky top-0 rounded-xl border border-border bg-card">
+          {navContent}
+        </div>
+      </aside>
 
-      <Box sx={{ flex: 1, minWidth: 0, py: { xs: 2, md: 3 }, px: { xs: 2, md: 0 } }}>
+      {!isMdUp && (
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className={cn('w-[min(100vw-2rem,286px)] p-0')}>
+            <div className="pt-4">{navContent}</div>
+          </SheetContent>
+        </Sheet>
+      )}
+
+      <main className="min-w-0 flex-1 py-6 px-4 md:px-0">
         <AppBreadcrumbs />
         <Outlet />
-      </Box>
-    </Box>
+      </main>
+    </div>
   );
 }

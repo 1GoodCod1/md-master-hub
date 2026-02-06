@@ -1,135 +1,68 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, Link, Stack, Typography, useTheme } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { HelpCircle } from 'lucide-react';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 
 export const FAQSection = () => {
-    const { t } = useTranslation();
-    const isDark = useTheme().palette.mode === 'dark';
+  const { t } = useTranslation();
 
-    const faqs = [
-        { q: 'faq.q1.question', a: 'faq.q1.answer' },
-        { q: 'faq.q2.question', a: 'faq.q2.answer' },
-        { q: 'faq.q3.question', a: 'faq.q3.answer' },
-        { q: 'faq.q4.question', a: 'faq.q4.answer' },
-        { q: 'faq.q5.question', a: 'faq.q5.answer' },
-        { q: 'faq.q6.question', a: 'faq.q6.answer' },
-    ];
+  const faqs = [
+    { q: 'faq.q1.question', a: 'faq.q1.answer' },
+    { q: 'faq.q2.question', a: 'faq.q2.answer' },
+    { q: 'faq.q3.question', a: 'faq.q3.answer' },
+    { q: 'faq.q4.question', a: 'faq.q4.answer' },
+    { q: 'faq.q5.question', a: 'faq.q5.answer' },
+    { q: 'faq.q6.question', a: 'faq.q6.answer' },
+  ];
 
-    const accordionSx = {
-        '&:before': { display: 'none' },
-        borderBottom: '1px solid',
-        borderColor: 'divider',
-        boxShadow: 'none',
-    };
-    const summarySx = {
-        px: { xs: 2.5, sm: 3 },
-        py: 2.25,
-        minHeight: 56,
-        '& .MuiAccordionSummary-content': { my: 2 },
-        '&:hover': { bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)' },
-    };
-    const detailsSx = { px: { xs: 2.5, sm: 3 }, pb: 3, pt: 0.5 };
+  return (
+    <section className="mt-12 flex flex-col items-center md:mt-16">
+      <div className="mb-10 max-w-[600px] text-center">
+        <div className="mb-2 flex items-center justify-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/15 text-primary dark:bg-orange-500/15 dark:text-orange-400">
+            <HelpCircle className="h-6 w-6" />
+          </span>
+          <h2 className="text-2xl font-semibold text-foreground md:text-[1.75rem]">
+            {t('faq.title')}
+          </h2>
+        </div>
+        <p className="text-muted-foreground">{t('faq.subtitle')}</p>
+      </div>
 
-    return (
-        <Box sx={{ mt: { xs: 6, md: 10 }, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <Box sx={{ mb: 5, textAlign: 'center', maxWidth: 600 }}>
-                <Stack direction="row" alignItems="center" justifyContent="center" spacing={1.5} sx={{ mb: 1.5 }}>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: 40,
-                            height: 40,
-                            borderRadius: '50%',
-                            bgcolor: isDark ? 'rgba(255, 138, 80, 0.15)' : 'rgba(74, 144, 226, 0.12)',
-                            color: isDark ? '#ff8a50' : '#4A90E2',
-                        }}
-                    >
-                        <HelpOutlineIcon sx={{ fontSize: 24 }} />
-                    </Box>
-                    <Typography
-                        variant="h4"
-                        sx={{
-                            fontWeight: 600,
-                            color: 'text.primary',
-                            fontSize: { xs: '1.5rem', md: '1.75rem' },
-                        }}
-                    >
-                        {t('faq.title')}
-                    </Typography>
-                </Stack>
-                <Typography
-                    variant="body1"
-                    sx={{
-                        color: 'text.secondary',
-                        fontWeight: 400,
-                        fontSize: '1rem',
-                    }}
-                >
-                    {t('faq.subtitle')}
-                </Typography>
-            </Box>
-            <Box
-                sx={{
-                    width: '100%',
-                    maxWidth: 720,
-                    bgcolor: 'background.paper',
-                    borderRadius: 3,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    overflow: 'hidden',
-                    boxShadow: isDark ? '0 1px 3px rgba(0, 0, 0, 0.2)' : '0 2px 8px rgba(0, 0, 0, 0.06)',
-                }}
-            >
-                {faqs.map((f, idx) => (
-                    <Accordion key={idx} sx={accordionSx}>
-                        <AccordionSummary
-                            expandIcon={<ExpandMoreIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2', fontSize: 22 }} />}
-                            sx={summarySx}
-                        >
-                            <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '1.0625rem' }}>
-                                {t(f.q)}
-                            </Typography>
-                        </AccordionSummary>
-                        <AccordionDetails sx={detailsSx}>
-                            <Typography variant="body1" sx={{ color: 'text.secondary', lineHeight: 1.7 }}>
-                                {t(f.a)}
-                            </Typography>
-                        </AccordionDetails>
-                    </Accordion>
-                ))}
-                <Accordion sx={{ ...accordionSx, borderBottom: 'none' }}>
-                    <AccordionSummary
-                        expandIcon={<ExpandMoreIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2', fontSize: 22 }} />}
-                        sx={summarySx}
-                    >
-                        <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '1.0625rem' }}>
-                            {t('faq.q7.question')}
-                        </Typography>
-                    </AccordionSummary>
-                    <AccordionDetails sx={detailsSx}>
-                        <Typography variant="body1" sx={{ color: 'text.secondary', lineHeight: 1.7 }}>
-                            {t('faq.q7.answer')}{' '}
-                            <Link
-                                component={RouterLink}
-                                to="/contact"
-                                sx={{
-                                    color: '#4A90E2',
-                                    textDecoration: 'none',
-                                    fontWeight: 500,
-                                    '&:hover': { textDecoration: 'underline' },
-                                }}
-                            >
-                                {t('footer.contact')}
-                            </Link>{' '}
-                            {t('faq.q7.linkSuffix')}
-                        </Typography>
-                    </AccordionDetails>
-                </Accordion>
-            </Box>
-        </Box>
-    );
+      <div className="w-full max-w-[720px] overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:shadow-black/20">
+        <Accordion type="single" collapsible className="w-full">
+          {faqs.map((f, idx) => (
+            <AccordionItem key={idx} value={`item-${idx}`} className="border-border">
+              <AccordionTrigger className="px-4 py-4 text-left text-base font-semibold hover:no-underline md:px-6 hover:bg-muted/50">
+                {t(f.q)}
+              </AccordionTrigger>
+              <AccordionContent className="px-4 pb-4 pt-0.5 text-muted-foreground leading-relaxed md:px-6">
+                {t(f.a)}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+          <AccordionItem value="item-7" className="border-0 border-border border-b">
+            <AccordionTrigger className="px-4 py-4 text-left text-base font-semibold hover:no-underline md:px-6 hover:bg-muted/50">
+              {t('faq.q7.question')}
+            </AccordionTrigger>
+            <AccordionContent className="px-4 pb-4 pt-0.5 text-muted-foreground leading-relaxed md:px-6">
+              {t('faq.q7.answer')}{' '}
+              <RouterLink
+                to="/contact"
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {t('footer.contact')}
+              </RouterLink>{' '}
+              {t('faq.q7.linkSuffix')}
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </div>
+    </section>
+  );
 };

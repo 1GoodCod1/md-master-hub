@@ -1,5 +1,6 @@
 import React from 'react';
-import { Box, Button, Paper, Typography } from '@mui/material';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 export interface EmptyStateProps {
   title: string;
@@ -9,25 +10,27 @@ export interface EmptyStateProps {
   icon?: React.ReactNode;
 }
 
-export const EmptyState: React.FC<EmptyStateProps> = ({ title, description, actionLabel, onAction, icon }) => {
+export const EmptyState: React.FC<EmptyStateProps> = ({
+  title,
+  description,
+  actionLabel,
+  onAction,
+  icon,
+}) => {
   return (
-    <Paper variant="outlined" sx={{ p: 4, textAlign: 'center' }}>
-      <Box sx={{ fontSize: 48, opacity: 0.7, mb: 1 }}>{icon ?? '🧩'}</Box>
-      <Typography variant="h6" sx={{ fontWeight: 700 }}>
-        {title}
-      </Typography>
-      {description ? (
-        <Typography color="text.secondary" sx={{ mt: 1, mb: 2 }}>
-          {description}
-        </Typography>
-      ) : (
-        <Box sx={{ mb: 2 }} />
-      )}
-      {actionLabel && onAction ? (
-        <Button variant="contained" onClick={onAction}>
-          {actionLabel}
-        </Button>
-      ) : null}
-    </Paper>
+    <Card className="border-border">
+      <CardContent className="p-8 text-center">
+        <div className="text-5xl opacity-70 mb-2">{icon ?? '🧩'}</div>
+        <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+        {description ? (
+          <p className="text-muted-foreground mt-2 mb-4">{description}</p>
+        ) : (
+          <div className="mb-4" />
+        )}
+        {actionLabel && onAction ? (
+          <Button onClick={onAction}>{actionLabel}</Button>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 };

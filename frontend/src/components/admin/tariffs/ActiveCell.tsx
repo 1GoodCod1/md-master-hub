@@ -1,4 +1,4 @@
-import { Chip } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
 
 interface ActiveCellProps {
   isActive: boolean | undefined;
@@ -7,10 +7,8 @@ interface ActiveCellProps {
 export default function ActiveCell({ isActive }: ActiveCellProps) {
   const checked = Boolean(isActive);
   return (
-    <Chip
-      label={checked ? 'Active' : 'Inactive'}
-      color={checked ? 'success' : 'default'}
-      size="small"
-    />
+    <Badge variant={checked ? 'default' : 'secondary'} className="text-xs">
+      {checked ? 'Active' : 'Inactive'}
+    </Badge>
   );
 }

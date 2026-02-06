@@ -1,33 +1,27 @@
-import { Chip } from '@mui/material';
-import { getRoleGradient, getRoleColor, formatRole } from '@/utils/userUtils';
-import { useTheme } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
+import { getRoleGradient, getRoleColor, formatRole } from '@/utils/user';
+import { useIsDark } from '@/hooks/useIsDark';
 
 interface RoleCellProps {
   role: string;
 }
 
 export default function RoleCell({ role }: RoleCellProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
   const gradient = getRoleGradient(role, isDark);
+  const bg = gradient || getRoleColor(role, isDark);
 
   return (
-    <Chip
-      label={formatRole(role)}
-      size="medium"
-      sx={{
-        background: gradient || getRoleColor(role, isDark),
-        color: '#fff',
-        fontWeight: 600,
-        fontSize: '0.85rem',
-        borderRadius: 2,
-        px: 1.5,
-        py: 0.5,
-        height: 32,
-        boxShadow: role?.toUpperCase() === 'ADMIN' 
-          ? '0 3px 10px rgba(220, 20, 60, 0.4)' 
+    <Badge
+      className="font-semibold text-sm h-8 px-3 rounded-lg shadow-md text-white border-0"
+      style={{
+        background: bg,
+        boxShadow: role?.toUpperCase() === 'ADMIN'
+          ? '0 3px 10px rgba(220, 20, 60, 0.4)'
           : '0 2px 8px rgba(0, 0, 0, 0.15)',
       }}
-    />
+    >
+      {formatRole(role)}
+    </Badge>
   );
 }

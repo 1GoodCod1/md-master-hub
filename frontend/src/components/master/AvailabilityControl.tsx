@@ -1,20 +1,12 @@
 import { useState, useEffect } from 'react';
-import {
-  Paper,
-  Typography,
-  Stack,
-  ToggleButtonGroup,
-  ToggleButton,
-  TextField,
-  Button,
-  Alert,
-  Box,
-  Chip,
-} from '@mui/material';
+import { CheckCircle, Ban, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import BlockIcon from '@mui/icons-material/Block';
-import PeopleIcon from '@mui/icons-material/People';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 type AvailabilityStatus = 'AVAILABLE' | 'BUSY';
 
@@ -50,8 +42,8 @@ export function AvailabilityControl({
   };
 
   const handleMaxLeadsChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(e.target.value);
-    if (!isNaN(value) && value >= 1 && value <= 50) {
+    const value = parseInt(e.target.value, 10);
+    if (!Number.isNaN(value) && value >= 1 && value <= 50) {
       setMaxLeads(value);
     }
   };
@@ -65,104 +57,128 @@ export function AvailabilityControl({
       await onUpdate(newStatus || status, newMaxLeads || maxLeads);
       setSuccess(true);
       setTimeout(() => setSuccess(false), 3000);
-    } catch (err: any) {
-      setError(err?.data?.message || 'Failed to update availability status');
+    } catch (err: unknown) {
+      const msg =
+        err && typeof err === 'object' && 'data' in err && err.data && typeof (err.data as { message?: string }).message === 'string'
+          ? (err.data as { message: string }).message
+          : 'Failed to update availability status';
+      setError(msg);
     } finally {
       setIsUpdating(false);
     }
   };
 
-  const getStatusColor = (s: string) => (s === 'AVAILABLE' ? 'success' : 'warning');
-  const getStatusIcon = (s: string) => (s === 'AVAILABLE' ? <CheckCircleIcon /> : <BlockIcon />);
-
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        p: 2,
-        borderRadius: 2,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Stack spacing={2}>
-        <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 2, rowGap: 1 }}>
-          <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+    <Card className="border-border">
+      <CardContent className="space-y-4 pt-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-semibold">
             {t('dashboard.availabilityControl.title', 'Availability Status')}
-          </Typography>
-          <Chip
-            size="small"
-            label={status}
-            color={getStatusColor(status) as any}
-            icon={getStatusIcon(status) as any}
-            sx={{ fontWeight: 600 }}
-          />
-        </Box>
+          </h3>
+          <Badge
+            variant={status === 'AVAILABLE' ? 'default' : 'secondary'}
+            className={cn(
+              status === 'AVAILABLE' && 'bg-green-600 hover:bg-green-700',
+              status === 'BUSY' && 'bg-amber-600 hover:bg-amber-700',
+            )}
+          >
+            {status === 'AVAILABLE' ? (
+              <CheckCircle className="mr-1 size-3.5" />
+            ) : (
+              <Ban className="mr-1 size-3.5" />
+            )}
+            {status}
+          </Badge>
+        </div>
 
         {error && (
-          <Alert severity="error" onClose={() => setError(null)} sx={{ py: 0.5 }}>
-            {error}
+          <Alert variant="destructive" className="py-2">
+            <AlertDescription className="flex items-center justify-between gap-2">
+              <span>{error}</span>
+              <Button variant="ghost" size="sm" onClick={() => setError(null)}>
+                ×
+              </Button>
+            </AlertDescription>
           </Alert>
         )}
 
         {success && (
-          <Alert severity="success" sx={{ py: 0.5 }}>
-            {t('dashboard.availabilityControl.success', 'Status updated successfully')}
+          <Alert className="border-green-500/50 bg-green-500/10 py-2">
+            <AlertDescription>
+              {t('dashboard.availabilityControl.success', 'Status updated successfully')}
+            </AlertDescription>
           </Alert>
         )}
 
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ sm: 'center' }} flexWrap="wrap">
-          <ToggleButtonGroup
-            value={status}
-            exclusive
-            onChange={(_, value) => value && handleStatusChange(value)}
-            size="small"
-            disabled={isUpdating}
-          >
-            <ToggleButton value="AVAILABLE" color="success">
-              <CheckCircleIcon sx={{ mr: 0.5, fontSize: 18 }} />
+        <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+          <div className="flex gap-1 rounded-lg border border-border p-1">
+            <Button
+              type="button"
+              variant={status === 'AVAILABLE' ? 'default' : 'ghost'}
+              size="sm"
+              disabled={isUpdating}
+              onClick={() => handleStatusChange('AVAILABLE')}
+              className={cn(
+                status === 'AVAILABLE' && 'bg-green-600 hover:bg-green-700',
+              )}
+            >
+              <CheckCircle className="mr-1.5 size-4" />
               {t('dashboard.availabilityControl.available', 'Available')}
-            </ToggleButton>
-            <ToggleButton value="BUSY" color="warning">
-              <BlockIcon sx={{ mr: 0.5, fontSize: 18 }} />
+            </Button>
+            <Button
+              type="button"
+              variant={status === 'BUSY' ? 'default' : 'ghost'}
+              size="sm"
+              disabled={isUpdating}
+              onClick={() => handleStatusChange('BUSY')}
+              className={cn(
+                status === 'BUSY' && 'bg-amber-600 hover:bg-amber-700',
+              )}
+            >
+              <Ban className="mr-1.5 size-4" />
               {t('dashboard.availabilityControl.busy', 'Busy')}
-            </ToggleButton>
-          </ToggleButtonGroup>
+            </Button>
+          </div>
 
-          <Stack direction="row" alignItems="center" spacing={1.5} sx={{ flex: 1, minWidth: 0 }}>
-            <PeopleIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
-            <Typography variant="body2" color="text.secondary">
+          <div className="flex flex-1 flex-wrap items-center gap-2 sm:min-w-0">
+            <Users className="size-4 shrink-0 text-muted-foreground" />
+            <span className="text-sm text-muted-foreground">
               {currentActiveLeads} / {maxLeads}
-            </Typography>
-            <TextField
+            </span>
+            <Input
               type="number"
-              size="small"
+              min={1}
+              max={50}
               value={maxLeads}
               onChange={handleMaxLeadsChange}
               disabled={isUpdating}
-              inputProps={{ min: 1, max: 50 }}
-              sx={{ width: 72 }}
+              className="h-8 w-16"
             />
             <Button
-              variant="outlined"
-              size="small"
+              variant="outline"
+              size="sm"
               onClick={() => handleUpdate(status, maxLeads)}
               disabled={isUpdating || maxLeads === maxActiveLeads}
             >
               {t('dashboard.availabilityControl.updateLimit', 'Update')}
             </Button>
-          </Stack>
-        </Stack>
+          </div>
+        </div>
 
         {(status === 'BUSY' || (currentActiveLeads >= maxLeads && status === 'AVAILABLE')) && (
-          <Alert severity={status === 'BUSY' ? 'info' : 'warning'} sx={{ py: 0.5 }}>
-            {status === 'BUSY'
-              ? t('dashboard.availabilityControl.busyInfo', 'You are marked as BUSY. Clients cannot send you new leads.')
-              : t('dashboard.availabilityControl.limitReached', 'You have reached your active leads limit. Status will automatically change to BUSY.')}
+          <Alert
+            variant={status === 'BUSY' ? 'default' : 'destructive'}
+            className="py-2"
+          >
+            <AlertTitle className="sr-only">Info</AlertTitle>
+            <AlertDescription>
+              {status === 'BUSY'
+                ? t('dashboard.availabilityControl.busyInfo', 'You are marked as BUSY. Clients cannot send you new leads.')
+                : t('dashboard.availabilityControl.limitReached', 'You have reached your active leads limit. Status will automatically change to BUSY.')}
+            </AlertDescription>
           </Alert>
         )}
-      </Stack>
-    </Paper>
+      </CardContent>
+    </Card>
   );
 }

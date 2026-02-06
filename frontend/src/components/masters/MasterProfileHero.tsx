@@ -1,19 +1,28 @@
-import { Box, Button, IconButton, Stack, Typography, alpha, useTheme, Chip, Tooltip } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
-import VerifiedIcon from '@mui/icons-material/Verified';
-import StarIcon from '@mui/icons-material/Star';
-import PlaceIcon from '@mui/icons-material/Place';
-import WorkOutlineIcon from '@mui/icons-material/WorkOutline';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ScheduleIcon from '@mui/icons-material/Schedule';
+import {
+  ArrowLeft,
+  CalendarDays,
+  MapPin,
+  Briefcase,
+  Star,
+  ShieldCheck,
+  Heart,
+} from 'lucide-react';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { mediaUrl } from '@/utils/media';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 interface MasterProfileHeroProps {
   title: string;
@@ -57,10 +66,6 @@ export const MasterProfileHero = ({
   maxActiveLeads = 5,
 }: MasterProfileHeroProps) => {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const accent = theme.palette.primary.main;
-  const isDark = theme.palette.mode === 'dark';
-
   const avatarSrc = mediaUrl(avatarUrl);
 
   const showUnavailable = !isMasterAvailable || availabilityStatus !== 'AVAILABLE';
@@ -76,270 +81,155 @@ export const MasterProfileHero = ({
       : t('masterDetails.unavailableDescription', 'Subscribe to be notified when available.');
 
   return (
-    <Box
-      sx={{
-        position: 'relative',
-        overflow: 'hidden',
-        borderRadius: 3,
-        mb: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        boxShadow: isDark
-          ? '0 4px 24px rgba(0,0,0,0.2)'
-          : '0 4px 24px rgba(13, 148, 136, 0.08)',
-      }}
-    >
-      {/* Accent top bar */}
-      <Box
-        sx={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 4,
-          background: `linear-gradient(90deg, ${accent} 0%, ${alpha(accent, 0.6)} 100%)`,
-        }}
-      />
+    <TooltipProvider>
+      <Card className="relative overflow-hidden border border-amber-200/50 dark:border-white/[0.08] mb-6 shadow-xl shadow-amber-900/5 dark:shadow-black/20">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80 rounded-t-lg" />
 
-      {/* Верхний правый угол: Online status + Availability */}
-      <Box
-        sx={{
-          position: 'absolute',
-          top: 12,
-          right: { xs: 16, sm: 20, md: 24 },
-          zIndex: 1,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-end',
-          gap: 0.5,
-        }}
-      >
-        {(isOnline || lastActivityAt) && (
-          <OnlineStatusBadge
-            isOnline={isOnline}
-            lastActivityAt={lastActivityAt}
-            variant="text"
-            size="medium"
-            showLabel={true}
-          />
-        )}
-        {showUnavailable && (
-          <Tooltip title={unavailableTooltip} arrow placement="left">
-            <Chip
-              icon={<ScheduleIcon sx={{ fontSize: 14 }} />}
-              label={unavailableLabel}
-              size="small"
-              sx={{
-              height: 24,
-              fontSize: '0.75rem',
-              fontWeight: 600,
-              bgcolor: availabilityStatus === 'OFFLINE' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(245, 158, 11, 0.1)',
-              color: availabilityStatus === 'OFFLINE' ? 'error.main' : 'warning.main',
-              border: '1px solid',
-              borderColor: availabilityStatus === 'OFFLINE' ? 'error.main' : 'warning.main',
-              '& .MuiChip-icon': { color: 'inherit' },
-            }}
+        <div className="absolute top-3 right-4 md:right-6 z-10 flex flex-col items-end gap-1">
+          {(isOnline || lastActivityAt) && (
+            <OnlineStatusBadge
+              isOnline={isOnline}
+              lastActivityAt={lastActivityAt}
+              variant="text"
+              size="medium"
+              showLabel={true}
             />
-          </Tooltip>
-        )}
-      </Box>
-
-      <Box sx={{ pt: 3, pb: 3, px: { xs: 2, sm: 3, md: 4 } }}>
-        {/* Breadcrumb */}
-        <Box
-          component={RouterLink}
-          to="/masters"
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 0.5,
-            color: 'text.secondary',
-            textDecoration: 'none',
-            fontSize: '0.875rem',
-            mb: 2,
-            '&:hover': { color: accent },
-            transition: 'color 0.2s',
-          }}
-        >
-          <ArrowBackIcon sx={{ fontSize: 18 }} />
-          {t('nav.masters')}
-        </Box>
-
-        <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          spacing={3}
-          alignItems={{ xs: 'center', sm: 'flex-start' }}
-        >
-          {/* Avatar */}
-          <Box
-            sx={{
-              position: 'relative',
-              flexShrink: 0,
-            }}
-          >
-            <Box
-              sx={{
-                width: { xs: 100, sm: 120 },
-                height: { xs: 100, sm: 120 },
-                borderRadius: '50%',
-                overflow: 'hidden',
-                border: '4px solid',
-                borderColor: alpha(accent, 0.2),
-                boxShadow: `0 8px 32px ${alpha(accent, 0.15)}`,
-              }}
-            >
-              {avatarSrc ? (
-                <LazyImage
-                  src={avatarSrc}
-                  alt={title}
-                  objectFit="cover"
-                  skeletonHeight={120}
-                  skeletonWidth={120}
-                  style={{ width: '100%', height: '100%' }}
-                />
-              ) : (
-                <AvatarPlaceholder id={slug} name={title} height={120} variant="default" />
-              )}
-            </Box>
-            {(isOnline || lastActivityAt) && (
-              <Box
-                sx={{
-                  position: 'absolute',
-                  bottom: 4,
-                  right: 4,
-                }}
-              >
-                <OnlineStatusBadge
-                  isOnline={isOnline}
-                  lastActivityAt={lastActivityAt}
-                  variant="dot"
-                  size="medium"
-                />
-              </Box>
-            )}
-          </Box>
-
-          {/* Info + Actions */}
-          <Box sx={{ flex: 1, minWidth: 0, textAlign: { xs: 'center', sm: 'left' } }}>
-            <Stack direction="row" alignItems="center" justifyContent={{ xs: 'center', sm: 'flex-start' }} spacing={1} flexWrap="wrap">
-              <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.02em', fontSize: { xs: '1.5rem', sm: '1.75rem' } }}>
-                {title}
-              </Typography>
-              {isVerified && (
-                <VerifiedIcon sx={{ fontSize: 24, color: 'success.main' }} titleAccess={t('masters.verified')} />
-              )}
-            </Stack>
-
-            {(categoryName || cityName) && (
-              <Stack
-                direction="row"
-                spacing={2}
-                sx={{ mt: 0.5, color: 'text.secondary' }}
-                justifyContent={{ xs: 'center', sm: 'flex-start' }}
-                flexWrap="wrap"
-              >
-                {categoryName && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <WorkOutlineIcon sx={{ fontSize: 18 }} />
-                    <Typography variant="body1">{categoryName}</Typography>
-                  </Box>
-                )}
-                {cityName && (
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <PlaceIcon sx={{ fontSize: 18 }} />
-                    <Typography variant="body1">{cityName}</Typography>
-                  </Box>
-                )}
-              </Stack>
-            )}
-
-            {typeof rating === 'number' && (
-              <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 1 }} justifyContent={{ xs: 'center', sm: 'flex-start' }}>
-                <StarIcon sx={{ fontSize: 20, color: 'warning.main' }} />
-                <Typography variant="body1" sx={{ fontWeight: 600 }}>
-                  {rating.toFixed(1)}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">/ 5</Typography>
-              </Stack>
-            )}
-
-            {/* Actions */}
-            <Stack
-              direction="row"
-              spacing={1.5}
-              sx={{ mt: 2 }}
-              flexWrap="wrap"
-              justifyContent={{ xs: 'center', sm: 'flex-start' }}
-            >
-              {isClient && (
-                <IconButton
-                  onClick={onToggleFavorite}
-                  disabled={favoriteLoading}
-                  sx={{
-                    width: 44,
-                    height: 44,
-                    color: isFavorite ? '#DC143C' : 'text.secondary',
-                    border: '1px solid',
-                    borderColor: isFavorite ? '#DC143C' : 'divider',
-                    bgcolor: isFavorite ? alpha('#DC143C', 0.1) : 'transparent',
-                    '&:hover:not(:disabled)': {
-                      bgcolor: isFavorite ? alpha('#DC143C', 0.18) : 'action.hover',
-                      borderColor: isFavorite ? '#B22222' : accent,
-                    },
-                    transition: 'all 0.2s',
-                    animation: favoriteAnimation ? 'heartPop 0.5s ease' : 'none',
-                    '@keyframes heartPop': {
-                      '0%': { transform: 'scale(1)' },
-                      '50%': { transform: 'scale(1.2)' },
-                      '100%': { transform: 'scale(1)' },
-                    },
-                  }}
+          )}
+          {showUnavailable && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'text-xs font-semibold h-6 cursor-default',
+                    availabilityStatus === 'OFFLINE'
+                      ? 'border-destructive/50 bg-destructive/10 text-destructive'
+                      : 'border-amber-500/50 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                  )}
                 >
-                  {isFavorite ? <FavoriteIcon /> : <FavoriteBorderIcon />}
-                </IconButton>
+                  {unavailableLabel}
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent side="left">{unavailableTooltip}</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+
+        <CardContent className="pt-6 pb-6 px-4 sm:px-6 md:px-8">
+          <RouterLink
+            to="/masters"
+            className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-amber-700 dark:hover:text-amber-400 transition-colors mb-4"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {t('nav.masters')}
+          </RouterLink>
+
+          <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
+            <div className="relative shrink-0">
+              <div className="w-24 h-24 sm:w-[120px] sm:h-[120px] rounded-full overflow-hidden border-4 border-amber-300/40 dark:border-amber-500/20 shadow-xl shadow-amber-900/10 dark:shadow-black/30">
+                {avatarSrc ? (
+                  <LazyImage
+                    src={avatarSrc}
+                    alt={title}
+                    objectFit="cover"
+                    skeletonHeight={120}
+                    skeletonWidth={120}
+                    style={{ width: '100%', height: '100%' }}
+                  />
+                ) : (
+                  <AvatarPlaceholder id={slug} name={title} height={120} variant="default" />
+                )}
+              </div>
+              {(isOnline || lastActivityAt) && (
+                <div className="absolute bottom-1 right-1">
+                  <OnlineStatusBadge
+                    isOnline={isOnline}
+                    lastActivityAt={lastActivityAt}
+                    variant="dot"
+                    size="medium"
+                  />
+                </div>
               )}
-              <Button
-                component={RouterLink}
-                to={`/masters/${slug}/book`}
-                variant="contained"
-                size="large"
-                startIcon={<CalendarTodayIcon />}
-                sx={{
-                  fontWeight: 600,
-                  borderRadius: 2,
-                  px: 3,
-                  boxShadow: `0 4px 14px ${alpha(accent, 0.4)}`,
-                  '&:hover': {
-                    boxShadow: `0 6px 20px ${alpha(accent, 0.5)}`,
-                    transform: 'translateY(-1px)',
-                  },
-                  transition: 'all 0.2s',
-                }}
-              >
-                {t('masterDetails.bookAppointment')}
-              </Button>
-              <Button
-                component={RouterLink}
-                to="/masters"
-                variant="outlined"
-                size="large"
-                sx={{
-                  borderRadius: 2,
-                  px: 2.5,
-                  borderColor: 'divider',
-                  '&:hover': {
-                    borderColor: accent,
-                    bgcolor: alpha(accent, 0.06),
-                  },
-                }}
-              >
-                {t('common.back')}
-              </Button>
-            </Stack>
-          </Box>
-        </Stack>
-      </Box>
-    </Box>
+            </div>
+
+            <div className="flex-1 min-w-0">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                  {title}
+                </h1>
+                {isVerified && (
+                  <span title={t('masters.verified')}>
+                    <ShieldCheck className="h-6 w-6 text-green-600 dark:text-green-400 shrink-0" />
+                  </span>
+                )}
+              </div>
+
+              {(categoryName || cityName) && (
+                <div className="flex flex-wrap gap-3 mt-1 text-muted-foreground justify-center sm:justify-start">
+                  {categoryName && (
+                    <span className="inline-flex items-center gap-1">
+                      <Briefcase className="h-4 w-4" />
+                      {categoryName}
+                    </span>
+                  )}
+                  {cityName && (
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-4 w-4" />
+                      {cityName}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {typeof rating === 'number' && (
+                <div className="flex items-center gap-1 mt-2 justify-center sm:justify-start">
+                  <Star className="h-5 w-5 text-amber-500 fill-amber-500" />
+                  <span className="font-semibold">{rating.toFixed(1)}</span>
+                  <span className="text-muted-foreground text-sm">/ 5</span>
+                </div>
+              )}
+
+              <div className="flex flex-wrap gap-2 mt-4 justify-center sm:justify-start">
+                {isClient && (
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className={cn(
+                      'h-11 w-11 shrink-0 transition-all',
+                      isFavorite
+                        ? 'border-red-500/50 bg-red-500/10 text-red-600 hover:bg-red-500/20 hover:border-red-500'
+                        : 'border-amber-200/60 dark:border-white/10 hover:border-amber-500 hover:bg-amber-100/80 dark:hover:bg-amber-500/10'
+                    )}
+                    onClick={onToggleFavorite}
+                    disabled={favoriteLoading}
+                    style={favoriteAnimation ? { animation: 'heartPop 0.5s ease' } : undefined}
+                  >
+                    <Heart
+                      className={cn('h-5 w-5', isFavorite && 'fill-current')}
+                    />
+                  </Button>
+                )}
+                <Button asChild size="lg" className="gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500">
+                  <RouterLink to={`/masters/${slug}/book`}>
+                    <CalendarDays className="h-4 w-4" />
+                    {t('masterDetails.bookAppointment')}
+                  </RouterLink>
+                </Button>
+                <Button asChild variant="outline" size="lg" className="border-amber-200/60 dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-amber-400">
+                  <RouterLink to="/masters">{t('common.back')}</RouterLink>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      <style>{`
+        @keyframes heartPop {
+          0% { transform: scale(1); }
+          50% { transform: scale(1.2); }
+          100% { transform: scale(1); }
+        }
+      `}</style>
+    </TooltipProvider>
   );
 };

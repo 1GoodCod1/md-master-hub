@@ -1,6 +1,5 @@
 import type React from 'react';
-import StarIcon from '@mui/icons-material/Star';
-import FlashOnIcon from '@mui/icons-material/FlashOn';
+import { Star, Zap } from 'lucide-react';
 import { TariffPlan as PlanName, PaidTariff } from '@/features/auth/plan';
 
 export type PlanUI = {
@@ -42,7 +41,7 @@ export const plans: readonly PlanUI[] = [
       ],
       highlight: true,
       tariffType: 'VIP',
-      icon: <StarIcon />,
+      icon: <Star className="size-5" />,
     },
     {
       name: 'PREMIUM',
@@ -58,6 +57,6 @@ export const plans: readonly PlanUI[] = [
       ],
       highlight: false,
       tariffType: 'PREMIUM',
-      icon: <FlashOnIcon />,
+      icon: <Zap className="size-5" />,
     },
   ] as const;

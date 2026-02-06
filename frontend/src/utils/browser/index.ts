@@ -1,4 +1,3 @@
-
 export function getBrowserName(userAgent: string | null | undefined): string {
   if (!userAgent) return 'Unknown';
   if (userAgent.includes('Chrome') && !userAgent.includes('Edg')) return 'Chrome';

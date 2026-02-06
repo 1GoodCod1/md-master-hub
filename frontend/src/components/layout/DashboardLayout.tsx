@@ -1,79 +1,70 @@
 import { useState } from 'react';
-import {
-  Badge,
-  Box,
-  Drawer,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Stack,
-  Typography,
-  useMediaQuery,
-} from '@mui/material';
-import { useTheme } from '@mui/material/styles';
-import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import PersonOutlineOutlinedIcon from '@mui/icons-material/PersonOutlineOutlined';
-import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
-import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined';
-import PaidOutlinedIcon from '@mui/icons-material/PaidOutlined';
-import QueryStatsOutlinedIcon from '@mui/icons-material/QueryStatsOutlined';
-import AttachFileOutlinedIcon from '@mui/icons-material/AttachFileOutlined';
-import PushPinIcon from '@mui/icons-material/PushPin';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import SecurityIcon from '@mui/icons-material/Security';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import ChatIcon from '@mui/icons-material/Chat';
-import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
-import { VerificationRequiredBanner } from '@/components/common/VerificationRequiredBanner';
+import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  User,
+  Mail,
+  MessageSquareQuote,
+  CreditCard,
+  BarChart2,
+  Paperclip,
+  Pin,
+  Calendar,
+  Shield,
+  BadgeCheck,
+  MessageCircle,
+  Menu,
+} from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
 import { selectPlan, selectRole, selectIsVerified } from '@/features/auth/selectors';
 import { TariffPlan, hasMinPlan } from '@/features/auth/plan';
 import { useGetUnreadCountQuery } from '@/features/chat/chatApi';
-
-const drawerWidth = 268;
+import { useIsMdUp } from '@/hooks/useMediaQuery';
+import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
+import { VerificationRequiredBanner } from '@/components/common/VerificationRequiredBanner';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 
 type NavItem = {
   key: string;
   label: string;
   to: string;
-  icon: JSX.Element;
+  icon: React.ReactNode;
   minPlan: TariffPlan;
 };
 
-const getItems = (t: any): NavItem[] => [
-  { key: 'overview', label: t('dashboard.overview'), to: '/dashboard', icon: <DashboardOutlinedIcon />, minPlan: 'BASIC' },
-  { key: 'profile', label: t('dashboard.profile'), to: '/dashboard/profile', icon: <PersonOutlineOutlinedIcon />, minPlan: 'BASIC' },
-  { key: 'leads', label: t('dashboard.leads'), to: '/dashboard/leads', icon: <MailOutlineOutlinedIcon />, minPlan: 'BASIC' },
-  { key: 'chat', label: t('dashboard.chat', 'Чаты'), to: '/dashboard/chat', icon: <ChatIcon />, minPlan: 'BASIC' },
-  { key: 'reviews', label: t('dashboard.reviews'), to: '/dashboard/reviews', icon: <RateReviewOutlinedIcon />, minPlan: 'BASIC' },
-  { key: 'payments', label: t('dashboard.payments'), to: '/dashboard/payments', icon: <PaidOutlinedIcon />, minPlan: 'BASIC' },
-  { key: 'analytics', label: t('dashboard.analytics'), to: '/dashboard/analytics', icon: <QueryStatsOutlinedIcon />, minPlan: 'VIP' },
-  { key: 'pins', label: t('dashboard.pins'), to: '/dashboard/pins', icon: <PushPinIcon />, minPlan: 'BASIC' },
-  { key: 'bookings', label: t('dashboard.bookings'), to: '/dashboard/bookings', icon: <CalendarTodayIcon />, minPlan: 'BASIC' },
-  { key: 'files', label: t('dashboard.files'), to: '/dashboard/files', icon: <AttachFileOutlinedIcon />, minPlan: 'BASIC' },
-  { key: 'security', label: t('dashboard.security'), to: '/dashboard/security', icon: <SecurityIcon />, minPlan: 'BASIC' },
-  { key: 'verification', label: t('dashboard.verification'), to: '/dashboard/verification', icon: <VerifiedUserIcon />, minPlan: 'BASIC' },
-];
-
+function getItems(t: ReturnType<typeof useTranslation>['t']): NavItem[] {
+  return [
+    { key: 'overview', label: t('dashboard.overview'), to: '/dashboard', icon: <LayoutDashboard className="size-5" />, minPlan: 'BASIC' },
+    { key: 'profile', label: t('dashboard.profile'), to: '/dashboard/profile', icon: <User className="size-5" />, minPlan: 'BASIC' },
+    { key: 'leads', label: t('dashboard.leads'), to: '/dashboard/leads', icon: <Mail className="size-5" />, minPlan: 'BASIC' },
+    { key: 'chat', label: t('dashboard.chat', 'Чаты'), to: '/dashboard/chat', icon: <MessageCircle className="size-5" />, minPlan: 'BASIC' },
+    { key: 'reviews', label: t('dashboard.reviews'), to: '/dashboard/reviews', icon: <MessageSquareQuote className="size-5" />, minPlan: 'BASIC' },
+    { key: 'payments', label: t('dashboard.payments'), to: '/dashboard/payments', icon: <CreditCard className="size-5" />, minPlan: 'BASIC' },
+    { key: 'analytics', label: t('dashboard.analytics'), to: '/dashboard/analytics', icon: <BarChart2 className="size-5" />, minPlan: 'VIP' },
+    { key: 'pins', label: t('dashboard.pins'), to: '/dashboard/pins', icon: <Pin className="size-5" />, minPlan: 'BASIC' },
+    { key: 'bookings', label: t('dashboard.bookings'), to: '/dashboard/bookings', icon: <Calendar className="size-5" />, minPlan: 'BASIC' },
+    { key: 'files', label: t('dashboard.files'), to: '/dashboard/files', icon: <Paperclip className="size-5" />, minPlan: 'BASIC' },
+    { key: 'security', label: t('dashboard.security'), to: '/dashboard/security', icon: <Shield className="size-5" />, minPlan: 'BASIC' },
+    { key: 'verification', label: t('dashboard.verification'), to: '/dashboard/verification', icon: <BadgeCheck className="size-5" />, minPlan: 'BASIC' },
+  ];
+}
 
 export function DashboardLayout() {
   const { t } = useTranslation();
-  const loc = useLocation();
-  const nav = useNavigate();
-  const theme = useTheme();
-  const isMdUp = useMediaQuery(theme.breakpoints.up('md'));
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isMdUp = useIsMdUp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const unreadLeads = useAppSelector((s) => s.socket.unreadLeads);
   const unreadReviews = useAppSelector((s) => s.socket.unreadReviews);
   const { data: chatUnreadData } = useGetUnreadCountQuery(undefined, { pollingInterval: 30000 });
-  const unreadChats = chatUnreadData?.count || 0;
-  
+  const unreadChats = chatUnreadData?.count ?? 0;
+
   const plan: TariffPlan = useAppSelector(selectPlan) ?? 'BASIC';
   const role = useAppSelector(selectRole);
   const isVerified = useAppSelector(selectIsVerified);
@@ -87,84 +78,89 @@ export function DashboardLayout() {
     return 0;
   };
 
-  const content = (
-    <Box sx={{ p: 2 }}>
-      <Typography variant="overline" sx={{ opacity: 0.7, letterSpacing: 1 }}>
-        MASTER
-      </Typography>
-      <List sx={{ mt: 1 }}>
+  const navContent = (
+    <div className="p-4">
+      <span className="text-xs font-medium uppercase tracking-widest opacity-70 text-muted-foreground">MASTER</span>
+      <nav className="mt-2 flex flex-col gap-0.5" aria-label={t('dashboard.title')}>
         {visibleItems.map((it) => {
-          const selected = loc.pathname === it.to;
+          const selected = location.pathname === it.to;
           const badge = badgeFor(it.key);
           return (
-            <ListItemButton
+            <Button
               key={it.to}
-              selected={selected}
+              variant="ghost"
+              className={cn(
+                'h-auto justify-start gap-3 rounded-lg px-3 py-2.5 font-normal',
+                selected && 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary'
+              )}
               onClick={() => {
-                nav(it.to);
+                navigate(it.to);
                 setMobileOpen(false);
               }}
-              sx={{ borderRadius: 2, mb: 0.5 }}
+              asChild={isMdUp}
             >
-              <ListItemIcon sx={{ minWidth: 38 }}>
-                <Badge
-                  color="primary"
-                  badgeContent={badge}
-                  invisible={!badge}
-                  overlap="circular"
-                  sx={{ '& .MuiBadge-badge': { fontWeight: 800 } }}
-                >
-                  {it.icon}
-                </Badge>
-              </ListItemIcon>
-              <ListItemText primary={it.label} />
-            </ListItemButton>
+              {isMdUp ? (
+                <RouterLink to={it.to}>
+                  <span className="relative flex shrink-0 items-center justify-center">
+                    {it.icon}
+                    {badge > 0 && (
+                      <Badge className="absolute -right-1 -top-1 size-5 justify-center rounded-full p-0 text-[10px] font-bold">
+                        {badge > 99 ? '99+' : badge}
+                      </Badge>
+                    )}
+                  </span>
+                  <span className="truncate">{it.label}</span>
+                </RouterLink>
+              ) : (
+                <>
+                  <span className="relative flex shrink-0 items-center justify-center">
+                    {it.icon}
+                    {badge > 0 && (
+                      <Badge className="absolute -right-1 -top-1 size-5 justify-center rounded-full p-0 text-[10px] font-bold">
+                        {badge > 99 ? '99+' : badge}
+                      </Badge>
+                    )}
+                  </span>
+                  <span className="truncate">{it.label}</span>
+                </>
+              )}
+            </Button>
           );
         })}
-      </List>
-    </Box>
+      </nav>
+    </div>
   );
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 0, md: 2 }, height: '100%', minHeight: 0 }}>
+    <div className="flex h-full min-h-0 flex-col gap-0 md:flex-row md:gap-4">
       {!isMdUp && (
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ py: 1, px: 1, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
-          <IconButton onClick={() => setMobileOpen(true)} size="medium" aria-label={t('nav.settings')} sx={{ minWidth: 44, minHeight: 44 }}>
-            <MenuOutlinedIcon />
-          </IconButton>
-          <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.1rem' }}>
-            {t('dashboard.title')}
-          </Typography>
-        </Stack>
+        <div className="flex shrink-0 items-center gap-2 border-b border-border py-2 px-2">
+          <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => setMobileOpen(true)} aria-label={t('nav.settings')}>
+            <Menu className="size-5" />
+          </Button>
+          <h2 className="text-lg font-extrabold">{t('dashboard.title')}</h2>
+        </div>
       )}
 
-      <Box component="nav" sx={{ width: { md: drawerWidth }, flexShrink: { md: 0 } }}>
-        <Drawer
-          variant={isMdUp ? 'permanent' : 'temporary'}
-          open={isMdUp ? true : mobileOpen}
-          onClose={() => setMobileOpen(false)}
-          ModalProps={{ keepMounted: true }}
-          sx={{
-            '& .MuiDrawer-paper': {
-              width: drawerWidth,
-              boxSizing: 'border-box',
-              borderRadius: isMdUp ? 3 : 0,
-              mr: 2,
-              borderColor: 'divider',
-            },
-          }}
-        >
-          {content}
-        </Drawer>
-      </Box>
+      <aside className="hidden w-[268px] shrink-0 md:block" aria-label={t('dashboard.title')}>
+        <div className="sticky top-0 rounded-xl border border-border bg-card">
+          {navContent}
+        </div>
+      </aside>
 
-      <Box sx={{ flex: 1, minWidth: 0, py: { xs: 2, md: 3 }, px: { xs: 2, md: 0 } }}>
+      {!isMdUp && (
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className={cn('w-[min(100vw-2rem,268px)] p-0')}>
+            <div className="pt-4">{navContent}</div>
+          </SheetContent>
+        </Sheet>
+      )}
+
+      <main className="min-w-0 flex-1 py-6 px-4 md:px-0">
         <AppBreadcrumbs />
-        {role === 'MASTER' && (
-          <VerificationRequiredBanner role="MASTER" isVerified={isVerified} />
-        )}
+        {role === 'MASTER' && <VerificationRequiredBanner role="MASTER" isVerified={isVerified} />}
         <Outlet />
-      </Box>
-    </Box>
+      </main>
+    </div>
   );
 }

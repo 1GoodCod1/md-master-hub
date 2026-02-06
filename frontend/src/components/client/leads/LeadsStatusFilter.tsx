@@ -1,6 +1,13 @@
-import { Box, FormControl, InputLabel, Select, MenuItem, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import FilterListIcon from '@mui/icons-material/FilterList';
+import { Filter } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 import { FilterStatus, STATUS_OPTIONS } from '@/hooks/client/leads/useClientLeads';
 
 interface LeadsStatusFilterProps {
@@ -10,40 +17,30 @@ interface LeadsStatusFilterProps {
 
 export default function LeadsStatusFilter({ status, onChange }: LeadsStatusFilterProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+
+  const options: { value: FilterStatus; label: string }[] = [
+    { value: 'ALL', label: t('common.all') },
+    ...STATUS_OPTIONS.map((s) => ({ value: s as FilterStatus, label: t(`leads.${s.toLowerCase()}`) })),
+  ];
 
   return (
-    <Box sx={{ mb: 3 }}>
-      <FormControl size="small" sx={{ minWidth: 200 }}>
-        <InputLabel id="status-filter-label">
-          {t('clientDashboard.filterByStatus')}
-        </InputLabel>
-        <Select
-          labelId="status-filter-label"
-          value={status}
-          label={t('clientDashboard.filterByStatus')}
-          onChange={(e) => onChange(e.target.value as FilterStatus)}
-          startAdornment={<FilterListIcon sx={{ mr: 1, color: 'text.secondary' }} />}
-          sx={{
-            borderRadius: 2,
-            '& .MuiOutlinedInput-notchedOutline': {
-              borderColor: 'divider',
-            },
-            '&:hover .MuiOutlinedInput-notchedOutline': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-            },
-          }}
-        >
-          <MenuItem value="ALL">{t('common.all')}</MenuItem>
-          // ADD FILTER  filter((s)  s !== 'ALL')
-          {STATUS_OPTIONS.map((s) => (
-            <MenuItem key={s} value={s}>
-              {t(`leads.${s.toLowerCase()}`)}
-            </MenuItem>
+    <div className="mb-6 flex items-center gap-2">
+      <Label htmlFor="status-filter" className="sr-only">
+        {t('clientDashboard.filterByStatus')}
+      </Label>
+      <Filter className="size-4 shrink-0 text-muted-foreground" />
+      <Select value={status} onValueChange={(v) => onChange(v as FilterStatus)}>
+        <SelectTrigger id="status-filter" className="min-w-[200px]">
+          <SelectValue placeholder={t('clientDashboard.filterByStatus')} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((opt) => (
+            <SelectItem key={opt.value} value={opt.value}>
+              {opt.label}
+            </SelectItem>
           ))}
-        </Select>
-      </FormControl>
-    </Box>
+        </SelectContent>
+      </Select>
+    </div>
   );
 }

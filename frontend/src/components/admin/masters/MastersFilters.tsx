@@ -1,6 +1,14 @@
-import { Stack, TextField, FormControlLabel, Switch, Button, Tooltip, Box, useTheme } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import DownloadIcon from '@mui/icons-material/Download';
+import { Search, Download } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface MastersFiltersProps {
   qText: string;
@@ -23,85 +31,56 @@ export default function MastersFilters({
   onFeaturedChange,
   onExport,
 }: MastersFiltersProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   return (
-    <Stack direction="row" spacing={2} flexWrap="wrap" alignItems="center">
-      <Tooltip title="Export masters to CSV">
-        <Button
-          variant="outlined"
-          size="small"
-          startIcon={<DownloadIcon />}
-          onClick={onExport}
-          disabled={!allMastersLength}
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            fontWeight: 500,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          Export
-        </Button>
-      </Tooltip>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <SearchIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2' }} />
-        <TextField 
-          size="small" 
-          label="Search" 
-          value={qText} 
+    <div className="flex flex-wrap items-center gap-4">
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <span className="inline-block">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onExport}
+                disabled={!allMastersLength}
+                className="gap-2"
+              >
+                <Download className="size-4" />
+                Export
+              </Button>
+            </span>
+          </TooltipTrigger>
+          <TooltipContent>Export masters to CSV</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
+      <div className="relative min-w-[200px]">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <Input
+          placeholder="Search"
+          value={qText}
           onChange={(e) => onQTextChange(e.target.value)}
-          sx={{
-            minWidth: 200,
-            '& .MuiOutlinedInput-root': {
-              '&:hover fieldset': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-              '&.Mui-focused fieldset': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-            },
-          }}
+          className="pl-9"
         />
-      </Box>
-      <FormControlLabel 
-        control={
-          <Switch 
-            checked={verified} 
-            onChange={(e) => onVerifiedChange(e.target.checked)}
-            sx={{
-              '& .MuiSwitch-switchBase.Mui-checked': {
-                color: isDark ? '#ff8a50' : '#4A90E2',
-              },
-              '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                backgroundColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-            }}
-          />
-        } 
-        label="Verified only" 
-      />
-      <FormControlLabel 
-        control={
-          <Switch 
-            checked={featured} 
-            onChange={(e) => onFeaturedChange(e.target.checked)}
-            sx={{
-              '& .MuiSwitch-switchBase.Mui-checked': {
-                color: '#DC143C',
-              },
-              '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                backgroundColor: '#DC143C',
-              },
-            }}
-          />
-        } 
-        label="Featured only" 
-      />
-    </Stack>
+      </div>
+      <div className="flex items-center gap-2">
+        <Switch
+          id="masters-verified"
+          checked={verified}
+          onCheckedChange={onVerifiedChange}
+        />
+        <Label htmlFor="masters-verified" className="cursor-pointer text-sm font-normal">
+          Verified only
+        </Label>
+      </div>
+      <div className="flex items-center gap-2">
+        <Switch
+          id="masters-featured"
+          checked={featured}
+          onCheckedChange={onFeaturedChange}
+        />
+        <Label htmlFor="masters-featured" className="cursor-pointer text-sm font-normal">
+          Featured only
+        </Label>
+      </div>
+    </div>
   );
 }

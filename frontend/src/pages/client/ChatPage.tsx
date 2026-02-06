@@ -1,35 +1,25 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Paper,
-  Typography,
-  useMediaQuery,
-  alpha,
-} from '@mui/material';
-import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { ChatList, ChatWindow } from '@/components/chat';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useAppSelector } from '@/app/hooks';
+import { useIsMdUp } from '@/hooks/useMediaQuery';
 import { connectChatSocket, disconnectChatSocket } from '@/services/chatSocket';
 import { store } from '@/app/store';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function ClientChatPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
   const { conversationId } = useParams();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isMdUp = useIsMdUp();
 
   const currentUser = useAppSelector((state) => state.auth.me);
-  const currentUserId = currentUser?.id || '';
+  const currentUserId = currentUser?.id ?? '';
 
-  const [selectedConversation, setSelectedConversation] = useState<string | null>(
-    conversationId || null,
-  );
+  const [selectedConversation, setSelectedConversation] = useState<string | null>(conversationId ?? null);
 
-  // Connect chat socket on mount
   useEffect(() => {
     connectChatSocket(store);
     return () => {
@@ -37,7 +27,6 @@ export default function ClientChatPage() {
     };
   }, []);
 
-  // Sync with URL
   useEffect(() => {
     if (conversationId && conversationId !== selectedConversation) {
       setSelectedConversation(conversationId);
@@ -54,22 +43,13 @@ export default function ClientChatPage() {
     navigate('/client-dashboard/chat');
   };
 
-  // Mobile: show either list or window
-  if (isMobile) {
+  const layoutHeight = 'calc(100vh - 120px)';
+
+  if (!isMdUp) {
     return (
-      <Box sx={{ height: 'calc(100vh - 120px)' }}>
-        <PageHeader
-          title={t('clientDashboard.chat')}
-          subtitle={t('clientDashboard.chatSubtitle')}
-        />
-        <Paper
-          sx={{
-            height: 'calc(100% - 80px)',
-            mt: 2,
-            overflow: 'hidden',
-            borderRadius: 3,
-          }}
-        >
+      <div className="flex flex-col" style={{ height: layoutHeight }}>
+        <PageHeader title={t('clientDashboard.chat')} subtitle={t('clientDashboard.chatSubtitle')} />
+        <Card className="mt-4 flex flex-1 flex-col overflow-hidden rounded-xl">
           {selectedConversation ? (
             <ChatWindow
               conversationId={selectedConversation}
@@ -78,68 +58,37 @@ export default function ClientChatPage() {
               currentUserRole="CLIENT"
             />
           ) : (
-            <ChatList
-              onSelectConversation={handleSelectConversation}
-              selectedConversationId={selectedConversation || undefined}
-              userRole="CLIENT"
-            />
+            <div className="flex-1 overflow-auto">
+              <ChatList
+                onSelectConversation={handleSelectConversation}
+                selectedConversationId={selectedConversation ?? undefined}
+                userRole="CLIENT"
+              />
+            </div>
           )}
-        </Paper>
-      </Box>
+        </Card>
+      </div>
     );
   }
 
-  // Desktop: show list and window side by side
   return (
-    <Box sx={{ height: 'calc(100vh - 120px)' }}>
-      <PageHeader
-        title={t('clientDashboard.chat')}
-        subtitle={t('clientDashboard.chatSubtitle')}
-      />
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 2,
-          mt: 2,
-          height: 'calc(100% - 80px)',
-        }}
-      >
-        {/* Conversations list */}
-        <Paper
-          sx={{
-            width: 360,
-            flexShrink: 0,
-            overflow: 'hidden',
-            borderRadius: 3,
-          }}
-        >
-          <Box
-            sx={{
-              p: 2,
-              borderBottom: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
-            }}
-          >
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {t('clientDashboard.myChats')}
-            </Typography>
-          </Box>
-          <Box sx={{ height: 'calc(100% - 60px)', overflow: 'auto' }}>
+    <div className="flex flex-col gap-4" style={{ height: layoutHeight }}>
+      <PageHeader title={t('clientDashboard.chat')} subtitle={t('clientDashboard.chatSubtitle')} />
+      <div className="flex flex-1 gap-4 overflow-hidden" style={{ minHeight: 0 }}>
+        <Card className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-xl">
+          <CardContent className="border-b border-border/50 p-4">
+            <h2 className="font-semibold">{t('clientDashboard.myChats')}</h2>
+          </CardContent>
+          <div className="flex-1 overflow-auto">
             <ChatList
               onSelectConversation={handleSelectConversation}
-              selectedConversationId={selectedConversation || undefined}
+              selectedConversationId={selectedConversation ?? undefined}
               userRole="CLIENT"
             />
-          </Box>
-        </Paper>
+          </div>
+        </Card>
 
-        {/* Chat window */}
-        <Paper
-          sx={{
-            flex: 1,
-            overflow: 'hidden',
-            borderRadius: 3,
-          }}
-        >
+        <Card className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl">
           {selectedConversation ? (
             <ChatWindow
               conversationId={selectedConversation}
@@ -147,22 +96,12 @@ export default function ClientChatPage() {
               currentUserRole="CLIENT"
             />
           ) : (
-            <Box
-              sx={{
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                p: 4,
-              }}
-            >
-              <Typography color="text.secondary" textAlign="center">
-                {t('clientDashboard.selectChat')}
-              </Typography>
-            </Box>
+            <div className="flex flex-1 items-center justify-center p-6">
+              <p className="text-center text-muted-foreground">{t('clientDashboard.selectChat')}</p>
+            </div>
           )}
-        </Paper>
-      </Box>
-    </Box>
+        </Card>
+      </div>
+    </div>
   );
 }

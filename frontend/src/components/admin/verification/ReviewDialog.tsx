@@ -1,26 +1,20 @@
+import { useTranslation } from 'react-i18next';
+import { CheckCircle, XCircle, Award } from 'lucide-react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  IconButton,
-  Grid,
-  Chip,
-  TextField,
-  Divider,
-  useTheme,
-  Alert,
-} from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelIcon from '@mui/icons-material/Cancel';
-import CloseIcon from '@mui/icons-material/Close';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { LoadingState, ErrorState } from '@/components/common/States';
-import { useTranslation } from 'react-i18next';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { mediaUrl } from '@/utils/media';
 
 interface ReviewDialogProps {
@@ -38,6 +32,10 @@ interface ReviewDialogProps {
   onReview: () => void;
 }
 
+function docImageSrc(path: string) {
+  return path?.startsWith('http') ? path : mediaUrl(path);
+}
+
 export default function ReviewDialog({
   open,
   detail,
@@ -53,266 +51,184 @@ export default function ReviewDialog({
   onReview,
 }: ReviewDialogProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="md"
-      fullWidth
-      PaperProps={{
-        sx: {
-          bgcolor: 'background.paper',
-          borderRadius: 3,
-          boxShadow: isDark
-            ? '0 8px 32px rgba(0, 0, 0, 0.6)'
-            : '0 8px 32px rgba(0, 0, 0, 0.15)',
-        },
-      }}
-    >
-      <DialogTitle>
-        <Stack direction="row" alignItems="center" justifyContent="space-between">
-          <Typography variant="h6">
-            {t('verification.reviewRequest')}
-          </Typography>
-          <IconButton onClick={onClose} size="small">
-            <CloseIcon />
-          </IconButton>
-        </Stack>
-      </DialogTitle>
-      <DialogContent>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in-0 zoom-in-95 duration-200 data-[state=closed]:zoom-out-95 data-[state=closed]:fade-out-0">
+        <DialogHeader>
+          <DialogTitle>{t('verification.reviewRequest')}</DialogTitle>
+        </DialogHeader>
+
         {isLoadingDetail ? (
-          <LoadingState />
+          <div className="animate-in fade-in duration-200">
+            <LoadingState />
+          </div>
         ) : detailError ? (
-          <ErrorState error={detailError} onRetry={onRefetchDetail} />
+          <div className="animate-in fade-in duration-200">
+            <ErrorState error={detailError} onRetry={onRefetchDetail} />
+          </div>
         ) : detail ? (
-          <Stack spacing={3}>
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
             {/* Master Info */}
-            <Box>
-              <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
-                {t('verification.masterInfo')}
-              </Typography>
-              <Grid container spacing={2} sx={{ mt: 1 }}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('verification.name')}
-                  </Typography>
-                  <Typography variant="body1">
-                    {detail.master?.firstName} {detail.master?.lastName}
-                  </Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('verification.email')}
-                  </Typography>
-                  <Typography variant="body1">{detail.master?.user?.email}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('verification.phone')}
-                  </Typography>
-                  <Typography variant="body1">{detail.phone}</Typography>
-                  <Chip
-                    label={detail.phoneVerified ? 'Verified' : 'Not Verified'}
-                    size="small"
-                    color={detail.phoneVerified ? 'success' : 'warning'}
-                    sx={{ mt: 0.5 }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('verification.category')}
-                  </Typography>
-                  <Typography variant="body1">{detail.master?.category?.name || '-'}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('verification.city')}
-                  </Typography>
-                  <Typography variant="body1">{detail.master?.city?.name || '-'}</Typography>
-                </Grid>
-              </Grid>
-            </Box>
+            <section className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 fill-mode-backwards">
+              <h3 className="text-sm font-semibold text-foreground mb-3">{t('verification.masterInfo')}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs text-muted-foreground">{t('verification.name')}</p>
+                  <p className="text-sm font-medium">{detail.master?.firstName} {detail.master?.lastName}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{t('verification.email')}</p>
+                  <p className="text-sm font-medium">{detail.master?.user?.email ?? '—'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{t('verification.phone')}</p>
+                  <p className="text-sm font-medium">{detail.phone ?? '—'}</p>
+                  <Badge variant={detail.phoneVerified ? 'default' : 'secondary'} className="mt-1">
+                    {detail.phoneVerified ? 'Verified' : 'Not Verified'}
+                  </Badge>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{t('verification.category')}</p>
+                  <p className="text-sm font-medium">{detail.master?.category?.name || '—'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{t('verification.city')}</p>
+                  <p className="text-sm font-medium">{detail.master?.city?.name || '—'}</p>
+                </div>
+              </div>
+            </section>
 
-            <Divider />
+            <Separator />
 
-            {/* Document Info */}
-            <Box>
-              <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
-                {t('verification.documentInfo')}
-              </Typography>
-              <Grid container spacing={2} sx={{ mt: 1 }}>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('verification.documentType')}
-                  </Typography>
-                  <Typography variant="body1">{detail.documentType}</Typography>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('verification.documentNumber')}
-                  </Typography>
-                  <Typography variant="body1">{detail.documentNumber}</Typography>
-                </Grid>
-              </Grid>
-            </Box>
+            <section className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 fill-mode-backwards">
+              <h3 className="text-sm font-semibold text-foreground mb-3">{t('verification.documentInfo')}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <p className="text-xs text-muted-foreground">{t('verification.documentType')}</p>
+                  <p className="text-sm font-medium">{detail.documentType ?? '—'}</p>
+                </div>
+                <div>
+                  <p className="text-xs text-muted-foreground">{t('verification.documentNumber')}</p>
+                  <p className="text-sm font-medium">{detail.documentNumber ?? '—'}</p>
+                </div>
+              </div>
+            </section>
 
-            <Divider />
+            <Separator />
 
-            {/* Documents */}
-            <Box>
-              <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
-                {t('verification.documents')}
-              </Typography>
-              <Grid container spacing={2} sx={{ mt: 1 }}>
+            <section className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 fill-mode-backwards">
+              <h3 className="text-sm font-semibold text-foreground mb-3">{t('verification.documents')}</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {detail.documentFront && (
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      {t('verification.documentFront')}
-                    </Typography>
-                    <Box
-                      component="img"
-                      src={detail.documentFront.path?.startsWith('http') 
-                        ? detail.documentFront.path 
-                        : mediaUrl(detail.documentFront.path)}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">{t('verification.documentFront')}</p>
+                    <img
+                      src={docImageSrc(detail.documentFront.path)}
                       alt="Document front"
-                      sx={{
-                        width: '100%',
-                        maxHeight: 300,
-                        objectFit: 'contain',
-                        borderRadius: 1,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                      }}
+                      className="w-full max-h-[300px] object-contain rounded-md border border-border"
                     />
-                  </Grid>
+                  </div>
                 )}
                 {detail.documentBack && (
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      {t('verification.documentBack')}
-                    </Typography>
-                    <Box
-                      component="img"
-                      src={detail.documentBack.path?.startsWith('http') 
-                        ? detail.documentBack.path 
-                        : mediaUrl(detail.documentBack.path)}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">{t('verification.documentBack')}</p>
+                    <img
+                      src={docImageSrc(detail.documentBack.path)}
                       alt="Document back"
-                      sx={{
-                        width: '100%',
-                        maxHeight: 300,
-                        objectFit: 'contain',
-                        borderRadius: 1,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                      }}
+                      className="w-full max-h-[300px] object-contain rounded-md border border-border"
                     />
-                  </Grid>
+                  </div>
                 )}
                 {detail.selfie && (
-                  <Grid item xs={12} sm={6}>
-                    <Typography variant="body2" color="text.secondary" gutterBottom>
-                      {t('verification.selfie')}
-                    </Typography>
-                    <Box
-                      component="img"
-                      src={detail.selfie.path?.startsWith('http') 
-                        ? detail.selfie.path 
-                        : mediaUrl(detail.selfie.path)}
+                  <div>
+                    <p className="text-xs text-muted-foreground mb-1">{t('verification.selfie')}</p>
+                    <img
+                      src={docImageSrc(detail.selfie.path)}
                       alt="Selfie"
-                      sx={{
-                        width: '100%',
-                        maxHeight: 300,
-                        objectFit: 'contain',
-                        borderRadius: 1,
-                        border: '1px solid',
-                        borderColor: 'divider',
-                      }}
+                      className="w-full max-h-[300px] object-contain rounded-md border border-border"
                     />
-                  </Grid>
+                  </div>
                 )}
-              </Grid>
-            </Box>
+              </div>
+            </section>
 
-            <Divider />
-
-            {/* First 100 / PREMIUM hint */}
             {detail?.willReceivePremium !== undefined && (
               <Alert
-                severity={detail.willReceivePremium ? 'success' : 'info'}
-                icon={detail.willReceivePremium ? <WorkspacePremiumIcon /> : undefined}
-                sx={{ borderRadius: 2 }}
+                variant="default"
+                className={cn(
+                  'animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200 fill-mode-backwards rounded-lg',
+                  !detail.willReceivePremium && 'border-amber-500/50 bg-amber-500/10 text-amber-700 dark:text-amber-300 [&_svg]:text-amber-600'
+                )}
               >
-                {detail.willReceivePremium
-                  ? t('verification.ifApprovePremium', {
-                      slot: detail.nextSlotNumber ?? (detail.approvedCount ?? 0) + 1,
-                      total: detail.first100Limit ?? 100,
-                    })
-                  : t('verification.ifApproveNoPremium')}
+                {detail.willReceivePremium && <Award className="size-4" />}
+                <AlertDescription>
+                  {detail.willReceivePremium
+                    ? t('verification.ifApprovePremium', {
+                        slot: detail.nextSlotNumber ?? (detail.approvedCount ?? 0) + 1,
+                        total: detail.first100Limit ?? 100,
+                      })
+                    : t('verification.ifApproveNoPremium')}
+                </AlertDescription>
               </Alert>
             )}
 
-            {/* Review Section */}
-            <Box>
-              <Typography variant="subtitle2" gutterBottom sx={{ fontWeight: 600 }}>
-                {t('verification.review')}
-              </Typography>
-              <Stack spacing={2} sx={{ mt: 1 }}>
-                <Stack direction="row" spacing={2}>
-                  <Button
-                    variant={decision === 'APPROVE' ? 'contained' : 'outlined'}
-                    color="success"
-                    fullWidth
-                    onClick={() => onDecisionChange('APPROVE')}
-                    startIcon={<CheckCircleIcon />}
-                  >
-                    {t('verification.approve')}
-                  </Button>
-                  <Button
-                    variant={decision === 'REJECT' ? 'contained' : 'outlined'}
-                    color="error"
-                    fullWidth
-                    onClick={() => onDecisionChange('REJECT')}
-                    startIcon={<CancelIcon />}
-                  >
-                    {t('verification.reject')}
-                  </Button>
-                </Stack>
-                {decision === 'REJECT' && (
-                  <TextField
-                    label={t('verification.rejectionReason')}
+            <Separator />
+
+            <section className="animate-in fade-in slide-in-from-bottom-2 duration-300 delay-300 fill-mode-backwards">
+              <h3 className="text-sm font-semibold text-foreground mb-3">{t('verification.review')}</h3>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  variant={decision === 'APPROVE' ? 'default' : 'outline'}
+                  className="flex-1 gap-2 bg-emerald-600 hover:bg-emerald-700"
+                  onClick={() => onDecisionChange('APPROVE')}
+                >
+                  <CheckCircle className="size-4" />
+                  {t('verification.approve')}
+                </Button>
+                <Button
+                  variant={decision === 'REJECT' ? 'destructive' : 'outline'}
+                  className="flex-1 gap-2"
+                  onClick={() => onDecisionChange('REJECT')}
+                >
+                  <XCircle className="size-4" />
+                  {t('verification.reject')}
+                </Button>
+              </div>
+              {decision === 'REJECT' && (
+                <div className="mt-4 space-y-2 animate-in fade-in duration-200">
+                  <Label>{t('verification.rejectionReason')}</Label>
+                  <Textarea
                     value={notes}
                     onChange={(e) => onNotesChange(e.target.value)}
-                    multiline
                     rows={3}
-                    fullWidth
+                    className="resize-none"
                     required
                   />
-                )}
-              </Stack>
-            </Box>
-          </Stack>
+                </div>
+              )}
+            </section>
+          </div>
         ) : null}
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            onClick={onReview}
+            variant={decision === 'APPROVE' ? 'default' : 'destructive'}
+            className={decision === 'APPROVE' ? 'bg-emerald-600 hover:bg-emerald-700' : ''}
+            disabled={isReviewing || (decision === 'REJECT' && !notes.trim())}
+          >
+            {isReviewing
+              ? t('verification.reviewing')
+              : decision === 'APPROVE'
+                ? t('verification.approve')
+                : t('verification.reject')}
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>
-          {t('common.cancel')}
-        </Button>
-        <Button
-          onClick={onReview}
-          variant="contained"
-          color={decision === 'APPROVE' ? 'success' : 'error'}
-          disabled={isReviewing || (decision === 'REJECT' && !notes.trim())}
-        >
-          {isReviewing
-            ? t('verification.reviewing')
-            : decision === 'APPROVE'
-            ? t('verification.approve')
-            : t('verification.reject')}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

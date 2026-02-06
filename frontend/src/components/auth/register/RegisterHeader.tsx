@@ -1,40 +1,20 @@
-import { Box, Typography } from '@mui/material';
-import PersonAddIcon from '@mui/icons-material/PersonAdd';
-import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
+import { UserPlus } from 'lucide-react';
 
 export default function RegisterHeader() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Box sx={{ textAlign: 'center', mb: 5 }}>
-      <Box
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 80,
-          height: 80,
-          borderRadius: '50%',
-          bgcolor: isDark ? 'rgba(255, 138, 80, 0.18)' : 'rgba(74, 144, 226, 0.12)',
-          mb: 2.5,
-          boxShadow: isDark ? '0 6px 16px rgba(255,138,80,0.25)' : '0 6px 16px rgba(74,144,226,0.2)',
-          transition: 'all 0.3s ease',
-          '&:hover': { transform: 'scale(1.08)' },
-        }}
-      >
-        <PersonAddIcon sx={{ fontSize: 40, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-      </Box>
-
-      <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
+    <div className="mb-8 text-center">
+      <div className="mb-5 inline-flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-amber-100 to-amber-200/80 dark:from-amber-800/30 dark:to-amber-900/30 shadow-lg shadow-amber-900/10 transition-transform hover:scale-105">
+        <UserPlus className="h-10 w-10 text-amber-700 dark:text-amber-600" strokeWidth={2} />
+      </div>
+      <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">
         {t('auth.register.title')}
-      </Typography>
-
-      <Typography variant="body1" color="text.secondary" maxWidth={480} mx="auto">
+      </h1>
+      <p className="mx-auto max-w-[480px] text-muted-foreground">
         {t('auth.registerClient.subtitle')}
-      </Typography>
-    </Box>
+      </p>
+    </div>
   );
 }

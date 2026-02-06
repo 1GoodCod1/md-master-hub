@@ -1,22 +1,77 @@
 import React from 'react';
-import { Card, CardActionArea, CardContent, Chip, Stack, Typography, Box, useTheme, Tooltip } from '@mui/material';
-import StarIcon from '@mui/icons-material/Star';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
-import PlaceIcon from '@mui/icons-material/Place';
-import VerifiedIcon from '@mui/icons-material/Verified';
-import WhatshotOutlinedIcon from '@mui/icons-material/WhatshotOutlined';
-import NewReleasesOutlinedIcon from '@mui/icons-material/NewReleasesOutlined';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import {
+  Star,
+  MapPin,
+  ShieldCheck,
+  Flame,
+  Sparkles,
+  Crown,
+} from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { Badge } from '@/components/ui/badge';
 import { mediaUrl } from '@/utils/media';
 import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { mastersApi } from '@/features/masters/mastersApi';
 import { useAppDispatch } from '@/app/hooks';
+import { cn } from '@/lib/utils';
 
-export const MasterCard = React.memo(function MasterCard({ master, compact = false, onlyAvatar = false, reasons, sectionBadge } : {
+function StarRating({ value }: { value: number }) {
+  const fullStars = Math.floor(value);
+  const decimal = value % 1;
+
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {[0, 1, 2, 3, 4].map((i) => {
+        if (i < fullStars) {
+          return (
+            <Star
+              key={i}
+              className="h-3.5 w-3.5 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400"
+            />
+          );
+        }
+        if (i === fullStars && decimal > 0) {
+          const pct = decimal * 100;
+          return (
+            <span key={i} className="relative inline-block h-3.5 w-3.5">
+              <Star className="absolute inset-0 h-3.5 w-3.5 text-muted-foreground/30 dark:text-muted-foreground/40" />
+              <span
+                className="absolute inset-0 overflow-hidden"
+                style={{ width: `${pct}%` }}
+              >
+                <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500 dark:fill-amber-400 dark:text-amber-400" />
+              </span>
+            </span>
+          );
+        }
+        return (
+          <Star
+            key={i}
+            className="h-3.5 w-3.5 text-muted-foreground/30 dark:text-muted-foreground/40"
+          />
+        );
+      })}
+    </span>
+  );
+}
+
+export const MasterCard = React.memo(function MasterCard({
+  master,
+  compact = false,
+  onlyAvatar = false,
+  reasons,
+  sectionBadge,
+}: {
   master: any;
   compact?: boolean;
   onlyAvatar?: boolean;
@@ -27,204 +82,130 @@ export const MasterCard = React.memo(function MasterCard({ master, compact = fal
   const { t } = useTranslation();
   const nav = useNavigate();
   const dispatch = useAppDispatch();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const masterId = master.slug || master.id;
 
   const handleMouseEnter = () => {
     if (masterId) {
-      dispatch(mastersApi.util.prefetch('mastersById', { id: masterId }, { force: false }));
+      dispatch(
+        mastersApi.util.prefetch('mastersById', { id: masterId }, { force: false })
+      );
     }
   };
 
-  const firstName = master?.firstName || master?.displayName?.split(' ')[0] || master?.name?.split(' ')[0] || t('common.masterCard.masterNameFallback');
+  const firstName =
+    master?.firstName ||
+    master?.displayName?.split(' ')[0] ||
+    master?.name?.split(' ')[0] ||
+    t('common.masterCard.masterNameFallback');
   const city = master?.city?.name;
   const rating = master?.rating ?? master?.avgRating;
   const categoryName = master?.category?.name;
 
-  const avatarSrc = mediaUrl(master?.avatarUrl || master?.avatarFile?.path || null);
+  const avatarSrc = mediaUrl(
+    master?.avatarUrl || master?.avatarFile?.path || null
+  );
 
-  const rawTariff = (master?.effectiveTariffType ?? master?.tariffType ?? master?.tariff ?? 'BASIC') as
-    | 'BASIC'
-    | 'VIP'
-    | 'PREMIUM';
-
+  const rawTariff = (master?.effectiveTariffType ??
+    master?.tariffType ??
+    master?.tariff ??
+    'BASIC') as 'BASIC' | 'VIP' | 'PREMIUM';
   const expRaw = master?.tariffExpiresAt ?? master?.planExpiresAt ?? null;
   const expMs = expRaw ? new Date(expRaw).getTime() : 0;
-  const isActivePaid = rawTariff !== 'BASIC' && !!expMs && expMs > Date.now();
-
+  const isActivePaid =
+    rawTariff !== 'BASIC' && !!expMs && expMs > Date.now();
   const effectiveTariff: 'BASIC' | 'VIP' | 'PREMIUM' =
     rawTariff === 'BASIC' ? 'BASIC' : isActivePaid ? rawTariff : 'BASIC';
 
   const isVip = effectiveTariff === 'VIP';
   const isPremium = effectiveTariff === 'PREMIUM';
-
   const placeholderVariant = isVip ? 'vip' : isPremium ? 'premium' : 'default';
-
-  const starFilledColor = theme.palette.warning.main;
-  const starEmptyColor = theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.25)' : 'action.disabled';
-  const renderStars = (ratingValue: number) => {
-    const stars = [];
-    const fullStars = Math.floor(ratingValue);
-    const decimal = ratingValue % 1;
-    
-    for (let i = 0; i < 5; i++) {
-      if (i < fullStars) {
-        stars.push(<StarIcon key={i} sx={{ fontSize: 14, color: starFilledColor }} />);
-      } else if (i === fullStars && decimal > 0) {
-        const fillPercentage = decimal * 100;
-        stars.push(
-          <Box
-            key={i}
-            sx={{
-              position: 'relative',
-              display: 'inline-block',
-              width: 14,
-              height: 14,
-            }}
-          >
-            <StarIcon
-              sx={{
-                fontSize: 14,
-                color: starEmptyColor,
-                position: 'absolute',
-                top: 0,
-                left: 0,
-              }}
-            />
-            <Box
-              sx={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                width: `${fillPercentage}%`,
-                height: '100%',
-                overflow: 'hidden',
-              }}
-            >
-              <StarIcon sx={{ fontSize: 14, color: starFilledColor }} />
-            </Box>
-          </Box>
-        );
-      } else {
-        stars.push(<StarBorderIcon key={i} sx={{ fontSize: 14, color: starEmptyColor }} />);
-      }
-    }
-    return stars;
-  };
-
   const isVerified = master?.user?.isVerified ?? master?.isVerified;
-  const cornerIconSize = 20;
-  
-  const avatarBorderColor = isDark ? 'rgba(255, 255, 255, 0.2)' : '#ffffff';
-  
-  const badgeBg = {
-    popular: isDark ? '#F59E0B' : '#D97706',
-    new: theme.palette.primary.main,
-    vip: isDark ? '#8B5CF6' : '#7C3AED',
-    premium: isDark ? '#EC4899' : '#DB2777',
+
+  const badgeStyles = {
+    popular: 'bg-amber-600 text-white dark:bg-amber-500',
+    new: 'bg-primary text-primary-foreground',
+    vip: 'bg-violet-600 text-white dark:bg-violet-500',
+    premium: 'bg-pink-600 text-white dark:bg-pink-500',
   };
-  const cornerIconBox = (icon: React.ReactNode, bg: string, title: string) => (
-    <Tooltip title={title} placement="left" arrow enterDelay={300}>
-      <Box
-        sx={{
-          width: cornerIconSize + 8,
-          height: cornerIconSize + 8,
-          borderRadius: '50%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          bgcolor: bg,
-          color: 'background.paper',
-        }}
-      >
-        {icon}
-      </Box>
-    </Tooltip>
+
+  const cornerIconBox = (
+    icon: React.ReactNode,
+    bgClass: string,
+    title: string
+  ) => (
+    <TooltipProvider key={title}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span
+            className={cn(
+              'flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+              bgClass
+            )}
+          >
+            {icon}
+          </span>
+        </TooltipTrigger>
+        <TooltipContent side="left">{title}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 
   return (
     <Card
-      variant="outlined"
-      sx={{
-        borderRadius: 2,
-        height: compact ? '239px' : '100%',
-        overflow: 'hidden',
-        bgcolor: 'background.paper',
-        border: '1px solid',
-        borderColor: 'divider',
-        boxShadow: 'none',
-        transition: 'all 0.3s ease',
-        '&:hover': {
-          transform: 'translateY(-4px)',
-          boxShadow: isDark ? '0 12px 40px rgba(0,0,0,0.25)' : '0 12px 40px rgba(13, 148, 136, 0.1)',
-          borderColor: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(13, 148, 136, 0.2)',
-        },
-      }}
+      className={cn(
+        'h-full overflow-hidden border border-amber-200/50 dark:border-white/[0.08] bg-card shadow-md shadow-amber-900/5 dark:shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:shadow-lg dark:hover:shadow-black/25 cursor-pointer',
+        compact && 'min-h-[239px]'
+      )}
     >
-      <CardActionArea
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => nav(`/masters/${master.slug || master.id}`)}
         onMouseEnter={handleMouseEnter}
-        sx={{ height: '100%', p: '20px', display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            nav(`/masters/${master.slug || master.id}`);
+          }
+        }}
+        className="relative flex h-full flex-col p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
       >
-        {/* Правый верхний угол: бейджи */}
-        <Stack
-          direction="column"
-          alignItems="flex-end"
-          spacing={0.75}
-          sx={{
-            position: 'absolute',
-            top: 8,
-            right: 8,
-            zIndex: 3,
-          }}
-        >
-          {sectionBadge === 'popular' && cornerIconBox(
-            <WhatshotOutlinedIcon sx={{ fontSize: cornerIconSize }} />,
-            badgeBg.popular,
-            t('common.masterCard.popularTooltip'),
-          )}
-          {sectionBadge === 'new' && cornerIconBox(
-            <NewReleasesOutlinedIcon sx={{ fontSize: cornerIconSize }} />,
-            badgeBg.new,
-            t('common.masterCard.newTooltip'),
-          )}
-          {isVip && cornerIconBox(
-            <StarIcon sx={{ fontSize: cornerIconSize }} />,
-            badgeBg.vip,
-            t('common.masterCard.vipTooltip'),
-          )}
-          {isPremium && cornerIconBox(
-            <WorkspacePremiumIcon sx={{ fontSize: cornerIconSize }} />,
-            badgeBg.premium,
-            t('common.masterCard.premiumTooltip'),
-          )}
-        </Stack>
+        {/* Corner badges */}
+        <div className="absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">
+          {sectionBadge === 'popular' &&
+            cornerIconBox(
+              <Flame className="h-5 w-5" />,
+              badgeStyles.popular,
+              t('common.masterCard.popularTooltip')
+            )}
+          {sectionBadge === 'new' &&
+            cornerIconBox(
+              <Sparkles className="h-5 w-5" />,
+              badgeStyles.new,
+              t('common.masterCard.newTooltip')
+            )}
+          {isVip &&
+            cornerIconBox(
+              <Star className="h-5 w-5" />,
+              badgeStyles.vip,
+              t('common.masterCard.vipTooltip')
+            )}
+          {isPremium &&
+            cornerIconBox(
+              <Crown className="h-5 w-5" />,
+              badgeStyles.premium,
+              t('common.masterCard.premiumTooltip')
+            )}
+        </div>
 
-        {/* Avatar section - centered */}
-        <Box
-          sx={{
-            position: 'relative',
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-            mb: 1,
-            zIndex: 1,
-            mt: 0,
-          }}
-        >
-          {avatarSrc ? (
-            <Box
-              sx={{
-                width: 80,
-                height: 80,
-                borderRadius: '50%',
-                overflow: 'hidden',
-                border: '3px solid',
-                borderColor: avatarBorderColor,
-                boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.5)' : '0 2px 8px rgba(0, 0, 0, 0.08)',
-              }}
-            >
+        {/* Avatar */}
+        <div className="relative z-[1] mb-2 flex justify-center">
+          <div
+            className={cn(
+              'h-20 w-20 overflow-hidden rounded-full border-[3px] border-white shadow-md dark:border-white/20 dark:shadow-black/50'
+            )}
+          >
+            {avatarSrc ? (
               <LazyImage
                 src={avatarSrc}
                 alt={firstName}
@@ -233,150 +214,100 @@ export const MasterCard = React.memo(function MasterCard({ master, compact = fal
                 skeletonWidth={80}
                 style={{ borderRadius: '50%' }}
               />
-            </Box>
-          ) : (
-            <Box
-              sx={{
-                width: 80,
-                height: 80,
-                borderRadius: '50%',
-                overflow: 'hidden',
-                border: '3px solid',
-                borderColor: avatarBorderColor,
-                boxShadow: isDark ? '0 4px 12px rgba(0, 0, 0, 0.5)' : '0 2px 8px rgba(0, 0, 0, 0.08)',
-              }}
-            >
-              <AvatarPlaceholder id={master?.id} name={firstName} height={80} variant={placeholderVariant} />
-            </Box>
-          )}
-
-          {/* Online status badge - справа внизу аватара */}
-          <Box sx={{ 
-            position: 'absolute', 
-            bottom: 0, 
-            right: 0, 
-            zIndex: 2 
-          }}>
+            ) : (
+              <AvatarPlaceholder
+                id={master?.id}
+                name={firstName}
+                height={80}
+                variant={placeholderVariant}
+              />
+            )}
+          </div>
+          <div className="absolute bottom-0 right-0 z-[2]">
             <OnlineStatusBadge
               isOnline={master?.isOnline}
               lastActivityAt={master?.lastActivityAt}
               variant="dot"
               size="small"
             />
-          </Box>
-        </Box>
+          </div>
+        </div>
 
-        {/* Content section - centered */}
         {onlyAvatar ? null : (
-          <CardContent sx={{ flex: 1, p: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', width: '100%' }}>
-            <Stack spacing={compact ? 0.5 : 2} sx={{ width: '100%', alignItems: 'center' }}>
-              {/* Name — только имя, галочка верификации после */}
-              <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5, flexWrap: 'wrap' }}>
-              <Typography
-                variant={compact ? 'subtitle1' : 'h6'}
-                sx={{
-                  fontWeight: 600,
-                  lineHeight: 1.3,
-                  color: 'text.primary',
-                  fontSize: compact ? '1rem' : '1.15rem',
-                }}
-              >
-                {firstName}
-              </Typography>
-                {isVerified && (
-                  <VerifiedIcon
-                    sx={{
-                      fontSize: compact ? 18 : 20,
-                      color: 'success.main',
-                    }}
-                    aria-label={t('masters.verified')}
-                  />
-                )}
-              </Box>
-
-              {/* Profession (category) */}
-              {categoryName && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary',
-                    fontSize: '0.875rem',
-                    fontWeight: 400,
-                    mt: 0,
-                  }}
+          <CardContent className="flex flex-1 flex-col items-center p-0">
+            <div
+              className={cn(
+                'flex w-full flex-col items-center',
+                compact ? 'gap-1' : 'gap-2'
+              )}
+            >
+              <div className="flex flex-wrap items-center justify-center gap-1">
+                <span
+                  className={cn(
+                    'font-semibold text-foreground',
+                    compact ? 'text-base' : 'text-lg leading-tight'
+                  )}
                 >
+                  {firstName}
+                </span>
+                {isVerified && (
+                  <span title={t('masters.verified')}>
+                    <ShieldCheck className="h-5 w-5 text-green-600 dark:text-green-400" />
+                  </span>
+                )}
+              </div>
+
+              {categoryName && (
+                <p className="text-sm font-normal text-muted-foreground">
                   {categoryName}
-                </Typography>
+                </p>
               )}
 
-              {/* Rating */}
               {typeof rating === 'number' && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, mt: 0.5 }}>
-                  <Stack direction="row" spacing={0.375} sx={{ alignItems: 'center' }}>{renderStars(rating)}</Stack>
-                  <Typography variant="body2" sx={{ color: 'text.primary', fontSize: '0.875rem', fontWeight: 400 }}>
+                <div className="mt-1 flex items-center gap-1.5">
+                  <StarRating value={rating} />
+                  <span className="text-sm font-normal text-foreground">
                     {rating.toFixed(1)}
-                  </Typography>
-                </Box>
+                  </span>
+                </div>
               )}
 
-              {/* City */}
               {city && (
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, color: 'text.secondary', mt: 0.5 }}>
-                  <PlaceIcon sx={{ fontSize: 16, color: 'inherit' }} />
-                  <Typography variant="body2" sx={{ color: 'inherit', fontSize: '0.875rem', fontWeight: 400 }}>{city}</Typography>
-                </Box>
+                <div className="mt-1 flex items-center gap-1.5 text-muted-foreground">
+                  <MapPin className="h-4 w-4 shrink-0" />
+                  <span className="text-sm">{city}</span>
+                </div>
               )}
 
               {!compact && master?.description && (
-                <Typography
-                  variant="body2"
-                  sx={{
-                    color: 'text.secondary',
-                    mt: 1,
-                    lineHeight: 1.5,
-                    fontSize: '0.875rem',
-                    textAlign: 'center',
-                  }}
-                >
+                <p className="mt-2 line-clamp-3 text-center text-sm leading-relaxed text-muted-foreground">
                   {String(master.description).slice(0, 120)}...
-                </Typography>
+                </p>
               )}
 
-              {/* Слот причин рекомендации — только при наличии reasons, без лишнего отступа снизу */}
-              {compact && reasons?.length ? (
-                <Stack
-                  direction="row"
-                  flexWrap="wrap"
-                  justifyContent="center"
-                  gap={0.5}
-                  sx={{ mt: 1, alignContent: 'center' }}
-                >
+              {compact && reasons && reasons.length > 0 && (
+                <div className="mt-2 flex flex-wrap justify-center gap-1">
                   {reasons.slice(0, 2).map((reasonKey: string, idx: number) => {
                     const label = /^[a-z_]+$/.test(reasonKey)
                       ? t(`home.recommendationReasons.${reasonKey}`)
                       : reasonKey;
                     return (
-                      <Chip
+                      <Badge
                         key={idx}
-                        label={label}
-                        size="small"
-                        icon={<StarIcon sx={{ fontSize: 14 }} />}
-                        sx={{
-                          height: 24,
-                          fontSize: '0.7rem',
-                          bgcolor: 'primary.main',
-                          color: 'primary.contrastText',
-                          '& .MuiChip-icon': { color: 'inherit' },
-                        }}
-                      />
+                        variant="default"
+                        className="h-6 gap-1 px-1.5 text-[0.7rem]"
+                      >
+                        <Star className="h-3.5 w-3.5" />
+                        {label}
+                      </Badge>
                     );
                   })}
-                </Stack>
-              ) : null}
-              </Stack>
-            </CardContent>
-          )}
-      </CardActionArea>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        )}
+      </div>
     </Card>
   );
 });

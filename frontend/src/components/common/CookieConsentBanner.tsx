@@ -1,9 +1,13 @@
 import { useState, useEffect } from 'react';
-import { Box, Button, Paper, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { hasConsent, setCookieConsent, type CookieConsentChoice } from '@/features/cookie-consent/storage';
+import {
+  hasConsent,
+  setCookieConsent,
+  type CookieConsentChoice,
+} from '@/features/cookie-consent/storage';
 import { prefsCookies } from '@/utils/prefsCookies';
 import { store } from '@/app/store';
+import { Button } from '@/components/ui/button';
 
 export function CookieConsentBanner() {
   const { t, i18n } = useTranslation();
@@ -27,35 +31,24 @@ export function CookieConsentBanner() {
   if (!visible) return null;
 
   return (
-    <Paper
-      elevation={8}
-      sx={{
-        position: 'fixed',
-        bottom: 16,
-        left: 16,
-        right: 16,
-        zIndex: 1300,
-        p: 2,
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: 2,
-        maxWidth: { sm: 520 },
-        mx: { sm: 'auto' },
-      }}
+    <div
+      className="fixed bottom-4 left-4 right-4 z-[1300] mx-auto flex max-w-[520px] flex-wrap items-center justify-between gap-4 rounded-lg border bg-card p-4 shadow-lg"
     >
-      <Typography variant="body2" color="text.secondary" sx={{ flex: '1 1 280px' }}>
+      <p className="min-w-[280px] flex-1 text-sm text-muted-foreground">
         {t('cookieConsent.message')}
-      </Typography>
-      <Box sx={{ display: 'flex', gap: 1, flexShrink: 0 }}>
-        <Button size="small" variant="outlined" onClick={() => handleChoice('necessary')}>
+      </p>
+      <div className="flex shrink-0 gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => handleChoice('necessary')}
+        >
           {t('cookieConsent.necessaryOnly')}
         </Button>
-        <Button size="small" variant="contained" onClick={() => handleChoice('all')}>
+        <Button size="sm" onClick={() => handleChoice('all')}>
           {t('cookieConsent.acceptAll')}
         </Button>
-      </Box>
-    </Paper>
+      </div>
+    </div>
   );
 }

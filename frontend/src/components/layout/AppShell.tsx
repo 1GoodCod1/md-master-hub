@@ -1,79 +1,74 @@
 import { useState, useEffect } from 'react';
-import {
-  AppBar,
-  Box,
-  Button,
-  Container,
-  Divider,
-  Drawer,
-  Fab,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Stack,
-  Toolbar,
-  Tooltip,
-  useMediaQuery,
-  useTheme,
-  Zoom,
-  Fade,
-} from '@mui/material';
-import DarkModeOutlinedIcon from '@mui/icons-material/DarkModeOutlined';
-import { NotificationMenu } from '@/components/common/NotificationMenu';
-import LightModeOutlinedIcon from '@mui/icons-material/LightModeOutlined';
-import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import SettingsIcon from '@mui/icons-material/Settings';
-import PeopleIcon from '@mui/icons-material/People';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import LoginIcon from '@mui/icons-material/Login';
-import PersonAddIcon from '@mui/icons-material/PersonAdd';
-import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings';
-import LanguageIcon from '@mui/icons-material/Language';
-import MenuIcon from '@mui/icons-material/Menu';
-import { Outlet, Link as RouterLink, useNavigate, useLocation } from 'react-router-dom';
+import { Outlet, Link as RouterLink, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Moon,
+  Sun,
+  Users,
+  Lightbulb,
+  CreditCard,
+  LayoutDashboard,
+  LogIn,
+  UserPlus,
+  Settings,
+  Menu,
+  ChevronUp,
+  Globe,
+  Shield,
+} from 'lucide-react';
 import { setLanguage } from '@/i18n';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
-import { selectIsAuthed, selectRole, selectRefreshToken, selectRestoring } from '@/features/auth/selectors';
+import {
+  selectIsAuthed,
+  selectRole,
+  selectRefreshToken,
+  selectRestoring,
+} from '@/features/auth/selectors';
 import { useAuthLogoutMutation, useAuthMeQuery } from '@/features/auth/authApi';
 import { toggleColorMode } from '@/features/ui/uiSlice';
+import { NotificationMenu } from '@/components/common/NotificationMenu';
 import { Footer } from './Footer';
 import { CookieConsentBanner } from '@/components/common/CookieConsentBanner';
-
-const NAV_DRAWER_WIDTH = 280;
+import { Button } from '@/components/ui/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 export function AppShell() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useAppDispatch();
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
   const isAuthed = useAppSelector(selectIsAuthed);
   const role = useAppSelector(selectRole);
   const refreshToken = useAppSelector(selectRefreshToken);
   const restoring = useAppSelector(selectRestoring);
   const [logout] = useAuthLogoutMutation();
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [settingsAnchorEl, setSettingsAnchorEl] = useState<null | HTMLElement>(null);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [showLoadingNavbar, setShowLoadingNavbar] = useState(false);
   const colorMode = useAppSelector((s) => s.ui.colorMode);
-  const openMenu = Boolean(anchorEl);
-  const openSettingsMenu = Boolean(settingsAnchorEl); 
-
   const closeMobileNav = () => setMobileNavOpen(false);
-  const { isLoading: isLoadingMe } = useAuthMeQuery(undefined, { 
-    skip: !isAuthed 
-  });
+  const { isLoading: isLoadingMe } = useAuthMeQuery(undefined, { skip: !isAuthed });
 
   useEffect(() => {
     if (restoring) {
@@ -81,47 +76,35 @@ export function AppShell() {
       return;
     }
     if (isAuthed && !role && isLoadingMe) {
-      const timer = setTimeout(() => {
-        setShowLoadingNavbar(true);
-      }, 100);
+      const timer = setTimeout(() => setShowLoadingNavbar(true), 100);
       return () => clearTimeout(timer);
-    } else {
-      setShowLoadingNavbar(false);
     }
+    setShowLoadingNavbar(false);
   }, [restoring, isAuthed, role, isLoadingMe]);
 
-  const isDashboardOrAdmin = location.pathname.startsWith('/dashboard') || location.pathname.startsWith('/client-dashboard') || location.pathname.startsWith('/admin');
+  const isDashboardOrAdmin =
+    location.pathname.startsWith('/dashboard') ||
+    location.pathname.startsWith('/client-dashboard') ||
+    location.pathname.startsWith('/admin');
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollY = window.scrollY || document.documentElement.scrollTop;
-      setShowScrollTop(scrollY > 300);
+      setShowScrollTop((window.scrollY || document.documentElement.scrollTop) > 300);
     };
-
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const scrollToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
-  };
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
 
   async function onLogout() {
-    setAnchorEl(null);
+    setMobileNavOpen(false);
     setIsLoggingOut(true);
-    
     navigate('/', { replace: true });
-    
     try {
-      if (refreshToken) {
-        logout({ refreshToken });
-      } else {
-        logout({ refreshToken: '' });
-      }
-    } catch (error) {
+      await logout({ refreshToken: refreshToken ?? '' }).unwrap();
+    } catch {
+      // ignore
     } finally {
       setIsLoggingOut(false);
     }
@@ -129,312 +112,412 @@ export function AppShell() {
 
   const handleLanguageChange = (lang: 'en' | 'ru' | 'ro') => {
     setLanguage(lang);
-    setSettingsAnchorEl(null);
   };
 
-  const handleThemeToggle = () => {
-    dispatch(toggleColorMode());
-  };
+  const showNavbar =
+    !restoring &&
+    !showLoadingNavbar &&
+    (!isAuthed || (isAuthed && Boolean(role)));
 
-  const showNavbar = !restoring && !showLoadingNavbar && (!isAuthed || (isAuthed && Boolean(role)));
+  const navLinkBaseClass =
+    'inline-flex items-center gap-2 text-sm font-medium transition-colors rounded-none px-3 py-2 -mb-px min-h-[2.25rem]';
+
+  const navLinkClass = (isActive: boolean) =>
+    cn(
+      navLinkBaseClass,
+      isActive
+        ? 'border-b-[3px] border-amber-500 text-amber-600 dark:text-amber-400 dark:border-amber-400'
+        : 'border-b-[3px] border-transparent text-foreground hover:bg-accent hover:text-accent-foreground'
+    );
+
+  const isNavCentered = isAuthed;
 
   return (
-    <>
-      <Fade in={showNavbar} timeout={400}>
-        <Box sx={{ display: showNavbar ? 'block' : 'none' }}>
-          <AppBar 
-            position="sticky" 
-            elevation={0} 
-            sx={{ 
-              borderBottom: '1px solid',
-              borderColor: 'divider',
-              bgcolor: colorMode === 'dark' ? 'rgba(15, 23, 42, 0.85)' : 'rgba(255, 255, 255, 0.85)',
-              backdropFilter: 'saturate(180%) blur(12px)',
-              boxShadow: colorMode === 'dark' ? '0 1px 0 rgba(255,255,255,0.05)' : '0 1px 0 rgba(0,0,0,0.04)',
-            }}
+    <TooltipProvider delayDuration={200}>
+      <AnimatePresence mode="wait">
+        {showNavbar && (
+          <motion.header
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+            className={cn(
+              'sticky top-0 z-40 w-full bg-background/85 backdrop-blur-xl',
+              'border-b border-border/60 dark:border-transparent dark:shadow-none',
+              'shadow-[0_1px_0_hsl(var(--border)/0.5)]'
+            )}
           >
-        <Toolbar sx={{ py: { xs: 1, sm: 1.5 } }}>
-          <Stack direction="row" alignItems="center" spacing={{ xs: 1, sm: 2 }} sx={{ width: '100%' }}>
-            <Box
-              component={RouterLink}
-              to="/"
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                textDecoration: 'none',
-                color: 'inherit',
-                '&:hover': { opacity: 0.8 },
-              }}
-            >
-              <Box
-                component="img"
-                src={colorMode === 'dark' ? '/brand/logo-dark.svg' : '/brand/logo-light.svg'}
-                alt={t('appName')}
-                sx={{
-                  height: { xs: 32, sm: 40 },
-                  width: 'auto',
-                  mr: { xs: 1, sm: 1.5 },
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    transform: 'scale(1.02)',
-                    opacity: 0.9,
-                  },
-                }}
-              />
-            </Box>
+            <div className={cn('flex h-14 items-center gap-2 px-4 md:px-6', isNavCentered && 'relative')}>
+              <RouterLink
+                to="/"
+                className="flex items-center gap-2 text-foreground no-underline hover:opacity-90 transition-opacity shrink-0"
+              >
+                <img
+                  src={colorMode === 'dark' ? '/brand/logo-dark.svg' : '/brand/logo-light.svg'}
+                  alt={t('appName')}
+                  className="h-8 w-auto md:h-10 transition-transform hover:scale-[1.02]"
+                />
+              </RouterLink>
 
-            <Box sx={{ flex: 1 }} />
+              <div className="flex-1" />
 
-            {/* Desktop: все ссылки и кнопки в тулбаре */}
-            {!isMobile && (
-              <>
-                <Button component={RouterLink} to="/masters" color="inherit" startIcon={<PeopleIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
+              {/* Desktop nav — main links centered when authed */}
+              <nav
+                className={cn(
+                  'hidden md:flex items-center gap-1',
+                  isNavCentered && 'absolute left-1/2 -translate-x-1/2'
+                )}
+              >
+                <NavLink
+                  to="/masters"
+                  end={false}
+                  className={({ isActive }) => navLinkClass(isActive)}
+                >
+                  <Users className="shrink-0" strokeWidth={2} />
                   {t('nav.masters')}
-                </Button>
-                <Button component={RouterLink} to="/ideas" color="inherit" sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
+                </NavLink>
+                <NavLink
+                  to="/ideas"
+                  end={false}
+                  className={({ isActive }) => navLinkClass(isActive)}
+                >
+                  <Lightbulb className="shrink-0" strokeWidth={2} />
                   {t('nav.ideas')}
-                </Button>
-                <Button component={RouterLink} to="/plans" color="inherit" startIcon={<WorkspacePremiumIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
+                </NavLink>
+                <NavLink
+                  to="/plans"
+                  end={false}
+                  className={({ isActive }) => navLinkClass(isActive)}
+                >
+                  <CreditCard className="shrink-0" strokeWidth={2} />
                   {t('nav.plans')}
-                </Button>
+                </NavLink>
                 {isAuthed && role === 'MASTER' && (
-                  <Button component={RouterLink} to="/dashboard" color="inherit" startIcon={<DashboardIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
+                  <NavLink
+                    to="/dashboard"
+                    end={false}
+                    className={({ isActive }) => navLinkClass(isActive)}
+                  >
+                    <LayoutDashboard className="shrink-0" strokeWidth={2} />
                     {t('nav.dashboard')}
-                  </Button>
+                  </NavLink>
                 )}
                 {isAuthed && role === 'CLIENT' && (
-                  <Button component={RouterLink} to="/client-dashboard" color="inherit" startIcon={<DashboardIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
+                  <NavLink
+                    to="/client-dashboard"
+                    end={false}
+                    className={({ isActive }) => navLinkClass(isActive)}
+                  >
+                    <LayoutDashboard className="shrink-0" strokeWidth={2} />
                     {t('nav.clientDashboard')}
-                  </Button>
+                  </NavLink>
                 )}
                 {isAuthed && role === 'ADMIN' && (
-                  <Button component={RouterLink} to="/admin" color="inherit" startIcon={<AdminPanelSettingsIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
+                  <NavLink
+                    to="/admin"
+                    end={false}
+                    className={({ isActive }) => navLinkClass(isActive)}
+                  >
+                    <Shield className="shrink-0" strokeWidth={2} />
                     {t('nav.admin')}
-                  </Button>
+                  </NavLink>
                 )}
+              </nav>
+
+              {/* Desktop: right section — notifications, login/register, settings, account */}
+              <div className="hidden md:flex items-center gap-1">
                 {isAuthed && <NotificationMenu />}
                 {!isAuthed && (
                   <>
-                    <Button component={RouterLink} to="/login" color="inherit" startIcon={<LoginIcon />} sx={{ fontWeight: 500, textTransform: 'none', px: 2, '&:hover': { bgcolor: 'action.hover' } }}>
-                      {t('nav.login')}
+                    <Button variant="ghost" className={navLinkClass} asChild>
+                      <RouterLink to="/login">
+                        <LogIn className="shrink-0" strokeWidth={2} />
+                        {t('nav.login')}
+                      </RouterLink>
                     </Button>
-                    <Button component={RouterLink} to="/register" variant="contained" startIcon={<PersonAddIcon />} sx={{ fontWeight: 600, textTransform: 'none', px: 2.5, borderRadius: 2, boxShadow: '0 2px 12px rgba(13, 148, 136, 0.35)', '&:hover': { boxShadow: '0 4px 16px rgba(13, 148, 136, 0.45)', transform: 'translateY(-1px)' }, transition: 'all 0.2s ease' }}>
-                      {t('nav.register')}
+                    <Button
+                      className="rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all gap-2 bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90"
+                      asChild
+                    >
+                      <RouterLink to="/register">
+                        <UserPlus className="shrink-0" strokeWidth={2} />
+                        {t('nav.register')}
+                      </RouterLink>
                     </Button>
                   </>
                 )}
-                <Tooltip title={t('nav.settings')}>
-                  <IconButton size="small" onClick={(e) => setSettingsAnchorEl(e.currentTarget)} sx={{ ml: 0.5, '&:hover': { bgcolor: 'action.hover' } }}>
-                    <SettingsIcon />
-                  </IconButton>
-                </Tooltip>
-              </>
-            )}
 
-            {/* Mobile: уведомления + бургер */}
-            {isMobile && (
-              <>
+                <DropdownMenu>
+                  <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-9 w-9">
+                            <Settings className="h-4 w-4 shrink-0" strokeWidth={2} />
+                        </Button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>{t('nav.settings')}</TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent align="end" className="w-52">
+                    <DropdownMenuItem onClick={() => dispatch(toggleColorMode())}>
+                      {colorMode === 'dark' ? (
+                        <Sun className="mr-2 h-4 w-4 shrink-0" strokeWidth={2} />
+                      ) : (
+                        <Moon className="mr-2 h-4 w-4 shrink-0" strokeWidth={2} />
+                      )}
+                      {colorMode === 'dark' ? t('theme.light') : t('theme.dark')}
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem disabled>
+                      <Globe className="mr-2 h-4 w-4 shrink-0" strokeWidth={2} />
+                      {t('nav.language')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleLanguageChange('en')}>
+                      {i18n.language === 'en' && '✓ '}English
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleLanguageChange('ru')}>
+                      {i18n.language === 'ru' && '✓ '}Русский
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleLanguageChange('ro')}>
+                      {i18n.language === 'ro' && '✓ '}Română
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+
+                {isAuthed && (
+                  <DropdownMenu>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-9 w-9">
+                            <LayoutDashboard className="h-4 w-4 shrink-0" strokeWidth={2} />
+                          </Button>
+                        </DropdownMenuTrigger>
+                      </TooltipTrigger>
+                      <TooltipContent>{t('common.account')}</TooltipContent>
+                    </Tooltip>
+                    <DropdownMenuContent align="end" className="w-52">
+                      {role === 'MASTER' && (
+                        <DropdownMenuItem onClick={() => navigate('/dashboard')}>
+                          <LayoutDashboard className="mr-2 h-4 w-4 shrink-0" strokeWidth={2} />
+                          {t('nav.dashboard')}
+                        </DropdownMenuItem>
+                      )}
+                      {role === 'CLIENT' && (
+                        <DropdownMenuItem onClick={() => navigate('/client-dashboard')}>
+                          <LayoutDashboard className="mr-2 h-4 w-4 shrink-0" strokeWidth={2} />
+                          {t('nav.clientDashboard')}
+                        </DropdownMenuItem>
+                      )}
+                      {role === 'ADMIN' && (
+                        <DropdownMenuItem onClick={() => navigate('/admin')}>
+                          <Shield className="mr-2 h-4 w-4 shrink-0" strokeWidth={2} />
+                          {t('nav.admin')}
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem onClick={onLogout}>
+                        {t('common.logout')}
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
+
+              {/* Mobile: notifications + burger */}
+              <div className="flex md:hidden items-center gap-1">
                 {isAuthed && <NotificationMenu />}
-                <IconButton aria-label={t('nav.settings')} onClick={() => setMobileNavOpen(true)} sx={{ minWidth: 44, minHeight: 44, '&:hover': { bgcolor: 'action.hover' } }}>
-                  <MenuIcon />
-                </IconButton>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-10 w-10"
+                  onClick={() => setMobileNavOpen(true)}
+                  aria-label={t('nav.settings')}
+                >
+                  <Menu className="h-5 w-5 shrink-0" strokeWidth={2} />
+                </Button>
+              </div>
+            </div>
+          </motion.header>
+        )}
+      </AnimatePresence>
+
+      {/* Mobile nav sheet */}
+      <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+        <SheetContent side="right" className="w-[min(85vw,20rem)]">
+          <SheetHeader>
+            <SheetTitle className="text-left">{t('appName')}</SheetTitle>
+          </SheetHeader>
+          <nav className="flex flex-col gap-1 pt-6">
+            <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+              <RouterLink to="/masters" onClick={closeMobileNav}>
+                <Users className="h-5 w-5 shrink-0" strokeWidth={2} />
+                {t('nav.masters')}
+              </RouterLink>
+            </Button>
+            <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+              <RouterLink to="/ideas" onClick={closeMobileNav}>
+                <Lightbulb className="h-5 w-5 shrink-0" strokeWidth={2} />
+                {t('nav.ideas')}
+              </RouterLink>
+            </Button>
+            <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+              <RouterLink to="/plans" onClick={closeMobileNav}>
+                <CreditCard className="h-5 w-5 shrink-0" strokeWidth={2} />
+                {t('nav.plans')}
+              </RouterLink>
+            </Button>
+            {isAuthed && role === 'MASTER' && (
+              <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+                <RouterLink to="/dashboard" onClick={closeMobileNav}>
+                  <LayoutDashboard className="h-5 w-5 shrink-0" strokeWidth={2} />
+                  {t('nav.dashboard')}
+                </RouterLink>
+              </Button>
+            )}
+            {isAuthed && role === 'CLIENT' && (
+              <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+                <RouterLink to="/client-dashboard" onClick={closeMobileNav}>
+                  <LayoutDashboard className="h-5 w-5 shrink-0" strokeWidth={2} />
+                  {t('nav.clientDashboard')}
+                </RouterLink>
+              </Button>
+            )}
+            {isAuthed && role === 'ADMIN' && (
+              <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+                <RouterLink to="/admin" onClick={closeMobileNav}>
+                  <Shield className="h-5 w-5 shrink-0" strokeWidth={2} />
+                  {t('nav.admin')}
+                </RouterLink>
+              </Button>
+            )}
+            {!isAuthed && (
+              <>
+                <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+                  <RouterLink to="/login" onClick={closeMobileNav}>
+                    <LogIn className="h-5 w-5 shrink-0" strokeWidth={2} />
+                    {t('nav.login')}
+                  </RouterLink>
+                </Button>
+                <Button className="mt-2 rounded-xl gap-3" asChild>
+                  <RouterLink to="/register" onClick={closeMobileNav}>
+                    <UserPlus className="h-5 w-5 shrink-0" strokeWidth={2} />
+                    {t('nav.register')}
+                  </RouterLink>
+                </Button>
               </>
             )}
-            <Menu 
-              anchorEl={settingsAnchorEl} 
-              open={openSettingsMenu} 
-              onClose={() => setSettingsAnchorEl(null)}
-              anchorOrigin={{
-                vertical: 'bottom',
-                horizontal: 'right',
-              }}
-              transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
+            {isAuthed && (
+              <Button
+                variant="ghost"
+                className="justify-start rounded-lg py-6 text-foreground"
+                onClick={() => {
+                  closeMobileNav();
+                  onLogout();
+                }}
+              >
+                {t('common.logout')}
+              </Button>
+            )}
+            <div className="my-4 border-t border-border" />
+            <Button
+              variant="ghost"
+              className="justify-start rounded-lg py-6 gap-3"
+              onClick={() => {
+                dispatch(toggleColorMode());
+                closeMobileNav();
               }}
             >
-              <MenuItem onClick={handleThemeToggle}>
-                <ListItemIcon>
-                  {colorMode === 'dark' ? <LightModeOutlinedIcon fontSize="small" /> : <DarkModeOutlinedIcon fontSize="small" />}
-                </ListItemIcon>
-                <ListItemText>
-                  {colorMode === 'dark' ? t('theme.light') : t('theme.dark')}
-                </ListItemText>
-              </MenuItem>
-              <Divider />
-              <MenuItem disabled>
-                <ListItemIcon>
-                  <LanguageIcon fontSize="small" />
-                </ListItemIcon>
-                <ListItemText primary={t('nav.language')} />
-              </MenuItem>
-              <MenuItem onClick={() => handleLanguageChange('en')} selected={i18n.language === 'en'}>
-                <ListItemText inset primary="English" />
-              </MenuItem>
-              <MenuItem onClick={() => handleLanguageChange('ru')} selected={i18n.language === 'ru'}>
-                <ListItemText inset primary="Русский" />
-              </MenuItem>
-              <MenuItem onClick={() => handleLanguageChange('ro')} selected={i18n.language === 'ro'}>
-                <ListItemText inset primary="Română" />
-              </MenuItem>
-            </Menu>
+              {colorMode === 'dark' ? (
+                <Sun className="h-5 w-5 shrink-0" strokeWidth={2} />
+              ) : (
+                <Moon className="h-5 w-5 shrink-0" strokeWidth={2} />
+              )}
+              {colorMode === 'dark' ? t('theme.light') : t('theme.dark')}
+            </Button>
+            <div className="flex flex-col pl-2 text-sm text-muted-foreground">
+              <span className="py-2 font-medium text-foreground">{t('nav.language')}</span>
+              <button
+                type="button"
+                className="py-1.5 text-left"
+                onClick={() => {
+                  handleLanguageChange('en');
+                  closeMobileNav();
+                }}
+              >
+                {i18n.language === 'en' && '✓ '}English
+              </button>
+              <button
+                type="button"
+                className="py-1.5 text-left"
+                onClick={() => {
+                  handleLanguageChange('ru');
+                  closeMobileNav();
+                }}
+              >
+                {i18n.language === 'ru' && '✓ '}Русский
+              </button>
+              <button
+                type="button"
+                className="py-1.5 text-left"
+                onClick={() => {
+                  handleLanguageChange('ro');
+                  closeMobileNav();
+                }}
+              >
+                {i18n.language === 'ro' && '✓ '}Română
+              </button>
+            </div>
+          </nav>
+        </SheetContent>
+      </Sheet>
 
-            {!isMobile && isAuthed && (
-              <>
-                <Tooltip title={t('common.account')}>
-                  <IconButton size="small" onClick={(e) => setAnchorEl(e.currentTarget)} sx={{ ml: 0.5, '&:hover': { bgcolor: 'action.hover' } }}>
-                    <AccountCircleOutlinedIcon />
-                  </IconButton>
-                </Tooltip>
-                <Menu anchorEl={anchorEl} open={openMenu} onClose={() => setAnchorEl(null)} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }} transformOrigin={{ vertical: 'top', horizontal: 'right' }}>
-                  {role === 'MASTER' && <MenuItem onClick={() => (setAnchorEl(null), navigate('/dashboard'))}><ListItemIcon><DashboardIcon fontSize="small" /></ListItemIcon><ListItemText primary={t('nav.dashboard')} /></MenuItem>}
-                  {role === 'CLIENT' && <MenuItem onClick={() => (setAnchorEl(null), navigate('/client-dashboard'))}><ListItemIcon><DashboardIcon fontSize="small" /></ListItemIcon><ListItemText primary={t('nav.clientDashboard')} /></MenuItem>}
-                  {role === 'ADMIN' && <MenuItem onClick={() => (setAnchorEl(null), navigate('/admin'))}><ListItemIcon><AdminPanelSettingsIcon fontSize="small" /></ListItemIcon><ListItemText primary={t('nav.admin')} /></MenuItem>}
-                  <Divider />
-                  <MenuItem onClick={onLogout}><ListItemText primary={t('common.logout')} /></MenuItem>
-                </Menu>
-              </>
+      <AnimatePresence>
+        {!isLoggingOut && (
+          <motion.main
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className={cn(
+              'flex min-h-[calc(100vh-3.5rem)] flex-col bg-background transition-colors',
+              !isDashboardOrAdmin && location.pathname !== '/' && 'py-6 md:py-8'
             )}
-          </Stack>
-        </Toolbar>
-      </AppBar>
-
-          {/* Mobile nav Drawer (только на md и меньше) */}
-          {isMobile && (
-          <Drawer
-            variant="temporary"
-            anchor="right"
-            open={mobileNavOpen}
-            onClose={closeMobileNav}
-            ModalProps={{ keepMounted: true }}
-            sx={{ '& .MuiDrawer-paper': { width: NAV_DRAWER_WIDTH, maxWidth: '85vw', boxSizing: 'border-box', pt: 2 } }}
           >
-            <List dense sx={{ px: 1 }}>
-              <ListItemButton component={RouterLink} to="/masters" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
-                <ListItemIcon sx={{ minWidth: 44 }}><PeopleIcon /></ListItemIcon>
-                <ListItemText primary={t('nav.masters')} />
-              </ListItemButton>
-              <ListItemButton component={RouterLink} to="/ideas" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
-                <ListItemText primary={t('nav.ideas')} />
-              </ListItemButton>
-              <ListItemButton component={RouterLink} to="/plans" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
-                <ListItemIcon sx={{ minWidth: 44 }}><WorkspacePremiumIcon /></ListItemIcon>
-                <ListItemText primary={t('nav.plans')} />
-              </ListItemButton>
-              {isAuthed && role === 'MASTER' && (
-                <ListItemButton component={RouterLink} to="/dashboard" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
-                  <ListItemIcon sx={{ minWidth: 44 }}><DashboardIcon /></ListItemIcon>
-                  <ListItemText primary={t('nav.dashboard')} />
-                </ListItemButton>
-              )}
-              {isAuthed && role === 'CLIENT' && (
-                <ListItemButton component={RouterLink} to="/client-dashboard" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
-                  <ListItemIcon sx={{ minWidth: 44 }}><DashboardIcon /></ListItemIcon>
-                  <ListItemText primary={t('nav.clientDashboard')} />
-                </ListItemButton>
-              )}
-              {isAuthed && role === 'ADMIN' && (
-                <ListItemButton component={RouterLink} to="/admin" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
-                  <ListItemIcon sx={{ minWidth: 44 }}><AdminPanelSettingsIcon /></ListItemIcon>
-                  <ListItemText primary={t('nav.admin')} />
-                </ListItemButton>
-              )}
-              {!isAuthed && (
-                <>
-                  <ListItemButton component={RouterLink} to="/login" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
-                    <ListItemIcon sx={{ minWidth: 44 }}><LoginIcon /></ListItemIcon>
-                    <ListItemText primary={t('nav.login')} />
-                  </ListItemButton>
-                  <ListItemButton component={RouterLink} to="/register" onClick={closeMobileNav} sx={{ borderRadius: 2, py: 1.5 }}>
-                    <ListItemIcon sx={{ minWidth: 44 }}><PersonAddIcon /></ListItemIcon>
-                    <ListItemText primary={t('nav.register')} />
-                  </ListItemButton>
-                </>
-              )}
-              {isAuthed && (
-                <ListItemButton onClick={() => { closeMobileNav(); onLogout(); }} sx={{ borderRadius: 2, py: 1.5 }}>
-                  <ListItemIcon sx={{ minWidth: 44 }}><AccountCircleOutlinedIcon /></ListItemIcon>
-                  <ListItemText primary={t('common.logout')} />
-                </ListItemButton>
-              )}
-            </List>
-            <Divider sx={{ my: 1 }} />
-            <List dense sx={{ px: 1 }}>
-              <ListItemButton onClick={() => { closeMobileNav(); handleThemeToggle(); }} sx={{ borderRadius: 2, py: 1.5 }}>
-                <ListItemIcon sx={{ minWidth: 44 }}>{colorMode === 'dark' ? <LightModeOutlinedIcon /> : <DarkModeOutlinedIcon />}</ListItemIcon>
-                <ListItemText primary={colorMode === 'dark' ? t('theme.light') : t('theme.dark')} />
-              </ListItemButton>
-              <ListItemButton disabled sx={{ borderRadius: 2, py: 1.5 }}>
-                <ListItemIcon sx={{ minWidth: 44 }}><LanguageIcon /></ListItemIcon>
-                <ListItemText primary={t('nav.language')} />
-              </ListItemButton>
-              <ListItemButton onClick={() => { handleLanguageChange('en'); closeMobileNav(); }} sx={{ pl: 5, py: 1, borderRadius: 2 }}>
-                <ListItemText primary="English" secondary={i18n.language === 'en' ? '✓' : undefined} />
-              </ListItemButton>
-              <ListItemButton onClick={() => { handleLanguageChange('ru'); closeMobileNav(); }} sx={{ pl: 5, py: 1, borderRadius: 2 }}>
-                <ListItemText primary="Русский" secondary={i18n.language === 'ru' ? '✓' : undefined} />
-              </ListItemButton>
-              <ListItemButton onClick={() => { handleLanguageChange('ro'); closeMobileNav(); }} sx={{ pl: 5, py: 1, borderRadius: 2 }}>
-                <ListItemText primary="Română" secondary={i18n.language === 'ro' ? '✓' : undefined} />
-              </ListItemButton>
-            </List>
-          </Drawer>
-          )}
-        </Box>
-      </Fade>
-
-      <Fade in={!isLoggingOut} timeout={300}>
-      <Box 
-        sx={{ 
-          display: 'flex', 
-          flexDirection: 'column', 
-          minHeight: 'calc(100vh - 64px)', 
-          bgcolor: 'background.default',
-          transition: 'background-color 0.3s ease',
-        }}
-      >
-        <Box sx={{ flex: 1, py: isDashboardOrAdmin || location.pathname === '/' ? 0 : { xs: 2, md: 3 }, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          {isDashboardOrAdmin ? (
-            <Outlet />
-          ) : location.pathname === '/' ? (
-            <Outlet />
-          ) : (
-            <Container maxWidth="xl">
+            {isDashboardOrAdmin || location.pathname === '/' ? (
               <Outlet />
-            </Container>
-          )}
-        </Box>
-        <Footer />
-      </Box>
-      </Fade>
+            ) : (
+              <div className="container max-w-7xl mx-auto flex-1 px-4">
+                <Outlet />
+              </div>
+            )}
+            <Footer />
+          </motion.main>
+        )}
+      </AnimatePresence>
 
       <CookieConsentBanner />
 
-      {/* Scroll-to-top FAB — показывается при прокрутке вниз */}
-      <Zoom in={showScrollTop}>
-        <Fab
-          onClick={scrollToTop}
-          size="medium"
-          aria-label="scroll to top"
-            sx={{
-            position: 'fixed',
-            bottom: 'max(16px, env(safe-area-inset-bottom, 16px))',
-            right: 'max(16px, env(safe-area-inset-right, 16px))',
-            zIndex: 1000,
-            bgcolor: 'primary.main',
-            color: 'primary.contrastText',
-            boxShadow: '0 4px 14px rgba(13, 148, 136, 0.4)',
-            '&:hover': {
-              bgcolor: 'primary.dark',
-              boxShadow: '0 6px 20px rgba(13, 148, 136, 0.5)',
-              transform: 'translateY(-2px)',
-            },
-            transition: 'all 0.3s ease',
-          }}
-        >
-          <KeyboardArrowUpIcon />
-        </Fab>
-      </Zoom>
-    </>
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+            className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] z-[1000]"
+          >
+            <Button
+              size="icon"
+              className="h-11 w-11 rounded-full shadow-lg bg-primary text-primary-foreground hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 transition-all"
+              onClick={scrollToTop}
+              aria-label="scroll to top"
+            >
+              <ChevronUp className="h-5 w-5 shrink-0" strokeWidth={2} />
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </TooltipProvider>
   );
 }

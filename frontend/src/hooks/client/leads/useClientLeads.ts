@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useLeadsMyListQuery } from '@/features/leads/leadsApi';
-import { extractItems } from '@/utils/extractItems';
+import { extractItems } from '@/utils/data';
 import {
   LEAD_STATUS_OPTIONS,
   type LeadStatus,

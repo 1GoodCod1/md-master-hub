@@ -1,8 +1,7 @@
-import { Stack, Button, Box, Typography } from '@mui/material';
-import { useTheme } from '@mui/material/styles';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FormikTextField } from '@/components/ui/FormikTextField';
+import { Button } from '@/components/ui/button';
 
 interface LoginFormProps {
   isSubmitting: boolean;
@@ -10,11 +9,9 @@ interface LoginFormProps {
 
 export default function LoginForm({ isSubmitting }: LoginFormProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Stack spacing={2.5}>
+    <div className="flex flex-col gap-5">
       <FormikTextField
         name="email"
         label={t('auth.login.email')}
@@ -28,101 +25,33 @@ export default function LoginForm({ isSubmitting }: LoginFormProps) {
         autoComplete="current-password"
         fullWidth
       />
-      <Box sx={{ textAlign: 'right', mb: 1 }}>
-        <Button
-          component={RouterLink}
+      <div className="mb-1 text-right">
+        <RouterLink
           to="/forgot-password"
-          size="small"
-          sx={{
-            textTransform: 'none',
-            color: isDark ? '#ff8a50' : '#4A90E2',
-            fontWeight: 600,
-            px: 1.5,
-            py: 0.5,
-            borderRadius: 1.5,
-            transition: 'all 0.2s ease',
-            '&:hover': {
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.1)' : 'rgba(74, 144, 226, 0.08)',
-              transform: 'translateY(-1px)',
-              boxShadow: isDark
-                ? '0 2px 4px rgba(255, 138, 80, 0.2)'
-                : '0 2px 4px rgba(74, 144, 226, 0.2)',
-            },
-          }}
+          className="text-sm font-semibold text-amber-700 dark:text-amber-600 underline underline-offset-2 decoration-amber-600/60 hover:decoration-amber-600 dark:decoration-amber-600/60 dark:hover:decoration-amber-500 transition-colors"
         >
           {t('auth.login.forgotPassword')}
-        </Button>
-      </Box>
+        </RouterLink>
+      </div>
       <Button
         type="submit"
-        variant="contained"
-        size="large"
-        fullWidth
+        size="lg"
         disabled={isSubmitting}
-        sx={{
-          py: 1.5,
-          borderRadius: 2,
-          textTransform: 'none',
-          fontSize: '1rem',
-          fontWeight: 600,
-          boxShadow: isDark
-            ? '0 2px 8px rgba(158, 158, 158, 0.3)'
-            : '0 2px 8px rgba(74, 144, 226, 0.3)',
-          transition: 'all 0.3s ease',
-          '&:hover': {
-            transform: 'translateY(-2px)',
-            boxShadow: isDark
-              ? '0 4px 12px rgba(158, 158, 158, 0.4)'
-              : '0 4px 12px rgba(74, 144, 226, 0.4)',
-          },
-          '&:active': {
-            transform: 'translateY(0)',
-          },
-        }}
+        className="w-full py-6 text-base font-semibold rounded-lg shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-700 dark:text-white dark:hover:bg-amber-600"
       >
         {isSubmitting ? '...' : t('auth.login.title')}
       </Button>
-      <Box
-        sx={{
-          textAlign: 'center',
-          mt: 3,
-          pt: 3,
-          borderTop: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
+      <div className="mt-6 border-t border-border dark:border-white/[0.08] pt-6 text-center">
+        <p className="mb-2 text-sm text-muted-foreground">
           {t('auth.login.noAccount')}
-        </Typography>
-        <Button
-          component={RouterLink}
+        </p>
+        <RouterLink
           to="/register"
-          variant="contained"
-          size="medium"
-          sx={{
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 3,
-            py: 1,
-            borderRadius: 2,
-            bgcolor: isDark ? '#ff8a50' : undefined,
-            color: isDark ? '#1a1a1a' : undefined,
-            boxShadow: isDark
-              ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-              : '0 2px 8px rgba(74, 144, 226, 0.3)',
-            transition: 'all 0.3s ease',
-            '&:hover': {
-              bgcolor: isDark ? '#ff9d6b' : undefined,
-              transform: 'translateY(-2px)',
-              boxShadow: isDark
-                ? '0 4px 12px rgba(255, 138, 80, 0.4)'
-                : '0 4px 12px rgba(74, 144, 226, 0.4)',
-            },
-          }}
+          className="inline-flex items-center justify-center rounded-lg h-11 px-5 py-2 text-sm font-semibold shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-700 dark:text-white dark:hover:bg-amber-600"
         >
           {t('nav.register')}
-        </Button>
-      </Box>
-    </Stack>
+        </RouterLink>
+      </div>
+    </div>
   );
 }

@@ -1,22 +1,16 @@
+import { Clock, ShieldCheck, CheckCircle, Ban } from 'lucide-react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  Avatar,
-  useTheme,
-} from '@mui/material';
-import PendingIcon from '@mui/icons-material/Pending';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import BlockIcon from '@mui/icons-material/Block';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { mediaUrl } from '@/utils/media';
-import { getRoleGradient, getRoleColor } from '@/utils/userUtils';
-import { SlideTransition } from './SlideTransition';
+import { getRoleGradient, getRoleColor } from '@/utils/user';
+import { useIsDark } from '@/hooks/useIsDark';
 
 interface ConfirmationDialogProps {
   open: boolean;
@@ -33,8 +27,7 @@ export default function ConfirmationDialog({
   onClose,
   onConfirm,
 }: ConfirmationDialogProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
 
   if (!action || !user) return null;
 
@@ -42,248 +35,122 @@ export default function ConfirmationDialog({
     user?.avatarFile?.path
       ? mediaUrl(user.avatarFile.path)
       : user?.masterProfile?.avatarFile?.path
-      ? mediaUrl(user.masterProfile.avatarFile.path)
-      : user?.avatarUrl;
+        ? mediaUrl(user.masterProfile.avatarFile.path)
+        : user?.avatarUrl;
+
+  const isVerify = action === 'verify';
+  const isUnverify = isVerify && user?.isVerified;
+  const isUnban = !isVerify && user?.isBanned;
+
+  const iconBg =
+    isVerify
+      ? isUnverify
+        ? 'linear-gradient(135deg, #F39C12 0%, #D68910 100%)'
+        : 'linear-gradient(135deg, #27AE60 0%, #229954 100%)'
+      : isUnban
+        ? 'linear-gradient(135deg, #27AE60 0%, #229954 100%)'
+        : 'linear-gradient(135deg, #DC143C 0%, #B0122E 100%)';
+
+  const Icon =
+    isVerify
+      ? (isUnverify ? Clock : ShieldCheck)
+      : (isUnban ? CheckCircle : Ban);
+
+  const title =
+    isVerify
+      ? (isUnverify ? 'Unverify User' : 'Verify User')
+      : (isUnban ? 'Unban User' : 'Ban User');
+
+  const confirmLabel =
+    isVerify
+      ? (isUnverify ? 'Yes, Unverify' : 'Yes, Verify')
+      : (isUnban ? 'Yes, Unban' : 'Yes, Ban');
+
+  const message =
+    isVerify
+      ? isUnverify
+        ? '⚠️ This will remove verification status from this user. They will need to be verified again.'
+        : '✅ This will verify the user and grant them full access to the platform.'
+      : isUnban
+        ? '✅ This will unban the user and restore their access to the platform.'
+        : '⚠️ This will ban the user and prevent them from accessing the platform.';
+
+  const isBanAction = !isUnverify && !isUnban;
+  const confirmVariant = isBanAction ? 'destructive' : 'default';
+  const confirmClassName =
+    isUnverify
+      ? 'bg-amber-600 hover:bg-amber-700'
+      : (isUnban || (isVerify && !isUnverify))
+        ? 'bg-emerald-600 hover:bg-emerald-700'
+        : '';
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      TransitionComponent={SlideTransition}
-      keepMounted
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{
-        sx: {
-          bgcolor: 'background.paper',
-          borderRadius: 3,
-          boxShadow: isDark
-            ? '0 8px 32px rgba(0, 0, 0, 0.6)'
-            : '0 8px 32px rgba(0, 0, 0, 0.15)',
-        },
-      }}
-    >
-      <DialogTitle
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          pb: 2,
-          pt: 3,
-          px: 3,
-        }}
-      >
-        <Box
-          sx={{
-            width: 56,
-            height: 56,
-            borderRadius: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background:
-              action === 'verify'
-                ? user?.isVerified
-                  ? 'linear-gradient(135deg, #F39C12 0%, #D68910 100%)'
-                  : 'linear-gradient(135deg, #27AE60 0%, #229954 100%)'
-                : user?.isBanned
-                ? 'linear-gradient(135deg, #27AE60 0%, #229954 100%)'
-                : 'linear-gradient(135deg, #DC143C 0%, #B0122E 100%)',
-            boxShadow:
-              action === 'verify'
-                ? user?.isVerified
-                  ? '0 4px 16px rgba(243, 156, 18, 0.4)'
-                  : '0 4px 16px rgba(39, 174, 96, 0.4)'
-                : user?.isBanned
-                ? '0 4px 16px rgba(39, 174, 96, 0.4)'
-                : '0 4px 16px rgba(220, 20, 60, 0.5)',
-          }}
-        >
-          {action === 'verify' ? (
-            user?.isVerified ? (
-              <PendingIcon sx={{ fontSize: 32, color: '#fff' }} />
-            ) : (
-              <VerifiedUserIcon sx={{ fontSize: 32, color: '#fff' }} />
-            )
-          ) : user?.isBanned ? (
-            <CheckCircleIcon sx={{ fontSize: 32, color: '#fff' }} />
-          ) : (
-            <BlockIcon sx={{ fontSize: 32, color: '#fff' }} />
-          )}
-        </Box>
-        <Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary', mb: 0.5 }}>
-            {action === 'verify'
-              ? user?.isVerified
-                ? 'Unverify User'
-                : 'Verify User'
-              : user?.isBanned
-              ? 'Unban User'
-              : 'Ban User'}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Please confirm your action
-          </Typography>
-        </Box>
-      </DialogTitle>
+    <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader className="flex flex-row items-center gap-4 space-y-0 pb-2">
+          <div
+            className="size-14 rounded-lg flex items-center justify-center shrink-0"
+            style={{ background: iconBg }}
+          >
+            <Icon className="size-8 text-white" />
+          </div>
+          <div>
+            <DialogTitle className="text-lg font-bold mb-0.5">{title}</DialogTitle>
+            <p className="text-sm text-muted-foreground">Please confirm your action</p>
+          </div>
+        </DialogHeader>
 
-      <DialogContent sx={{ px: 3, pb: 2 }}>
-        <Box
-          sx={{
-            p: 2.5,
-            borderRadius: 2,
-            bgcolor: isDark ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.03)',
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Stack spacing={1.5}>
-            <Stack direction="row" alignItems="center" spacing={2}>
-              <Avatar
-                src={avatarUrl}
-                sx={{
-                  width: 48,
-                  height: 48,
-                  background: getRoleGradient(user?.role, isDark) || getRoleColor(user?.role, isDark),
-                  fontSize: '1.2rem',
-                  fontWeight: 600,
-                  borderRadius: 2,
-                }}
-              >
-                {user?.email?.[0]?.toUpperCase() || 'U'}
-              </Avatar>
-              <Box sx={{ flex: 1 }}>
-                <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                  {user?.masterProfile?.firstName && user?.masterProfile?.lastName
-                    ? `${user.masterProfile.firstName} ${user.masterProfile.lastName}`
-                    : user?.email || '—'}
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {user?.email}
-                </Typography>
-              </Box>
-            </Stack>
-
-            <Box
-              sx={{
-                mt: 1,
-                p: 2,
-                borderRadius: 1.5,
-                bgcolor:
-                  action === 'verify'
-                    ? user?.isVerified
-                      ? isDark
-                        ? 'rgba(243, 156, 18, 0.1)'
-                        : 'rgba(243, 156, 18, 0.08)'
-                      : isDark
-                      ? 'rgba(39, 174, 96, 0.1)'
-                      : 'rgba(39, 174, 96, 0.08)'
-                    : user?.isBanned
-                    ? isDark
-                      ? 'rgba(39, 174, 96, 0.1)'
-                      : 'rgba(39, 174, 96, 0.08)'
-                    : isDark
-                    ? 'rgba(220, 20, 60, 0.1)'
-                    : 'rgba(220, 20, 60, 0.08)',
-                border: '1px solid',
-                borderColor:
-                  action === 'verify'
-                    ? user?.isVerified
-                      ? 'rgba(243, 156, 18, 0.3)'
-                      : 'rgba(39, 174, 96, 0.3)'
-                    : user?.isBanned
-                    ? 'rgba(39, 174, 96, 0.3)'
-                    : 'rgba(220, 20, 60, 0.3)',
+        <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">
+          <div className="flex items-center gap-4">
+            <Avatar
+              className="size-12 rounded-lg shrink-0"
+              style={{
+                background: getRoleGradient(user?.role, isDark) || getRoleColor(user?.role, isDark),
               }}
             >
-              <Typography variant="body2" sx={{ fontWeight: 500, color: 'text.primary' }}>
-                {action === 'verify'
-                  ? user?.isVerified
-                    ? '⚠️ This will remove verification status from this user. They will need to be verified again.'
-                    : '✅ This will verify the user and grant them full access to the platform.'
-                  : user?.isBanned
-                  ? '✅ This will unban the user and restore their access to the platform.'
-                  : '⚠️ This will ban the user and prevent them from accessing the platform.'}
-              </Typography>
-            </Box>
-          </Stack>
-        </Box>
-      </DialogContent>
+              {avatarUrl && <AvatarImage src={avatarUrl} className="object-cover" />}
+              <AvatarFallback className="rounded-lg text-lg font-semibold bg-transparent text-white">
+                {user?.email?.[0]?.toUpperCase() || 'U'}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-foreground truncate">
+                {user?.masterProfile?.firstName && user?.masterProfile?.lastName
+                  ? `${user.masterProfile.firstName} ${user.masterProfile.lastName}`
+                  : user?.email || '—'}
+              </p>
+              <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+            </div>
+          </div>
 
-      <DialogActions sx={{ px: 3, pb: 3, gap: 1.5 }}>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            borderRadius: 2,
-            px: 3,
-            py: 1,
-            fontWeight: 600,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          Cancel
-        </Button>
-        <Button
-          onClick={onConfirm}
-          variant="contained"
-          sx={{
-            bgcolor:
-              action === 'verify'
-                ? user?.isVerified
-                  ? '#F39C12'
-                  : '#27AE60'
-                : user?.isBanned
-                ? '#27AE60'
-                : '#DC143C',
-            color: '#fff',
-            borderRadius: 2,
-            px: 3,
-            py: 1,
-            fontWeight: 600,
-            boxShadow:
-              action === 'verify'
-                ? user?.isVerified
-                  ? '0 4px 16px rgba(243, 156, 18, 0.4)'
-                  : '0 4px 16px rgba(39, 174, 96, 0.4)'
-                : user?.isBanned
-                ? '0 4px 16px rgba(39, 174, 96, 0.4)'
-                : '0 4px 16px rgba(220, 20, 60, 0.5)',
-            '&:hover': {
-              bgcolor:
-                action === 'verify'
-                  ? user?.isVerified
-                    ? '#D68910'
-                    : '#229954'
-                  : user?.isBanned
-                  ? '#229954'
-                  : '#B0122E',
-              boxShadow:
-                action === 'verify'
-                  ? user?.isVerified
-                    ? '0 6px 20px rgba(243, 156, 18, 0.5)'
-                    : '0 6px 20px rgba(39, 174, 96, 0.5)'
-                  : user?.isBanned
-                  ? '0 6px 20px rgba(39, 174, 96, 0.5)'
-                  : '0 6px 20px rgba(220, 20, 60, 0.6)',
-              transform: 'translateY(-2px)',
-            },
-          }}
-        >
-          {action === 'verify'
-            ? user?.isVerified
-              ? 'Yes, Unverify'
-              : 'Yes, Verify'
-            : user?.isBanned
-            ? 'Yes, Unban'
-            : 'Yes, Ban'}
-        </Button>
-      </DialogActions>
+          <div
+            className="rounded-lg p-4 border text-sm font-medium text-foreground"
+            style={{
+              backgroundColor: isUnverify
+                ? 'rgba(243, 156, 18, 0.1)'
+                : (isUnban || (isVerify && !isUnverify))
+                  ? 'rgba(39, 174, 96, 0.1)'
+                  : 'rgba(220, 20, 60, 0.1)',
+              borderColor: isUnverify
+                ? 'rgba(243, 156, 18, 0.3)'
+                : (isUnban || (isVerify && !isUnverify))
+                  ? 'rgba(39, 174, 96, 0.3)'
+                  : 'rgba(220, 20, 60, 0.3)',
+            }}
+          >
+            {message}
+          </div>
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button variant={confirmVariant} className={confirmClassName} onClick={onConfirm}>
+            {confirmLabel}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
     </Dialog>
   );
 }

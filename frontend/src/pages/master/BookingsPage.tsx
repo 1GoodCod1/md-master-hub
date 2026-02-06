@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Container, Grid, Paper, Typography, Box, Button, Stack, Chip, MenuItem, TextField } from '@mui/material';
+import { CalendarDays, CheckCircle, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useBookingsForMasterQuery, useBookingsUpdateStatusMutation } from '@/features/bookings/bookingsApi';
 import { useMastersMyProfileQuery } from '@/features/masters/mastersApi';
@@ -10,9 +10,35 @@ import { BOOKING_STATUS_OPTIONS, type BookingStatus } from '@/types/bookings';
 import { formatDateShort, formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 import { getBookingStatusChipColor } from '@/utils/statusColors';
 import toast from 'react-hot-toast';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import CancelIcon from '@mui/icons-material/Cancel';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { cn } from '@/lib/utils';
+
+function bookingBadgeVariant(
+  color: 'warning' | 'info' | 'success' | 'error' | 'default',
+): { variant: 'default' | 'secondary' | 'destructive' | 'outline'; className?: string } {
+  switch (color) {
+    case 'warning':
+      return { variant: 'secondary', className: 'border-amber-500/70 bg-amber-500/15 text-amber-700 dark:text-amber-400' };
+    case 'info':
+      return { variant: 'default', className: 'bg-blue-600 hover:bg-blue-700' };
+    case 'success':
+      return { variant: 'default', className: 'bg-green-600 hover:bg-green-700' };
+    case 'error':
+      return { variant: 'destructive' };
+    default:
+      return { variant: 'secondary' };
+  }
+}
 
 export default function BookingsPage() {
   const { t, i18n } = useTranslation();
@@ -20,141 +46,148 @@ export default function BookingsPage() {
   const [statusFilter, setStatusFilter] = useState<string>('');
 
   const myProfile = useMastersMyProfileQuery();
-  const masterId = (myProfile.data as any)?.data?.id ?? (myProfile.data as any)?.id ?? null;
+  const masterId = (myProfile.data as { data?: { id?: string }; id?: string })?.data?.id ?? (myProfile.data as { id?: string })?.id ?? null;
 
   const bookings = useBookingsForMasterQuery(
-    { masterId: masterId || '', status: statusFilter || undefined },
-    { skip: !masterId }
+    { masterId: masterId ?? '', status: statusFilter || undefined },
+    { skip: !masterId },
   );
 
   const [updateStatus, updateState] = useBookingsUpdateStatusMutation();
 
-  const bookingsList = bookings.data?.data ?? bookings.data ?? [];
+  interface BookingItem {
+    id: string;
+    startTime: string;
+    endTime: string;
+    status: string;
+    clientName?: string;
+    clientPhone?: string;
+    notes?: string;
+  }
+  const raw = bookings.data as { data?: BookingItem[] } | BookingItem[] | undefined;
+  const list: BookingItem[] = Array.isArray(raw) ? raw : raw?.data ?? [];
 
   const handleStatusChange = async (bookingId: string, newStatus: BookingStatus) => {
     try {
       await updateStatus({ id: bookingId, status: newStatus }).unwrap();
       toast.success(t('bookings.statusUpdated'));
-    } catch (error: any) {
-      toast.error(error?.data?.message || error?.message || t('bookings.updateFailed'));
+    } catch (error: unknown) {
+      const msg = error && typeof error === 'object' && 'data' in error && (error as { data?: { message?: string } }).data?.message;
+      toast.error((msg as string) || (error instanceof Error ? error.message : t('bookings.updateFailed')));
     }
   };
 
   if (myProfile.isLoading) return <CardsSkeleton count={5} />;
-  if (myProfile.isError) return <ErrorState error={myProfile.error as any} onRetry={myProfile.refetch} />;
-  if (!masterId) return <ErrorState error={{ message: 'Master profile not found' } as any} onRetry={() => {}} />;
+  if (myProfile.isError) return <ErrorState error={myProfile.error as Error} onRetry={myProfile.refetch} />;
+  if (!masterId) return <ErrorState error={new Error('Master profile not found')} onRetry={() => {}} />;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, md: 4 } }}>
-      <PageHeader
-        title={t('bookings.myBookings')}
-        subtitle={t('bookings.manageBookings')}
-      />
+    <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
+      <PageHeader title={t('bookings.myBookings')} subtitle={t('bookings.manageBookings')} />
 
-      <Paper elevation={2} sx={{ p: 3, borderRadius: 2, mb: 3 }}>
-        <Stack direction="row" spacing={2} alignItems="center">
-          <TextField
-            select
-            label={t('bookings.filterByStatus')}
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            sx={{ minWidth: 200 }}
-          >
-            <MenuItem value="">{t('common.all')}</MenuItem>
-            {BOOKING_STATUS_OPTIONS.map((s) => (
-              <MenuItem key={s} value={s}>{t(`bookings.status.${s}`)}</MenuItem>
-            ))}
-          </TextField>
-        </Stack>
-      </Paper>
+      <Card className="mb-6 border-border p-4">
+        <div className="flex items-center gap-3">
+          <Label htmlFor="booking-status-filter">{t('bookings.filterByStatus')}</Label>
+          <Select value={statusFilter || 'all'} onValueChange={(v) => setStatusFilter(v === 'all' ? '' : v)}>
+            <SelectTrigger id="booking-status-filter" className="min-w-[200px]">
+              <SelectValue placeholder={t('common.all')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t('common.all')}</SelectItem>
+              {BOOKING_STATUS_OPTIONS.map((s) => (
+                <SelectItem key={s} value={s}>
+                  {t(`bookings.status.${s}`)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </Card>
 
       {bookings.isLoading ? (
         <CardsSkeleton count={5} />
       ) : bookings.isError ? (
-        <ErrorState error={bookings.error as any} onRetry={bookings.refetch} />
-      ) : bookingsList.length === 0 ? (
-        <Paper elevation={2} sx={{ p: 4, borderRadius: 2, textAlign: 'center' }}>
-          <Typography variant="h6" color="text.secondary">
-            {t('bookings.noBookings')}
-          </Typography>
-        </Paper>
+        <ErrorState error={bookings.error as Error} onRetry={bookings.refetch} />
+      ) : list.length === 0 ? (
+        <Card className="border-border p-8 text-center">
+          <CardContent className="p-0">
+            <p className="text-lg font-semibold text-muted-foreground">{t('bookings.noBookings')}</p>
+          </CardContent>
+        </Card>
       ) : (
-        <Grid container spacing={2}>
-          {bookingsList.map((booking: any) => {
+        <div className="space-y-4">
+          {list.map((booking: BookingItem) => {
             const startTime = new Date(booking.startTime);
             const endTime = new Date(booking.endTime);
+            const chipColor = getBookingStatusChipColor(booking.status);
+            const badgeProps = bookingBadgeVariant(chipColor);
 
             return (
-              <Grid item xs={12} key={booking.id}>
-                <Paper elevation={2} sx={{ p: 3, borderRadius: 2 }}>
-                  <Stack direction="row" spacing={2} alignItems="flex-start" justifyContent="space-between">
-                    <Box sx={{ flex: 1 }}>
-                      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-                        <CalendarTodayIcon color="primary" />
-                        <Typography variant="h6" sx={{ fontWeight: 700 }}>
+              <Card key={booking.id} className="border-border">
+                <CardContent className="p-4 sm:p-6">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <CalendarDays className="size-5 text-primary" />
+                        <span className="text-lg font-bold">
                           {formatDateShort(startTime, locale)} {formatTimeOnly(startTime, locale)} — {formatTimeOnly(endTime, locale)}
-                        </Typography>
-                        <Chip
-                          label={t(`bookings.status.${booking.status}`)}
-                          color={getBookingStatusChipColor(booking.status)}
-                          size="small"
-                        />
-                      </Stack>
+                        </span>
+                        <Badge variant={badgeProps.variant} className={cn('text-xs', badgeProps.className)}>
+                          {t(`bookings.status.${booking.status}`)}
+                        </Badge>
+                      </div>
 
-                      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+                      <p className="text-sm text-muted-foreground">
                         <strong>{t('bookings.client')}:</strong> {booking.clientName || booking.clientPhone}
-                      </Typography>
+                      </p>
 
                       {booking.notes && (
-                        <Typography variant="body2" color="text.secondary">
+                        <p className="text-sm text-muted-foreground">
                           <strong>{t('bookings.notes')}:</strong> {booking.notes}
-                        </Typography>
+                        </p>
                       )}
-                    </Box>
+                    </div>
 
                     {booking.status === 'PENDING' && (
-                      <Stack direction="row" spacing={1}>
+                      <div className="flex flex-wrap gap-2">
                         <Button
-                          variant="contained"
-                          color="success"
-                          size="small"
-                          startIcon={<CheckCircleIcon />}
+                          size="sm"
+                          className="bg-green-600 hover:bg-green-700"
                           onClick={() => handleStatusChange(booking.id, 'CONFIRMED')}
                           disabled={updateState.isLoading}
                         >
+                          <CheckCircle className="mr-2 size-4" />
                           {t('bookings.confirm')}
                         </Button>
                         <Button
-                          variant="outlined"
-                          color="error"
-                          size="small"
-                          startIcon={<CancelIcon />}
+                          variant="destructive"
+                          size="sm"
                           onClick={() => handleStatusChange(booking.id, 'CANCELLED')}
                           disabled={updateState.isLoading}
                         >
+                          <XCircle className="mr-2 size-4" />
                           {t('bookings.cancel')}
                         </Button>
-                      </Stack>
+                      </div>
                     )}
 
                     {booking.status === 'CONFIRMED' && (
                       <Button
-                        variant="contained"
-                        color="success"
-                        size="small"
+                        size="sm"
+                        className="bg-green-600 hover:bg-green-700"
                         onClick={() => handleStatusChange(booking.id, 'COMPLETED')}
                         disabled={updateState.isLoading}
                       >
                         {t('bookings.markCompleted')}
                       </Button>
                     )}
-                  </Stack>
-                </Paper>
-              </Grid>
+                  </div>
+                </CardContent>
+              </Card>
             );
           })}
-        </Grid>
+        </div>
       )}
-    </Container>
+    </div>
   );
 }

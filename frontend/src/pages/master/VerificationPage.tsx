@@ -1,37 +1,28 @@
 import { useState, useEffect } from 'react';
-import {
-  Container,
-  Paper,
-  Box,
-  Typography,
-  Stack,
-  Button,
-  Alert,
-  TextField,
-  MenuItem,
-  Divider,
-  Grid,
-  Chip,
-  Card,
-  CardMedia,
-} from '@mui/material';
+import { Upload, CheckCircle, Hourglass, Phone } from 'lucide-react';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import CloudUploadIcon from '@mui/icons-material/CloudUpload';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
-import DescriptionIcon from '@mui/icons-material/Description';
-import PhoneIcon from '@mui/icons-material/Phone';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LoadingState, ErrorState } from '@/components/common/States';
-import { useGetMyVerificationStatusQuery, useSubmitVerificationMutation } from '@/features/verification/verificationApi';
+import {
+  useGetMyVerificationStatusQuery,
+  useSubmitVerificationMutation,
+} from '@/features/verification/verificationApi';
 import { useFilesUploadMutation } from '@/features/files/filesApi';
 import { useAuthMeQuery } from '@/features/auth/authApi';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 import { mediaUrl } from '@/utils/media';
 import { UnsavedChangesPrompt } from '@/hooks/useUnsavedChangesPrompt';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
+import { FormikTextField } from '@/components/ui/FormikTextField';
+import { FormikSelect } from '@/components/ui/FormikSelect';
+import { Label } from '@/components/ui/label';
 
 const documentTypes = [
   { value: 'PASSPORT', label: 'Паспорт' },
@@ -45,6 +36,23 @@ const schema = Yup.object({
   phone: Yup.string().required('Телефон обязателен'),
 });
 
+interface VerificationData {
+  isVerified?: boolean;
+  pendingVerification?: boolean;
+  verification?: {
+    status?: string;
+    documentType?: string;
+    documentNumber?: string;
+    phone?: string;
+    phoneVerified?: boolean;
+    submittedAt?: string;
+    notes?: string;
+    documentFront?: { url?: string; path?: string };
+    documentBack?: { url?: string; path?: string };
+    selfie?: { url?: string; path?: string };
+  };
+}
+
 export default function VerificationPage() {
   const { t, i18n } = useTranslation();
   const statusQuery = useGetMyVerificationStatusQuery(undefined, {
@@ -53,508 +61,388 @@ export default function VerificationPage() {
   const [submitVerification, { isLoading: isSubmitting }] = useSubmitVerificationMutation();
   const [uploadFile, { isLoading: isUploading }] = useFilesUploadMutation();
   const { data: meData } = useAuthMeQuery();
-  
-  const userPhone = (meData as any)?.phone || '';
 
-  const [documentFrontId, setDocumentFrontId] = useState<string>('');
-  const [documentBackId, setDocumentBackId] = useState<string>('');
-  const [selfieId, setSelfieId] = useState<string>('');
+  const userPhone = ((meData as { phone?: string })?.phone ?? '') as string;
 
-  const [documentFrontPreview, setDocumentFrontPreview] = useState<string>('');
-  const [documentBackPreview, setDocumentBackPreview] = useState<string>('');
-  const [selfiePreview, setSelfiePreview] = useState<string>('');
+  const [documentFrontId, setDocumentFrontId] = useState('');
+  const [documentBackId, setDocumentBackId] = useState('');
+  const [selfieId, setSelfieId] = useState('');
+  const [documentFrontPreview, setDocumentFrontPreview] = useState('');
+  const [documentBackPreview, setDocumentBackPreview] = useState('');
+  const [selfiePreview, setSelfiePreview] = useState('');
 
-  const handleFileUpload = async (file: File, setPreview: (url: string) => void, setFileId: (id: string) => void) => {
+  const handleFileUpload = async (
+    file: File,
+    setPreview: (url: string) => void,
+    setFileId: (id: string) => void
+  ) => {
     try {
       const result = await uploadFile({ file }).unwrap();
-      const fileData = (result as any)?.data ?? result;
-      const fileId = fileData?.id || fileData?.fileId;
+      const fileData = (result as { data?: { id?: string; fileId?: string; url?: string; path?: string }; id?: string; url?: string; path?: string })?.data ?? result;
+      const fileId = fileData?.id ?? (fileData as { fileId?: string })?.fileId ?? '';
       setFileId(fileId);
-      setPreview(fileData?.url || fileData?.path || '');
+      const url = (fileData as { url?: string })?.url ?? (fileData as { path?: string })?.path ?? '';
+      setPreview(url);
       toast.success(t('verification.fileUploaded'));
-    } catch (error: any) {
-      toast.error(error?.data?.message || t('verification.fileUploadError'));
+    } catch (err: unknown) {
+      const msg = err && typeof err === 'object' && 'data' in err && (err as { data?: { message?: string } }).data?.message;
+      toast.error((msg as string) || t('verification.fileUploadError'));
     }
   };
 
-  // Извлекаем данные статуса (даже если еще загружаются)
-  const statusData = statusQuery.data as any;
-  const actualData = statusData?.data || statusData;
-  const isVerified = actualData?.isVerified || false;
-  const pendingVerification = actualData?.pendingVerification || false;
-  const verification = actualData?.verification;  
+  const statusData = statusQuery.data as { data?: VerificationData } | VerificationData | undefined;
+  const actualData: VerificationData | undefined = (statusData as { data?: VerificationData })?.data ?? (statusData as VerificationData);
+  const isVerified = actualData?.isVerified ?? false;
+  const pendingVerification = actualData?.pendingVerification ?? false;
+  const verification = actualData?.verification;
 
   useEffect(() => {
     if (pendingVerification && verification?.status === 'PENDING') {
-      const interval = setInterval(() => {
-        statusQuery.refetch();
-      }, 10000); 
-
+      const interval = setInterval(() => statusQuery.refetch(), 10000);
       return () => clearInterval(interval);
     }
-  }, [pendingVerification, verification?.status, statusQuery.refetch]);
+  }, [pendingVerification, verification?.status, statusQuery]);
 
-  // Ранние возвраты после всех хуков
   if (statusQuery.isLoading) return <LoadingState />;
-  if (statusQuery.isError) return <ErrorState error={statusQuery.error} onRetry={statusQuery.refetch} />;
-
+  if (statusQuery.isError) return <ErrorState error={statusQuery.error as Error} onRetry={statusQuery.refetch} />;
 
   if (isVerified && !pendingVerification) {
     return (
-      <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
-        <PageHeader
-          title={t('verification.title')}
-          subtitle={t('verification.verifiedSubtitle')}
-        />
-        <Paper
-          sx={{
-            p: 4,
-            textAlign: 'center',
-            bgcolor: 'background.paper',
-            borderRadius: 4,
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <CheckCircleIcon sx={{ fontSize: 80, color: 'success.main', mb: 2 }} />
-          <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
-            {t('verification.verified')}
-          </Typography>
-          <Typography variant="body1" color="text.secondary">
-            {t('verification.verifiedMessage')}
-          </Typography>
-        </Paper>
-      </Container>
+      <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
+        <PageHeader title={t('verification.title')} subtitle={t('verification.verifiedSubtitle')} />
+        <Card className="overflow-hidden border-border text-center">
+          <CardContent className="flex flex-col items-center pt-10 pb-10">
+            <CheckCircle className="mb-4 size-20 text-emerald-600 dark:text-emerald-500" />
+            <h2 className="text-xl font-bold">{t('verification.verified')}</h2>
+            <p className="mt-2 text-muted-foreground">{t('verification.verifiedMessage')}</p>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
   if (pendingVerification) {
-    const docTypeLabel = verification?.documentType 
-      ? (documentTypes.find(d => d.value === verification.documentType)?.label || verification.documentType)
+    const docTypeLabel = verification?.documentType
+      ? documentTypes.find((d) => d.value === verification.documentType)?.label ?? verification.documentType
       : '-';
     const submittedDate = verification?.submittedAt
       ? formatDateTimeLong(verification.submittedAt, getLocaleFromLanguage(i18n.language))
       : '';
 
-    const getImageUrl = (file: any) => {
+    const getImageUrl = (file: { url?: string; path?: string } | undefined) => {
       if (!file) return null;
-      const url = file.url || file.path;
+      const url = file.url ?? file.path;
       return url?.startsWith('http') ? url : mediaUrl(url);
     };
 
     return (
-      <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
-        <PageHeader
-          title={t('verification.title')}
-          subtitle={t('verification.pendingSubtitle')}
-        />
-        
-        <Paper
-          sx={{
-            p: 4,
-            bgcolor: 'background.paper',
-            borderRadius: 4,
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Stack spacing={3}>
-            {/* Статус и иконка */}
-            <Stack direction="row" spacing={2} alignItems="center" justifyContent="center">
-              <HourglassEmptyIcon sx={{ fontSize: 60, color: 'warning.main' }} />
-              <Stack>
-                <Typography variant="h5" sx={{ fontWeight: 700 }}>
-                  {t('verification.pending')}
-                </Typography>
-                <Chip 
-                  label={t('verification.status.pending')} 
-                  color="warning" 
-                  size="small"
-                  sx={{ mt: 1 }}
-                />
-              </Stack>
-            </Stack>
+      <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
+        <PageHeader title={t('verification.title')} subtitle={t('verification.pendingSubtitle')} />
 
-            <Alert severity="info" sx={{ width: '100%' }}>
-              <Typography variant="body2">
-                {t('verification.pendingMessage')}
-              </Typography>
+        <Card className="overflow-hidden border-border">
+          <CardContent className="space-y-6 p-6">
+            <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
+              <Hourglass className="size-14 shrink-0 text-amber-500 dark:text-amber-400" />
+              <div className="text-center sm:text-left">
+                <h2 className="text-xl font-bold">{t('verification.pending')}</h2>
+                <Badge className="mt-2" variant="secondary">
+                  {t('verification.status.pending')}
+                </Badge>
+              </div>
+            </div>
+
+            <Alert className="rounded-lg">
+              <AlertDescription>{t('verification.pendingMessage')}</AlertDescription>
             </Alert>
 
-            <Divider />
+            <Separator />
 
-            {/* Детали заявки */}
-            <Stack spacing={2}>
-              <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                {t('verification.requestDetails')}
-              </Typography>
+            <div className="space-y-4">
+              <h3 className="text-base font-semibold">{t('verification.requestDetails')}</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">{t('verification.documentType')}</p>
+                  <p className="font-medium">{docTypeLabel}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">{t('verification.documentNumber')}</p>
+                  <p className="font-medium">{verification?.documentNumber ?? '-'}</p>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">{t('verification.phone')}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="font-medium">{verification?.phone ?? '-'}</p>
+                    {verification?.phoneVerified && (
+                      <Badge variant="default" className="bg-emerald-600">{t('verification.verifiedBadge')}</Badge>
+                    )}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-xs text-muted-foreground">{t('verification.submittedAt')}</p>
+                  <p className="font-medium">{submittedDate}</p>
+                </div>
+              </div>
 
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <Stack spacing={0.5}>
-                    <Typography variant="caption" color="text.secondary">
-                      {t('verification.documentType')}
-                    </Typography>
-                    <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                      {docTypeLabel}
-                    </Typography>
-                  </Stack>
-                </Grid>
+              <Separator />
 
-                <Grid item xs={12} sm={6}>
-                  <Stack spacing={0.5}>
-                    <Typography variant="caption" color="text.secondary">
-                      {t('verification.documentNumber')}
-                    </Typography>
-                    <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                      {verification?.documentNumber || '-'}
-                    </Typography>
-                  </Stack>
-                </Grid>
+              <h3 className="text-base font-semibold">{t('verification.uploadedDocuments')}</h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {verification?.documentFront && (
+                  <Card className="overflow-hidden border-border">
+                    <button
+                      type="button"
+                      className="block w-full cursor-pointer border-0 bg-transparent p-0"
+                      onClick={() => window.open(getImageUrl(verification.documentFront) ?? '', '_blank')}
+                    >
+                      <img
+                        src={getImageUrl(verification.documentFront) ?? ''}
+                        alt={t('verification.documentFront')}
+                        className="h-48 w-full object-cover"
+                      />
+                    </button>
+                    <div className="p-3">
+                      <p className="text-sm font-semibold">{t('verification.documentFront')}</p>
+                    </div>
+                  </Card>
+                )}
+                {verification?.documentBack && (
+                  <Card className="overflow-hidden border-border">
+                    <button
+                      type="button"
+                      className="block w-full cursor-pointer border-0 bg-transparent p-0"
+                      onClick={() => window.open(getImageUrl(verification.documentBack) ?? '', '_blank')}
+                    >
+                      <img
+                        src={getImageUrl(verification.documentBack) ?? ''}
+                        alt={t('verification.documentBack')}
+                        className="h-48 w-full object-cover"
+                      />
+                    </button>
+                    <div className="p-3">
+                      <p className="text-sm font-semibold">{t('verification.documentBack')}</p>
+                    </div>
+                  </Card>
+                )}
+                {verification?.selfie && (
+                  <Card className="overflow-hidden border-border">
+                    <button
+                      type="button"
+                      className="block w-full cursor-pointer border-0 bg-transparent p-0"
+                      onClick={() => window.open(getImageUrl(verification.selfie) ?? '', '_blank')}
+                    >
+                      <img
+                        src={getImageUrl(verification.selfie) ?? ''}
+                        alt={t('verification.selfie')}
+                        className="h-48 w-full object-cover"
+                      />
+                    </button>
+                    <div className="p-3">
+                      <p className="text-sm font-semibold">{t('verification.selfie')}</p>
+                    </div>
+                  </Card>
+                )}
+              </div>
 
-                <Grid item xs={12} sm={6}>
-                  <Stack spacing={0.5}>
-                    <Typography variant="caption" color="text.secondary">
-                      {t('verification.phone')}
-                    </Typography>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                        {verification?.phone || '-'}
-                      </Typography>
-                      {verification?.phoneVerified && (
-                        <Chip label={t('verification.verifiedBadge')} size="small" color="success" />
-                      )}
-                    </Stack>
-                  </Stack>
-                </Grid>
-
-                <Grid item xs={12} sm={6}>
-                  <Stack spacing={0.5}>
-                    <Typography variant="caption" color="text.secondary">
-                      {t('verification.submittedAt')}
-                    </Typography>
-                    <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                      {submittedDate}
-                    </Typography>
-                  </Stack>
-                </Grid>
-              </Grid>
-
-              <Divider />
-
-              {/* Загруженные файлы */}
-              <Stack spacing={2}>
-                <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                  {t('verification.uploadedDocuments')}
-                </Typography>
-
-                <Grid container spacing={2}>
-                  {verification?.documentFront && (
-                    <Grid item xs={12} sm={6}>
-                      <Card variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
-                        <CardMedia
-                          component="img"
-                          height={200}
-                          image={getImageUrl(verification.documentFront)}
-                          alt={t('verification.documentFront')}
-                          sx={{ objectFit: 'cover', cursor: 'pointer' }}
-                          onClick={() => window.open(getImageUrl(verification.documentFront), '_blank')}
-                        />
-                        <Box sx={{ p: 1.5 }}>
-                          <Typography variant="body2" fontWeight={600}>
-                            {t('verification.documentFront')}
-                          </Typography>
-                        </Box>
-                      </Card>
-                    </Grid>
-                  )}
-
-                  {verification?.documentBack && (
-                    <Grid item xs={12} sm={6}>
-                      <Card variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
-                        <CardMedia
-                          component="img"
-                          height={200}
-                          image={getImageUrl(verification.documentBack)}
-                          alt={t('verification.documentBack')}
-                          sx={{ objectFit: 'cover', cursor: 'pointer' }}
-                          onClick={() => window.open(getImageUrl(verification.documentBack), '_blank')}
-                        />
-                        <Box sx={{ p: 1.5 }}>
-                          <Typography variant="body2" fontWeight={600}>
-                            {t('verification.documentBack')}
-                          </Typography>
-                        </Box>
-                      </Card>
-                    </Grid>
-                  )}
-
-                  {verification?.selfie && (
-                    <Grid item xs={12} sm={6}>
-                      <Card variant="outlined" sx={{ borderRadius: 2, overflow: 'hidden' }}>
-                        <CardMedia
-                          component="img"
-                          height={200}
-                          image={getImageUrl(verification.selfie)}
-                          alt={t('verification.selfie')}
-                          sx={{ objectFit: 'cover', cursor: 'pointer' }}
-                          onClick={() => window.open(getImageUrl(verification.selfie), '_blank')}
-                        />
-                        <Box sx={{ p: 1.5 }}>
-                          <Typography variant="body2" fontWeight={600}>
-                            {t('verification.selfie')}
-                          </Typography>
-                        </Box>
-                      </Card>
-                    </Grid>
-                  )}
-                </Grid>
-              </Stack>
-
-              <Alert severity="warning" sx={{ width: '100%', mt: 2 }}>
-                <Typography variant="body2">
-                  {t('verification.restrictionsActive')}
-                </Typography>
+              <Alert variant="destructive" className="rounded-lg">
+                <AlertDescription>{t('verification.restrictionsActive')}</AlertDescription>
               </Alert>
-            </Stack>
-          </Stack>
-        </Paper>
-      </Container>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
     );
   }
 
-  // 3. Иначе (isVerified === false, нет pending заявки или статус REJECTED) 
-  //    → показываем форму для загрузки документов
-  //    После нажатия "Submit" → автоматически переключается на экран PENDING (через refetch)
   const canSubmit = !pendingVerification || verification?.status === 'REJECTED';
 
   return (
-    <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
-      <PageHeader
-        title={t('verification.title')}
-        subtitle={t('verification.subtitle')}
-      />
+    <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
+      <PageHeader title={t('verification.title')} subtitle={t('verification.subtitle')} />
 
       {verification?.status === 'REJECTED' && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          <Typography variant="body2" fontWeight={600} gutterBottom>
-            {t('verification.rejected')}
-          </Typography>
-          {verification.notes && (
-            <Typography variant="body2">
-              {t('verification.rejectionReason')}: {verification.notes}
-            </Typography>
-          )}
+        <Alert variant="destructive" className="mb-6 rounded-lg">
+          <AlertDescription>
+            <p className="font-semibold">{t('verification.rejected')}</p>
+            {verification.notes && (
+              <p className="mt-1">
+                {t('verification.rejectionReason')}: {verification.notes}
+              </p>
+            )}
+          </AlertDescription>
         </Alert>
       )}
 
-      <Paper
-        sx={{
-          p: 4,
-          bgcolor: 'background.paper',
-          borderRadius: 4,
-          border: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Formik
-          initialValues={{
-            documentType: verification?.documentType || '',
-            documentNumber: verification?.documentNumber || '',
-            phone: userPhone,
-          }}
-          validationSchema={schema}
-          enableReinitialize
-          onSubmit={async (values) => {
-            if (!documentFrontId) {
-              toast.error(t('verification.documentFrontRequired'));
-              return;
-            }
+      <Card className="overflow-hidden border-border">
+        <CardContent className="p-6">
+          <Formik
+            initialValues={{
+              documentType: verification?.documentType ?? '',
+              documentNumber: verification?.documentNumber ?? '',
+              phone: userPhone,
+            }}
+            validationSchema={schema}
+            enableReinitialize
+            onSubmit={async (values) => {
+              if (!documentFrontId) {
+                toast.error(t('verification.documentFrontRequired'));
+                return;
+              }
+              try {
+                await submitVerification({
+                  documentType: values.documentType,
+                  documentNumber: values.documentNumber,
+                  documentFrontId,
+                  documentBackId: documentBackId || undefined,
+                  selfieId: selfieId || undefined,
+                  phone: values.phone,
+                }).unwrap();
+                toast.success(t('verification.submitted'));
+                await statusQuery.refetch();
+              } catch (err: unknown) {
+                const msg =
+                  err && typeof err === 'object' && 'data' in err && (err as { data?: { message?: string } }).data?.message;
+                const fallback = err instanceof Error ? err.message : t('verification.submitError');
+                toast.error((msg as string) || fallback);
+              }
+            }}
+          >
+            {({ handleSubmit, dirty }) => (
+              <>
+                <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm')} />
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <Alert className="rounded-lg">
+                    <AlertDescription>{t('verification.info')}</AlertDescription>
+                  </Alert>
 
-            try {
-              await submitVerification({
-                documentType: values.documentType,
-                documentNumber: values.documentNumber,
-                documentFrontId,
-                documentBackId: documentBackId || undefined,
-                selfieId: selfieId || undefined,
-                phone: values.phone,
-              }).unwrap();
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-10 z-10 size-4 text-muted-foreground" />
+                    <FormikTextField name="phone" label={t('verification.phone')} placeholder={t('verification.phone')} className="pl-9" />
+                  </div>
 
-              toast.success(t('verification.submitted'));
-              
-              // Явно обновляем статус для гарантированного обновления UI
-              await statusQuery.refetch();
-            } catch (error: any) {
-              toast.error(error?.data?.message || error?.message || t('verification.submitError'));
-            }
-          }}
-        >
-          {({ handleSubmit, values, handleChange, errors, touched, dirty }) => (
-            <>
-              <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm')} />
-              <form onSubmit={handleSubmit}>
-              <Stack spacing={3}>
-                <Alert severity="info">
-                  <Typography variant="body2">
-                    {t('verification.info')}
-                  </Typography>
-                </Alert>
+                  <FormikSelect
+                    name="documentType"
+                    label={t('verification.documentType')}
+                    placeholder={t('verification.documentType')}
+                    options={documentTypes.map((d) => ({ value: d.value, label: d.label }))}
+                  />
 
-                {/* Phone */}
-                <TextField
-                  name="phone"
-                  label={t('verification.phone')}
-                  value={values.phone}
-                  onChange={handleChange}
-                  error={!!(touched.phone && errors.phone)}
-                  helperText={touched.phone && errors.phone ? String(errors.phone) : ''}
-                  fullWidth
-                  required
-                  InputProps={{
-                    startAdornment: <PhoneIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-                  }}
-                />
+                  <FormikTextField name="documentNumber" label={t('verification.documentNumber')} placeholder={t('verification.documentNumber')} />
 
-                {/* Document Type */}
-                <TextField
-                  select
-                  name="documentType"
-                  label={t('verification.documentType')}
-                  value={values.documentType}
-                  onChange={handleChange}
-                  error={!!(touched.documentType && errors.documentType)}
-                  helperText={touched.documentType && errors.documentType ? String(errors.documentType) : ''}
-                  fullWidth
-                  required
-                  InputProps={{
-                    startAdornment: <DescriptionIcon sx={{ mr: 1, color: 'text.secondary' }} />,
-                  }}
-                >
-                  {documentTypes.map((type) => (
-                    <MenuItem key={type.value} value={type.value}>
-                      {type.label}
-                    </MenuItem>
-                  ))}
-                </TextField>
+                  <Separator />
 
-                {/* Document Number */}
-                <TextField
-                  name="documentNumber"
-                  label={t('verification.documentNumber')}
-                  value={values.documentNumber}
-                  onChange={handleChange}
-                  error={!!(touched.documentNumber && errors.documentNumber)}
-                  helperText={touched.documentNumber && errors.documentNumber ? String(errors.documentNumber) : ''}
-                  fullWidth
-                  required
-                />
-
-                <Divider />
-
-                {/* Document Front Upload */}
-                <Box>
-                  <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
-                    {t('verification.documentFrontSide')} *
-                  </Typography>
-                  <Stack direction="row" spacing={2} alignItems="center">
-                    <Button
-                      component="label"
-                      variant="outlined"
-                      startIcon={<CloudUploadIcon />}
-                      disabled={isUploading}
-                    >
-                      {documentFrontId ? t('verification.changeFile') : t('verification.upload')}
-                      <input hidden type="file" accept="image/*" onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleFileUpload(file, setDocumentFrontPreview, setDocumentFrontId);
-                      }} />
-                    </Button>
-                    {documentFrontPreview && (
-                      <Box sx={{ width: 100, height: 100, borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
-                        <img src={documentFrontPreview.startsWith('http') ? documentFrontPreview : mediaUrl(documentFrontPreview)} alt="Document front" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      </Box>
+                  <div className="space-y-2">
+                    <Label className="font-semibold">{t('verification.documentFrontSide')} *</Label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button type="button" variant="outline" asChild disabled={isUploading} className="gap-2">
+                        <Label className="cursor-pointer">
+                          <Upload className="size-4" />
+                          {documentFrontId ? t('verification.changeFile') : t('verification.upload')}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleFileUpload(file, setDocumentFrontPreview, setDocumentFrontId);
+                            }}
+                          />
+                        </Label>
+                      </Button>
+                      {documentFrontPreview && (
+                        <div className="size-24 overflow-hidden rounded-md border border-border">
+                          <img
+                            src={documentFrontPreview.startsWith('http') ? documentFrontPreview : mediaUrl(documentFrontPreview)}
+                            alt="Document front"
+                            className="size-full object-cover"
+                          />
+                        </div>
+                      )}
+                    </div>
+                    {!documentFrontId && (
+                      <p className="text-xs text-destructive">{t('verification.documentFrontRequired')}</p>
                     )}
-                  </Stack>
-                  {!documentFrontId && (
-                    <Typography variant="caption" color="error" sx={{ mt: 0.5, display: 'block' }}>
-                      {t('verification.documentFrontRequired')}
-                    </Typography>
-                  )}
-                </Box>
+                  </div>
 
-                {/* Document Back Upload (optional) */}
-                <Box>
-                  <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
-                    {t('verification.documentBackSide')} ({t('verification.optional')})
-                  </Typography>
-                  <Stack direction="row" spacing={2} alignItems="center">
-                    <Button
-                      component="label"
-                      variant="outlined"
-                      startIcon={<CloudUploadIcon />}
-                      disabled={isUploading}
-                    >
-                      {documentBackId ? t('verification.changeFile') : t('verification.upload')}
-                      <input hidden type="file" accept="image/*" onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleFileUpload(file, setDocumentBackPreview, setDocumentBackId);
-                      }} />
-                    </Button>
-                    {documentBackPreview && (
-                      <Box sx={{ width: 100, height: 100, borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
-                        <img src={documentBackPreview.startsWith('http') ? documentBackPreview : mediaUrl(documentBackPreview)} alt="Document back" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      </Box>
-                    )}
-                  </Stack>
-                </Box>
+                  <div className="space-y-2">
+                    <Label className="font-semibold">
+                      {t('verification.documentBackSide')} ({t('verification.optional')})
+                    </Label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button type="button" variant="outline" asChild disabled={isUploading} className="gap-2">
+                        <Label className="cursor-pointer">
+                          <Upload className="size-4" />
+                          {documentBackId ? t('verification.changeFile') : t('verification.upload')}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleFileUpload(file, setDocumentBackPreview, setDocumentBackId);
+                            }}
+                          />
+                        </Label>
+                      </Button>
+                      {documentBackPreview && (
+                        <div className="size-24 overflow-hidden rounded-md border border-border">
+                          <img
+                            src={documentBackPreview.startsWith('http') ? documentBackPreview : mediaUrl(documentBackPreview)}
+                            alt="Document back"
+                            className="size-full object-cover"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
-                {/* Selfie Upload (optional) */}
-                <Box>
-                  <Typography variant="subtitle1" gutterBottom sx={{ fontWeight: 600 }}>
-                    {t('verification.selfie')} ({t('verification.optional')})
-                  </Typography>
-                  <Stack direction="row" spacing={2} alignItems="center">
-                    <Button
-                      component="label"
-                      variant="outlined"
-                      startIcon={<CloudUploadIcon />}
-                      disabled={isUploading}
-                    >
-                      {selfieId ? t('verification.changeFile') : t('verification.upload')}
-                      <input hidden type="file" accept="image/*" onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) handleFileUpload(file, setSelfiePreview, setSelfieId);
-                      }} />
-                    </Button>
-                    {selfiePreview && (
-                      <Box sx={{ width: 100, height: 100, borderRadius: 1, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
-                        <img src={selfiePreview.startsWith('http') ? selfiePreview : mediaUrl(selfiePreview)} alt="Selfie" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                      </Box>
-                    )}
-                  </Stack>
-                </Box>
+                  <div className="space-y-2">
+                    <Label className="font-semibold">
+                      {t('verification.selfie')} ({t('verification.optional')})
+                    </Label>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button type="button" variant="outline" asChild disabled={isUploading} className="gap-2">
+                        <Label className="cursor-pointer">
+                          <Upload className="size-4" />
+                          {selfieId ? t('verification.changeFile') : t('verification.upload')}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) handleFileUpload(file, setSelfiePreview, setSelfieId);
+                            }}
+                          />
+                        </Label>
+                      </Button>
+                      {selfiePreview && (
+                        <div className="size-24 overflow-hidden rounded-md border border-border">
+                          <img
+                            src={selfiePreview.startsWith('http') ? selfiePreview : mediaUrl(selfiePreview)}
+                            alt="Selfie"
+                            className="size-full object-cover"
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
 
-                <Divider />
+                  <Separator />
 
-                <Button
-                  type="submit"
-                  variant="contained"
-                  size="large"
-                  disabled={!canSubmit || isSubmitting || isUploading || !documentFrontId}
-                  sx={{ py: 1.5 }}
-                >
-                  {isSubmitting 
-                    ? t('verification.submitting')
-                    : t('verification.submit')
-                  }
-                </Button>
-              </Stack>
-            </form>
-            </>
-          )}
-        </Formik>
-      </Paper>
-    </Container>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={!canSubmit || isSubmitting || isUploading || !documentFrontId}
+                    className="w-full py-6"
+                  >
+                    {isSubmitting ? t('verification.submitting') : t('verification.submit')}
+                  </Button>
+                </form>
+              </>
+            )}
+          </Formik>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

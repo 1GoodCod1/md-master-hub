@@ -1,18 +1,5 @@
 import { useEffect, useRef, useMemo } from 'react';
-import {
-  Box,
-  Typography,
-  Avatar,
-  Stack,
-  IconButton,
-  Skeleton,
-  alpha,
-  Chip,
-  Alert,
-} from '@mui/material';
-import { useTheme } from '@mui/material/styles';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { ArrowLeft, MoreVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
 import {
@@ -30,22 +17,25 @@ import {
 import { getFileUrl, getOtherPartyFromConversation, isValidConversationId } from '@/utils/chat';
 import { joinConversation, leaveConversation, sendTyping, markAsReadWs } from '@/services/chatSocket';
 import type { ChatWindowProps } from '@/types/chat';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
+import { cn } from '@/lib/utils';
 
 export default function ChatWindow({
   conversationId,
   onBack,
   currentUserRole,
 }: ChatWindowProps) {
-  const theme = useTheme();
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const didInitialScrollRef = useRef<string | null>(null);
   const lastMarkedRef = useRef<string | null>(null);
-  const accent = theme.palette.primary.main;
   const isValid = isValidConversationId(conversationId);
   const validConversationId = isValid ? conversationId : undefined;
 
@@ -112,19 +102,9 @@ export default function ChatWindow({
 
   if (!isValid) {
     return (
-      <Box
-        sx={{
-          height: '100%',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          bgcolor: alpha(theme.palette.background.default, 0.5),
-        }}
-      >
-        <Typography variant="body1" color="text.secondary">
-          {t('common.selectChatToStart')}
-        </Typography>
-      </Box>
+      <div className="flex h-full items-center justify-center bg-background/50">
+        <p className="text-muted-foreground">{t('common.selectChatToStart')}</p>
+      </div>
     );
   }
 
@@ -141,98 +121,54 @@ export default function ChatWindow({
 
   if (loadingConversation) {
     return (
-      <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-        <Box sx={{ p: 2, borderBottom: `1px solid ${theme.palette.divider}` }}>
-          <Stack direction="row" spacing={2} alignItems="center">
-            <Skeleton variant="circular" width={40} height={40} />
-            <Box>
-              <Skeleton width={120} height={20} />
-              <Skeleton width={80} height={16} />
-            </Box>
-          </Stack>
-        </Box>
-        <Box sx={{ flex: 1, p: 2 }}>
+      <div className="flex h-full flex-col">
+        <div className="flex items-center gap-3 border-b border-border p-4">
+          <div className="size-10 animate-pulse rounded-full bg-muted" />
+          <div className="space-y-2">
+            <div className="h-5 w-32 animate-pulse rounded bg-muted" />
+            <div className="h-4 w-20 animate-pulse rounded bg-muted" />
+          </div>
+        </div>
+        <div className="flex-1 space-y-4 p-4">
           {[1, 2, 3].map((i) => (
-            <Box key={i} sx={{ mb: 2 }}>
-              <Skeleton
-                variant="rounded"
-                width={i % 2 === 0 ? '60%' : '45%'}
-                height={60}
-                sx={{ ml: i % 2 === 0 ? 'auto' : 0 }}
-              />
-            </Box>
+            <div
+              key={i}
+              className={cn(
+                'h-14 w-[60%] animate-pulse rounded-2xl bg-muted',
+                i % 2 === 0 && 'ml-auto',
+                i % 2 !== 0 && 'w-[45%]',
+              )}
+            />
           ))}
-        </Box>
-      </Box>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Box
-      sx={{
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        bgcolor: theme.palette.background.default,
-      }}
-    >
+    <div className="flex h-full flex-col bg-background">
       {/* Header */}
-      <Box
-        sx={{
-          p: 2,
-          borderBottom: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
-          bgcolor: theme.palette.background.paper,
-        }}
-      >
-        <Stack direction="row" spacing={2} alignItems="center">
+      <div className="border-b border-border/50 bg-card p-4">
+        <div className="flex items-center gap-3">
           {onBack && (
-            <IconButton onClick={onBack} edge="start">
-              <ArrowBackIcon />
-            </IconButton>
+            <Button variant="ghost" size="icon" onClick={onBack}>
+              <ArrowLeft className="size-5" />
+            </Button>
           )}
 
-          <Avatar
-            src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined}
-            sx={{
-              width: 44,
-              height: 44,
-              bgcolor: alpha(accent, 0.15),
-              color: accent,
-            }}
-          >
-            {otherParty?.name?.[0]?.toUpperCase()}
+          <Avatar className="size-11 bg-primary/15 text-primary">
+            <AvatarImage src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined} />
+            <AvatarFallback>{otherParty?.name?.[0]?.toUpperCase()}</AvatarFallback>
           </Avatar>
 
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography
-              variant="subtitle1"
-              sx={{
-                fontWeight: 600,
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {otherParty?.name}
-            </Typography>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">{otherParty?.name}</p>
             {typingUsers.length > 0 ? (
-              <Typography
-                variant="caption"
-                sx={{ color: accent, fontStyle: 'italic' }}
-              >
-                {t('common.typing')}
-              </Typography>
+              <p className="text-xs italic text-primary">{t('common.typing')}</p>
             ) : conversation?.closedAt ? (
-              <Chip
-                size="small"
-                label={t('common.closedChat')}
-                sx={{
-                  height: 18,
-                  fontSize: 10,
-                  bgcolor: alpha(theme.palette.error.main, 0.1),
-                  color: theme.palette.error.main,
-                }}
-              />
+              <Badge variant="destructive" className="text-[10px]">
+                {t('common.closedChat')}
+              </Badge>
             ) : currentUserRole === 'CLIENT' && otherParty ? (
               <OnlineStatusBadge
                 isOnline={otherParty.isOnline}
@@ -241,57 +177,35 @@ export default function ChatWindow({
                 size="small"
               />
             ) : null}
-          </Box>
+          </div>
 
-          <IconButton>
-            <MoreVertIcon />
-          </IconButton>
-        </Stack>
-      </Box>
+          <Button variant="ghost" size="icon">
+            <MoreVertical className="size-5" />
+          </Button>
+        </div>
+      </div>
 
       {/* Messages */}
-      <Box
-        sx={{
-          flex: 1,
-          overflow: 'auto',
-          py: 2,
-          bgcolor:
-            theme.palette.mode === 'dark'
-              ? alpha(theme.palette.common.white, 0.02)
-              : alpha(theme.palette.common.black, 0.02),
-        }}
-      >
+      <div className="flex-1 overflow-auto bg-muted/5 py-4">
         {loadingMessages ? (
-          <Box sx={{ p: 2 }}>
+          <div className="space-y-4 p-4">
             {[1, 2, 3, 4].map((i) => (
-              <Box key={i} sx={{ mb: 2 }}>
-                <Skeleton
-                  variant="rounded"
-                  width={i % 2 === 0 ? '60%' : '50%'}
-                  height={50}
-                  sx={{ ml: i % 2 === 0 ? 'auto' : 0 }}
-                />
-              </Box>
+              <div
+                key={i}
+                className={cn(
+                  'h-12 w-[60%] animate-pulse rounded-2xl bg-muted',
+                  i % 2 === 0 && 'ml-auto',
+                  i % 2 !== 0 && 'w-[50%]',
+                )}
+              />
             ))}
-          </Box>
+          </div>
         ) : messages.length === 0 ? (
-          <Box
-            sx={{
-              height: '100%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              p: 3,
-            }}
-          >
-            <Typography
-              variant="body2"
-              color="text.secondary"
-              textAlign="center"
-            >
+          <div className="flex h-full items-center justify-center p-6">
+            <p className="text-center text-sm text-muted-foreground">
               {t('common.firstMessage')}
-            </Typography>
-          </Box>
+            </p>
+          </div>
         ) : (
           <>
             {messages.map((msg: ChatMessageType, index: number) => {
@@ -300,8 +214,7 @@ export default function ChatWindow({
                 (currentUserRole === 'MASTER' && msg.senderType === 'MASTER');
 
               const showAvatar =
-                index === 0 ||
-                messages[index - 1].senderType !== msg.senderType;
+                index === 0 || messages[index - 1].senderType !== msg.senderType;
 
               return (
                 <ChatMessage
@@ -309,11 +222,7 @@ export default function ChatWindow({
                   message={msg}
                   isOwn={isOwn}
                   showAvatar={showAvatar}
-                  avatarUrl={
-                    isOwn
-                      ? undefined
-                      : otherParty?.avatar
-                  }
+                  avatarUrl={isOwn ? undefined : otherParty?.avatar}
                   senderName={isOwn ? 'Я' : otherParty?.name}
                 />
               );
@@ -321,9 +230,8 @@ export default function ChatWindow({
             <div ref={messagesEndRef} />
           </>
         )}
-      </Box>
+      </div>
 
-      {/* Input */}
       {canSendMessages && (
         <ChatInput
           onSend={handleSend}
@@ -333,40 +241,25 @@ export default function ChatWindow({
       )}
 
       {!canSendMessages && conversation?.closedAt && (
-        <Box
-          sx={{
-            p: 2,
-            textAlign: 'center',
-            borderTop: `1px solid ${theme.palette.divider}`,
-            bgcolor: alpha(theme.palette.warning.main, 0.1),
-          }}
-        >
-          <Typography variant="body2" color="text.secondary">
-            {t('common.chatClosed')}
-          </Typography>
-        </Box>
+        <div className="border-t border-border bg-warning/10 p-4 text-center text-sm text-muted-foreground">
+          {t('common.chatClosed')}
+        </div>
       )}
 
       {!canSendMessages && !conversation?.closedAt && !isLeadActive && (
-        <Alert
-          severity="warning"
-          sx={{
-            m: 2,
-            borderTop: `1px solid ${theme.palette.divider}`,
-          }}
-        >
-          <Typography variant="body2" sx={{ fontWeight: 600 }} gutterBottom>
+        <Alert variant="default" className="mx-4 border-t border-border">
+          <AlertTitle className="font-semibold">
             {currentUserRole === 'MASTER'
               ? t('common.chatNoActiveLeadMaster')
               : t('common.chatNoActiveLead')}
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
+          </AlertTitle>
+          <AlertDescription>
             {currentUserRole === 'MASTER'
               ? t('common.chatNoActiveLeadHintMaster')
               : t('common.chatNoActiveLeadHint')}
-          </Typography>
+          </AlertDescription>
         </Alert>
       )}
-    </Box>
+    </div>
   );
 }

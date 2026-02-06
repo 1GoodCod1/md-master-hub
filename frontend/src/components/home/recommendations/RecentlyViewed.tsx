@@ -1,11 +1,17 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Typography, useTheme, Skeleton, Tooltip } from '@mui/material';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
+import { Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useRecommendationsRecentlyViewedQuery } from '@/features/recommendations/recommendationsApi';
 import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
 import { LazyImage } from '@/components/ui/LazyImage';
+import { Skeleton } from '@/components/ui/skeleton';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { mediaUrl } from '@/utils/media';
 
 const AVATAR_SIZE = 40;
@@ -16,9 +22,7 @@ interface RecentlyViewedProps {
 
 export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
-  const isDark = theme.palette.mode === 'dark';
   const { data, isLoading } = useRecommendationsRecentlyViewedQuery({ limit });
 
   const masters = useMemo(() => {
@@ -33,106 +37,79 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
 
   const slugOrId = (m: any) => m?.slug || m?.id;
   const displayName = (m: any) =>
-    `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('common.masterCard.masterNameFallback');
+    `${m?.firstName || ''} ${m?.lastName || ''}`.trim() ||
+    t('common.masterCard.masterNameFallback');
   const tooltipText = (m: any) =>
-    [displayName(m), m?.category?.name].filter(Boolean).join(' · ') || displayName(m);
+    [displayName(m), m?.category?.name].filter(Boolean).join(' · ') ||
+    displayName(m);
 
   return (
-    <Box
-      sx={{
-        mb: 3,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: 1.5,
-      }}
-    >
-      {/* Заголовок секции - центрированный */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-        <VisibilityOutlinedIcon sx={{ fontSize: 20, color: 'primary.main' }} />
-        <Typography 
-          variant="body2" 
-          sx={{ 
-            fontWeight: 600, 
-            color: 'text.secondary',
-            fontSize: '0.875rem',
-            letterSpacing: 0.5,
-          }}
-        >
+    <div className="mb-6 flex flex-col items-center gap-2">
+      <div className="flex items-center gap-2">
+        <Eye className="h-5 w-5 text-primary" />
+        <span className="text-sm font-semibold tracking-wide text-muted-foreground">
           {t('home.recentlyViewed')}
-        </Typography>
-      </Box>
+        </span>
+      </div>
 
-      {/* Аватары - горизонтальная полоса */}
       {isLoading ? (
-        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'center' }}>
+        <div className="flex justify-center gap-2">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <Skeleton key={i} variant="circular" width={AVATAR_SIZE} height={AVATAR_SIZE} />
+            <Skeleton
+              key={i}
+              className="h-10 w-10 shrink-0 rounded-full"
+            />
           ))}
-        </Box>
+        </div>
       ) : (
-        <Box
-          sx={{
-            display: 'flex',
-            gap: 1,
-            overflowX: 'auto',
-            justifyContent: 'center',
-            maxWidth: '100%',
-            py: 0.5,
-            px: 1,
-            '&::-webkit-scrollbar': { height: 4 },
-            '&::-webkit-scrollbar-thumb': {
-              borderRadius: 2,
-              bgcolor: isDark ? 'rgba(255,255,255,0.15)' : 'rgba(0,0,0,0.12)',
-            },
-          }}
-        >
+        <div className="flex max-w-full justify-center gap-2 overflow-x-auto px-1 py-0.5">
           {masters.slice(0, limit).map((m: any) => {
             const src = mediaUrl(m?.avatarUrl || m?.avatarFile?.path || null);
-            const firstName = m?.firstName || displayName(m).split(' ')[0] || '?';
+            const firstName =
+              m?.firstName || displayName(m).split(' ')[0] || '?';
             return (
-              <Tooltip key={m.id} title={tooltipText(m)} placement="bottom" arrow enterDelay={400}>
-                <Box
-                  component="button"
-                  type="button"
-                  onClick={() => slugOrId(m) && navigate(`/masters/${slugOrId(m)}`)}
-                  sx={{
-                    flexShrink: 0,
-                    width: AVATAR_SIZE,
-                    height: AVATAR_SIZE,
-                    borderRadius: '50%',
-                    border: '2px solid',
-                    borderColor: 'background.paper',
-                    overflow: 'hidden',
-                    p: 0,
-                    cursor: 'pointer',
-                    bgcolor: 'transparent',
-                    boxShadow: isDark ? '0 1px 3px rgba(0,0,0,0.3)' : '0 1px 3px rgba(0,0,0,0.08)',
-                    transition: 'transform 0.2s, box-shadow 0.2s',
-                    '&:hover': {
-                      transform: 'scale(1.1)',
-                      boxShadow: '0 2px 12px rgba(13, 148, 136, 0.35)',
-                    },
-                  }}
-                >
-                  {src ? (
-                    <LazyImage
-                      src={src}
-                      alt={firstName}
-                      objectFit="cover"
-                      skeletonHeight={AVATAR_SIZE}
-                      skeletonWidth={AVATAR_SIZE}
-                      style={{ width: '100%', height: '100%', display: 'block' }}
-                    />
-                  ) : (
-                    <AvatarPlaceholder id={m?.id} name={firstName} height={AVATAR_SIZE} variant="default" />
-                  )}
-                </Box>
-              </Tooltip>
+              <TooltipProvider key={m.id} delayDuration={400}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        slugOrId(m) && navigate(`/masters/${slugOrId(m)}`)
+                      }
+                      className="h-10 w-10 shrink-0 overflow-hidden rounded-full border-2 border-card bg-transparent p-0 shadow-sm transition-all hover:scale-110 hover:shadow-[0_2px_12px_rgba(13,148,136,0.35)]"
+                    >
+                      {src ? (
+                        <LazyImage
+                          src={src}
+                          alt={firstName}
+                          objectFit="cover"
+                          skeletonHeight={AVATAR_SIZE}
+                          skeletonWidth={AVATAR_SIZE}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            display: 'block',
+                          }}
+                        />
+                      ) : (
+                        <AvatarPlaceholder
+                          id={m?.id}
+                          name={firstName}
+                          height={AVATAR_SIZE}
+                          variant="default"
+                        />
+                      )}
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    {tooltipText(m)}
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             );
           })}
-        </Box>
+        </div>
       )}
-    </Box>
+    </div>
   );
 };

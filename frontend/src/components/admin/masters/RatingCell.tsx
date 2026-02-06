@@ -1,5 +1,4 @@
-import { Box, Typography } from '@mui/material';
-import StarIcon from '@mui/icons-material/Star';
+import { StarRatingDisplay } from '@/components/admin/common/StarRatingDisplay';
 
 interface RatingCellProps {
   rating: number | undefined;
@@ -7,26 +6,18 @@ interface RatingCellProps {
 }
 
 export default function RatingCell({ rating, reviewCount }: RatingCellProps) {
-  const ratingValue = rating || 0;
-  const reviewCountValue = reviewCount || 0;
-  
+  const ratingValue = rating ?? 0;
+  const reviewCountValue = reviewCount ?? 0;
+
   if (!ratingValue) {
-    return (
-      <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.85rem' }}>
-        No reviews
-      </Typography>
-    );
+    return <span className="text-sm text-muted-foreground">No reviews</span>;
   }
-  
+
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-      <StarIcon sx={{ fontSize: 20, color: '#FFB800' }} />
-      <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', fontSize: '0.9rem' }}>
-        {ratingValue.toFixed(1)}
-      </Typography>
-      <Typography variant="caption" color="text.secondary" sx={{ fontSize: '0.75rem' }}>
-        ({reviewCountValue})
-      </Typography>
-    </Box>
+    <div className="flex items-center gap-1.5">
+      <StarRatingDisplay value={ratingValue} size="sm" />
+      <span className="text-sm font-semibold text-foreground">{ratingValue.toFixed(1)}</span>
+      <span className="text-xs text-muted-foreground">({reviewCountValue})</span>
+    </div>
   );
 }

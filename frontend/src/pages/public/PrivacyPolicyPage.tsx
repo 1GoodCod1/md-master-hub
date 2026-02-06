@@ -1,15 +1,8 @@
-import {
-  Container,
-  Typography,
-  Paper,
-  Box,
-  Fade,
-  Link,
-  Divider,
-} from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { Card, CardContent } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 
 const LAST_UPDATED = '2025-01-29';
 
@@ -28,97 +21,58 @@ export default function PrivacyPolicyPage() {
   ];
 
   return (
-    <Fade in timeout={400}>
-      <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
-        <PageHeader
-          title={t('privacy.title')}
-          subtitle={t('privacy.subtitle')}
-          crumbs={[
-            { label: t('nav.home'), to: '/' },
-            { label: t('footer.privacy') },
-          ]}
-        />
+    <div className="mx-auto max-w-3xl px-4 py-6 md:py-8">
+      <PageHeader
+        title={t('privacy.title')}
+        subtitle={t('privacy.subtitle')}
+        crumbs={[
+          { label: t('nav.home'), to: '/' },
+          { label: t('footer.privacy') },
+        ]}
+      />
 
-        <Paper
-          elevation={2}
-          sx={{
-            borderRadius: 2,
-            overflow: 'hidden',
-            p: { xs: 2, sm: 3, md: 4 },
-          }}
-        >
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mb: 2, fontWeight: 500 }}
-          >
+      <Card className="overflow-hidden border-border shadow-sm">
+        <CardContent className="space-y-6 p-6 sm:p-8">
+          <p className="text-sm font-medium text-muted-foreground">
             {t('privacy.lastUpdated')}: {LAST_UPDATED}
-          </Typography>
+          </p>
 
-          <Typography variant="body1" sx={{ mb: 3, lineHeight: 1.75 }}>
-            {t('privacy.intro')}
-          </Typography>
+          <p className="leading-7">{t('privacy.intro')}</p>
 
           {sections.map((section, index) => (
-            <Box key={index} sx={{ mb: 3 }}>
-              <Typography
-                variant="h6"
-                sx={{
-                  fontWeight: 700,
-                  color: 'primary.main',
-                  mb: 1.5,
-                  fontSize: '1.1rem',
-                }}
-              >
-                {section.title}
-              </Typography>
+            <div key={index} className="space-y-2">
+              <h2 className="text-lg font-bold text-primary">{section.title}</h2>
               {section.p.map((paragraph, pIndex) => (
-                <Typography
-                  key={pIndex}
-                  variant="body1"
-                  color="text.secondary"
-                  sx={{ mb: 1.5, lineHeight: 1.75 }}
-                >
+                <p key={pIndex} className="leading-7 text-muted-foreground">
                   {paragraph}
-                </Typography>
+                </p>
               ))}
-            </Box>
+            </div>
           ))}
 
-          <Divider sx={{ my: 3 }} />
+          <Separator className="my-6" />
 
-          <Typography
-            variant="h6"
-            sx={{ fontWeight: 700, mb: 1.5, fontSize: '1.1rem' }}
-          >
-            {t('privacy.contactTitle')}
-          </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 1.5, lineHeight: 1.75 }}>
-            {t('privacy.contactP1')}
-          </Typography>
-          <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
-            <Typography component="li" variant="body1" color="text.secondary" sx={{ mb: 0.5 }}>
+          <h2 className="text-lg font-bold">{t('privacy.contactTitle')}</h2>
+          <p className="leading-7 text-muted-foreground">{t('privacy.contactP1')}</p>
+          <ul className="list-inside list-disc space-y-1 pl-2 text-muted-foreground">
+            <li>
               {t('privacy.contactEmail')}:{' '}
-              <Link
+              <a
                 href="mailto:support@moldmasters.md"
-                sx={{ color: 'primary.main', fontWeight: 500 }}
+                className="font-medium text-primary hover:underline"
               >
                 support@moldmasters.md
-              </Link>
-            </Typography>
-            <Typography component="li" variant="body1" color="text.secondary">
+              </a>
+            </li>
+            <li>
               {t('privacy.contactAddress')}:{' '}
-              <Link
-                component={RouterLink}
-                to="/contact"
-                sx={{ color: 'primary.main', fontWeight: 500 }}
-              >
+              <RouterLink to="/contact" className="font-medium text-primary hover:underline">
                 /contact
-              </Link>
-            </Typography>
-          </Box>
-        </Paper>
-      </Container>
-    </Fade>
+              </RouterLink>
+            </li>
+          </ul>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

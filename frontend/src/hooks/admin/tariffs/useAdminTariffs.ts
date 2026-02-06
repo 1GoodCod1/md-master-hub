@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef } from 'react';
-import type { GridRowSelectionModel } from '@mui/x-data-grid';
+import type { GridRowSelectionModel } from '@/types/dataGrid';
 import {
   useGetTariffsQuery,
   useDeleteTariffMutation,

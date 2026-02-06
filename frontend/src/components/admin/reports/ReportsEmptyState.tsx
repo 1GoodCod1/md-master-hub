@@ -1,6 +1,5 @@
-import { Paper, Typography } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import ReportProblemIcon from '@mui/icons-material/ReportProblem';
+import { AlertTriangle } from 'lucide-react';
 
 interface ReportsEmptyStateProps {
   statusFilter: string;
@@ -10,30 +9,12 @@ export default function ReportsEmptyState({ statusFilter }: ReportsEmptyStatePro
   const { t } = useTranslation();
 
   return (
-    <Paper
-      elevation={2}
-      sx={{
-        p: 6,
-        borderRadius: 2,
-        textAlign: 'center',
-        border: '1px solid',
-        borderColor: 'divider',
-      }}
-    >
-      <ReportProblemIcon
-        sx={{
-          fontSize: 80,
-          color: 'text.secondary',
-          opacity: 0.3,
-          mb: 2,
-        }}
-      />
-      <Typography variant="h6" sx={{ color: 'text.primary', mb: 1, fontWeight: 600 }}>
-        {t('admin.reports.noReports')}
-      </Typography>
-      <Typography variant="body2" color="text.secondary">
+    <div className="p-6 rounded-lg border border-border text-center">
+      <AlertTriangle className="mx-auto size-20 text-muted-foreground/30 mb-4" />
+      <p className="text-lg font-semibold text-foreground mb-1">{t('admin.reports.noReports')}</p>
+      <p className="text-sm text-muted-foreground">
         {statusFilter ? 'Try adjusting your filters' : 'No reports have been submitted yet'}
-      </Typography>
-    </Paper>
+      </p>
+    </div>
   );
 }

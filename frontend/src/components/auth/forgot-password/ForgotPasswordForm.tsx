@@ -1,20 +1,19 @@
-import { Stack, Button, Box, Typography } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
-import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { FormikTextField } from '@/components/ui/FormikTextField';
+import { Button } from '@/components/ui/button';
 
 interface ForgotPasswordFormProps {
   isSubmitting: boolean;
 }
 
-export default function ForgotPasswordForm({ isSubmitting }: ForgotPasswordFormProps) {
+export default function ForgotPasswordForm({
+  isSubmitting,
+}: ForgotPasswordFormProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Stack spacing={2.5} component="form" noValidate>
+    <div className="flex flex-col gap-5">
       <FormikTextField
         name="email"
         label={t('auth.login.email')}
@@ -24,76 +23,23 @@ export default function ForgotPasswordForm({ isSubmitting }: ForgotPasswordFormP
       />
       <Button
         type="submit"
-        variant="contained"
-        size="large"
-        fullWidth
+        size="lg"
         disabled={isSubmitting}
-        sx={{
-          py: 1.5,
-          borderRadius: 2,
-          textTransform: 'none',
-          fontSize: '1rem',
-          fontWeight: 600,
-          boxShadow: isDark
-            ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-            : '0 2px 8px rgba(74, 144, 226, 0.3)',
-          transition: 'all 0.3s ease',
-          '&:hover': {
-            transform: 'translateY(-2px)',
-            boxShadow: isDark
-              ? '0 4px 12px rgba(255, 138, 80, 0.4)'
-              : '0 4px 12px rgba(74, 144, 226, 0.4)',
-          },
-          '&:active': {
-            transform: 'translateY(0)',
-          },
-        }}
+        className="w-full py-6 text-base font-semibold rounded-lg shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-700 dark:text-white dark:hover:bg-amber-600"
       >
-        {isSubmitting
-          ? '...'
-          : t('auth.forgotPassword.submit')}
+        {isSubmitting ? '...' : t('auth.forgotPassword.submit')}
       </Button>
-      <Box
-        sx={{
-          textAlign: 'center',
-          mt: 3,
-          pt: 3,
-          borderTop: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Typography variant="body2" sx={{ color: 'text.secondary', mb: 1 }}>
+      <div className="mt-6 border-t border-border dark:border-white/[0.08] pt-6 text-center">
+        <p className="mb-2 text-sm text-muted-foreground">
           {t('auth.forgotPassword.rememberPassword')}
-        </Typography>
-        <Button
-          component={RouterLink}
+        </p>
+        <RouterLink
           to="/login"
-          variant="contained"
-          size="medium"
-          sx={{
-            textTransform: 'none',
-            fontWeight: 600,
-            px: 3,
-            py: 1,
-            borderRadius: 2,
-            bgcolor: isDark ? '#ff8a50' : undefined,
-            color: isDark ? '#1a1a1a' : undefined,
-            boxShadow: isDark
-              ? '0 2px 8px rgba(255, 138, 80, 0.3)'
-              : '0 2px 8px rgba(74, 144, 226, 0.3)',
-            transition: 'all 0.3s ease',
-            '&:hover': {
-              bgcolor: isDark ? '#ff9d6b' : undefined,
-              transform: 'translateY(-2px)',
-              boxShadow: isDark
-                ? '0 4px 12px rgba(255, 138, 80, 0.4)'
-                : '0 4px 12px rgba(74, 144, 226, 0.4)',
-            },
-          }}
+          className="inline-flex items-center justify-center rounded-lg h-11 px-5 py-2 text-sm font-semibold shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-700 dark:text-white dark:hover:bg-amber-600"
         >
           {t('auth.login.title')}
-        </Button>
-      </Box>
-    </Stack>
+        </RouterLink>
+      </div>
+    </div>
   );
 }

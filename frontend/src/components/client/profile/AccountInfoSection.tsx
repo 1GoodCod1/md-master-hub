@@ -1,129 +1,75 @@
-import { Card, CardContent, Typography, Stack, Divider, Box, Alert, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import BadgeIcon from '@mui/icons-material/Badge';
-import EmailIcon from '@mui/icons-material/Email';
-import PhoneIcon from '@mui/icons-material/Phone';
-import PersonIcon from '@mui/icons-material/Person';
-import VerifiedIcon from '@mui/icons-material/Verified';
+import { Badge, Mail, Phone, User } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Separator } from '@/components/ui/separator';
 import { PhoneVerification } from '@/components/security/PhoneVerification';
 import AccountInfoField from './AccountInfoField';
 
+const iconClass = 'size-5 text-primary shrink-0';
+
 interface AccountInfoSectionProps {
-  user: any;
+  user: { email?: string; phone?: string; role?: string } | null;
   phoneVerified: boolean;
   onPhoneVerified: () => void;
   onPhoneAlreadyVerified: () => void;
 }
 
-export default function AccountInfoSection({ 
-  user, 
-  phoneVerified, 
-  onPhoneVerified, 
-  onPhoneAlreadyVerified 
+export default function AccountInfoSection({
+  user,
+  phoneVerified,
+  onPhoneVerified,
+  onPhoneAlreadyVerified,
 }: AccountInfoSectionProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Card
-      elevation={0}
-      sx={{
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        height: '100%',
-        transition: 'all 0.3s ease',
-        '&:hover': {
-          boxShadow: isDark
-            ? '0 8px 24px rgba(0, 0, 0, 0.3)'
-            : '0 8px 24px rgba(0, 0, 0, 0.12)',
-        },
-      }}
-    >
-      <CardContent sx={{ p: 4 }}>
-        <Typography
-          variant="h6"
-          sx={{
-            fontWeight: 700,
-            mb: 3,
-            color: 'text.primary',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-          }}
-        >
-          <BadgeIcon sx={{ fontSize: 24, color: isDark ? '#ff8a50' : '#4A90E2' }} />
+    <Card className="h-full border-border bg-card transition-shadow hover:shadow-lg">
+      <CardContent className="p-6">
+        <h3 className="mb-6 flex items-center gap-2 text-lg font-bold text-foreground">
+          <Badge className={iconClass} />
           {t('clientProfile.accountInfo')}
-        </Typography>
+        </h3>
 
-        <Stack spacing={3}>
+        <div className="flex flex-col gap-6">
           <AccountInfoField
-            icon={
-              <EmailIcon
-                sx={{
-                  fontSize: 20,
-                  color: isDark ? '#ff8a50' : '#4A90E2',
-                }}
-              />
-            }
+            icon={<Mail className={iconClass} />}
             label={t('clientProfile.email')}
-            value={user?.email || '—'}
+            value={user?.email ?? '—'}
           />
-
-          <Divider sx={{ borderColor: 'divider' }} />
-
+          <Separator className="bg-border" />
           <AccountInfoField
-            icon={
-              <PhoneIcon
-                sx={{
-                  fontSize: 20,
-                  color: isDark ? '#ff8a50' : '#4A90E2',
-                }}
-              />
-            }
+            icon={<Phone className={iconClass} />}
             label={t('clientProfile.phone')}
-            value={user?.phone || '—'}
+            value={user?.phone ?? '—'}
             verified={phoneVerified}
             verificationComponent={
               phoneVerified ? (
-                <Alert
-                  severity="success"
-                  icon={<VerifiedIcon />}
-                  sx={{ mt: 2, pl: 4.5, borderRadius: 2 }}
-                >
-                  {t('clientProfile.youAreVerified')}
+                <Alert className="mt-4 border-emerald-500/30 bg-emerald-500/10">
+                  <AlertDescription className="pl-9">
+                    {t('clientProfile.youAreVerified')}
+                  </AlertDescription>
                 </Alert>
               ) : (
-                <Box sx={{ mt: 2, pl: 4.5 }}>
-                  <Alert severity="warning" sx={{ mb: 2 }}>
-                    {t('clientProfile.phoneNotVerified')}
+                <div className="mt-4 pl-9">
+                  <Alert variant="destructive" className="mb-4">
+                    <AlertDescription>{t('clientProfile.phoneNotVerified')}</AlertDescription>
                   </Alert>
                   <PhoneVerification
                     onVerified={onPhoneVerified}
                     onAlreadyVerified={onPhoneAlreadyVerified}
                   />
-                </Box>
+                </div>
               )
             }
           />
-
-          <Divider sx={{ borderColor: 'divider' }} />
-
+          <Separator className="bg-border" />
           <AccountInfoField
-            icon={
-              <PersonIcon
-                sx={{
-                  fontSize: 20,
-                  color: isDark ? '#ff8a50' : '#4A90E2',
-                }}
-              />
-            }
+            icon={<User className={iconClass} />}
             label={t('clientProfile.role')}
-            value={user?.role || 'CLIENT'}
+            value={user?.role ?? 'CLIENT'}
           />
-        </Stack>
+        </div>
       </CardContent>
     </Card>
   );

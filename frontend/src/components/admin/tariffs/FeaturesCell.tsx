@@ -1,31 +1,24 @@
-import { Box } from '@mui/material';
-
 interface FeaturesCellProps {
   features: string[] | undefined;
 }
 
 export default function FeaturesCell({ features }: FeaturesCellProps) {
   const featuresArray = Array.isArray(features) ? features : [];
-  
+
   if (featuresArray.length === 0) {
-    return <span style={{ color: '#999' }}>No features</span>;
+    return <span className="text-sm text-muted-foreground">No features</span>;
   }
-  
+
   return (
-    <Box sx={{ py: 0.5, width: '100%' }}>
+    <div className="w-full py-0.5">
       {featuresArray.map((feature: string, idx: number) => (
-        <Box
+        <div
           key={idx}
-          sx={{
-            fontSize: '0.875rem',
-            py: 0.25,
-            borderBottom: idx < featuresArray.length - 1 ? '1px solid' : 'none',
-            borderColor: 'divider',
-          }}
+          className="border-b border-border py-0.5 text-sm last:border-0"
         >
           • {feature}
-        </Box>
+        </div>
       ))}
-    </Box>
+    </div>
   );
 }

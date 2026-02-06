@@ -1,69 +1,28 @@
-import { Box, Typography, Button, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
-import FavoriteIcon from '@mui/icons-material/Favorite';
+import { Heart } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 export default function FavoritesEmptyState() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Box
-      sx={{
-        p: 8,
-        borderRadius: 3,
-        textAlign: 'center',
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-      }}
-    >
-      <Box
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 100,
-          height: 100,
-          borderRadius: '50%',
-          bgcolor: 'rgba(220, 20, 60, 0.1)',
-          mb: 3,
-          boxShadow: '0 4px 12px rgba(220, 20, 60, 0.15)',
-        }}
-      >
-        <FavoriteIcon sx={{ fontSize: 48, color: '#DC143C', opacity: 0.6 }} />
-      </Box>
-      <Typography variant="h5" sx={{ fontWeight: 700, mb: 1, color: 'text.primary' }}>
-        {t('favorites.noFavorites')}
-      </Typography>
-      <Typography variant="body1" color="text.secondary" sx={{ maxWidth: 500, mx: 'auto' }}>
-        {t('favorites.noFavoritesDescription')}
-      </Typography>
-      <Button
-        component={RouterLink}
-        to="/masters"
-        variant="contained"
-        sx={{
-          mt: 3,
-          fontWeight: 600,
-          borderRadius: 2,
-          px: 4,
-          py: 1.5,
-          boxShadow: isDark 
-            ? '0 2px 8px rgba(255, 138, 80, 0.3)' 
-            : '0 2px 8px rgba(74, 144, 226, 0.3)',
-          transition: 'all 0.3s ease',
-          '&:hover': {
-            transform: 'translateY(-2px)',
-            boxShadow: isDark 
-              ? '0 4px 12px rgba(255, 138, 80, 0.4)' 
-              : '0 4px 12px rgba(74, 144, 226, 0.4)',
-          },
-        }}
-      >
-        {t('clientDashboard.browseMasters')}
-      </Button>
-    </Box>
+    <Card className="border-border bg-card text-center">
+      <CardContent className="p-10">
+        <div className="mx-auto mb-6 flex size-24 items-center justify-center rounded-full bg-red-500/10 shadow-sm">
+          <Heart className="size-12 text-red-600 dark:text-red-400 opacity-60" />
+        </div>
+        <h3 className="mb-2 text-xl font-bold text-foreground">
+          {t('favorites.noFavorites')}
+        </h3>
+        <p className="mx-auto max-w-md text-muted-foreground">
+          {t('favorites.noFavoritesDescription')}
+        </p>
+        <Button asChild size="lg" className="mt-6 font-semibold">
+          <RouterLink to="/masters">{t('clientDashboard.browseMasters')}</RouterLink>
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

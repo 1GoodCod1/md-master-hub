@@ -1,13 +1,13 @@
-import { Paper, Box, Typography, Button, Alert, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import PhotoLibraryIcon from '@mui/icons-material/PhotoLibrary';
-import PhotoCameraIcon from '@mui/icons-material/PhotoCamera';
+import { ImageIcon, Camera } from 'lucide-react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { MasterGalleryGrid } from '@/components/ui/MasterGalleryGrid';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { LoadingState, ErrorState } from '@/components/common/States';
 
 interface PhotoGallerySectionProps {
-  photoItems: any[];
+  photoItems: unknown[];
   avatarFileId: string | null;
   reachedLimit: boolean;
   photoLimit: number;
@@ -17,7 +17,7 @@ interface PhotoGallerySectionProps {
   removePhotoLoading: boolean;
   busyFileId: string | null;
   photosLoading: boolean;
-  photosError: any;
+  photosError: unknown;
   onFileUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onSetAvatar: (fileId: string) => Promise<void>;
   onRemovePhoto: (fileId: string) => Promise<void>;
@@ -42,95 +42,49 @@ export default function PhotoGallerySection({
   onPhotosRefetch,
 }: PhotoGallerySectionProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+
+  const buttonLabel = !isVerified
+    ? t('clientProfile.uploadDisabledVerification')
+    : reachedLimit
+      ? t('clientProfile.limitReached')
+      : uploadLoading
+        ? t('clientProfile.uploading')
+        : t('clientProfile.uploadPhoto');
 
   return (
-    <Paper
-      elevation={0}
-      sx={{
-        borderRadius: 3,
-        border: '1px solid',
-        borderColor: 'divider',
-        bgcolor: 'background.paper',
-        mt: 3,
-        transition: 'all 0.3s ease',
-        '&:hover': {
-          boxShadow: isDark
-            ? '0 8px 24px rgba(0, 0, 0, 0.3)'
-            : '0 8px 24px rgba(0, 0, 0, 0.12)',
-        },
-      }}
-    >
-      <Box
-        sx={{
-          px: { xs: 3, sm: 4 },
-          py: 3,
-          background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 2,
-          flexWrap: 'wrap',
-        }}
-      >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <PhotoLibraryIcon sx={{ color: isDark ? '#ff8a50' : '#4A90E2', opacity: 0.8 }} />
-          <Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
-              {t('clientProfile.myGallery')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.875rem' }}>
-              {t('clientProfile.gallerySubtitle')}
-            </Typography>
-          </Box>
-        </Box>
+    <Card className="mt-6 border-border bg-card transition-shadow hover:shadow-lg">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-br from-primary/5 to-violet-500/5 px-6 py-4">
+        <div className="flex items-center gap-2">
+          <ImageIcon className="size-5 text-primary opacity-80" />
+          <div>
+            <h3 className="font-bold text-foreground">{t('clientProfile.myGallery')}</h3>
+            <p className="text-sm text-muted-foreground">{t('clientProfile.gallerySubtitle')}</p>
+          </div>
+        </div>
         <input
           accept="image/*"
-          style={{ display: 'none' }}
+          className="hidden"
           id="gallery-photo-upload"
           type="file"
           onChange={onFileUpload}
           disabled={uploadLoading || reachedLimit || !isVerified}
         />
         <label htmlFor="gallery-photo-upload">
-          <Button
-            component="span"
-            variant="contained"
-            size="medium"
-            startIcon={<PhotoCameraIcon />}
-            disabled={uploadLoading || reachedLimit || !isVerified}
-            sx={{
-              bgcolor: isDark ? '#ff8a50' : '#4A90E2',
-              color: '#fff',
-              fontWeight: 600,
-              borderRadius: 2,
-              boxShadow: isDark ? '0 2px 8px rgba(255, 138, 80, 0.3)' : '0 2px 8px rgba(74, 144, 226, 0.3)',
-              '&:hover': {
-                bgcolor: isDark ? '#ff9d6b' : '#357ABD',
-                boxShadow: isDark ? '0 4px 12px rgba(255, 138, 80, 0.4)' : '0 4px 12px rgba(74, 144, 226, 0.4)',
-              },
-              '&:disabled': { opacity: 0.6 },
-            }}
+          <span
+            className="inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-50"
+            aria-disabled={uploadLoading || reachedLimit || !isVerified}
           >
-            {!isVerified
-              ? t('clientProfile.uploadDisabledVerification')
-              : reachedLimit
-                ? t('clientProfile.limitReached')
-                : uploadLoading
-                  ? t('clientProfile.uploading')
-                  : t('clientProfile.uploadPhoto')}
-          </Button>
+            <Camera className="size-4" />
+            {buttonLabel}
+          </span>
         </label>
-      </Box>
-      
-      <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
+      </div>
+
+      <CardContent className="p-6">
         {photosLoading ? (
           <LoadingState label={t('clientProfile.loadingGallery')} />
         ) : photosError ? (
-          <ErrorState error={photosError as any} onRetry={onPhotosRefetch} />
+          <ErrorState error={photosError as Error} onRetry={onPhotosRefetch} />
         ) : !photoItems.length ? (
           <EmptyState
             title={t('clientProfile.noPhotosYet')}
@@ -140,15 +94,15 @@ export default function PhotoGallerySection({
         ) : (
           <>
             {reachedLimit && (
-              <Alert severity="info" sx={{ mb: 3, borderRadius: 2 }}>
-                {t('clientProfile.limitReachedAlert')}
+              <Alert className="mb-6 border-primary/30 bg-primary/5">
+                <AlertDescription>{t('clientProfile.limitReachedAlert')}</AlertDescription>
               </Alert>
             )}
             <MasterGalleryGrid
-              items={photoItems.map((f: any) => ({
-                ...f,
-                path: f.path ?? f.url,
-              }))}
+              items={photoItems.map((f) => {
+                const item = f as Record<string, unknown> & { path?: string; url?: string };
+                return { ...item, path: item.path ?? item.url ?? '' };
+              }) as import('@/types').FileDto[]}
               avatarFileId={avatarFileId}
               busyId={busyFileId}
               onSetAvatar={onSetAvatar}
@@ -157,7 +111,7 @@ export default function PhotoGallerySection({
             />
           </>
         )}
-      </Box>
-    </Paper>
+      </CardContent>
+    </Card>
   );
 }

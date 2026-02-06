@@ -1,8 +1,10 @@
 import React, { useState, useEffect, useRef, ImgHTMLAttributes } from 'react';
-import { Box, Skeleton } from '@mui/material';
 import { useInView } from '@/hooks/useInView';
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
-interface LazyImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'loading'> {
+interface LazyImageProps
+  extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'loading'> {
   src: string;
   alt: string;
   placeholder?: React.ReactNode;
@@ -27,6 +29,7 @@ export function LazyImage({
   onLoad,
   onError,
   style,
+  className,
   ...props
 }: LazyImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -49,21 +52,14 @@ export function LazyImage({
     onError?.();
   };
 
-  // Определяем placeholder
   const renderPlaceholder = () => {
     if (placeholder) return placeholder;
-
     return (
       <Skeleton
-        variant="rectangular"
-        width={skeletonWidth || '100%'}
-        height={skeletonHeight || '100%'}
-        sx={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          width: '100%',
-          height: '100%',
+        className="absolute left-0 top-0 h-full w-full rounded-none"
+        style={{
+          width: skeletonWidth ?? '100%',
+          height: skeletonHeight ?? '100%',
         }}
       />
     );
@@ -72,42 +68,43 @@ export function LazyImage({
   const imageSrc = hasError && fallback ? fallback : src;
 
   return (
-    <Box
+    <div
       ref={containerRef}
-      sx={{
-        position: 'relative',
-        width: '100%',
-        overflow: 'hidden',
-        aspectRatio: aspectRatio,
-        ...style,
-      }}
+      className={cn('relative w-full overflow-hidden', className)}
+      style={{ aspectRatio: aspectRatio as React.CSSProperties['aspectRatio'], ...style }}
     >
       {!isLoaded && renderPlaceholder()}
-
-      {/* Actual Image */}
       {isInView && (
-        <Box
-          component="img"
+        <img
           ref={imgRef}
           src={imageSrc}
           alt={alt}
           onLoad={handleLoad}
           onError={handleError}
-          sx={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            objectFit,
-            opacity: isLoaded ? 1 : 0,
-            transition: 'opacity 0.3s ease-in-out',
-            cursor: props.onClick ? 'pointer' : 'default',
-          }}
-          {...(props.onClick && { onClick: props.onClick })}
-          {...Object.fromEntries(Object.entries(props).filter(([key]) => !['style', 'onClick', 'objectFit', 'aspectRatio', 'skeletonHeight', 'skeletonWidth', 'placeholder', 'fallback'].includes(key)))}
+          className={cn(
+            'absolute left-0 top-0 h-full w-full object-cover transition-opacity duration-300',
+            isLoaded ? 'opacity-100' : 'opacity-0'
+          )}
+          style={{ objectFit }}
+          {...(props.onClick && { cursor: 'pointer' })}
+          {...Object.fromEntries(
+            Object.entries(props).filter(
+              ([key]) =>
+                ![
+                  'ref',
+                  'style',
+                  'onClick',
+                  'objectFit',
+                  'aspectRatio',
+                  'skeletonHeight',
+                  'skeletonWidth',
+                  'placeholder',
+                  'fallback',
+                ].includes(key)
+            )
+          )}
         />
       )}
-    </Box>
+    </div>
   );
 }

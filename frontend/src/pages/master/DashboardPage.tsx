@@ -1,16 +1,7 @@
-import { Grid, Paper, Box, Container, Typography, Button, Switch, Stack, Alert, Chip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
-import MailIcon from '@mui/icons-material/Mail';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty';
-import BlockIcon from '@mui/icons-material/Block';
-import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
-import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
-import LockIcon from '@mui/icons-material/Lock';
+import { TrendingUp, Mail, Eye, CheckCircle, Hourglass, Ban, Rocket, ShieldCheck, Lock } from 'lucide-react';
 import { useMastersMyStatsQuery, useMastersMyProfileQuery, useMastersUpdateOnlineStatusMutation, useMastersGetAvailabilityStatusQuery, useMastersUpdateAvailabilityStatusMutation } from '@/features/masters/mastersApi';
 import { useLeadsStatsQuery } from '@/features/leads/leadsApi';
 import { useAnalyticsMyQuery } from '@/features/analytics/analyticsApi';
@@ -21,9 +12,15 @@ import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { AvailabilityControl } from '@/components/master/AvailabilityControl';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsVerified } from '@/features/auth/selectors';
-import { extractItems } from '@/utils/extractItems';
+import { extractItems } from '@/utils/data';
 import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { useState, useRef, useEffect } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
   const { t, i18n } = useTranslation();
@@ -118,95 +115,45 @@ export default function DashboardPage() {
   );
 
   return (
-    <Container maxWidth="xl" sx={{ py: { xs: 3, md: 4 } }}>
+    <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
       <PageHeader title={t('dashboard.title')} subtitle={t('dashboard.subtitle')} />
 
-      {/* Premium steps banner — for unverified masters */}
       {!isVerified && (
-        <Paper
-          elevation={0}
-          sx={{
-            mb: 3,
-            borderRadius: 3,
-            border: '2px solid',
-            borderColor: 'warning.main',
-            overflow: 'hidden',
-            bgcolor: 'background.paper',
-            background: 'linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(234, 88, 12, 0.08) 100%)',
-            boxShadow: (theme) => theme.palette.mode === 'dark'
-              ? '0 8px 32px rgba(245, 158, 11, 0.2)'
-              : '0 8px 32px rgba(245, 158, 11, 0.12)',
-          }}
-        >
-          <Box sx={{ px: { xs: 3, sm: 4 }, py: 3 }}>
-            <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 1.5 }}>
-              <VerifiedUserIcon sx={{ color: 'warning.main', fontSize: 32 }} />
-              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                {t('dashboard.premiumStepsTitle')}
-              </Typography>
-            </Stack>
-            <Typography variant="body2" sx={{ color: 'text.secondary', mb: 2 }}>
-              {t('dashboard.premiumStepsIntro')}
-            </Typography>
-            <Stack spacing={1} sx={{ mb: 2 }}>
-              <Typography variant="body2">
-                <strong>1.</strong> {t('dashboard.premiumStep1')}
-              </Typography>
-              <Typography variant="body2">
-                <strong>2.</strong> {t('dashboard.premiumStep2')}
-              </Typography>
-            </Stack>
-            <Button
-              component={RouterLink}
-              to="/dashboard/verification"
-              variant="contained"
-              color="warning"
-              size="medium"
-              startIcon={<VerifiedUserIcon />}
-              sx={{ fontWeight: 600, textTransform: 'none' }}
-            >
-              {t('dashboard.goToVerification')}
+        <Card className="mb-6 overflow-hidden border-2 border-amber-500 bg-card dark:border-amber-500/80">
+          <CardContent className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 px-4 py-6 sm:px-6">
+            <div className="mb-3 flex items-center gap-3">
+              <ShieldCheck className="size-8 text-amber-600 dark:text-amber-500" />
+              <h2 className="text-lg font-bold text-foreground">{t('dashboard.premiumStepsTitle')}</h2>
+            </div>
+            <p className="mb-4 text-sm text-muted-foreground">{t('dashboard.premiumStepsIntro')}</p>
+            <div className="mb-4 space-y-1 text-sm">
+              <p><strong>1.</strong> {t('dashboard.premiumStep1')}</p>
+              <p><strong>2.</strong> {t('dashboard.premiumStep2')}</p>
+            </div>
+            <Button asChild variant="default" className="font-semibold bg-amber-600 hover:bg-amber-700">
+              <Link to="/dashboard/verification" className="flex items-center gap-2">
+                <ShieldCheck className="size-4" />
+                {t('dashboard.goToVerification')}
+              </Link>
             </Button>
-          </Box>
-        </Paper>
+          </CardContent>
+        </Card>
       )}
 
-      {/* Online Status Control */}
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 4,
-          border: '2px solid',
-          borderColor: isOnline ? 'success.main' : 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => isOnline
-            ? (theme.palette.mode === 'dark' 
-              ? '0 8px 32px rgba(74, 222, 128, 0.3)' 
-              : '0 8px 32px rgba(34, 197, 94, 0.15)')
-            : (theme.palette.mode === 'dark' 
-              ? '0 4px 20px rgba(0,0,0,0.3)' 
-              : '0 4px 20px rgba(0,0,0,0.08)'),
-          mb: 3,
-          transition: 'all 0.3s ease',
-        }}
+      <Card
+        className={cn(
+          'mb-6 overflow-hidden border-2 transition-all duration-300',
+          isOnline ? 'border-green-500 shadow-lg dark:shadow-green-500/20' : 'border-border',
+        )}
       >
-        <Box
-          sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: isOnline
-              ? 'linear-gradient(135deg, rgba(34, 197, 94, 0.12) 0%, rgba(74, 222, 128, 0.12) 100%)'
-              : 'linear-gradient(135deg, rgba(156, 163, 175, 0.08) 0%, rgba(107, 114, 128, 0.08) 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 2,
-          }}
+        <CardContent
+          className={cn(
+            'flex flex-wrap items-center justify-between gap-4 px-4 py-6 sm:px-6',
+            isOnline ? 'bg-gradient-to-br from-green-500/10 to-emerald-500/10' : 'bg-muted/30',
+          )}
         >
-          <Stack spacing={1.5}>
-            <Stack direction="row" spacing={2} alignItems="center">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
               <OnlineStatusBadge
                 isOnline={isOnline}
                 lastActivityAt={masterData?.lastActivityAt}
@@ -216,35 +163,25 @@ export default function DashboardPage() {
               />
               <Switch
                 checked={isOnline}
-                onChange={handleToggleOnlineStatus}
+                onCheckedChange={handleToggleOnlineStatus}
                 disabled={isUpdatingStatus}
-                sx={{
-                  '& .MuiSwitch-switchBase.Mui-checked': {
-                    color: 'success.main',
-                  },
-                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                    backgroundColor: 'success.main',
-                  },
-                }}
+                className="data-[state=checked]:bg-green-600"
               />
-            </Stack>
-            <Typography variant="body2" sx={{ color: 'text.secondary', maxWidth: 600 }}>
-              {isOnline
-                ? t('dashboard.onlineStatusDescription')
-                : t('dashboard.offlineStatusDescription')}
-            </Typography>
+            </div>
+            <p className="max-w-[600px] text-sm text-muted-foreground">
+              {isOnline ? t('dashboard.onlineStatusDescription') : t('dashboard.offlineStatusDescription')}
+            </p>
             {statusUpdateSuccess && (
-              <Alert severity="success" sx={{ py: 0.5 }}>
-                {t('dashboard.statusUpdated')}
+              <Alert className="border-green-500/50 bg-green-500/10 py-2">
+                <AlertDescription>{t('dashboard.statusUpdated')}</AlertDescription>
               </Alert>
             )}
-          </Stack>
-        </Box>
-      </Paper>
+          </div>
+        </CardContent>
+      </Card>
 
-      {/* Availability Control - Premium only */}
-      <Box sx={{ mb: 3 }}>
-        {(masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM') ? (
+      <div className="mb-6">
+        {masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM' ? (
           <AvailabilityControl
             currentStatus={currentStatus}
             maxActiveLeads={maxActiveLeads}
@@ -252,363 +189,135 @@ export default function DashboardPage() {
             onUpdate={handleUpdateAvailability}
           />
         ) : (
-          <Paper
-            elevation={0}
-            sx={{
-              p: 2,
-              borderRadius: 2,
-              border: '1px solid',
-              borderColor: 'divider',
-              bgcolor: 'background.paper',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              flexWrap: 'wrap',
-              gap: 2,
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <LockIcon sx={{ color: 'text.secondary', fontSize: 24 }} />
-              <Box>
-                <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
-                  {t('dashboard.availabilityControl.title')}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {t('dashboard.availabilityControl.premiumOnly')}
-                </Typography>
-              </Box>
-            </Box>
-            <Button
-              component={RouterLink}
-              to="/plans"
-              variant="outlined"
-              size="small"
-              startIcon={<RocketLaunchIcon sx={{ fontSize: 18 }} />}
-            >
-              {t('dashboard.viewPlans')}
-            </Button>
-          </Paper>
+          <Card className="border-border">
+            <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4">
+              <div className="flex items-center gap-3">
+                <Lock className="size-6 text-muted-foreground" />
+                <div>
+                  <h3 className="font-semibold">{t('dashboard.availabilityControl.title')}</h3>
+                  <p className="text-sm text-muted-foreground">
+                    {t('dashboard.availabilityControl.premiumOnly')}
+                  </p>
+                </div>
+              </div>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/plans" className="flex items-center gap-2">
+                  <Rocket className="size-4" />
+                  {t('dashboard.viewPlans')}
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
         )}
-      </Box>
+      </div>
       
-      {/* Profile Views - Day / Week / Month */}
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 2,
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          mb: 3,
-        }}
-      >
-        <Box
-          sx={{
-            px: 2,
-            py: 2,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: 2,
-          }}
-        >
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap' }}>
-            <Box
-              sx={{
-                width: 40,
-                height: 40,
-                borderRadius: 1.5,
-                bgcolor: 'primary.main',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <VisibilityIcon sx={{ fontSize: 22, color: 'white' }} />
-            </Box>
-            <Box sx={{ display: 'flex', gap: { xs: 1.5, sm: 3 }, flexWrap: 'wrap', alignItems: 'baseline' }}>
-              <Box>
-                <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary', lineHeight: 1.2 }}>
-                  {viewsToday}
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
+      <Card className="mb-6 border-border">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <Eye className="size-5" />
+            </div>
+            <div className="flex flex-wrap items-baseline gap-4 sm:gap-6">
+              <div>
+                <p className="text-2xl font-bold leading-tight text-foreground">{viewsToday}</p>
+                <p className="text-xs text-muted-foreground">
                   {t('dashboard.profileViewsToday', { count: viewsToday })}
-                </Typography>
-              </Box>
-              <Box sx={{ borderLeft: '1px solid', borderColor: 'divider', pl: 2 }}>
-                <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                  {viewsThisWeek}
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
-                  {t('dashboard.profileViewsThisWeek')}
-                </Typography>
-              </Box>
-              <Box sx={{ borderLeft: '1px solid', borderColor: 'divider', pl: 2 }}>
-                <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary' }}>
-                  {viewsThisMonth}
-                </Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary', display: 'block' }}>
-                  {t('dashboard.profileViewsThisMonth')}
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
+                </p>
+              </div>
+              <div className="border-l border-border pl-4">
+                <p className="font-semibold text-foreground">{viewsThisWeek}</p>
+                <p className="text-xs text-muted-foreground">{t('dashboard.profileViewsThisWeek')}</p>
+              </div>
+              <div className="border-l border-border pl-4">
+                <p className="font-semibold text-foreground">{viewsThisMonth}</p>
+                <p className="text-xs text-muted-foreground">{t('dashboard.profileViewsThisMonth')}</p>
+              </div>
+            </div>
+          </div>
           {!masterData?.lifetimePremium && masterData?.tariffType !== 'PREMIUM' && (
-            <Button
-              component={RouterLink}
-              to="/plans"
-              variant="outlined"
-              size="small"
-              startIcon={<RocketLaunchIcon sx={{ fontSize: 18 }} />}
-            >
-              {t('dashboard.viewPlans')}
+            <Button asChild variant="outline" size="sm">
+              <Link to="/plans" className="flex items-center gap-2">
+                <Rocket className="size-4" />
+                {t('dashboard.viewPlans')}
+              </Link>
             </Button>
           )}
           {(masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM') && (
-            <Chip
-              label={masterData?.lifetimePremium ? 'PREMIUM ∞' : 'PREMIUM'}
-              size="small"
-              sx={{
-                bgcolor: 'warning.main',
-                color: 'warning.contrastText',
-                fontWeight: 600,
-              }}
-            />
+            <Badge className="bg-amber-600 font-semibold hover:bg-amber-700">
+              {masterData?.lifetimePremium ? 'PREMIUM ∞' : 'PREMIUM'}
+            </Badge>
           )}
-        </Box>
-      </Paper>
+        </CardContent>
+      </Card>
       
-      {/* Key Metrics Section */}
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 4,
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.palette.mode === 'dark' 
-            ? '0 4px 20px rgba(0,0,0,0.3)' 
-            : '0 4px 20px rgba(0,0,0,0.08)',
-          mb: 3,
-        }}
-      >
-        <Box
-          sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-            {t('dashboard.keyMetrics')}
-          </Typography>
-        </Box>
+      <Card className="mb-6 overflow-hidden border-border shadow-sm">
+        <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+          <h2 className="text-lg font-bold text-foreground">{t('dashboard.keyMetrics')}</h2>
+        </div>
+        <CardContent className="grid grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-2 sm:px-6 md:grid-cols-4">
+          <StatCard title={t('dashboard.leadsToday')} value={leadsToday} icon={<Mail className="size-5 text-primary opacity-70" />} />
+          <StatCard title={t('dashboard.leadsThisWeek')} value={leadsThisWeek} icon={<Mail className="size-5 text-blue-500 opacity-70" />} />
+          <StatCard title={t('dashboard.leadsThisMonth')} value={leadsThisMonth} icon={<Mail className="size-5 text-green-600 opacity-70 dark:text-green-500" />} />
+          <StatCard title={t('dashboard.totalLeads')} value={total} icon={<TrendingUp className="size-5 text-amber-600 opacity-70 dark:text-amber-500" />} />
+        </CardContent>
+      </Card>
 
-        <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
-          <Grid container spacing={3}>
-            {/* Leads Today */}
-            <Grid item xs={12} sm={6} md={3}>
-              <StatCard
-                title={t('dashboard.leadsToday')}
-                value={leadsToday}
-                icon={<MailIcon sx={{ color: 'primary.main', opacity: 0.7 }} />}
-              />
-            </Grid>
+      <Card className="mb-6 overflow-hidden border-border shadow-sm">
+        <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+          <h2 className="text-lg font-bold text-foreground">{t('dashboard.leadsByStatus')}</h2>
+        </div>
+        <CardContent className="grid grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-2 sm:px-6 md:grid-cols-4">
+          <StatCard title={t('dashboard.newLeads')} value={newLeads} icon={<Hourglass className="size-5 text-blue-500 opacity-70" />} />
+          <StatCard title={t('dashboard.inProgress')} value={inProgress} icon={<Eye className="size-5 text-amber-600 opacity-70 dark:text-amber-500" />} />
+          <StatCard title={t('dashboard.closed')} value={closed} icon={<CheckCircle className="size-5 text-green-600 opacity-70 dark:text-green-500" />} />
+          <StatCard title={t('dashboard.spam')} value={spam} icon={<Ban className="size-5 text-destructive opacity-70" />} />
+        </CardContent>
+      </Card>
 
-            {/* Leads This Week */}
-            <Grid item xs={12} sm={6} md={3}>
-              <StatCard
-                title={t('dashboard.leadsThisWeek')}
-                value={leadsThisWeek}
-                icon={<MailIcon sx={{ color: 'info.main', opacity: 0.7 }} />}
-              />
-            </Grid>
-
-            {/* Leads This Month */}
-            <Grid item xs={12} sm={6} md={3}>
-              <StatCard
-                title={t('dashboard.leadsThisMonth')}
-                value={leadsThisMonth}
-                icon={<MailIcon sx={{ color: 'success.main', opacity: 0.7 }} />}
-              />
-            </Grid>
-
-            {/* Total Leads */}
-            <Grid item xs={12} sm={6} md={3}>
-              <StatCard
-                title={t('dashboard.totalLeads')}
-                value={total}
-                icon={<TrendingUpIcon sx={{ color: 'warning.main', opacity: 0.7 }} />}
-              />
-            </Grid>
-          </Grid>
-        </Box>
-      </Paper>
-
-      {/* Leads by Status Section */}
-      <Paper
-        elevation={0}
-        sx={{
-          borderRadius: 4,
-          border: '1px solid',
-          borderColor: 'divider',
-          overflow: 'hidden',
-          bgcolor: 'background.paper',
-          boxShadow: (theme) => theme.palette.mode === 'dark' 
-            ? '0 4px 20px rgba(0,0,0,0.3)' 
-            : '0 4px 20px rgba(0,0,0,0.08)',
-          mb: 3,
-        }}
-      >
-        <Box
-          sx={{
-            px: { xs: 3, sm: 4 },
-            py: 3,
-            background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-            borderBottom: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
-            {t('dashboard.leadsByStatus')}
-          </Typography>
-        </Box>
-
-        <Box sx={{ px: { xs: 3, sm: 4 }, py: 4 }}>
-          <Grid container spacing={3}>
-            <Grid item xs={12} sm={6} md={3}>
-              <StatCard
-                title={t('dashboard.newLeads')}
-                value={newLeads}
-                icon={<HourglassEmptyIcon sx={{ color: 'info.main', opacity: 0.7 }} />}
-              />
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={3}>
-              <StatCard
-                title={t('dashboard.inProgress')}
-                value={inProgress}
-                icon={<VisibilityIcon sx={{ color: 'warning.main', opacity: 0.7 }} />}
-              />
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={3}>
-              <StatCard
-                title={t('dashboard.closed')}
-                value={closed}
-                icon={<CheckCircleIcon sx={{ color: 'success.main', opacity: 0.7 }} />}
-              />
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={3}>
-              <StatCard
-                title={t('dashboard.spam')}
-                value={spam}
-                icon={<BlockIcon sx={{ color: 'error.main', opacity: 0.7 }} />}
-              />
-            </Grid>
-          </Grid>
-        </Box>
-      </Paper>
-
-      {/* Charts Section */}
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={6}>
-          <Paper
-            elevation={0}
-            sx={{
-              borderRadius: 4,
-              border: '1px solid',
-              borderColor: 'divider',
-              overflow: 'hidden',
-              background: 'linear-gradient(to bottom, rgba(255,255,255,0.95), rgba(255,255,255,1))',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
-            }}
-          >
-            <Box
-              sx={{
-                px: { xs: 3, sm: 4 },
-                py: 2,
-                background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                {t('dashboard.leadsTrend')}
-              </Typography>
-            </Box>
-            <Box sx={{ p: 2, height: 320 }}>
-              {leadsChartData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={leadsChartData}>
-                    <XAxis dataKey="date" hide={leadsChartData.length > 14} />
-                    <YAxis />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="value" dot={false} stroke="#1976d2" strokeWidth={2} />
-                  </LineChart>
-                </ResponsiveContainer>
-              ) : (
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('dashboard.noData')}
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-          </Paper>
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <Paper
-            elevation={0}
-            sx={{
-              borderRadius: 4,
-              border: '1px solid',
-              borderColor: 'divider',
-              overflow: 'hidden',
-              background: 'linear-gradient(to bottom, rgba(255,255,255,0.95), rgba(255,255,255,1))',
-              boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
-            }}
-          >
-            <Box
-              sx={{
-                px: { xs: 3, sm: 4 },
-                py: 2,
-                background: 'linear-gradient(135deg, rgba(25, 118, 210, 0.08) 0%, rgba(156, 39, 176, 0.08) 100%)',
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                {t('dashboard.viewsTrend')}
-              </Typography>
-            </Box>
-            <Box sx={{ p: 2, height: 320 }}>
-              {viewsChartData.length > 0 ? (
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={viewsChartData}>
-                    <XAxis dataKey="date" hide={viewsChartData.length > 14} />
-                    <YAxis />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="value" dot={false} stroke="#9c27b0" strokeWidth={2} />
-                  </LineChart>
-                </ResponsiveContainer>
-              ) : (
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
-                  <Typography variant="body2" color="text.secondary">
-                    {t('dashboard.noData')}
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-          </Paper>
-        </Grid>
-      </Grid>
-    </Container>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+        <Card className="overflow-hidden border-border bg-card">
+          <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-3 sm:px-6">
+            <h3 className="font-bold text-foreground">{t('dashboard.leadsTrend')}</h3>
+          </div>
+          <div className="h-80 p-4">
+            {leadsChartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={leadsChartData}>
+                  <XAxis dataKey="date" hide={leadsChartData.length > 14} />
+                  <YAxis />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="value" dot={false} stroke="hsl(var(--primary))" strokeWidth={2} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                {t('dashboard.noData')}
+              </div>
+            )}
+          </div>
+        </Card>
+        <Card className="overflow-hidden border-border bg-card">
+          <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-3 sm:px-6">
+            <h3 className="font-bold text-foreground">{t('dashboard.viewsTrend')}</h3>
+          </div>
+          <div className="h-80 p-4">
+            {viewsChartData.length > 0 ? (
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={viewsChartData}>
+                  <XAxis dataKey="date" hide={viewsChartData.length > 14} />
+                  <YAxis />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="value" dot={false} stroke="#9c27b0" strokeWidth={2} />
+                </LineChart>
+              </ResponsiveContainer>
+            ) : (
+              <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
+                {t('dashboard.noData')}
+              </div>
+            )}
+          </div>
+        </Card>
+      </div>
+    </div>
   );
 }

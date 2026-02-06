@@ -1,42 +1,64 @@
-import { Chip, type ChipProps } from '@mui/material';
+import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
+import type { StatusChipKind } from '@/types/ui';
 
-type Kind = 'lead' | 'review' | 'payment' | 'role' | 'generic';
+type StatusChipSize = 'small' | 'medium';
 
-function mapColor(kind: Kind, value: string): ChipProps['color'] {
+function mapVariantAndClass(kind: StatusChipKind, value: string): { variant?: 'default' | 'secondary' | 'destructive' | 'outline'; className?: string } {
   const v = String(value || '').toUpperCase();
 
   if (kind === 'role') {
-    if (v === 'ADMIN') return 'secondary';
-    if (v === 'MASTER') return 'primary';
-    return 'default';
+    if (v === 'ADMIN') return { variant: 'secondary' };
+    if (v === 'MASTER') return { variant: 'default' };
+    return { variant: 'outline' };
   }
 
   if (kind === 'lead') {
-    if (v === 'NEW') return 'info';
-    if (v === 'IN_PROGRESS') return 'warning';
-    if (v === 'CLOSED') return 'success';
-    if (v === 'SPAM') return 'error';
+    if (v === 'NEW') return { className: 'border-0 bg-blue-500 text-white hover:bg-blue-600' };
+    if (v === 'IN_PROGRESS') return { className: 'border-0 bg-amber-500 text-white hover:bg-amber-600' };
+    if (v === 'CLOSED') return { className: 'border-0 bg-emerald-600 text-white hover:bg-emerald-700' };
+    if (v === 'SPAM') return { variant: 'destructive' };
   }
 
   if (kind === 'review') {
-    if (v === 'PENDING') return 'warning';
-    if (v === 'VISIBLE') return 'success';
-    if (v === 'HIDDEN') return 'default';
-    if (v === 'REPORTED') return 'error';
+    if (v === 'PENDING') return { className: 'border-0 bg-amber-500 text-white hover:bg-amber-600' };
+    if (v === 'VISIBLE') return { className: 'border-0 bg-emerald-600 text-white hover:bg-emerald-700' };
+    if (v === 'HIDDEN') return { variant: 'secondary' };
+    if (v === 'REPORTED') return { variant: 'destructive' };
   }
 
   if (kind === 'payment') {
-    if (v === 'PENDING') return 'warning';
-    if (v === 'PAID') return 'success';
-    if (v === 'FAILED') return 'error';
-    if (v === 'CANCELLED') return 'default';
+    if (v === 'PENDING') return { className: 'border-0 bg-amber-500 text-white hover:bg-amber-600' };
+    if (v === 'PAID') return { className: 'border-0 bg-emerald-600 text-white hover:bg-emerald-700' };
+    if (v === 'FAILED') return { variant: 'destructive' };
+    if (v === 'CANCELLED') return { variant: 'secondary' };
   }
 
-  return 'default';
+  return { variant: 'secondary' };
 }
 
-export function StatusChip(props: { kind?: Kind; value?: string | null; size?: ChipProps['size'] }) {
-  const { kind = 'generic', value, size = 'small' } = props;
+export interface StatusChipProps {
+  kind?: StatusChipKind;
+  value?: string | null;
+  size?: StatusChipSize;
+  className?: string;
+}
+
+export function StatusChip({ kind = 'generic', value, size = 'small', className }: StatusChipProps) {
   const label = value ? String(value) : '—';
-  return <Chip size={size} label={label} color={mapColor(kind, label)} variant="filled" sx={{ fontWeight: 600 }} />;
+  const { variant, className: mappedClass } = mapVariantAndClass(kind, label);
+  return (
+    <Badge
+      variant={variant}
+      className={cn(
+        'font-semibold',
+        size === 'small' && 'text-[10px] px-1.5 py-0',
+        size === 'medium' && 'text-xs px-2 py-0.5',
+        mappedClass,
+        className
+      )}
+    >
+      {label}
+    </Badge>
+  );
 }

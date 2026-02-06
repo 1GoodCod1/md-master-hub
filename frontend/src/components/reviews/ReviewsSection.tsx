@@ -1,9 +1,20 @@
-import { Box, Stack, Typography, Chip, Card, CardContent, Grid, CardMedia } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import StarIcon from '@mui/icons-material/Star';
+import { Star } from 'lucide-react';
 import { useReviewsForMasterQuery } from '@/features/reviews/reviewsApi';
 import { mediaUrl } from '@/utils/media';
 import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+
+interface ReviewItem {
+  id: string;
+  clientName?: string;
+  rating?: number;
+  createdAt?: string;
+  reviewCriteria?: { id: string; criteria: string; rating: number }[];
+  comment?: string;
+  reviewFiles?: { id: string; file?: { path?: string; url?: string } }[];
+}
 
 interface ReviewsSectionProps {
   masterId: string;
@@ -14,87 +25,76 @@ export function ReviewsSection({ masterId }: ReviewsSectionProps) {
   const locale = getLocaleFromLanguage(i18n.language);
   const reviews = useReviewsForMasterQuery({ masterId, status: 'VISIBLE' });
 
-  const reviewsList = reviews.data?.data ?? reviews.data ?? [];
+  const reviewsList: ReviewItem[] = (reviews.data as { data?: ReviewItem[] })?.data ?? (reviews.data as ReviewItem[]) ?? [];
 
   if (reviews.isLoading) {
-    return <Typography color="text.secondary">{t('common.loading')}</Typography>;
+    return <p className="text-muted-foreground">{t('common.loading')}</p>;
   }
 
   if (reviews.isError) {
-    return <Typography color="text.secondary">{t('reviews.errorLoading')}</Typography>;
+    return <p className="text-muted-foreground">{t('reviews.errorLoading')}</p>;
   }
 
   if (!reviewsList.length) {
-    return <Typography color="text.secondary">{t('reviews.noReviewsYet')}</Typography>;
+    return <p className="text-muted-foreground">{t('reviews.noReviewsYet')}</p>;
   }
 
   return (
-    <Stack spacing={2}>
-      {reviewsList.map((review: any) => (
-        <Card key={review.id} variant="outlined" sx={{ borderRadius: 2 }}>
-          <CardContent>
-            <Stack spacing={1.5}>
-              <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between">
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                    {review.clientName || t('reviews.client')}
-                  </Typography>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    <StarIcon sx={{ fontSize: 18, color: 'warning.main' }} />
-                    <Typography variant="body2" sx={{ fontWeight: 700, color: 'warning.main' }}>
-                      {review.rating}
-                    </Typography>
-                  </Box>
-                </Stack>
-                {review.createdAt && (
-                  <Typography variant="caption" color="text.secondary">
-                    {formatDateShort(review.createdAt, locale)}
-                  </Typography>
-                )}
-              </Stack>
-
-              {review.reviewCriteria && review.reviewCriteria.length > 0 && (
-                <Stack direction="row" spacing={1} flexWrap="wrap">
-                  {review.reviewCriteria.map((crit: any) => (
-                    <Chip
-                      key={crit.id}
-                      label={`${t(`reviews.criteria.${crit.criteria}`, crit.criteria)}: ${crit.rating}`}
-                      size="small"
-                      variant="outlined"
-                    />
-                  ))}
-                </Stack>
+    <div className="space-y-4">
+      {reviewsList.map((review) => (
+        <Card key={review.id} className="border-border">
+          <CardContent className="space-y-3 pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-semibold">{review.clientName || t('reviews.client')}</span>
+                <div className="flex items-center gap-0.5">
+                  <Star className="size-4 fill-amber-400 text-amber-500" />
+                  <span className="text-sm font-bold text-amber-600 dark:text-amber-400">
+                    {review.rating}
+                  </span>
+                </div>
+              </div>
+              {review.createdAt && (
+                <span className="text-xs text-muted-foreground">
+                  {formatDateShort(review.createdAt, locale)}
+                </span>
               )}
+            </div>
 
-              {review.comment && (
-                <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap' }}>
-                  {review.comment}
-                </Typography>
-              )}
+            {review.reviewCriteria && review.reviewCriteria.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {review.reviewCriteria.map((crit) => (
+                  <Badge key={crit.id} variant="outline" className="text-xs font-normal">
+                    {t(`reviews.criteria.${crit.criteria}`, crit.criteria)}: {crit.rating}
+                  </Badge>
+                ))}
+              </div>
+            )}
 
-              {review.reviewFiles && review.reviewFiles.length > 0 && (
-                <Grid container spacing={1}>
-                  {review.reviewFiles.map((rf: any) => {
-                    const src = mediaUrl(rf.file?.path ?? rf.file?.url);
-                    return (
-                      <Grid item xs={6} sm={4} md={3} key={rf.id}>
-                        <CardMedia
-                          component="img"
-                          height={100}
-                          image={src}
-                          alt="Review photo"
-                          sx={{ borderRadius: 1, cursor: 'pointer' }}
-                          onClick={() => window.open(src, '_blank')}
-                        />
-                      </Grid>
-                    );
-                  })}
-                </Grid>
-              )}
-            </Stack>
+            {review.comment && (
+              <p className="whitespace-pre-wrap text-sm">{review.comment}</p>
+            )}
+
+            {review.reviewFiles && review.reviewFiles.length > 0 && (
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                {review.reviewFiles.map((rf) => {
+                  const src = mediaUrl(rf.file?.path ?? rf.file?.url ?? '');
+                  return (
+                    <button
+                      key={rf.id}
+                      type="button"
+                      className="overflow-hidden rounded-md border border-border transition-opacity hover:opacity-90"
+                      onClick={() => window.open(src, '_blank')}
+                    >
+                      <img src={src} alt="Review photo" className="h-24 w-full object-cover" />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </CardContent>
         </Card>
       ))}
-    </Stack>
+    </div>
   );
 }

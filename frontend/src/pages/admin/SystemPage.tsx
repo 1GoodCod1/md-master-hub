@@ -1,19 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import {
-  Stack,
-  Button,
-  Paper,
-  Typography,
-  Box,
-  useTheme,
-  LinearProgress,
-  Chip,
-  Grid,
-  Card,
-  CardContent,
-  Fade,
-  Divider,
-} from '@mui/material';
+import { useIsDark } from '@/hooks/useIsDark';
+import { Badge } from '@/components/ui/badge';
+import { Button as ShadcnButton } from '@/components/ui/button';
+import { Card as ShadcnCard, CardContent as ShadcnCardContent } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
 import {
   useAdminSystemInfoQuery,
   useAdminListBackupsQuery,
@@ -21,7 +11,7 @@ import {
 } from '@/features/admin/adminApi';
 import { useAppSelector } from '@/app/hooks';
 import { env } from '@/services/env';
-import { formatTimeOnly, formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
+import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionCard } from '@/components/ui/SectionCard';
@@ -92,67 +82,38 @@ function StatCard({
   color?: string;
   progress?: number;
 }) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   return (
-    <Card
-      sx={{
-        height: '100%',
-        transition: 'transform 0.2s, box-shadow 0.2s',
-        '&:hover': {
-          transform: 'translateY(-4px)',
-          boxShadow: isDark
-            ? '0 8px 24px rgba(0, 0, 0, 0.4)'
-            : '0 8px 24px rgba(0, 0, 0, 0.15)',
-        },
-      }}
-    >
-      <CardContent>
-        <Stack spacing={1}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center">
-            <Typography variant="body2" color="text.secondary" fontWeight={500}>
-              {title}
-            </Typography>
-            {icon && <Typography variant="h5">{icon}</Typography>}
-          </Stack>
-          <Typography variant="h4" fontWeight={700} color={color || 'primary.main'}>
+    <ShadcnCard className="h-full transition-all duration-200 hover:-translate-y-1 hover:shadow-lg">
+      <ShadcnCardContent className="pt-4">
+        <div className="space-y-1">
+          <div className="flex justify-between items-center">
+            <p className="text-sm text-muted-foreground font-medium">{title}</p>
+            {icon && <span className="text-xl">{icon}</span>}
+          </div>
+          <p
+            className="text-2xl font-bold"
+            style={color ? { color } : undefined}
+          >
             {value}
-          </Typography>
+          </p>
           {subtitle && (
-            <Typography variant="caption" color="text.secondary">
-              {subtitle}
-            </Typography>
+            <p className="text-xs text-muted-foreground">{subtitle}</p>
           )}
           {progress !== undefined && (
-            <Box sx={{ mt: 1 }}>
-              <LinearProgress
-                variant="determinate"
-                value={progress}
-                sx={{
-                  height: 6,
-                  borderRadius: 3,
-                  bgcolor: isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)',
-                  '& .MuiLinearProgress-bar': {
-                    bgcolor: color || 'primary.main',
-                  },
-                }}
-              />
-              <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
-                {progress.toFixed(1)}%
-              </Typography>
-            </Box>
+            <div className="mt-2">
+              <Progress value={progress} className="h-1.5" />
+              <p className="text-xs text-muted-foreground mt-1">{progress.toFixed(1)}%</p>
+            </div>
           )}
-        </Stack>
-      </CardContent>
-    </Card>
+        </div>
+      </ShadcnCardContent>
+    </ShadcnCard>
   );
 }
 
 function MemoryUsageChart({ data }: { data: SystemStats['system']['memory'] }) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-  
+  const isDark = useIsDark();
+
   const parseBytes = (bytesStr: string): number => {
     if (!bytesStr) return 0;
     const match = bytesStr.match(/^(\d+\.?\d*)\s*([KMGT]?B)$/);
@@ -213,8 +174,7 @@ function MemoryUsageChart({ data }: { data: SystemStats['system']['memory'] }) {
 }
 
 function DailyMetricsChart({ data }: { data: SystemStats['daily'] }) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
 
   const chartData = [
     { name: 'Users', value: data.newUsers, color: isDark ? '#9e9e9e' : '#4A90E2' },
@@ -254,8 +214,7 @@ function DailyMetricsChart({ data }: { data: SystemStats['daily'] }) {
 }
 
 function DatabaseMetricsChart({ data }: { data: SystemStats['database'] }) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
 
   const chartData = [
     { name: 'Users', value: data.totalUsers },
@@ -299,8 +258,7 @@ function DatabaseMetricsChart({ data }: { data: SystemStats['database'] }) {
 }
 
 function CpuLoadChart({ load }: { load: number[] }) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
 
   const chartData = load.map((value, index) => ({
     name: `Core ${index + 1}`,
@@ -360,8 +318,7 @@ function CpuLoadChart({ load }: { load: number[] }) {
 export default function SystemPage() {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
   const accessToken = useAppSelector((state) => state.auth.tokens?.accessToken);
   
   // Real-time updates every 5 seconds
@@ -453,244 +410,123 @@ export default function SystemPage() {
   }
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <PageHeader
-          title={t('admin.system.title')}
-          subtitle={t('admin.system.subtitle')}
-        />
+    <div className="animate-in fade-in duration-200">
+      <PageHeader
+        title={t('admin.system.title')}
+        subtitle={t('admin.system.subtitle')}
+      />
 
-        {/* Показываем сообщение если данные загружаются */}
-        {info.isLoading && (
-          <Box sx={{ mb: 3 }}>
-            <Chip
-              label={`⏳ ${t('admin.system.loadingSystemInfo')}`}
-              sx={{
-                bgcolor: isDark ? 'rgba(158, 158, 158, 0.15)' : 'rgba(74, 144, 226, 0.1)',
-                color: isDark ? '#bdbdbd' : '#4A90E2',
-              }}
-            />
-          </Box>
-        )}
+      {info.isLoading && (
+        <div className="mb-6">
+          <Badge variant="secondary" className="text-sm">
+            ⏳ {t('admin.system.loadingSystemInfo')}
+          </Badge>
+        </div>
+      )}
 
-        {/* Real-time indicator */}
-        {info.data && (
-          <Box sx={{ mb: 3 }}>
-            <Chip
-              icon={<Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#4caf50', animation: 'pulse 2s infinite' }} />}
-              label={`🔴 ${t('admin.system.liveLastUpdated')}: ${info.data.timestamp ? new Date(info.data.timestamp).toLocaleTimeString() : t('admin.system.justNow')}`}
-              sx={{
-                bgcolor: isDark ? 'rgba(76, 175, 80, 0.15)' : 'rgba(76, 175, 80, 0.1)',
-                color: isDark ? '#81c784' : '#4caf50',
-                fontWeight: 600,
-                '@keyframes pulse': {
-                  '0%, 100%': { opacity: 1 },
-                  '50%': { opacity: 0.5 },
-                },
-              }}
-            />
-          </Box>
-        )}
+      {info.data && (
+        <div className="mb-6">
+          <Badge variant="secondary" className="gap-1.5 font-semibold">
+            <span className="size-2 rounded-full bg-green-500 animate-pulse" />
+            🔴 {t('admin.system.liveLastUpdated')}: {info.data.timestamp ? new Date(info.data.timestamp).toLocaleTimeString() : t('admin.system.justNow')}
+          </Badge>
+        </div>
+      )}
 
-        {/* Показываем сообщение если данных нет */}
-        {!stats && info.data && (
-          <Paper
-            variant="outlined"
-            sx={{
-              p: 3,
-              mb: 3,
-              textAlign: 'center',
-              bgcolor: isDark ? 'rgba(255, 152, 0, 0.1)' : 'rgba(255, 152, 0, 0.05)',
-            }}
-          >
-            <Typography variant="h6" color="warning.main" gutterBottom>
+      {!stats && info.data && (
+        <ShadcnCard className="mb-6 border-amber-500/30 bg-amber-500/5">
+          <ShadcnCardContent className="pt-6 text-center">
+            <p className="font-semibold text-amber-600 dark:text-amber-400 mb-1">
               ⚠️ {t('admin.system.systemDataNotAvailable')}
-            </Typography>
-            <Typography variant="body2" color="text.secondary" gutterBottom>
+            </p>
+            <p className="text-sm text-muted-foreground mb-2">
               {t('admin.system.systemDataCouldNotLoad')}
-            </Typography>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 2 }}>
+            </p>
+            <p className="text-xs text-muted-foreground mb-4">
               Expected: info.data.stats, but got: {Object.keys(info.data || {}).join(', ') || 'empty object'}
-            </Typography>
-            <Button
-              variant="outlined"
-              onClick={() => info.refetch()}
-              sx={{ mt: 2 }}
-            >
+            </p>
+            <ShadcnButton variant="outline" onClick={() => info.refetch()}>
               {t('admin.system.retry')}
-            </Button>
-            <Box sx={{ mt: 2, textAlign: 'left', maxHeight: 300, overflow: 'auto' }}>
-              <Typography variant="caption" color="text.secondary" component="pre" sx={{ fontSize: '10px' }}>
+            </ShadcnButton>
+            <div className="mt-4 max-h-[300px] overflow-auto text-left">
+              <pre className="text-xs text-muted-foreground">
                 {JSON.stringify(info.data, null, 2)}
-              </Typography>
-            </Box>
-          </Paper>
-        )}
+              </pre>
+            </div>
+          </ShadcnCardContent>
+        </ShadcnCard>
+      )}
 
         {/* Database Stats Cards */}
         {stats && (
-          <Grid container spacing={3} sx={{ mb: 3 }}>
-            <Grid item xs={12}>
-              <Typography variant="h6" sx={{ mb: 2, fontWeight: 700 }}>
-                📊 {t('admin.system.databaseStatistics')}
-              </Typography>
-            </Grid>
-            <Grid item xs={12} sm={6} md={2.4}>
-              <StatCard
-                title={t('admin.system.totalUsers')}
-                value={stats.database.totalUsers.toLocaleString()}
-                icon="👥"
-                color={isDark ? '#9e9e9e' : '#4A90E2'}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={2.4}>
-              <StatCard
-                title={t('admin.system.totalMasters')}
-                value={stats.database.totalMasters.toLocaleString()}
-                icon="🔧"
-                color={isDark ? '#9e9e9e' : '#4A90E2'}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={2.4}>
-              <StatCard
-                title={t('admin.system.totalLeads')}
-                value={stats.database.totalLeads.toLocaleString()}
-                icon="📋"
-                color={isDark ? '#9e9e9e' : '#4A90E2'}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={2.4}>
-              <StatCard
-                title={t('admin.system.totalReviews')}
-                value={stats.database.totalReviews.toLocaleString()}
-                icon="⭐"
-                color={isDark ? '#9e9e9e' : '#4A90E2'}
-              />
-            </Grid>
-            <Grid item xs={12} sm={6} md={2.4}>
-              <StatCard
-                title={t('admin.system.totalPayments')}
-                value={stats.database.totalPayments.toLocaleString()}
-                icon="💳"
-                color={isDark ? '#9e9e9e' : '#4A90E2'}
-              />
-            </Grid>
-          </Grid>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+            <div className="col-span-full">
+              <h3 className="text-lg font-bold mb-2">📊 {t('admin.system.databaseStatistics')}</h3>
+            </div>
+            <StatCard title={t('admin.system.totalUsers')} value={stats.database.totalUsers.toLocaleString()} icon="👥" color={isDark ? '#9e9e9e' : '#4A90E2'} />
+            <StatCard title={t('admin.system.totalMasters')} value={stats.database.totalMasters.toLocaleString()} icon="🔧" color={isDark ? '#9e9e9e' : '#4A90E2'} />
+            <StatCard title={t('admin.system.totalLeads')} value={stats.database.totalLeads.toLocaleString()} icon="📋" color={isDark ? '#9e9e9e' : '#4A90E2'} />
+            <StatCard title={t('admin.system.totalReviews')} value={stats.database.totalReviews.toLocaleString()} icon="⭐" color={isDark ? '#9e9e9e' : '#4A90E2'} />
+            <StatCard title={t('admin.system.totalPayments')} value={stats.database.totalPayments.toLocaleString()} icon="💳" color={isDark ? '#9e9e9e' : '#4A90E2'} />
+          </div>
         )}
 
         {/* System Metrics */}
         {stats && (
-          <Grid container spacing={3} sx={{ mb: 3 }}>
-            <Grid item xs={12} md={4}>
-              <SectionCard title={`💾 ${t('admin.system.memoryUsage')}`}>
-                <Stack spacing={2}>
-                  <StatCard
-                    title={t('admin.system.totalMemory')}
-                    value={stats.system.memory.total}
-                    subtitle={`Used: ${stats.system.memory.used} | Free: ${stats.system.memory.free}`}
-                    progress={parseUsage(stats.system.memory.usage)}
-                    color={parseUsage(stats.system.memory.usage) > 80 ? '#f44336' : isDark ? '#9e9e9e' : '#4A90E2'}
-                  />
-                  <MemoryUsageChart data={stats.system.memory} />
-                </Stack>
-              </SectionCard>
-            </Grid>
-
-            <Grid item xs={12} md={4}>
-              <SectionCard title={`⚡ ${t('admin.system.cpuLoad')}`}>
-                <Stack spacing={2}>
-                  <StatCard
-                    title={`${t('admin.system.cpuCores')}: ${stats.system.cpu.cores}`}
-                    value={`Avg: ${(stats.system.cpu.load.reduce((a, b) => a + b, 0) / stats.system.cpu.load.length).toFixed(1)}%`}
-                    subtitle={t('admin.system.avgLoadAcrossCores')}
-                  />
-                  <CpuLoadChart load={stats.system.cpu.load} />
-                </Stack>
-              </SectionCard>
-            </Grid>
-
-            <Grid item xs={12} md={4}>
-              <SectionCard title={`🖥️ ${t('admin.system.systemInfo')}`}>
-                <Stack spacing={2}>
-                  <StatCard 
-title={t('admin.system.systemUptime')}
-                    value={stats.system.uptime}
-                    icon="⏱️"
-                    subtitle={`${stats.system.platform}`}
-                  />
-                  <Divider />
-                  <Typography variant="subtitle2" fontWeight={600} sx={{ mt: 1 }}>
-                    🔴 {t('admin.system.redisInfo')}
-                  </Typography>
-                  <StatCard
-                    title={t('admin.system.connectedClients')}
-                    value={stats.redis.connectedClients}
-                    icon="🔴"
-                    color={isDark ? '#f44336' : '#e57373'}
-                  />
-                  <StatCard
-                    title={t('admin.system.usedMemory')}
-                    value={stats.redis.usedMemory}
-                    icon="💾"
-                  />
-                  <StatCard
-                    title={t('admin.system.totalCommands')}
-                    value={stats.redis.totalCommands.toLocaleString()}
-                    icon="📊"
-                  />
-                </Stack>
-              </SectionCard>
-            </Grid>
-          </Grid>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+            <SectionCard title={`💾 ${t('admin.system.memoryUsage')}`}>
+              <div className="space-y-4">
+                <StatCard
+                  title={t('admin.system.totalMemory')}
+                  value={stats.system.memory.total}
+                  subtitle={`Used: ${stats.system.memory.used} | Free: ${stats.system.memory.free}`}
+                  progress={parseUsage(stats.system.memory.usage)}
+                  color={parseUsage(stats.system.memory.usage) > 80 ? '#f44336' : isDark ? '#9e9e9e' : '#4A90E2'}
+                />
+                <MemoryUsageChart data={stats.system.memory} />
+              </div>
+            </SectionCard>
+            <SectionCard title={`⚡ ${t('admin.system.cpuLoad')}`}>
+              <div className="space-y-4">
+                <StatCard
+                  title={`${t('admin.system.cpuCores')}: ${stats.system.cpu.cores}`}
+                  value={`Avg: ${(stats.system.cpu.load.reduce((a, b) => a + b, 0) / stats.system.cpu.load.length).toFixed(1)}%`}
+                  subtitle={t('admin.system.avgLoadAcrossCores')}
+                />
+                <CpuLoadChart load={stats.system.cpu.load} />
+              </div>
+            </SectionCard>
+            <SectionCard title={`🖥️ ${t('admin.system.systemInfo')}`}>
+              <div className="space-y-4">
+                <StatCard title={t('admin.system.systemUptime')} value={stats.system.uptime} icon="⏱️" subtitle={`${stats.system.platform}`} />
+                <div className="border-t my-2" />
+                <p className="text-sm font-semibold mt-2">🔴 {t('admin.system.redisInfo')}</p>
+                <StatCard title={t('admin.system.connectedClients')} value={stats.redis.connectedClients} icon="🔴" color={isDark ? '#f44336' : '#e57373'} />
+                <StatCard title={t('admin.system.usedMemory')} value={stats.redis.usedMemory} icon="💾" />
+                <StatCard title={t('admin.system.totalCommands')} value={stats.redis.totalCommands.toLocaleString()} icon="📊" />
+              </div>
+            </SectionCard>
+          </div>
         )}
 
         {/* Daily Metrics */}
         {stats && (
-          <Grid container spacing={3} sx={{ mb: 3 }}>
-            <Grid item xs={12} md={6}>
-              <SectionCard title={`📈 ${t('admin.system.dailyMetrics')}`}>
-                <Stack spacing={2}>
-                  <Grid container spacing={2}>
-                    <Grid item xs={6}>
-                      <StatCard
-                        title={t('admin.system.newUsersToday')}
-                        value={stats.daily.newUsers}
-                        color={isDark ? '#4caf50' : '#66bb6a'}
-                      />
-                    </Grid>
-                    <Grid item xs={6}>
-                      <StatCard
-                        title={t('admin.system.newLeadsToday')}
-                        value={stats.daily.newLeads}
-                        color={isDark ? '#9e9e9e' : '#4A90E2'}
-                      />
-                    </Grid>
-                    <Grid item xs={6}>
-                      <StatCard
-                        title={t('admin.system.newReviewsToday')}
-                        value={stats.daily.newReviews}
-                        color={isDark ? '#ff9800' : '#ffa726'}
-                      />
-                    </Grid>
-                    <Grid item xs={6}>
-                      <StatCard
-                        title={t('admin.system.revenueToday')}
-                        value={`${stats.daily.revenue.toFixed(2)} MDL`}
-                        color={isDark ? '#4caf50' : '#66bb6a'}
-                      />
-                    </Grid>
-                  </Grid>
-                  <DailyMetricsChart data={stats.daily} />
-                </Stack>
-              </SectionCard>
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <SectionCard title={`🗄️ ${t('admin.system.databaseMetrics')}`}>
-                <DatabaseMetricsChart data={stats.database} />
-              </SectionCard>
-            </Grid>
-          </Grid>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <SectionCard title={`📈 ${t('admin.system.dailyMetrics')}`}>
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <StatCard title={t('admin.system.newUsersToday')} value={stats.daily.newUsers} color={isDark ? '#4caf50' : '#66bb6a'} />
+                  <StatCard title={t('admin.system.newLeadsToday')} value={stats.daily.newLeads} color={isDark ? '#9e9e9e' : '#4A90E2'} />
+                  <StatCard title={t('admin.system.newReviewsToday')} value={stats.daily.newReviews} color={isDark ? '#ff9800' : '#ffa726'} />
+                  <StatCard title={t('admin.system.revenueToday')} value={`${stats.daily.revenue.toFixed(2)} MDL`} color={isDark ? '#4caf50' : '#66bb6a'} />
+                </div>
+                <DailyMetricsChart data={stats.daily} />
+              </div>
+            </SectionCard>
+            <SectionCard title={`🗄️ ${t('admin.system.databaseMetrics')}`}>
+              <DatabaseMetricsChart data={stats.database} />
+            </SectionCard>
+          </div>
         )}
 
         {/* Backups Section */}
@@ -698,20 +534,9 @@ title={t('admin.system.systemUptime')}
           title={`💾 ${t('admin.system.backups')}`}
           subtitle={t('admin.system.manageBackups')}
           actions={
-            <Button
-              variant="contained"
-              onClick={handleCreateBackup}
-              disabled={isCreatingBackup}
-              sx={{
-                bgcolor: isDark ? '#9e9e9e' : '#4A90E2',
-                color: isDark ? '#1a1a1a' : '#ffffff',
-                '&:hover': {
-                  bgcolor: isDark ? '#bdbdbd' : '#357ABD',
-                },
-              }}
-            >
+            <ShadcnButton onClick={handleCreateBackup} disabled={isCreatingBackup}>
               {isCreatingBackup ? t('admin.system.creating') : t('admin.system.createBackup')}
-            </Button>
+            </ShadcnButton>
           }
         >
           {backups.isLoading ? (
@@ -719,69 +544,33 @@ title={t('admin.system.systemUptime')}
           ) : backups.isError ? (
             <ErrorState error={backups.error as any} onRetry={backups.refetch} />
           ) : Array.isArray(backupsList) && backupsList.length > 0 ? (
-            <Stack spacing={2}>
+            <div className="space-y-3">
               {backupsList.map((backup: any, index: number) => (
-                <Paper
+                <div
                   key={index}
-                  variant="outlined"
-                  sx={{
-                    p: 2,
-                    transition: 'background-color 0.2s',
-                    '&:hover': {
-                      bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.02)',
-                    },
-                  }}
+                  className="p-4 rounded-lg border bg-card transition-colors hover:bg-muted/30 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
                 >
-                  <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={2}>
-                    <Stack spacing={0.5} sx={{ flex: 1 }}>
-                      <Typography variant="subtitle1" fontWeight={600}>
-                        {backup.filename || `Backup ${index + 1}`}
-                      </Typography>
-                      <Typography variant="caption" color="text.secondary">
-                        Created: {backup.created
-                          ? formatDateTimeString(backup.created, locale)
-                          : backup.modified
-                          ? formatDateTimeString(backup.modified, locale)
-                          : 'Unknown date'}
-                      </Typography>
-                    </Stack>
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      {backup.size && (
-                        <Chip
-                          label={backup.size}
-                          size="small"
-                          sx={{
-                            bgcolor: isDark ? 'rgba(158, 158, 158, 0.15)' : 'rgba(74, 144, 226, 0.1)',
-                          }}
-                        />
-                      )}
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => handleDownloadBackup(backup.filename)}
-                        sx={{
-                          borderColor: isDark ? 'rgba(255, 255, 255, 0.23)' : 'rgba(0, 0, 0, 0.23)',
-                          color: isDark ? '#e8e8e8' : '#1a1a1a',
-                          '&:hover': {
-                            borderColor: isDark ? '#9e9e9e' : '#4A90E2',
-                            bgcolor: isDark ? 'rgba(158, 158, 158, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                          },
-                        }}
-                      >
-                        {t('admin.system.download')}
-                      </Button>
-                    </Stack>
-                  </Stack>
-                </Paper>
+                  <div className="flex-1 min-w-0 space-y-0.5">
+                    <p className="font-semibold text-foreground">{backup.filename || `Backup ${index + 1}`}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Created: {backup.created ? formatDateTimeString(backup.created, locale) : backup.modified ? formatDateTimeString(backup.modified, locale) : 'Unknown date'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {backup.size && <Badge variant="secondary" className="text-xs">{backup.size}</Badge>}
+                    <ShadcnButton variant="outline" size="sm" onClick={() => handleDownloadBackup(backup.filename)}>
+                      {t('admin.system.download')}
+                    </ShadcnButton>
+                  </div>
+                </div>
               ))}
-            </Stack>
+            </div>
           ) : (
-            <Typography variant="body2" color="text.secondary" textAlign="center" sx={{ py: 4 }}>
+            <p className="py-8 text-center text-sm text-muted-foreground">
               No backups available
-            </Typography>
+            </p>
           )}
         </SectionCard>
-      </Box>
-    </Fade>
+    </div>
   );
 }

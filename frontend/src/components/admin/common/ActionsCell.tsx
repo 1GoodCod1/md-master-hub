@@ -1,4 +1,4 @@
-import { Stack, Button } from '@mui/material';
+import { Button } from '@/components/ui/button';
 
 interface ActionsCellProps {
   id: string;
@@ -10,13 +10,13 @@ interface ActionsCellProps {
 export default function ActionsCell({ id, name: _name, onEdit, onDelete }: ActionsCellProps) {
   if (!id) return <span />;
   return (
-    <Stack direction="row" gap={1}>
-      <Button size="small" onClick={onEdit}>
+    <div className="flex items-center gap-2">
+      <Button variant="outline" size="sm" onClick={onEdit}>
         Edit
       </Button>
-      <Button size="small" color="error" onClick={onDelete}>
+      <Button variant="destructive" size="sm" onClick={onDelete}>
         Delete
       </Button>
-    </Stack>
+    </div>
   );
 }

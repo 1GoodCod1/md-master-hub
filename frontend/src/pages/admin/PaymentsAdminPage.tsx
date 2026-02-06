@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Fade, useTheme } from '@mui/material';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef } from '@/types/dataGrid';
+import { useIsDark } from '@/hooks/useIsDark';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PaginatedDataGrid } from '@/components/common/PaginatedDataGrid';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -14,12 +14,11 @@ import MasterCell from '@/components/admin/payments/MasterCell';
 import TariffCell from '@/components/admin/payments/TariffCell';
 import AmountCell from '@/components/admin/payments/AmountCell';
 import StatusCell from '@/components/admin/payments/StatusCell';
-import CreatedAtCell from '@/components/admin/payments/CreatedAtCell';
+import CreatedAtCell from '@/components/admin/common/CreatedAtCell';
 
 export default function PaymentsAdminPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
 
   const {
     page,
@@ -86,9 +85,8 @@ export default function PaymentsAdminPage() {
   const hasFilters = Boolean(status);
 
   return (
-    <Fade in timeout={400}>
-      <Box>
-        <PageHeader title={t('admin.payments.title')} subtitle={t('admin.payments.subtitle')} />
+    <div className="animate-in fade-in duration-200">
+      <PageHeader title={t('admin.payments.title')} subtitle={t('admin.payments.subtitle')} />
 
         <StatisticsCards
           totalPayments={statistics.totalPayments}
@@ -193,7 +191,6 @@ export default function PaymentsAdminPage() {
           payment={selectedPayment}
           onClose={() => setSelectedPayment(null)}
         />
-      </Box>
-    </Fade>
+    </div>
   );
 }

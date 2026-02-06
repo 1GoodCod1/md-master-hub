@@ -1,3 +1,57 @@
+@import "tailwindcss";
+
+/* ========== Design system: shadcn + warm palette ========== */
+:root {
+  --background: 40 25% 97%;
+  --foreground: 40 15% 12%;
+  --card: 0 0% 100%;
+  --card-foreground: 40 15% 12%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 40 15% 12%;
+  --primary: 174 58% 39%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 15% 94%;
+  --secondary-foreground: 40 15% 12%;
+  --muted: 40 15% 94%;
+  --muted-foreground: 40 10% 45%;
+  --accent: 40 15% 94%;
+  --accent-foreground: 40 15% 12%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 40 12% 88%;
+  --input: 40 12% 88%;
+  --ring: 174 58% 39%;
+  --cta: 25 95% 53%;
+  --cta-foreground: 0 0% 100%;
+  --radius: 0.75rem;
+}
+
+/* Dark mode: #14120b base — deep warm black, subtle borders */
+html[data-theme="dark"],
+.dark {
+  --background: 47 29% 6%;
+  --foreground: 47 10% 92%;
+  --card: 47 22% 9%;
+  --card-foreground: 47 10% 92%;
+  --popover: 47 22% 9%;
+  --popover-foreground: 47 10% 92%;
+  --primary: 174 72% 45%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 47 18% 12%;
+  --secondary-foreground: 47 10% 92%;
+  --muted: 47 18% 12%;
+  --muted-foreground: 47 12% 60%;
+  --accent: 47 18% 12%;
+  --accent-foreground: 47 10% 92%;
+  --destructive: 0 63% 55%;
+  --destructive-foreground: 0 0% 98%;
+  --border: 47 15% 10%;
+  --input: 47 15% 10%;
+  --ring: 174 72% 45%;
+  --cta: 38 92% 50%;
+  --cta-foreground: 0 0% 100%;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -13,22 +67,25 @@ body {
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #F8F7F4;
-  transition: background-color 0.3s ease;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  transition: background-color 0.3s ease, color 0.2s ease;
 }
 
-html[data-theme="dark"] body {
-  background-color: #0F172A;
-}
-
-html[data-theme="dark"] #root {
-  background-color: #0F172A;
+html[data-theme="dark"] body,
+.dark body {
+  background-color: hsl(var(--background));
 }
 
 #root {
   min-height: 100vh;
-  background-color: #F8F7F4;
+  background-color: hsl(var(--background));
   transition: background-color 0.3s ease;
+}
+
+html[data-theme="dark"] #root,
+.dark #root {
+  background-color: hsl(var(--background));
 }
 
 ::-webkit-scrollbar {
@@ -37,28 +94,16 @@ html[data-theme="dark"] #root {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F1F5F9;
-}
-
-html[data-theme="dark"] ::-webkit-scrollbar-track {
-  background: #1E293B;
+  background: hsl(var(--muted));
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CBD5E1;
+  background: hsl(var(--border));
   border-radius: 6px;
 }
 
-html[data-theme="dark"] ::-webkit-scrollbar-thumb {
-  background: #475569;
-}
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #94A3B8;
-}
-
-html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
-  background: #64748B;
+  background: hsl(var(--muted-foreground) / 0.5);
 }
 
 .text-center {
@@ -72,7 +117,6 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
 .text-right {
   text-align: right;
 }
-
 
 @media (max-width: 899px) {
   button, a, [role="button"] {
@@ -91,3 +135,55 @@ html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
     print-color-adjust: exact;
   }
 }
+
+/* Modal/Dialog — opaque background, no transparency */
+[role="dialog"] {
+  background-color: hsl(0 0% 100%) !important;
+  color: hsl(var(--foreground));
+}
+html[data-theme="dark"] [role="dialog"],
+.dark [role="dialog"] {
+  background-color: #1a1812 !important;
+}
+
+/* Select dropdown backdrop — hide content behind when open */
+.select-dropdown-content[data-state="open"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+html:not([data-theme="dark"]):not(.dark) .select-dropdown-content[data-state="open"]::before {
+  background: hsla(40, 15%, 20%, 0.12);
+}
+html[data-theme="dark"] .select-dropdown-content[data-state="open"]::before,
+.dark .select-dropdown-content[data-state="open"]::before {
+  background: rgba(0, 0, 0, 0.5);
+}
+
+/* Override browser autofill — match input style (light mode) */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px hsl(0 0% 100%) inset !important;
+  box-shadow: 0 0 0 30px hsl(0 0% 100%) inset !important;
+  -webkit-text-fill-color: hsl(40 15% 12%) !important;
+  caret-color: hsl(40 15% 12%);
+}
+
+/* Dark mode autofill — match dark input style */
+html[data-theme="dark"] input:-webkit-autofill,
+html[data-theme="dark"] input:-webkit-autofill:hover,
+html[data-theme="dark"] input:-webkit-autofill:focus,
+html[data-theme="dark"] input:-webkit-autofill:active,
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus,
+.dark input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px hsl(47, 22%, 9%) inset !important;
+  box-shadow: 0 0 0 30px hsl(47, 22%, 9%) inset !important;
+  -webkit-text-fill-color: hsl(47, 10%, 92%) !important;
+  caret-color: hsl(47, 10%, 92%);
+}
+

@@ -1,20 +1,15 @@
+import { useTranslation } from 'react-i18next';
+import { Star, Paperclip, Trash2 } from 'lucide-react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  TextField,
-  IconButton,
-  useTheme,
-} from '@mui/material';
-import { useTranslation } from 'react-i18next';
-import StarIcon from '@mui/icons-material/Star';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import DeleteIcon from '@mui/icons-material/Delete';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -44,8 +39,6 @@ export default function ReviewModal({
   onSubmit,
 }: ReviewModalProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const list = Array.from(e.target.files ?? []);
@@ -60,145 +53,115 @@ export default function ReviewModal({
   };
 
   return (
-    <Dialog
-      open={isOpen}
-      onClose={onClose}
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-          border: '1px solid',
-          borderColor: 'divider',
-          bgcolor: 'background.paper',
-        },
-      }}
-    >
-      <DialogTitle sx={{ fontWeight: 700, pb: 0 }}>
-        {t('reviews.leaveReview')} — {masterName}
-      </DialogTitle>
-      <DialogContent>
-        <Stack spacing={2} sx={{ pt: 1 }}>
-          <Box>
-            <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 0.5 }}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="font-bold">
+            {t('reviews.leaveReview')} — {masterName}
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="flex flex-col gap-6 pt-2">
+          <div>
+            <Label className="mb-1.5 block text-sm text-muted-foreground">
               {t('reviews.rating')}
-            </Typography>
-            <Stack direction="row" spacing={0.5}>
+            </Label>
+            <div className="flex gap-0.5">
               {[1, 2, 3, 4, 5].map((v) => (
-                <IconButton
+                <button
                   key={v}
-                  size="small"
+                  type="button"
+                  className="rounded p-0.5 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-ring"
                   onClick={() => onRatingChange(v)}
-                  sx={{ p: 0.25 }}
+                  aria-label={`${v} star${v > 1 ? 's' : ''}`}
                 >
-                  <StarIcon
-                    sx={{
-                      fontSize: 32,
-                      color: v <= rating ? '#FFB800' : (isDark ? 'rgba(255,255,255,0.25)' : 'rgba(0,0,0,0.2)'),
-                    }}
+                  <Star
+                    className={`size-8 ${v <= rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40'}`}
                   />
-                </IconButton>
+                </button>
               ))}
-            </Stack>
-          </Box>
-          <TextField
-            fullWidth
-            size="small"
-            multiline
-            minRows={3}
-            placeholder={t('reviews.commentPlaceholder')}
-            value={comment}
-            onChange={(e) => onCommentChange(e.target.value)}
-            sx={{
-              '& .MuiOutlinedInput-root': {
-                '&:hover fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' },
-                '&.Mui-focused fieldset': { borderColor: isDark ? '#ff8a50' : '#4A90E2' },
-              },
-            }}
-          />
-          <Box>
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="review-comment" className="text-sm text-muted-foreground">
+              {t('reviews.comment')}
+            </Label>
+            <Textarea
+              id="review-comment"
+              rows={3}
+              placeholder={t('reviews.commentPlaceholder')}
+              value={comment}
+              onChange={(e) => onCommentChange(e.target.value)}
+              className="resize-none"
+            />
+          </div>
+
+          <div>
+            <input
+              id="review-photos"
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={handleFileSelect}
+            />
             <Button
-              variant="outlined"
-              size="small"
-              component="label"
-              startIcon={<AttachFileIcon />}
+              type="button"
+              variant="outline"
+              size="sm"
               disabled={photos.length >= 5}
-              sx={{
-                borderColor: 'divider',
-                color: 'text.secondary',
-                '&:hover': { borderColor: isDark ? '#ff8a50' : '#4A90E2', bgcolor: isDark ? 'rgba(255,138,80,0.05)' : 'rgba(74,144,226,0.05)' },
-              }}
+              className="gap-1.5 border-border text-muted-foreground hover:border-primary hover:bg-primary/5 hover:text-primary"
+              asChild={photos.length < 5}
             >
-              {t('reviews.addPhotos')} ({photos.length}/5)
-              <input
-                hidden
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleFileSelect}
-              />
+              {photos.length < 5 ? (
+                <label htmlFor="review-photos" className="cursor-pointer">
+                  <Paperclip className="size-4" />
+                  {t('reviews.addPhotos')} ({photos.length}/5)
+                </label>
+              ) : (
+                <span>
+                  <Paperclip className="size-4" />
+                  {t('reviews.addPhotos')} (5/5)
+                </span>
+              )}
             </Button>
             {photos.length > 0 && (
-              <Stack direction="row" spacing={0.5} flexWrap="wrap" useFlexGap sx={{ mt: 1 }}>
+              <div className="mt-2 flex flex-wrap gap-1">
                 {photos.map((f, i) => (
-                  <Box
+                  <div
                     key={i}
-                    sx={{
-                      width: 56,
-                      height: 56,
-                      borderRadius: 1,
-                      overflow: 'hidden',
-                      position: 'relative',
-                      border: '1px solid',
-                      borderColor: 'divider',
-                    }}
+                    className="relative size-14 overflow-hidden rounded-md border border-border"
                   >
-                    <Box
-                      component="img"
+                    <img
                       src={URL.createObjectURL(f)}
                       alt=""
-                      sx={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      className="size-full object-cover"
                     />
-                    <IconButton
-                      size="small"
+                    <button
+                      type="button"
                       onClick={() => handleRemovePhoto(i)}
-                      sx={{
-                        position: 'absolute',
-                        top: 0,
-                        right: 0,
-                        bgcolor: 'rgba(0,0,0,0.5)',
-                        color: '#fff',
-                        width: 24,
-                        height: 24,
-                        '&:hover': { bgcolor: 'rgba(0,0,0,0.7)' },
-                      }}
+                      className="absolute right-0 top-0 flex size-6 items-center justify-center bg-black/50 text-white hover:bg-black/70"
+                      aria-label={t('common.delete')}
                     >
-                      <DeleteIcon sx={{ fontSize: 16 }} />
-                    </IconButton>
-                  </Box>
+                      <Trash2 className="size-4" />
+                    </button>
+                  </div>
                 ))}
-              </Stack>
+              </div>
             )}
-          </Box>
-        </Stack>
+          </div>
+        </div>
+
+        <DialogFooter className="gap-2 pt-4">
+          <Button variant="ghost" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button onClick={onSubmit} disabled={isLoading}>
+            {isLoading ? t('common.loading') : t('reviews.submit')}
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions sx={{ px: 3, pb: 2, pt: 0 }}>
-        <Button onClick={onClose} color="inherit">
-          {t('common.cancel')}
-        </Button>
-        <Button
-          variant="contained"
-          onClick={onSubmit}
-          disabled={isLoading}
-          sx={{
-            bgcolor: isDark ? '#ff8a50' : '#4A90E2',
-            fontWeight: 600,
-            '&:hover': { bgcolor: isDark ? '#ff9d6b' : '#357ABD' },
-          }}
-        >
-          {isLoading ? t('common.loading') : t('reviews.submit')}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

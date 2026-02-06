@@ -1,82 +1,47 @@
-import { Box, Typography, Stack } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { Sparkles } from 'lucide-react';
-import LooksOneIcon from '@mui/icons-material/LooksOne';
-import LooksTwoIcon from '@mui/icons-material/LooksTwo';
-import Looks3Icon from '@mui/icons-material/Looks3';
+import { Gift } from 'lucide-react';
 
 export default function PremiumAfterVerificationBanner() {
   const { t } = useTranslation();
 
   return (
-    <Box
-      sx={{
-        mb: 3,
-        p: 2.5,
-        borderRadius: 2,
-        background: 'linear-gradient(135deg, #0ea5e9 0%, #6366f1 50%, #8b5cf6 100%)',
-        color: 'white',
-        position: 'relative',
-        overflow: 'hidden',
-        boxShadow: '0 4px 20px rgba(14, 165, 233, 0.4)',
-      }}
-    >
-      <Box
-        sx={{
-          position: 'absolute',
-          top: -20,
-          right: -20,
-          width: 100,
-          height: 100,
-          borderRadius: '50%',
-          background: 'rgba(255, 255, 255, 0.1)',
-        }}
-      />
-      <Box
-        sx={{
-          position: 'absolute',
-          bottom: -30,
-          left: -30,
-          width: 120,
-          height: 120,
-          borderRadius: '50%',
-          background: 'rgba(255, 255, 255, 0.05)',
-        }}
-      />
-
-      <Box sx={{ position: 'relative', zIndex: 1 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-          <Sparkles size={24} />
-          <Typography variant="h6" fontWeight="bold">
+    <div className="rounded-xl border border-amber-300/60 dark:border-amber-500/20 bg-gradient-to-br from-amber-50 to-amber-100/90 dark:from-amber-900/20 dark:to-amber-900/15 p-5 shadow-lg shadow-amber-900/5">
+      <div className="flex items-start gap-3">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-200/90 dark:bg-amber-800/40">
+          <Gift className="h-5 w-5 text-amber-800 dark:text-amber-500" strokeWidth={2} />
+        </div>
+        <div className="min-w-0 flex-1 text-foreground">
+          <h3 className="mb-3 text-base font-semibold">
             {t('auth.premiumSteps.title')}
-          </Typography>
-        </Box>
-
-        <Stack spacing={1.5} sx={{ mb: 1.5 }}>
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-            <LooksOneIcon sx={{ mt: 0.25, fontSize: 20, opacity: 0.95 }} />
-            <Typography variant="body2" sx={{ fontWeight: 500, opacity: 0.95 }}>
-              {t('auth.premiumSteps.step1')}
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-            <LooksTwoIcon sx={{ mt: 0.25, fontSize: 20, opacity: 0.95 }} />
-            <Typography variant="body2" sx={{ fontWeight: 500, opacity: 0.95 }}>
-              {t('auth.premiumSteps.step2')}
-            </Typography>
-          </Box>
-          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5 }}>
-            <Looks3Icon sx={{ mt: 0.25, fontSize: 20, opacity: 0.95 }} />
-            <Typography variant="body2" sx={{ fontWeight: 500, opacity: 0.95 }}>
-              {t('auth.premiumSteps.step3')}
-            </Typography>
-          </Box>
-        </Stack>
-
-        <Typography variant="caption" sx={{ opacity: 0.9, fontStyle: 'italic' }}>
-          {t('auth.premiumSteps.note')}
-        </Typography>
-      </Box>
-    </Box>
+          </h3>
+          <ol className="mb-3 space-y-2">
+            <li className="flex items-start gap-2">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-300 dark:bg-amber-700/40 text-foreground text-xs font-bold">
+                1
+              </span>
+              <span className="text-sm font-medium">
+                {t('auth.premiumSteps.step1')}
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-300 dark:bg-amber-700/40 text-foreground text-xs font-bold">
+                2
+              </span>
+              <span className="text-sm font-medium">
+                {t('auth.premiumSteps.step2')}
+              </span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-300 dark:bg-amber-700/40 text-foreground text-xs font-bold">
+                3
+              </span>
+              <span className="text-sm font-medium">
+                {t('auth.premiumSteps.step3')}
+              </span>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
   );
 }

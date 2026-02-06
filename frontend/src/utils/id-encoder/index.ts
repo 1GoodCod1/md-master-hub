@@ -17,14 +17,13 @@ export function decodeId(encoded: string): string | null {
     const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
     const decoded = atob(padded);
     const [secret, id] = decoded.split(':');
-    
+
     if (secret !== SECRET || !id) return null;
     return id;
   } catch (error) {
     return null;
   }
 }
-
 
 export function isValidEncodedId(encoded: string): boolean {
   return decodeId(encoded) !== null;

@@ -1,6 +1,8 @@
-import { Stack, TextField, Chip, Box, Typography, Paper } from '@mui/material';
-import { useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 
@@ -24,123 +26,74 @@ export default function StreamTab({
 }: StreamTabProps) {
   const { i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   return (
-    <Stack spacing={3}>
-      <Stack direction="row" spacing={2} alignItems="center">
-        <TextField
-          size="small"
-          label="Limit"
-          type="number"
-          value={streamLimit}
-          onChange={(e) => onStreamLimitChange(Number(e.target.value || 50))}
-          sx={{ 
-            maxWidth: 220,
-            '& .MuiOutlinedInput-root': {
-              '&:hover fieldset': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-              '&.Mui-focused fieldset': {
-                borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              },
-            },
-          }}
-        />
-        <Chip
-          label="🔴 Live - Updates every 5 seconds"
-          sx={{
-            bgcolor: isDark ? 'rgba(220, 20, 60, 0.15)' : 'rgba(220, 20, 60, 0.1)',
-            color: '#DC143C',
-            fontWeight: 600,
-            animation: 'pulse 2s infinite',
-            '@keyframes pulse': {
-              '0%, 100%': { opacity: 1 },
-              '50%': { opacity: 0.6 },
-            },
-          }}
-        />
-      </Stack>
+    <div className="space-y-6 mt-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="space-y-2">
+          <Label htmlFor="stream-limit">Limit</Label>
+          <Input
+            id="stream-limit"
+            type="number"
+            min={10}
+            max={500}
+            value={streamLimit}
+            onChange={(e) => onStreamLimitChange(Number(e.target.value) || 50)}
+            className="w-[220px] h-9"
+          />
+        </div>
+        <Badge
+          variant="destructive"
+          className="font-semibold bg-destructive/15 text-destructive animate-pulse"
+        >
+          🔴 Live - Updates every 5 seconds
+        </Badge>
+      </div>
+
       {stream.isLoading ? (
         <LoadingState />
       ) : stream.isError ? (
         <ErrorState error={stream.error} onRetry={stream.refetch} />
       ) : (
-        <Box
-          sx={{
-            p: 3,
-            borderRadius: 2,
-            bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
-            border: '1px solid',
-            borderColor: 'divider',
-            maxHeight: '600px',
-            overflowY: 'auto',
-          }}
-        >
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 2 }}>
+        <div className="p-4 rounded-xl border bg-muted/30 max-h-[600px] overflow-y-auto">
+          <p className="text-sm font-semibold text-foreground mb-4">
             Recent Activity (Last {streamLimit} events)
-          </Typography>
+          </p>
           {streamData.length > 0 ? (
-            <Stack spacing={1}>
+            <div className="space-y-2">
               {streamData.map((log: any, idx: number) => (
-                <Paper
+                <Card
                   key={log.id || idx}
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: 'background.paper',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    transition: 'all 0.2s ease',
-                    '&:hover': {
-                      bgcolor: isDark ? 'rgba(74, 144, 226, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-                      borderColor: isDark ? 'rgba(74, 144, 226, 0.3)' : 'rgba(74, 144, 226, 0.3)',
-                    },
-                  }}
+                  className="p-4 rounded-lg border transition-colors hover:bg-primary/5 hover:border-primary/30"
                 >
-                  <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between">
-                    <Stack direction="row" spacing={1.5} alignItems="center" flex={1}>
-                      <Chip
-                        label={log.action || 'UNKNOWN'}
-                        size="small"
-                        sx={{
-                          bgcolor: isDark ? 'rgba(74, 144, 226, 0.15)' : 'rgba(74, 144, 226, 0.1)',
-                          color: isDark ? '#6BB6FF' : '#4A90E2',
-                          fontWeight: 600,
-                          fontSize: '0.75rem',
-                        }}
-                      />
-                      <Chip
-                        label={log.entity || 'UNKNOWN'}
-                        size="small"
-                        sx={{
-                          bgcolor: isDark ? 'rgba(123, 44, 191, 0.15)' : 'rgba(106, 76, 147, 0.1)',
-                          color: isDark ? '#BA68C8' : '#9C27B0',
-                          fontWeight: 500,
-                          fontSize: '0.75rem',
-                        }}
-                      />
-                      {log.ip && (
-                        <Typography variant="caption" color="text.secondary" sx={{ fontFamily: 'monospace' }}>
-                          {log.ip}
-                        </Typography>
-                      )}
-                    </Stack>
-                    <Typography variant="caption" color="text.secondary">
-                      {log.createdAt ? formatTimeOnly(log.createdAt, locale) : '—'}
-                    </Typography>
-                  </Stack>
-                </Paper>
+                  <CardContent className="p-0">
+                    <div className="flex flex-row flex-wrap items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+                        <Badge variant="secondary" className="font-semibold text-xs bg-primary/10 text-primary">
+                          {log.action || 'UNKNOWN'}
+                        </Badge>
+                        <Badge variant="outline" className="font-medium text-xs border-purple-500/30 text-purple-600 dark:text-purple-400">
+                          {log.entity || 'UNKNOWN'}
+                        </Badge>
+                        {log.ip && (
+                          <span className="text-xs text-muted-foreground font-mono truncate">
+                            {log.ip}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-muted-foreground shrink-0">
+                        {log.createdAt ? formatTimeOnly(log.createdAt, locale) : '—'}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
               ))}
-            </Stack>
+            </div>
           ) : (
-            <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center', py: 3 }}>
-              No recent activity
-            </Typography>
+            <p className="text-sm text-muted-foreground text-center py-8">No recent activity</p>
           )}
-        </Box>
+        </div>
       )}
-    </Stack>
+    </div>
   );
 }

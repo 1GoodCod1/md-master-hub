@@ -1,6 +1,12 @@
-import { Box, Chip, Tooltip, useTheme } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
+import { Circle } from 'lucide-react';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
 
 interface OnlineStatusBadgeProps {
   isOnline?: boolean;
@@ -18,12 +24,9 @@ export function OnlineStatusBadge({
   showLabel = true,
 }: OnlineStatusBadgeProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
-  // Онлайн только при isOnline=true. При явном выключении (false) — всегда offline.
-  const isRecentlyActive = lastActivityAt 
-    ? (new Date().getTime() - new Date(lastActivityAt).getTime()) < 15 * 60 * 1000
+  const isRecentlyActive = lastActivityAt
+    ? new Date().getTime() - new Date(lastActivityAt).getTime() < 15 * 60 * 1000
     : false;
 
   const effectiveOnline = isOnline === true;
@@ -37,99 +40,84 @@ export function OnlineStatusBadge({
   const getTooltipText = () => {
     if (effectiveOnline) return t('master.status.onlineTooltip');
     if (isRecentlyActive && lastActivityAt) {
-      const minutes = Math.floor((new Date().getTime() - new Date(lastActivityAt).getTime()) / 60000);
+      const minutes = Math.floor(
+        (new Date().getTime() - new Date(lastActivityAt).getTime()) / 60000
+      );
       return t('master.status.recentlyActiveTooltip', { minutes });
     }
     return t('master.status.offlineTooltip');
   };
 
-  const getColor = () => {
-    if (effectiveOnline) return isDark ? '#4ade80' : '#22c55e'; // green
-    if (isRecentlyActive) return isDark ? '#fbbf24' : '#f59e0b'; // amber
-    return isDark ? '#9ca3af' : '#6b7280'; // gray
-  };
+  const dotSize = size === 'small' ? 'h-2 w-2' : 'h-2.5 w-2.5';
+  const colorClasses = effectiveOnline
+    ? 'bg-green-500 text-green-500 dark:bg-green-400 dark:text-green-400'
+    : isRecentlyActive
+      ? 'bg-amber-500 text-amber-500 dark:bg-amber-400 dark:text-amber-400'
+      : 'bg-gray-400 text-gray-500 dark:bg-gray-500 dark:text-gray-400';
+
+  const dotEl = (
+    <Circle
+      className={cn(
+        dotSize,
+        'shrink-0 fill-current',
+        colorClasses,
+        effectiveOnline && 'animate-pulse shadow-[0_0_8px_currentColor]'
+      )}
+    />
+  );
+
+  const wrapTooltip = (children: React.ReactNode) => (
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>{children}</TooltipTrigger>
+        <TooltipContent side="top">{getTooltipText()}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
 
   if (variant === 'dot') {
-    return (
-      <Tooltip title={getTooltipText()} arrow>
-        <Box
-          sx={{
-            width: size === 'small' ? 8 : 10,
-            height: size === 'small' ? 8 : 10,
-            borderRadius: '50%',
-            bgcolor: getColor(),
-            boxShadow: effectiveOnline ? `0 0 8px ${getColor()}` : 'none',
-            animation: effectiveOnline ? 'pulse 2s infinite' : 'none',
-            '@keyframes pulse': {
-              '0%, 100%': { opacity: 1 },
-              '50%': { opacity: 0.6 },
-            },
-          }}
-        />
-      </Tooltip>
+    return wrapTooltip(
+      <span
+        className={cn(
+          'inline-block rounded-full',
+          dotSize,
+          colorClasses,
+          effectiveOnline && 'animate-pulse shadow-[0_0_8px_currentColor]'
+        )}
+      />
     );
   }
 
   if (variant === 'text') {
-    return (
-      <Tooltip title={getTooltipText()} arrow>
-        <Box
-          sx={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 0.5,
-            color: getColor(),
-            fontSize: size === 'small' ? '0.75rem' : '0.875rem',
-            fontWeight: 500,
-          }}
-        >
-          <FiberManualRecordIcon 
-            sx={{ 
-              fontSize: size === 'small' ? 10 : 12,
-              animation: effectiveOnline ? 'pulse 2s infinite' : 'none',
-              '@keyframes pulse': {
-                '0%, 100%': { opacity: 1 },
-                '50%': { opacity: 0.6 },
-              },
-            }} 
-          />
-          {showLabel && getStatusText()}
-        </Box>
-      </Tooltip>
+    return wrapTooltip(
+      <span
+        className={cn(
+          'inline-flex items-center gap-1.5 font-medium',
+          size === 'small' ? 'text-xs' : 'text-sm',
+          effectiveOnline && 'text-green-600 dark:text-green-400',
+          isRecentlyActive && !effectiveOnline && 'text-amber-600 dark:text-amber-400',
+          !effectiveOnline && !isRecentlyActive && 'text-muted-foreground'
+        )}
+      >
+        {dotEl}
+        {showLabel && getStatusText()}
+      </span>
     );
   }
 
-  // Default: chip variant
-  return (
-    <Tooltip title={getTooltipText()} arrow>
-      <Chip
-        size={size}
-        icon={
-          <FiberManualRecordIcon 
-            sx={{ 
-              fontSize: size === 'small' ? 10 : 12,
-              color: `${getColor()} !important`,
-              animation: effectiveOnline ? 'pulse 2s infinite' : 'none',
-              '@keyframes pulse': {
-                '0%, 100%': { opacity: 1 },
-                '50%': { opacity: 0.6 },
-              },
-            }} 
-          />
-        }
-        label={showLabel ? getStatusText() : ''}
-        sx={{
-          bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-          color: getColor(),
-          fontWeight: 600,
-          fontSize: size === 'small' ? '0.7rem' : '0.75rem',
-          height: size === 'small' ? 20 : 24,
-          border: `1px solid ${getColor()}`,
-          '& .MuiChip-label': {
-            px: showLabel ? 1 : 0.5,
-          },
-        }}
-      />
-    </Tooltip>
+  return wrapTooltip(
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-md border font-semibold',
+        size === 'small' ? 'h-5 px-1.5 text-[0.7rem]' : 'h-6 px-2 text-xs',
+        'border-current bg-muted/50',
+        effectiveOnline && 'text-green-600 dark:text-green-400',
+        isRecentlyActive && !effectiveOnline && 'text-amber-600 dark:text-amber-400',
+        !effectiveOnline && !isRecentlyActive && 'text-muted-foreground'
+      )}
+    >
+      {dotEl}
+      {showLabel && getStatusText()}
+    </span>
   );
 }

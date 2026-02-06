@@ -1,5 +1,5 @@
 import { useState, useRef, useMemo } from 'react';
-import type { GridRowSelectionModel } from '@mui/x-data-grid';
+import type { GridRowSelectionModel } from '@/types/dataGrid';
 import toast from 'react-hot-toast';
 import {
   useCitiesListQuery,

@@ -1,102 +1,67 @@
-import { Container, Typography, Accordion, AccordionSummary, AccordionDetails, Paper, Link, Fade } from '@mui/material';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { cn } from '@/lib/utils';
 
 export default function FAQPage() {
   const { t } = useTranslation();
 
   const faqs = [
-    {
-      question: t('faq.q1.question'),
-      answer: t('faq.q1.answer'),
-      hasLink: false,
-    },
-    {
-      question: t('faq.q2.question'),
-      answer: t('faq.q2.answer'),
-      hasLink: false,
-    },
-    {
-      question: t('faq.q3.question'),
-      answer: t('faq.q3.answer'),
-      hasLink: false,
-    },
-    {
-      question: t('faq.q4.question'),
-      answer: t('faq.q4.answer'),
-      hasLink: false,
-    },
-    {
-      question: t('faq.q5.question'),
-      answer: t('faq.q5.answer'),
-      hasLink: false,
-    },
-    {
-      question: t('faq.q6.question'),
-      answer: t('faq.q6.answer'),
-      hasLink: false,
-    },
-    {
-      question: t('faq.q7.question'),
-      answer: t('faq.q7.answer'),
-      hasLink: true,
-    },
+    { question: t('faq.q1.question'), answer: t('faq.q1.answer'), hasLink: false },
+    { question: t('faq.q2.question'), answer: t('faq.q2.answer'), hasLink: false },
+    { question: t('faq.q3.question'), answer: t('faq.q3.answer'), hasLink: false },
+    { question: t('faq.q4.question'), answer: t('faq.q4.answer'), hasLink: false },
+    { question: t('faq.q5.question'), answer: t('faq.q5.answer'), hasLink: false },
+    { question: t('faq.q6.question'), answer: t('faq.q6.answer'), hasLink: false },
+    { question: t('faq.q7.question'), answer: t('faq.q7.answer'), hasLink: true },
   ];
 
   return (
-    <Fade in timeout={400}>
-      <Container maxWidth="md" sx={{ py: { xs: 3, md: 4 } }}>
-      <PageHeader
-        title={t('faq.title')}
-        subtitle={t('faq.subtitle')}
-      />
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
+      className="container max-w-3xl mx-auto py-6 md:py-8 px-4"
+    >
+      <PageHeader title={t('faq.title')} subtitle={t('faq.subtitle')} />
 
-      <Paper elevation={0} sx={{ borderRadius: 2.5, overflow: 'hidden', border: '1px solid', borderColor: 'divider' }}>
-        {faqs.map((faq, index) => (
-          <Accordion key={index} sx={{ '&:before': { display: 'none' } }}>
-            <AccordionSummary
-              expandIcon={<ExpandMoreIcon />}
-              sx={{
-                px: 3,
-                py: 2,
-                '&:hover': { bgcolor: 'action.hover' },
-              }}
-            >
-              <Typography variant="h6" sx={{ fontWeight: 600 }}>
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
+        <Accordion type="single" collapsible className="w-full">
+          {faqs.map((faq, index) => (
+            <AccordionItem key={index} value={`item-${index}`} className="border-border px-4">
+              <AccordionTrigger className="text-left font-semibold hover:no-underline py-5 hover:bg-accent/50">
                 {faq.question}
-              </Typography>
-            </AccordionSummary>
-            <AccordionDetails sx={{ px: 3, pb: 3 }}>
-              <Typography variant="body1" color="text.secondary" sx={{ whiteSpace: 'pre-line' }}>
-                {faq.answer}
-                {faq.hasLink && (
-                  <>
-                    {' '}
-                    <Link
-                      component={RouterLink}
-                      to="/contact"
-                      sx={{
-                        color: 'primary.main',
-                        textDecoration: 'none',
-                        fontWeight: 500,
-                        '&:hover': {
-                          textDecoration: 'underline',
-                        },
-                      }}
-                    >
-                      {t('footer.contact')}
-                    </Link>{' '}
-                    {t('faq.q7.linkSuffix')}
-                  </>
-                )}
-              </Typography>
-            </AccordionDetails>
-          </Accordion>
-        ))}
-      </Paper>
-      </Container>
-    </Fade>
+              </AccordionTrigger>
+              <AccordionContent className="pb-5 pt-0">
+                <p className="text-muted-foreground whitespace-pre-line">
+                  {faq.answer}
+                  {faq.hasLink && (
+                    <>
+                      {' '}
+                      <RouterLink
+                        to="/contact"
+                        className={cn(
+                          'text-primary font-medium no-underline hover:underline'
+                        )}
+                      >
+                        {t('footer.contact')}
+                      </RouterLink>{' '}
+                      {t('faq.q7.linkSuffix')}
+                    </>
+                  )}
+                </p>
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
+    </motion.div>
   );
 }

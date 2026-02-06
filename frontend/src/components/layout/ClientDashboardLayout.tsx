@@ -1,162 +1,148 @@
 import { useState } from 'react';
-import {
-  Badge,
-  Box,
-  Drawer,
-  IconButton,
-  List,
-  ListItemButton,
-  ListItemIcon,
-  ListItemText,
-  Typography,
-  useMediaQuery,
-} from '@mui/material';
-import { useTheme } from '@mui/material/styles';
-import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
-import MailOutlineOutlinedIcon from '@mui/icons-material/MailOutlineOutlined';
-import ReportProblemIcon from '@mui/icons-material/ReportProblem';
-import SecurityIcon from '@mui/icons-material/Security';
-import MenuOutlinedIcon from '@mui/icons-material/MenuOutlined';
-import PersonIcon from '@mui/icons-material/Person';
-import ChatIcon from '@mui/icons-material/Chat';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
-import { VerificationRequiredBanner } from '@/components/common/VerificationRequiredBanner';
+import { Link as RouterLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Heart,
+  Calendar,
+  Mail,
+  AlertTriangle,
+  Shield,
+  Menu,
+  User,
+  MessageCircle,
+} from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
 import { selectRole, selectIsVerified } from '@/features/auth/selectors';
 import { useGetUnreadCountQuery } from '@/features/chat/chatApi';
-
-const drawerWidth = 268;
+import { useIsMdUp } from '@/hooks/useMediaQuery';
+import { AppBreadcrumbs } from '@/components/common/AppBreadcrumbs';
+import { VerificationRequiredBanner } from '@/components/common/VerificationRequiredBanner';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Sheet, SheetContent } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 
 type NavItem = {
   key: string;
   label: string;
   to: string;
-  icon: JSX.Element;
+  icon: React.ReactNode;
 };
 
-const getItems = (t: any): NavItem[] => [
-  { key: 'overview', label: t('clientDashboard.overview'), to: '/client-dashboard', icon: <DashboardOutlinedIcon /> },
-  { key: 'bookings', label: t('clientDashboard.bookings'), to: '/client-dashboard/bookings', icon: <CalendarTodayIcon /> },
-  { key: 'leads', label: t('clientDashboard.myLeads'), to: '/client-dashboard/leads', icon: <MailOutlineOutlinedIcon /> },
-  { key: 'chat', label: t('clientDashboard.chat', 'Чаты'), to: '/client-dashboard/chat', icon: <ChatIcon /> },
-  { key: 'favorites', label: t('clientDashboard.favorites'), to: '/client-dashboard/favorites', icon: <FavoriteIcon /> },
-  { key: 'reports', label: t('clientDashboard.reports'), to: '/client-dashboard/reports', icon: <ReportProblemIcon /> },
-  { key: 'profile', label: t('clientDashboard.profile'), to: '/client-dashboard/profile', icon: <PersonIcon /> },
-  { key: 'security', label: t('dashboard.security'), to: '/client-dashboard/security', icon: <SecurityIcon /> },
-];
+function getItems(t: ReturnType<typeof useTranslation>['t']): NavItem[] {
+  return [
+    { key: 'overview', label: t('clientDashboard.overview'), to: '/client-dashboard', icon: <LayoutDashboard className="size-5" /> },
+    { key: 'bookings', label: t('clientDashboard.bookings'), to: '/client-dashboard/bookings', icon: <Calendar className="size-5" /> },
+    { key: 'leads', label: t('clientDashboard.myLeads'), to: '/client-dashboard/leads', icon: <Mail className="size-5" /> },
+    { key: 'chat', label: t('clientDashboard.chat', 'Чаты'), to: '/client-dashboard/chat', icon: <MessageCircle className="size-5" /> },
+    { key: 'favorites', label: t('clientDashboard.favorites'), to: '/client-dashboard/favorites', icon: <Heart className="size-5" /> },
+    { key: 'reports', label: t('clientDashboard.reports'), to: '/client-dashboard/reports', icon: <AlertTriangle className="size-5" /> },
+    { key: 'profile', label: t('clientDashboard.profile'), to: '/client-dashboard/profile', icon: <User className="size-5" /> },
+    { key: 'security', label: t('dashboard.security'), to: '/client-dashboard/security', icon: <Shield className="size-5" /> },
+  ];
+}
 
 export function ClientDashboardLayout() {
   const { t } = useTranslation();
-  const loc = useLocation();
-  const nav = useNavigate();
-  const theme = useTheme();
-  const isMdUp = useMediaQuery(theme.breakpoints.up('md'));
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isMdUp = useIsMdUp();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const items = getItems(t);
   const role = useAppSelector(selectRole);
   const isVerified = useAppSelector(selectIsVerified);
   const { data: chatUnreadData } = useGetUnreadCountQuery(undefined, { pollingInterval: 30000 });
-  const unreadChats = chatUnreadData?.count || 0;
+  const unreadChats = chatUnreadData?.count ?? 0;
 
-  const badgeFor = (key: string) => {
-    if (key === 'chat') return unreadChats;
-    return 0;
-  };
+  const badgeFor = (key: string) => (key === 'chat' ? unreadChats : 0);
 
-  const content = (
-    <Box sx={{ p: 2 }}>
-      <Typography variant="overline" sx={{ opacity: 0.7, letterSpacing: 1 }}>
-        CLIENT
-      </Typography>
-      <List sx={{ mt: 1 }}>
+  const navContent = (
+    <div className="p-4">
+      <span className="text-xs font-medium uppercase tracking-widest opacity-70 text-muted-foreground">CLIENT</span>
+      <nav className="mt-2 flex flex-col gap-0.5" aria-label={t('nav.clientDashboard')}>
         {items.map((it) => {
-          const selected = loc.pathname === it.to;
+          const selected = location.pathname === it.to;
           const badge = badgeFor(it.key);
           return (
-            <ListItemButton
+            <Button
               key={it.to}
-              selected={selected}
+              variant="ghost"
+              className={cn(
+                'h-auto justify-start gap-3 rounded-lg px-3 py-2.5 font-normal',
+                selected && 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary'
+              )}
               onClick={() => {
-                nav(it.to);
+                navigate(it.to);
                 setMobileOpen(false);
               }}
-              sx={{ borderRadius: 2, mb: 0.5 }}
+              asChild={isMdUp}
             >
-              <ListItemIcon sx={{ minWidth: 38 }}>
-                <Badge
-                  color="primary"
-                  badgeContent={badge}
-                  invisible={!badge}
-                  overlap="circular"
-                  sx={{ '& .MuiBadge-badge': { fontWeight: 800 } }}
-                >
-                  {it.icon}
-                </Badge>
-              </ListItemIcon>
-              <ListItemText primary={it.label} />
-            </ListItemButton>
+              {isMdUp ? (
+                <RouterLink to={it.to}>
+                  <span className="relative flex shrink-0 items-center justify-center">
+                    {it.icon}
+                    {badge > 0 && (
+                      <Badge className="absolute -right-1 -top-1 size-5 justify-center rounded-full p-0 text-[10px] font-bold">
+                        {badge > 99 ? '99+' : badge}
+                      </Badge>
+                    )}
+                  </span>
+                  <span className="truncate">{it.label}</span>
+                </RouterLink>
+              ) : (
+                <>
+                  <span className="relative flex shrink-0 items-center justify-center">
+                    {it.icon}
+                    {badge > 0 && (
+                      <Badge className="absolute -right-1 -top-1 size-5 justify-center rounded-full p-0 text-[10px] font-bold">
+                        {badge > 99 ? '99+' : badge}
+                      </Badge>
+                    )}
+                  </span>
+                  <span className="truncate">{it.label}</span>
+                </>
+              )}
+            </Button>
           );
         })}
-      </List>
-    </Box>
+      </nav>
+    </div>
   );
 
   return (
-    <Box sx={{ display: 'flex', gap: 2, height: '100%', minHeight: 0 }}>
-      {isMdUp ? (
-        <Drawer
-          variant="permanent"
-          sx={{
-            width: drawerWidth,
-            flexShrink: 0,
-            '& .MuiDrawer-paper': {
-              width: drawerWidth,
-              boxSizing: 'border-box',
-              borderRight: '1px solid',
-              borderColor: 'divider',
-            },
-          }}
-        >
-          {content}
-        </Drawer>
-      ) : (
-        <Drawer
-          variant="temporary"
-          open={mobileOpen}
-          onClose={() => setMobileOpen(false)}
-          ModalProps={{ keepMounted: true }}
-          sx={{
-            '& .MuiDrawer-paper': {
-              width: drawerWidth,
-              boxSizing: 'border-box',
-            },
-          }}
-        >
-          {content}
-        </Drawer>
+    <div className="flex h-full min-h-0 flex-col gap-0 md:flex-row md:gap-4">
+      {!isMdUp && (
+        <div className="flex shrink-0 items-center gap-2 border-b border-border py-2 px-2">
+          <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => setMobileOpen(true)} aria-label={t('nav.settings')}>
+            <Menu className="size-5" />
+          </Button>
+          <h2 className="text-lg font-extrabold">{t('nav.clientDashboard')}</h2>
+        </div>
       )}
 
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        {!isMdUp && (
-          <Box sx={{ py: 1, px: 1, borderBottom: '1px solid', borderColor: 'divider', flexShrink: 0 }}>
-            <IconButton onClick={() => setMobileOpen(true)} size="medium" aria-label={t('nav.settings')} sx={{ minWidth: 44, minHeight: 44 }}>
-              <MenuOutlinedIcon />
-            </IconButton>
-          </Box>
-        )}
-        <Box sx={{ flex: 1, overflow: 'auto', px: { xs: 2, md: 0 } }}>
+      <aside className="hidden w-[268px] shrink-0 md:block" aria-label={t('nav.clientDashboard')}>
+        <div className="sticky top-0 rounded-xl border border-border bg-card">
+          {navContent}
+        </div>
+      </aside>
+
+      {!isMdUp && (
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetContent side="left" className={cn('w-[min(100vw-2rem,268px)] p-0')}>
+            <div className="pt-4">{navContent}</div>
+          </SheetContent>
+        </Sheet>
+      )}
+
+      <main className="flex min-w-0 flex-1 flex-col overflow-auto">
+        <div className="flex-1 px-4 md:px-0">
           <AppBreadcrumbs />
-          {role === 'CLIENT' && (
-            <VerificationRequiredBanner role="CLIENT" isVerified={isVerified} />
-          )}
+          {role === 'CLIENT' && <VerificationRequiredBanner role="CLIENT" isVerified={isVerified} />}
           <Outlet />
-        </Box>
-      </Box>
-    </Box>
+        </div>
+      </main>
+    </div>
   );
 }

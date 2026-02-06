@@ -1,11 +1,21 @@
-import { Breadcrumbs, Link, Typography } from '@mui/material';
+import React from 'react';
 import { Link as RouterLink, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import NavigateNextIcon from '@mui/icons-material/NavigateNext';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import type { Crumb } from '@/types/ui';
 
-const pathToCrumbs: Record<string, (t: TFunction, lastSegment?: string) => Crumb[]> = {
+const pathToCrumbs: Record<
+  string,
+  (t: TFunction, lastSegment?: string) => Crumb[]
+> = {
   '/admin': (t) => [{ label: t('nav.admin') }],
   '/admin/users': (t) => [
     { label: t('nav.admin'), to: '/admin' },
@@ -136,9 +146,15 @@ function getCrumbsForPath(pathname: string, t: TFunction): Crumb[] {
   const exact = pathToCrumbs[base];
   if (exact) return exact(t);
 
-  if (base.startsWith('/admin/masters/') || base.match(/^\/admin\/[^/]+\/[^/]+/)) {
+  if (
+    base.startsWith('/admin/masters/') ||
+    base.match(/^\/admin\/[^/]+\/[^/]+/)
+  ) {
     const parent = base.replace(/\/[^/]+$/, '');
-    const parentCrumbs = pathToCrumbs[parent]?.(t) ?? [{ label: t('nav.admin'), to: '/admin' }];
+    const parentCrumbs =
+      pathToCrumbs[parent]?.(t) ?? [
+        { label: t('nav.admin'), to: '/admin' },
+      ];
     return [...parentCrumbs, { label: t('common.details') }];
   }
   if (base.startsWith('/dashboard/leads/')) {
@@ -151,7 +167,8 @@ function getCrumbsForPath(pathname: string, t: TFunction): Crumb[] {
 
   const parent = base.replace(/\/[^/]+$/, '');
   const parentCrumbs = pathToCrumbs[parent]?.(t);
-  if (parentCrumbs) return [...parentCrumbs, { label: base.split('/').pop() ?? '—' }];
+  if (parentCrumbs)
+    return [...parentCrumbs, { label: base.split('/').pop() ?? '—' }];
   return [];
 }
 
@@ -164,28 +181,25 @@ export function AppBreadcrumbs() {
   if (crumbs.length <= 1) return null;
 
   return (
-    <Breadcrumbs
-      separator={<NavigateNextIcon fontSize="small" sx={{ color: 'text.secondary', opacity: 0.8 }} />}
-      sx={{ mb: 2 }}
-    >
-      {crumbs.map((c, i) =>
-        c.to && i < crumbs.length - 1 ? (
-          <Link
-            key={c.to + i}
-            component={RouterLink}
-            to={c.to}
-            underline="hover"
-            color="text.secondary"
-            sx={{ fontSize: '0.875rem' }}
-          >
-            {c.label}
-          </Link>
-        ) : (
-          <Typography key={c.label + i} color="text.primary" sx={{ fontSize: '0.875rem', fontWeight: 600 }}>
-            {c.label}
-          </Typography>
-        ),
-      )}
-    </Breadcrumbs>
+    <Breadcrumb className="mb-4">
+      <BreadcrumbList>
+        {crumbs.map((c, i) => (
+          <React.Fragment key={c.to ?? c.label + i}>
+            {i > 0 && <BreadcrumbSeparator />}
+            <BreadcrumbItem>
+              {c.to && i < crumbs.length - 1 ? (
+                <BreadcrumbLink asChild>
+                  <RouterLink to={c.to}>{c.label}</RouterLink>
+                </BreadcrumbLink>
+              ) : (
+                <BreadcrumbPage className="font-semibold text-foreground">
+                  {c.label}
+                </BreadcrumbPage>
+              )}
+            </BreadcrumbItem>
+          </React.Fragment>
+        ))}
+      </BreadcrumbList>
+    </Breadcrumb>
   );
 }

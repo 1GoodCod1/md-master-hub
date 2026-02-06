@@ -1,27 +1,26 @@
+import { useTranslation } from 'react-i18next';
+import { AlertTriangle } from 'lucide-react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  Chip,
-  FormControl,
-  InputLabel,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import {
   Select,
-  MenuItem,
-  TextField,
-  IconButton,
-  Divider,
-  useTheme,
-} from '@mui/material';
-import { useTranslation } from 'react-i18next';
-import ReportProblemIcon from '@mui/icons-material/ReportProblem';
-import CloseIcon from '@mui/icons-material/Close';
-import { SlideTransition } from '@/components/admin/users/SlideTransition';
-import { getStatusColor, getStatusBgColor } from '@/utils/reportUtils';
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { Separator } from '@/components/ui/separator';
+import { getStatusColor, getStatusBgColor } from '@/utils/reports';
+import { useIsDark } from '@/hooks/useIsDark';
 
 interface ReportReviewDialogProps {
   open: boolean;
@@ -47,184 +46,107 @@ export default function ReportReviewDialog({
   onUpdateStatus,
 }: ReportReviewDialogProps) {
   const { t } = useTranslation();
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const isDark = useIsDark();
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      maxWidth="md"
-      fullWidth
-      TransitionComponent={SlideTransition}
-      PaperProps={{
-        sx: {
-          bgcolor: 'background.paper',
-          borderRadius: 2,
-        },
-      }}
-    >
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-          <Box
-            sx={{
-              width: 44,
-              height: 44,
-              borderRadius: 2,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: selectedReport ? getStatusColor(selectedReport.status) : '#DC143C',
+    <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-md sm:max-w-lg">
+        <DialogHeader className="flex flex-row items-center gap-3 space-y-0 pb-2">
+          <div
+            className="size-11 rounded-lg flex items-center justify-center shrink-0"
+            style={{
+              backgroundColor: selectedReport
+                ? getStatusColor(selectedReport.status)
+                : '#DC143C',
               boxShadow: selectedReport
                 ? `0 3px 10px ${getStatusColor(selectedReport.status)}60`
                 : '0 3px 10px #DC143C60',
             }}
           >
-            <ReportProblemIcon sx={{ fontSize: 24, color: '#fff' }} />
-          </Box>
-          <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary' }}>
+            <AlertTriangle className="size-6 text-white" />
+          </div>
+          <DialogTitle className="text-lg font-semibold">
             {t('admin.reports.reviewReport')}
-          </Typography>
-        </Stack>
-        <IconButton
-          size="small"
-          onClick={onClose}
-          sx={{
-            color: 'text.secondary',
-            '&:hover': {
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-            },
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ p: 3 }}>
+          </DialogTitle>
+        </DialogHeader>
+
         {selectedReport && (
-          <Stack spacing={3}>
-            {/* Report Summary */}
-            <Box
-              sx={{
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: getStatusBgColor(selectedReport.status, isDark),
-                border: '1px solid',
+          <>
+            <div
+              className="p-4 rounded-lg border"
+              style={{
+                backgroundColor: getStatusBgColor(selectedReport.status, isDark),
                 borderColor: `${getStatusColor(selectedReport.status)}40`,
               }}
             >
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 1 }}>
+              <p className="text-sm font-bold text-foreground mb-2">
                 Report #{selectedReport.id.slice(0, 8)}
-              </Typography>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <Chip
-                  label={selectedReport.reason}
-                  sx={{
-                    bgcolor: '#DC143C',
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Badge className="bg-destructive text-destructive-foreground font-semibold">
+                  {selectedReport.reason}
+                </Badge>
+                <Badge
+                  className="font-semibold"
+                  style={{
+                    backgroundColor: getStatusColor(selectedReport.status),
                     color: '#fff',
-                    fontWeight: 600,
                   }}
-                />
-                <Chip
-                  label={t(`admin.reports.status.${selectedReport.status}`)}
-                  sx={{
-                    bgcolor: getStatusColor(selectedReport.status),
-                    color: '#fff',
-                    fontWeight: 600,
-                  }}
-                />
-              </Stack>
-            </Box>
+                >
+                  {t(`admin.reports.status.${selectedReport.status}`)}
+                </Badge>
+              </div>
+            </div>
 
-            <Divider />
+            <Separator />
 
-            {/* Action Selection */}
-            <FormControl fullWidth>
-              <InputLabel>{t('admin.reports.action')}</InputLabel>
-              <Select
-                value={action}
-                onChange={(e) => onActionChange(e.target.value)}
-                label={t('admin.reports.action')}
-                sx={{
-                  '&:hover .MuiOutlinedInput-notchedOutline': {
-                    borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                  },
-                  '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                    borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                  },
-                }}
-              >
-                <MenuItem value="NO_ACTION">{t('admin.reports.actions.NO_ACTION')}</MenuItem>
-                <MenuItem value="BAN_CLIENT">{t('admin.reports.actions.BAN_CLIENT')}</MenuItem>
-                <MenuItem value="BAN_MASTER">{t('admin.reports.actions.BAN_MASTER')}</MenuItem>
-                <MenuItem value="BAN_IP">{t('admin.reports.actions.BAN_IP')}</MenuItem>
-                <MenuItem value="WARNING_CLIENT">{t('admin.reports.actions.WARNING_CLIENT')}</MenuItem>
-                <MenuItem value="WARNING_MASTER">{t('admin.reports.actions.WARNING_MASTER')}</MenuItem>
+            <div className="space-y-2">
+              <Label>{t('admin.reports.action')}</Label>
+              <Select value={action || undefined} onValueChange={onActionChange}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t('admin.reports.action')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="NO_ACTION">{t('admin.reports.actions.NO_ACTION')}</SelectItem>
+                  <SelectItem value="BAN_CLIENT">{t('admin.reports.actions.BAN_CLIENT')}</SelectItem>
+                  <SelectItem value="BAN_MASTER">{t('admin.reports.actions.BAN_MASTER')}</SelectItem>
+                  <SelectItem value="BAN_IP">{t('admin.reports.actions.BAN_IP')}</SelectItem>
+                  <SelectItem value="WARNING_CLIENT">{t('admin.reports.actions.WARNING_CLIENT')}</SelectItem>
+                  <SelectItem value="WARNING_MASTER">{t('admin.reports.actions.WARNING_MASTER')}</SelectItem>
+                </SelectContent>
               </Select>
-            </FormControl>
-            <TextField
-              fullWidth
-              multiline
-              rows={3}
-              label={t('admin.reports.notes')}
-              value={notes}
-              onChange={(e) => onNotesChange(e.target.value)}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  '&:hover fieldset': {
-                    borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                  },
-                  '&.Mui-focused fieldset': {
-                    borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                  },
-                },
-              }}
-            />
-          </Stack>
+            </div>
+
+            <div className="space-y-2">
+              <Label>{t('admin.reports.notes')}</Label>
+              <Textarea
+                rows={3}
+                placeholder={t('admin.reports.notes')}
+                value={notes}
+                onChange={(e) => onNotesChange(e.target.value)}
+                className="resize-none"
+              />
+            </div>
+          </>
         )}
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={onClose}>
+            {t('common.cancel')}
+          </Button>
+          <Button
+            onClick={onUpdateStatus}
+            disabled={isLoading || !action}
+            variant={action === 'REJECTED' ? 'destructive' : 'default'}
+          >
+            {isLoading
+              ? t('common.loading')
+              : action === 'REJECTED'
+                ? t('admin.reports.reject')
+                : t('admin.reports.resolve')}
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions sx={{ p: 2.5, gap: 1 }}>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            borderRadius: 2,
-            px: 2,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          {t('common.cancel')}
-        </Button>
-        <Button
-          variant="contained"
-          onClick={onUpdateStatus}
-          disabled={isLoading || !action}
-          sx={{
-            bgcolor: action === 'REJECTED' ? '#DC143C' : isDark ? '#27AE60' : '#2ECC71',
-            color: '#fff',
-            fontWeight: 600,
-            borderRadius: 2,
-            px: 3,
-            boxShadow:
-              action === 'REJECTED'
-                ? '0 4px 16px rgba(220, 20, 60, 0.4)'
-                : '0 4px 16px rgba(39, 174, 96, 0.4)',
-            '&:hover': {
-              bgcolor: action === 'REJECTED' ? '#B0122E' : '#229954',
-            },
-          }}
-        >
-          {isLoading
-            ? t('common.loading')
-            : action === 'REJECTED'
-              ? t('admin.reports.reject')
-              : t('admin.reports.resolve')}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

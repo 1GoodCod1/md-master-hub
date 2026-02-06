@@ -182,7 +182,7 @@ export class MastersProfileService {
                     where: { slug: { startsWith: prefix }, id: { not: master.id } },
                     select: { slug: true },
                 });
-                return rows.map((m) => m.slug).filter(Boolean);
+                return rows.map((m) => m.slug).filter((s): s is string => s != null);
             });
         }
 

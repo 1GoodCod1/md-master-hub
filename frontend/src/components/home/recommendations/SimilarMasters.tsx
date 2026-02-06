@@ -1,28 +1,26 @@
 import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Box,
-  Typography,
-  Grid,
-  Stack,
-  Skeleton,
-  Card,
-  CardContent,
-} from '@mui/material';
-import { PeopleAlt } from '@mui/icons-material';
+import { Users } from 'lucide-react';
 import { useRecommendationsSimilarQuery } from '@/features/recommendations/recommendationsApi';
 import { MasterCard } from '@/components/ui/MasterCard';
+import { Card, CardContent } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface SimilarMastersProps {
   masterId: string;
   limit?: number;
 }
 
-export const SimilarMasters: React.FC<SimilarMastersProps> = ({ masterId, limit = 4 }) => {
+export const SimilarMasters: React.FC<SimilarMastersProps> = ({
+  masterId,
+  limit = 4,
+}) => {
   const { t } = useTranslation();
-  const { data, isLoading } = useRecommendationsSimilarQuery({ masterId, limit });
-  
-  // Безопасно извлекаем массив мастеров
+  const { data, isLoading } = useRecommendationsSimilarQuery({
+    masterId,
+    limit,
+  });
+
   const masters = useMemo(() => {
     if (!data) return [];
     if (Array.isArray(data)) return data;
@@ -33,24 +31,27 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({ masterId, limit 
 
   if (isLoading) {
     return (
-      <Box sx={{ py: 3 }}>
-        <Typography variant="h6" gutterBottom>
+      <div className="py-6">
+        <h3 className="mb-4 text-lg font-semibold">
           {t('masterDetails.similarMasters')}
-        </Typography>
-        <Grid container spacing={2}>
+        </h3>
+        <div className="grid grid-cols-12 gap-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <Grid item xs={12} sm={6} md={3} key={index}>
-              <Card>
-                <Skeleton variant="rectangular" height={150} />
-                <CardContent>
-                  <Skeleton variant="text" />
-                  <Skeleton variant="text" width="60%" />
+            <div
+              key={index}
+              className="col-span-12 sm:col-span-6 md:col-span-3"
+            >
+              <Card className="border border-amber-200/50 dark:border-white/[0.08]">
+                <Skeleton className="h-[150px] rounded-t-lg" />
+                <CardContent className="space-y-2">
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-3/5" />
                 </CardContent>
               </Card>
-            </Grid>
+            </div>
           ))}
-        </Grid>
-      </Box>
+        </div>
+      </div>
     );
   }
 
@@ -59,53 +60,31 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({ masterId, limit 
   }
 
   return (
-    <Box sx={{ py: { xs: 4, md: 6 } }}>
-      <Box sx={{ mb: 4, ml: -1 }}>
-        <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 44,
-              height: 44,
-              borderRadius: 2,
-              bgcolor: 'primary.main',
-              color: 'primary.contrastText',
-            }}
-          >
-            <PeopleAlt sx={{ fontSize: 22 }} />
-          </Box>
-          <Typography
-            variant="h4"
-            sx={{
-              fontWeight: 600,
-              color: 'text.primary',
-              fontSize: { xs: '1.25rem', md: '1.5rem' },
-            }}
-          >
+    <div className="py-6 md:py-8">
+      <div className="-ml-1 mb-6">
+        <div className="mb-2 flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400">
+            <Users className="h-[22px] w-[22px]" />
+          </span>
+          <h3 className="text-xl font-semibold text-foreground md:text-2xl">
             {t('masterDetails.similarMasters')}
-          </Typography>
-        </Stack>
-        <Typography
-          variant="body1"
-          sx={{
-            color: 'text.secondary',
-            fontWeight: 400,
-            ml: 6,
-          }}
-        >
+          </h3>
+        </div>
+        <p className="ml-14 text-muted-foreground">
           {t('masterDetails.similarMastersSubtitle')}
-        </Typography>
-      </Box>
+        </p>
+      </div>
 
-      <Grid container spacing={2}>
+      <div className="grid grid-cols-12 gap-4">
         {masters.map((master: any) => (
-          <Grid item xs={12} sm={6} md={3} key={master.id}>
+          <div
+            key={master.id}
+            className="col-span-12 sm:col-span-6 md:col-span-3"
+          >
             <MasterCard master={master} compact />
-          </Grid>
+          </div>
         ))}
-      </Grid>
-    </Box>
+      </div>
+    </div>
   );
 };

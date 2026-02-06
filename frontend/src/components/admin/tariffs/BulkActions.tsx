@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Stack, Button, Divider, Typography } from '@mui/material';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 
 interface BulkActionsProps {
   bulkIdsLength: number;
@@ -14,22 +15,19 @@ export default function BulkActions({
 }: BulkActionsProps) {
   const { t } = useTranslation();
   return (
-    <Stack
-      direction={{ xs: 'column', sm: 'row' }}
-      gap={1}
-      alignItems={{ sm: 'center' }}
-      justifyContent="space-between"
-    >
-      <Typography variant="subtitle1">{t('admin.tariffs.list')}</Typography>
-      <Stack direction="row" gap={1} flexWrap="wrap">
-        <Button variant="contained" onClick={onCreate}>
-          {t('admin.tariffs.create')}
-        </Button>
-        <Divider flexItem orientation="vertical" sx={{ display: { xs: 'none', sm: 'block' } }} />
-        <Button color="error" onClick={onBulkDelete} disabled={!bulkIdsLength}>
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <p className="font-medium text-foreground">{t('admin.tariffs.list')}</p>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button onClick={onCreate}>{t('admin.tariffs.create')}</Button>
+        <Separator orientation="vertical" className="hidden h-6 sm:block" />
+        <Button
+          variant="destructive"
+          onClick={onBulkDelete}
+          disabled={!bulkIdsLength}
+        >
           {t('admin.tariffs.bulkDelete')}
         </Button>
-      </Stack>
-    </Stack>
+      </div>
+    </div>
   );
 }

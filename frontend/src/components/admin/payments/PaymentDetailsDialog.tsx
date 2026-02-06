@@ -1,24 +1,16 @@
+import { useTranslation } from 'react-i18next';
+import { CreditCard, DollarSign, Award } from 'lucide-react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  Chip,
-  IconButton,
-  Grid,
-  Avatar,
-  useTheme,
-} from '@mui/material';
-import PaymentIcon from '@mui/icons-material/Payment';
-import CloseIcon from '@mui/icons-material/Close';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
-import { useTranslation } from 'react-i18next';
-import { SlideTransition } from '@/components/admin/users/SlideTransition';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { mediaUrl } from '@/utils/media';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
@@ -29,6 +21,22 @@ interface PaymentDetailsDialogProps {
   onClose: () => void;
 }
 
+function TariffBadge({ tariff }: { tariff: string }) {
+  const tariffUpper = String(tariff).toUpperCase();
+  const variant =
+    tariffUpper === 'VIP'
+      ? 'destructive'
+      : tariffUpper === 'PREMIUM'
+        ? 'secondary'
+        : 'outline';
+  return (
+    <Badge variant={variant} className="font-semibold gap-1">
+      <Award className="size-4" />
+      {tariffUpper}
+    </Badge>
+  );
+}
+
 export default function PaymentDetailsDialog({
   open,
   payment,
@@ -36,270 +44,115 @@ export default function PaymentDetailsDialog({
 }: PaymentDetailsDialogProps) {
   const { i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
   if (!payment) return null;
 
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth="md"
-      TransitionComponent={SlideTransition}
-      PaperProps={{
-        sx: {
-          bgcolor: 'background.paper',
-          borderRadius: 2,
-        },
-      }}
-    >
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-        <Stack direction="row" alignItems="center" spacing={1.5}>
-          <Box
-            sx={{
-              width: 44,
-              height: 44,
-              borderRadius: 2,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'linear-gradient(135deg, #27AE60 0%, #229954 100%)',
-              boxShadow: '0 3px 10px rgba(39, 174, 96, 0.4)',
-            }}
-          >
-            <PaymentIcon sx={{ fontSize: 24, color: '#fff' }} />
-          </Box>
-          <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary' }}>
-            Payment Details
-          </Typography>
-        </Stack>
-        <IconButton
-          size="small"
-          onClick={onClose}
-          sx={{
-            color: 'text.secondary',
-            '&:hover': {
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-            },
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ p: 3 }}>
-        <Stack spacing={3}>
-          {/* Payment Status and Amount */}
-          <Stack direction="row" alignItems="center" justifyContent="center" spacing={2} flexWrap="wrap">
-            <StatusChip kind="payment" value={String(payment.status ?? '')} />
-            <Chip
-              icon={<AttachMoneyIcon sx={{ fontSize: 18 }} />}
-              label={`${payment.amount || 0} ${payment.currency || 'MDL'}`}
-              sx={{
-                bgcolor: isDark ? '#27AE60' : '#2ECC71',
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: '1rem',
-                height: 40,
-                px: 2,
-                boxShadow: '0 3px 10px rgba(39, 174, 96, 0.3)',
-              }}
-            />
-            {(() => {
-              const tariff = payment.tariffType || payment.plan || payment.type || 'BASIC';
-              const tariffUpper = String(tariff).toUpperCase();
-              return (
-                <Chip
-                  icon={<WorkspacePremiumIcon sx={{ fontSize: 18 }} />}
-                  label={tariffUpper}
-                  sx={{
-                    bgcolor: tariffUpper === 'VIP' 
-                      ? '#DC143C' 
-                      : tariffUpper === 'PREMIUM'
-                      ? '#F39C12'
-                      : '#4A90E2',
-                    color: '#fff',
-                    fontWeight: 600,
-                    fontSize: '0.9rem',
-                    height: 36,
-                    px: 2,
-                    boxShadow: tariffUpper === 'VIP' 
-                      ? '0 2px 8px rgba(220, 20, 60, 0.3)'
-                      : tariffUpper === 'PREMIUM'
-                      ? '0 2px 8px rgba(243, 156, 18, 0.3)'
-                      : '0 2px 8px rgba(74, 144, 226, 0.3)',
-                  }}
-                />
-              );
-            })()}
-          </Stack>
+  const tariff = payment.tariffType || payment.plan || payment.type || 'BASIC';
+  const avatarPath = payment.master?.avatarFile?.path;
+  const avatarUrl = avatarPath ? mediaUrl(avatarPath) : payment.master?.avatarUrl;
 
-          {/* Master Information */}
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent
+        className="max-w-md sm:max-w-lg md:max-w-2xl gap-0 p-0 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200"
+        onPointerDownOutside={onClose}
+        onEscapeKeyDown={onClose}
+      >
+        <DialogHeader className="flex flex-row items-center justify-between gap-4 px-6 pt-6 pb-2">
+          <div className="flex items-center gap-3">
+            <div className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-600 to-emerald-700 text-white shadow-md">
+              <CreditCard className="size-6" />
+            </div>
+            <DialogTitle className="text-xl font-semibold">Payment Details</DialogTitle>
+          </div>
+        </DialogHeader>
+        <div className="px-6 pb-6 space-y-4">
+          <div
+            className="flex flex-wrap items-center justify-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 fill-mode-backwards"
+          >
+            <StatusChip kind="payment" value={String(payment.status ?? '')} />
+            <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white font-bold gap-1 px-3 py-1.5">
+              <DollarSign className="size-4" />
+              {payment.amount || 0} {payment.currency || 'MDL'}
+            </Badge>
+            <TariffBadge tariff={tariff} />
+          </div>
+
           {payment.master && (
-            <Box
-              sx={{
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: isDark ? 'rgba(123, 44, 191, 0.08)' : 'rgba(106, 76, 147, 0.08)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(123, 44, 191, 0.2)' : 'rgba(106, 76, 147, 0.2)',
-              }}
+            <div
+              className="rounded-xl border border-primary/20 bg-primary/5 p-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100 fill-mode-backwards"
             >
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 2 }}>
-                Master Information
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                {(() => {
-                  const avatarPath = payment.master.avatarFile?.path;
-                  const avatarUrl = avatarPath ? mediaUrl(avatarPath) : payment.master.avatarUrl;
-                  return (
-                    <Avatar
-                      src={avatarUrl}
-                      sx={{
-                        width: 56,
-                        height: 56,
-                        background: avatarUrl ? 'transparent' : 'linear-gradient(135deg, #7B2CBF 0%, #9D4EDD 100%)',
-                        fontSize: '1.2rem',
-                        fontWeight: 600,
-                        borderRadius: 2,
-                        border: avatarUrl ? '2px solid' : 'none',
-                        borderColor: avatarUrl ? 'divider' : 'transparent',
-                        '& img': {
-                          objectFit: 'cover',
-                        },
-                      }}
-                    >
-                      {!avatarUrl && (payment.master.firstName?.[0]?.toUpperCase() || 'M')}
-                    </Avatar>
-                  );
-                })()}
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
+              <p className="text-sm font-semibold text-foreground mb-3">Master Information</p>
+              <div className="flex items-center gap-3">
+                <Avatar className="size-14 rounded-lg border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-lg font-semibold">
+                  <AvatarImage src={avatarUrl} className="object-cover" />
+                  <AvatarFallback>{payment.master.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-foreground truncate">
                     {`${payment.master.firstName || ''} ${payment.master.lastName || ''}`.trim() || '—'}
-                  </Typography>
+                  </p>
                   {payment.master.user?.email && (
-                    <Typography variant="caption" color="text.secondary">
-                      {payment.master.user.email}
-                    </Typography>
+                    <p className="text-sm text-muted-foreground truncate">{payment.master.user.email}</p>
                   )}
-                </Box>
-              </Box>
-            </Box>
+                </div>
+              </div>
+            </div>
           )}
 
-          {/* Payment Details */}
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: 2,
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
-              border: '1px solid',
-              borderColor: 'divider',
-            }}
+          <div
+            className="rounded-xl border bg-muted/30 p-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150 fill-mode-backwards"
           >
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 2 }}>
-              Payment Details
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                  Payment ID
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 500, fontFamily: 'monospace' }}>
-                  {payment.id.slice(0, 20)}...
-                </Typography>
-              </Grid>
+            <p className="text-sm font-semibold text-foreground mb-3">Payment Details</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div>
+                <p className="text-muted-foreground mb-0.5">Payment ID</p>
+                <p className="font-medium font-mono text-xs">{payment.id?.slice(0, 20)}...</p>
+              </div>
               {payment.stripeSessionId && (
-                <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                    Stripe Session ID
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 500, fontFamily: 'monospace', fontSize: '0.8rem' }}>
-                    {payment.stripeSessionId.slice(0, 30)}...
-                  </Typography>
-                </Grid>
+                <div>
+                  <p className="text-muted-foreground mb-0.5">Stripe Session ID</p>
+                  <p className="font-medium font-mono text-xs">{payment.stripeSessionId.slice(0, 30)}...</p>
+                </div>
               )}
-              <Grid item xs={12} sm={6}>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                  Amount
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 700, color: isDark ? '#27AE60' : '#2ECC71', fontSize: '1.1rem' }}>
+              <div>
+                <p className="text-muted-foreground mb-0.5">Amount</p>
+                <p className="font-bold text-emerald-600 dark:text-emerald-400">
                   {payment.amount || 0} {payment.currency || 'MDL'}
-                </Typography>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                  Type
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {payment.type || 'SUBSCRIPTION'}
-                </Typography>
-              </Grid>
-            </Grid>
-          </Box>
+                </p>
+              </div>
+              <div>
+                <p className="text-muted-foreground mb-0.5">Type</p>
+                <p className="font-semibold">{payment.type || 'SUBSCRIPTION'}</p>
+              </div>
+            </div>
+          </div>
 
-          {/* Timestamps */}
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <Box
-                sx={{
-                  p: 2,
-                  borderRadius: 1.5,
-                  bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                  border: '1px solid',
-                  borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                }}
-              >
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                  Created
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {payment.createdAt ? formatDateTimeLong(payment.createdAt, locale) : '—'}
-                </Typography>
-              </Box>
-            </Grid>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div
+              className="rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200 fill-mode-backwards"
+            >
+              <p className="text-muted-foreground text-xs mb-0.5">Created</p>
+              <p className="text-sm font-semibold">
+                {payment.createdAt ? formatDateTimeLong(payment.createdAt, locale) : '—'}
+              </p>
+            </div>
             {payment.updatedAt && (
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                  }}
-                >
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                    Updated
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {formatDateTimeLong(payment.updatedAt, locale)}
-                  </Typography>
-                </Box>
-              </Grid>
+              <div
+                className="rounded-lg border border-primary/20 bg-primary/5 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200 fill-mode-backwards"
+              >
+                <p className="text-muted-foreground text-xs mb-0.5">Updated</p>
+                <p className="text-sm font-semibold">{formatDateTimeLong(payment.updatedAt, locale)}</p>
+              </div>
             )}
-          </Grid>
-        </Stack>
+          </div>
+        </div>
+        <Separator />
+        <DialogFooter className="px-6 py-4">
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions sx={{ p: 2.5, gap: 1 }}>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            borderRadius: 2,
-            px: 2,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          Close
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

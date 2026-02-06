@@ -1,29 +1,17 @@
+import { useTranslation } from 'react-i18next';
+import { User, MessageSquare, Paperclip, Eye, EyeOff } from 'lucide-react';
 import {
   Dialog,
-  DialogTitle,
   DialogContent,
-  DialogActions,
-  Button,
-  Stack,
-  Box,
-  Typography,
-  Avatar,
-  IconButton,
-  Grid,
-  Rating,
-  useTheme,
-} from '@mui/material';
-import CloseIcon from '@mui/icons-material/Close';
-import PersonIcon from '@mui/icons-material/Person';
-import MessageIcon from '@mui/icons-material/Message';
-import AttachFileIcon from '@mui/icons-material/AttachFile';
-import StarIcon from '@mui/icons-material/Star';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
-import { useTranslation } from 'react-i18next';
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { StatusChip } from '@/components/ui/StatusChip';
+import { StarRatingDisplay } from '@/components/admin/common/StarRatingDisplay';
 import { mediaUrl } from '@/utils/media';
-import { SlideTransition } from '@/components/admin/users/SlideTransition';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
 interface ReviewDetailsDialogProps {
@@ -41,391 +29,183 @@ export default function ReviewDetailsDialog({
 }: ReviewDetailsDialogProps) {
   const { i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
 
   if (!review) return null;
 
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      fullWidth
-      maxWidth="md"
-      TransitionComponent={SlideTransition}
-      PaperProps={{
-        sx: {
-          bgcolor: 'background.paper',
-          borderRadius: 2,
-        },
-      }}
-    >
-      <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-        <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary' }}>
-          Review Details
-        </Typography>
-        <IconButton
-          size="small"
-          onClick={onClose}
-          sx={{
-            color: 'text.secondary',
-            '&:hover': {
-              bgcolor: isDark ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
-            },
-          }}
-        >
-          <CloseIcon />
-        </IconButton>
-      </DialogTitle>
-      <DialogContent dividers sx={{ p: 3 }}>
-        <Stack spacing={3}>
-          {/* Review Status and Rating */}
-          <Stack direction="row" alignItems="center" justifyContent="center" spacing={2}>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in-0 zoom-in-95 duration-200 data-[state=closed]:zoom-out-95 data-[state=closed]:fade-out-0">
+        <DialogHeader>
+          <DialogTitle>Review Details</DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="flex flex-wrap items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75">
             <StatusChip kind="review" value={String(review.status ?? '')} />
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Rating value={review.rating || 0} readOnly size="large" />
-              <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                {review.rating?.toFixed(1) || '0.0'}
-              </Typography>
-            </Box>
-          </Stack>
+            <div className="flex items-center gap-2">
+              <StarRatingDisplay value={review.rating ?? 0} size="lg" />
+              <span className="text-lg font-bold text-foreground">
+                {review.rating?.toFixed(1) ?? '0.0'}
+              </span>
+            </div>
+          </div>
 
-          {/* Client Information */}
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: 2,
-              bgcolor: isDark ? 'rgba(74, 144, 226, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-              border: '1px solid',
-              borderColor: isDark ? 'rgba(74, 144, 226, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-            }}
-          >
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 2 }}>
-              Client Information
-            </Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                  <PersonIcon sx={{ fontSize: 20, color: isDark ? '#6BB6FF' : '#4A90E2' }} />
-                  <Typography variant="caption" color="text.secondary">
-                    Name
-                  </Typography>
-                </Box>
-                <Typography variant="body2" sx={{ fontWeight: 500, ml: 4.5 }}>
-                  {review.clientName || '—'}
-                </Typography>
-              </Grid>
+          <section className="p-4 rounded-lg border border-primary/20 bg-primary/10 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-100">
+            <h3 className="text-sm font-bold text-foreground mb-3">Client Information</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <div className="flex items-center gap-2 mb-1">
+                  <User className="size-5 text-primary" />
+                  <span className="text-xs text-muted-foreground">Name</span>
+                </div>
+                <p className="text-sm font-medium ml-7">{review.clientName ?? '—'}</p>
+              </div>
               {review.clientPhone && (
-                <Grid item xs={12} sm={6}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1 }}>
-                    <PersonIcon sx={{ fontSize: 20, color: isDark ? '#6BB6FF' : '#4A90E2' }} />
-                    <Typography variant="caption" color="text.secondary">
-                      Phone
-                    </Typography>
-                  </Box>
-                  <Typography variant="body2" sx={{ fontWeight: 500, ml: 4.5 }}>
-                    {review.clientPhone}
-                  </Typography>
-                </Grid>
+                <div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <User className="size-5 text-primary" />
+                    <span className="text-xs text-muted-foreground">Phone</span>
+                  </div>
+                  <p className="text-sm font-medium ml-7">{review.clientPhone}</p>
+                </div>
               )}
-            </Grid>
-          </Box>
+            </div>
+          </section>
 
-          {/* Master Information */}
           {review.master && (
-            <Box
-              sx={{
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: isDark ? 'rgba(123, 44, 191, 0.08)' : 'rgba(106, 76, 147, 0.08)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(123, 44, 191, 0.2)' : 'rgba(106, 76, 147, 0.2)',
-              }}
-            >
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 2 }}>
-                Master Information
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                {(() => {
-                  const avatarPath = review.master.avatarFile?.path;
-                  const avatarUrl = avatarPath ? mediaUrl(avatarPath) : review.master.avatarUrl;
-                  return (
-                    <Avatar
-                      src={avatarUrl}
-                      sx={{
-                        width: 56,
-                        height: 56,
-                        background: avatarUrl ? 'transparent' : 'linear-gradient(135deg, #7B2CBF 0%, #9D4EDD 100%)',
-                        fontSize: '1.2rem',
-                        fontWeight: 600,
-                        borderRadius: 2,
-                        border: avatarUrl ? '2px solid' : 'none',
-                        borderColor: avatarUrl ? 'divider' : 'transparent',
-                        '& img': {
-                          objectFit: 'cover',
-                        },
-                      }}
-                    >
-                      {!avatarUrl && (review.master.firstName?.[0]?.toUpperCase() || 'M')}
-                    </Avatar>
-                  );
-                })()}
-                <Box sx={{ flex: 1 }}>
-                  <Typography variant="body1" sx={{ fontWeight: 600, color: 'text.primary', mb: 0.5 }}>
-                    {`${review.master.firstName || ''} ${review.master.lastName || ''}`.trim() || '—'}
-                  </Typography>
-                  {review.master.category && (
-                    <Typography variant="caption" color="text.secondary">
-                      {review.master.category.name}
-                    </Typography>
+            <section className="p-4 rounded-lg border border-purple-500/20 bg-purple-500/10 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-150">
+              <h3 className="text-sm font-bold text-foreground mb-3">Master Information</h3>
+              <div className="flex items-center gap-4">
+                <Avatar className="size-14 rounded-lg border-2 border-border bg-purple-600">
+                  {review.master.avatarFile?.path && (
+                    <AvatarImage src={mediaUrl(review.master.avatarFile.path)} className="object-cover" />
                   )}
-                </Box>
-              </Box>
-            </Box>
+                  <AvatarFallback className="rounded-lg text-lg font-semibold text-white bg-transparent">
+                    {review.master.firstName?.[0]?.toUpperCase() ?? 'M'}
+                  </AvatarFallback>
+                </Avatar>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {`${review.master.firstName ?? ''} ${review.master.lastName ?? ''}`.trim() || '—'}
+                  </p>
+                  {review.master.category && (
+                    <p className="text-xs text-muted-foreground">{review.master.category.name}</p>
+                  )}
+                </div>
+              </div>
+            </section>
           )}
 
-          {/* Comment */}
           {review.comment && (
-            <Box
-              sx={{
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
-                border: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-                <MessageIcon sx={{ fontSize: 20, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  Comment
-                </Typography>
-              </Stack>
-              <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}>
+            <section className="p-4 rounded-lg border border-border bg-muted/30 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200">
+              <div className="flex items-center gap-2 mb-2">
+                <MessageSquare className="size-5 text-primary" />
+                <span className="text-sm font-bold text-foreground">Comment</span>
+              </div>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed ml-7">
                 {review.comment}
-              </Typography>
-            </Box>
+              </p>
+            </section>
           )}
 
-          {/* Attached files */}
-          {review.reviewFiles && review.reviewFiles.length > 0 && (
-            <Box
-              sx={{
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: isDark ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)',
-                border: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 1.5 }}>
-                <AttachFileIcon sx={{ fontSize: 20, color: isDark ? '#ff8a50' : '#4A90E2' }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                  Attached files
-                </Typography>
-              </Stack>
-              <Grid container spacing={1.5}>
+          {review.reviewFiles?.length > 0 && (
+            <section className="p-4 rounded-lg border border-border bg-muted/30 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200">
+              <div className="flex items-center gap-2 mb-3">
+                <Paperclip className="size-5 text-primary" />
+                <span className="text-sm font-bold text-foreground">Attached files</span>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                 {review.reviewFiles.map((rf: any) => {
                   const f = rf?.file;
                   if (!f?.path) return null;
                   const url = mediaUrl(f.path);
                   const isImage = String(f.mimetype || '').startsWith('image/');
                   return (
-                    <Grid item xs={6} sm={4} md={3} key={rf.id || f.id}>
-                      <Box
-                        component="a"
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={{
-                          display: 'block',
-                          borderRadius: 1.5,
-                          overflow: 'hidden',
-                          border: '1px solid',
-                          borderColor: 'divider',
-                          bgcolor: isDark ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.04)',
-                          textDecoration: 'none',
-                          color: 'text.primary',
-                          '&:hover': {
-                            borderColor: isDark ? '#ff8a50' : '#4A90E2',
-                            bgcolor: isDark ? 'rgba(255,138,80,0.08)' : 'rgba(74,144,226,0.08)',
-                          },
-                        }}
-                      >
-                        {isImage ? (
-                          <Box
-                            component="img"
-                            src={url}
-                            alt={f.filename || 'image'}
-                            sx={{
-                              width: '100%',
-                              height: 100,
-                              objectFit: 'cover',
-                              display: 'block',
-                            }}
-                          />
-                        ) : (
-                          <Stack alignItems="center" justifyContent="center" sx={{ py: 2, px: 1 }}>
-                            <AttachFileIcon sx={{ fontSize: 32, color: 'text.secondary', mb: 0.5 }} />
-                            <Typography
-                              variant="caption"
-                              sx={{
-                                fontWeight: 500,
-                                textAlign: 'center',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                                maxWidth: '100%',
-                              }}
-                            >
-                              {f.filename || 'File'}
-                            </Typography>
-                          </Stack>
-                        )}
-                        {isImage && (f.filename || '') && (
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              display: 'block',
-                              px: 1,
-                              py: 0.5,
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {f.filename}
-                          </Typography>
-                        )}
-                      </Box>
-                    </Grid>
+                    <a
+                      key={rf.id ?? f.id}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block rounded-lg overflow-hidden border border-border bg-muted/50 hover:border-primary hover:bg-primary/10 transition-colors text-foreground no-underline"
+                    >
+                      {isImage ? (
+                        <img src={url} alt={f.filename ?? 'image'} className="w-full h-24 object-cover block" />
+                      ) : (
+                        <div className="py-4 px-2 flex flex-col items-center justify-center">
+                          <Paperclip className="size-8 text-muted-foreground mb-1" />
+                          <span className="text-xs font-medium truncate w-full text-center">{f.filename ?? 'File'}</span>
+                        </div>
+                      )}
+                      {isImage && f.filename && (
+                        <span className="block px-2 py-1 text-xs truncate">{f.filename}</span>
+                      )}
+                    </a>
                   );
                 })}
-              </Grid>
-            </Box>
+              </div>
+            </section>
           )}
 
-          {/* Review Criteria */}
-          {review.reviewCriteria && review.reviewCriteria.length > 0 && (
-            <Box
-              sx={{
-                p: 2.5,
-                borderRadius: 2,
-                bgcolor: isDark ? 'rgba(255, 184, 0, 0.08)' : 'rgba(255, 184, 0, 0.08)',
-                border: '1px solid',
-                borderColor: isDark ? 'rgba(255, 184, 0, 0.2)' : 'rgba(255, 184, 0, 0.2)',
-              }}
-            >
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: 'text.primary', mb: 2 }}>
-                Rating Criteria
-              </Typography>
-              <Grid container spacing={2}>
+          {review.reviewCriteria?.length > 0 && (
+            <section className="p-4 rounded-lg border border-amber-500/20 bg-amber-500/10 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200">
+              <h3 className="text-sm font-bold text-foreground mb-3">Rating Criteria</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {review.reviewCriteria.map((crit: any) => (
-                  <Grid item xs={12} sm={6} key={crit.id}>
-                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                      <Typography variant="body2" color="text.secondary">
-                        {crit.criteria}
-                      </Typography>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                        <StarIcon sx={{ fontSize: 16, color: '#FFB800' }} />
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                          {crit.rating}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  </Grid>
+                  <div key={crit.id} className="flex items-center justify-between">
+                    <span className="text-sm text-muted-foreground">{crit.criteria}</span>
+                    <div className="flex items-center gap-1">
+                      <StarRatingDisplay value={crit.rating ?? 0} size="sm" />
+                      <span className="text-sm font-semibold">{crit.rating}</span>
+                    </div>
+                  </div>
                 ))}
-              </Grid>
-            </Box>
+              </div>
+            </section>
           )}
 
-          {/* Timestamps */}
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <Box
-                sx={{
-                  p: 2,
-                  borderRadius: 1.5,
-                  bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                  border: '1px solid',
-                  borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                }}
-              >
-                <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                  Created
-                </Typography>
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                  {review.createdAt ? formatDateTimeLong(review.createdAt, locale) : '—'}
-                </Typography>
-              </Box>
-            </Grid>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-300">
+            <div className="p-4 rounded-lg border border-primary/20 bg-primary/10">
+              <p className="text-xs text-muted-foreground mb-1">Created</p>
+              <p className="text-sm font-semibold">
+                {review.createdAt ? formatDateTimeLong(review.createdAt, locale) : '—'}
+              </p>
+            </div>
             {review.updatedAt && (
-              <Grid item xs={12} sm={6}>
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: 1.5,
-                    bgcolor: isDark ? 'rgba(255, 138, 80, 0.08)' : 'rgba(74, 144, 226, 0.08)',
-                    border: '1px solid',
-                    borderColor: isDark ? 'rgba(255, 138, 80, 0.2)' : 'rgba(74, 144, 226, 0.2)',
-                  }}
-                >
-                  <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 0.5 }}>
-                    Updated
-                  </Typography>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
-                    {formatDateTimeLong(review.updatedAt, locale)}
-                  </Typography>
-                </Box>
-              </Grid>
+              <div className="p-4 rounded-lg border border-primary/20 bg-primary/10">
+                <p className="text-xs text-muted-foreground mb-1">Updated</p>
+                <p className="text-sm font-semibold">{formatDateTimeLong(review.updatedAt, locale)}</p>
+              </div>
             )}
-          </Grid>
-        </Stack>
+          </div>
+        </div>
+
+        <DialogFooter className="gap-2 sm:gap-0">
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+          <Button
+            variant="default"
+            onClick={onToggleVisibility}
+            className={
+              review?.status === 'VISIBLE'
+                ? 'bg-muted-foreground hover:bg-muted-foreground/90'
+                : 'bg-emerald-600 hover:bg-emerald-700'
+            }
+          >
+            {review?.status === 'VISIBLE' ? (
+              <>
+                <EyeOff className="size-4 mr-2" />
+                Hide Review
+              </>
+            ) : (
+              <>
+                <Eye className="size-4 mr-2" />
+                Show Review
+              </>
+            )}
+          </Button>
+        </DialogFooter>
       </DialogContent>
-      <DialogActions sx={{ p: 2.5, gap: 1 }}>
-        <Button
-          onClick={onClose}
-          variant="outlined"
-          sx={{
-            borderColor: 'divider',
-            color: 'text.primary',
-            borderRadius: 2,
-            px: 2,
-            '&:hover': {
-              borderColor: isDark ? '#ff8a50' : '#4A90E2',
-              bgcolor: isDark ? 'rgba(255, 138, 80, 0.05)' : 'rgba(74, 144, 226, 0.05)',
-            },
-          }}
-        >
-          Close
-        </Button>
-        <Button
-          variant="contained"
-          onClick={onToggleVisibility}
-          sx={{
-            bgcolor: review?.status === 'VISIBLE' ? '#9E9E9E' : '#27AE60',
-            color: '#fff',
-            fontWeight: 600,
-            borderRadius: 2,
-            px: 2,
-            '&:hover': {
-              bgcolor: review?.status === 'VISIBLE' ? '#757575' : '#229954',
-            },
-          }}
-        >
-          {review?.status === 'VISIBLE' ? (
-            <>
-              <VisibilityOffIcon sx={{ fontSize: 18, mr: 1 }} />
-              Hide Review
-            </>
-          ) : (
-            <>
-              <VisibilityIcon sx={{ fontSize: 18, mr: 1 }} />
-              Show Review
-            </>
-          )}
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 }

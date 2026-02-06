@@ -1,42 +1,51 @@
 import React from 'react';
-import { Box, Typography, Breadcrumbs, Link } from '@mui/material';
 import { Link as RouterLink } from 'react-router-dom';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
+import { cn } from '@/lib/utils';
 import type { PageHeaderProps } from '@/types/ui';
 
 export type { PageHeaderProps };
 
 export const PageHeader: React.FC<PageHeaderProps> = ({ title, subtitle, crumbs, actions }) => {
   return (
-    <Box sx={{ mb: 2 }}>
-      {crumbs?.length ? (
-        <Breadcrumbs sx={{ mb: 1, opacity: 0.9 }}>
-          {crumbs.map((c, i) =>
-            c.to ? (
-              <Link key={i} component={RouterLink} to={c.to} underline="hover" color="inherit">
-                {c.label}
-              </Link>
-            ) : (
-              <Typography key={i} color="text.secondary">
-                {c.label}
-              </Typography>
-            ),
-          )}
-        </Breadcrumbs>
-      ) : null}
+    <div className="mb-6">
+      {crumbs && crumbs.length > 0 && (
+        <Breadcrumb className="mb-2 opacity-90">
+          <BreadcrumbList>
+            {crumbs.map((c, i) => (
+              <React.Fragment key={i}>
+                {i > 0 && <BreadcrumbSeparator />}
+                <BreadcrumbItem>
+                  {c.to ? (
+                    <BreadcrumbLink asChild>
+                      <RouterLink to={c.to}>{c.label}</RouterLink>
+                    </BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage>{c.label}</BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              </React.Fragment>
+            ))}
+          </BreadcrumbList>
+        </Breadcrumb>
+      )}
 
-      <Box sx={{ display: 'flex', alignItems: { xs: 'flex-start', md: 'center' }, justifyContent: 'space-between', gap: 2, flexWrap: 'wrap' }}>
-        <Box>
-          <Typography variant="h4" sx={{ fontWeight: 700, letterSpacing: '-0.03em' }}>
-            {title}
-          </Typography>
-          {subtitle ? (
-            <Typography variant="body1" color="text.secondary" sx={{ mt: 0.5 }}>
-              {subtitle}
-            </Typography>
-          ) : null}
-        </Box>
-        {actions ? <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>{actions}</Box> : null}
-      </Box>
-    </Box>
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h1 className={cn('text-2xl font-bold tracking-tight md:text-3xl')}>{title}</h1>
+          {subtitle && (
+            <p className="mt-1 text-base text-muted-foreground">{subtitle}</p>
+          )}
+        </div>
+        {actions && <div className="flex flex-shrink-0 items-center gap-2">{actions}</div>}
+      </div>
+    </div>
   );
 };

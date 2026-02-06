@@ -1,212 +1,158 @@
 import { useTranslation } from 'react-i18next';
-import { Box, Grid, Stack, Typography, useTheme, SvgIconProps, Paper, Skeleton } from '@mui/material';
 import { MasterCard } from '@/components/ui/MasterCard';
-import { CardsSkeleton } from '@/components/common/Skeletons';
 import { ErrorState } from '@/components/common/States';
-
-const CARD_MIN_WIDTH = 280;
-const CARD_GAP = 1;
+import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 
 interface MastersGridSectionProps {
-    title: string;
-    subtitle: string;
-    masters: any[];
-    isLoading: boolean;
-    isError: boolean;
-    error: any;
-    onRetry: () => void;
-    icon: React.ElementType<SvgIconProps>;
-    iconBgColor?: string;
-    horizontalScroll?: boolean;
-    sectionBg?: boolean;
-    sectionBadge?: 'popular' | 'new';
+  title: string;
+  subtitle: string;
+  masters: any[];
+  isLoading: boolean;
+  isError: boolean;
+  error: any;
+  onRetry: () => void;
+  icon: React.ComponentType<{ className?: string }>;
+  iconBgColor?: string;
+  horizontalScroll?: boolean;
+  sectionBg?: boolean;
+  sectionBadge?: 'popular' | 'new';
+}
+
+function CardSkeleton() {
+  return (
+    <div className="flex shrink-0 w-[280px] max-w-[280px] rounded-xl border border-border p-4 space-y-3">
+      <Skeleton className="h-14 w-14 rounded-full" />
+      <Skeleton className="h-6 w-[70%]" />
+      <Skeleton className="h-5 w-[50%]" />
+      <div className="flex gap-1">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <Skeleton key={i} className="h-3.5 w-3.5 rounded" />
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export const MastersGridSection = ({
-    title,
-    subtitle,
-    masters,
-    isLoading,
-    isError,
-    error,
-    onRetry,
-    icon: Icon,
-    iconBgColor,
-    horizontalScroll = false,
-    sectionBg = false,
-    sectionBadge,
+  title,
+  subtitle,
+  masters,
+  isLoading,
+  isError,
+  error,
+  onRetry,
+  icon: Icon,
+  iconBgColor,
+  horizontalScroll = false,
+  sectionBg = false,
+  sectionBadge,
 }: MastersGridSectionProps) => {
-    const { t } = useTranslation();
-    const theme = useTheme();
-    const isDark = theme.palette.mode === 'dark';
+  const { t } = useTranslation();
+  const effectiveIconBg =
+    iconBgColor ??
+    (sectionBadge === 'popular' ? 'bg-amber-500' : sectionBadge === 'new' ? 'bg-primary' : 'bg-primary');
+  const list = masters.slice(0, horizontalScroll ? 12 : 4);
 
-    const defaultIconBg = theme.palette.primary.main;
-    const popularIconBg = theme.palette.warning.main;
-    const newIconBg = theme.palette.primary.main;
-    const effectiveIconBg = iconBgColor ?? (sectionBadge === 'popular' ? popularIconBg : sectionBadge === 'new' ? newIconBg : defaultIconBg);
-    const list = masters.slice(0, horizontalScroll ? 12 : 4);
-
-    if (horizontalScroll) {
-        const content = (
-            <>
-                <Box sx={{ mb: 1.5 }}>
-                    <Stack direction="row" alignItems="flex-start" spacing={1.5}>
-                        <Box
-                            sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                width: 40,
-                                height: 40,
-                                borderRadius: '50%',
-                                bgcolor: effectiveIconBg,
-                                color: 'background.paper',
-                                boxShadow: 1,
-                                flexShrink: 0,
-                            }}
-                        >
-                            <Icon sx={{ fontSize: 20 }} />
-                        </Box>
-                        <Box>
-                            <Typography variant="h4" sx={{ fontWeight: 400, color: 'text.primary', fontSize: { xs: '1.5rem', md: '1.5rem' } }}>
-                                {title}
-                            </Typography>
-                            <Typography variant="body1" sx={{ color: 'text.secondary', fontWeight: 400, fontSize: '0.9375rem', mt: 0.25 }}>
-                                {subtitle}
-                            </Typography>
-                        </Box>
-                    </Stack>
-                </Box>
-                {isLoading ? (
-                    <Box sx={{ display: 'flex', gap: CARD_GAP, overflowX: 'auto', pb: 1, mx: -1, px: 1 }}>
-                        {[1, 2, 3, 4].map((i) => (
-                            <Paper key={i} variant="outlined" sx={{ flexShrink: 0, width: CARD_MIN_WIDTH, p: 2, borderRadius: 2 }}>
-                                <Skeleton variant="circular" width={56} height={56} sx={{ mb: 1.5 }} />
-                                <Skeleton variant="text" height={24} width="70%" />
-                                <Skeleton variant="text" height={20} width="50%" sx={{ mt: 0.5 }} />
-                                <Box sx={{ display: 'flex', gap: 0.5, mt: 1 }}>
-                                    {[1, 2, 3, 4, 5].map((s) => (
-                                        <Skeleton key={s} variant="rounded" width={14} height={14} />
-                                    ))}
-                                </Box>
-                            </Paper>
-                        ))}
-                    </Box>
-                ) : isError ? (
-                    <ErrorState error={error as any} onRetry={onRetry} />
-                ) : (
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            gap: CARD_GAP,
-                            overflowX: 'auto',
-                            overflowY: 'hidden',
-                            pb: 1,
-                            mx: -1,
-                            px: 1,
-                            '&::-webkit-scrollbar': { height: 8 },
-                            '&::-webkit-scrollbar-thumb': { borderRadius: 4, bgcolor: isDark ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)' },
-                        }}
-                    >
-                        {list.map((m: any) => (
-                            <Box key={m.id} sx={{ flexShrink: 0, width: CARD_MIN_WIDTH, maxWidth: CARD_MIN_WIDTH }}>
-                                <MasterCard
-                                    master={{
-                                        ...m,
-                                        displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
-                                    }}
-                                    compact
-                                    sectionBadge={sectionBadge}
-                                />
-                            </Box>
-                        ))}
-                    </Box>
-                )}
-            </>
-        );
-
-        return (
-            <Box
-                sx={{
-                    mb: { xs: 3, md: 4 },
-                    ...(sectionBg && {
-                        bgcolor: 'transparent',
-                        borderRadius: 3,
-                        py: { xs: 2, md: 2.5 },
-                        px: { xs: 2, sm: 3, md: 4 },
-                    }),
-                }}
+  if (horizontalScroll) {
+    const content = (
+      <>
+        <div className="mb-4">
+          <div className="flex flex-row items-start gap-3">
+            <div
+              className={cn(
+                'flex items-center justify-center w-10 h-10 rounded-full text-primary-foreground shrink-0 shadow-sm',
+                effectiveIconBg
+              )}
             >
-                {content}
-            </Box>
-        );
-    }
+              <Icon className="h-5 w-5 shrink-0" strokeWidth={2} />
+            </div>
+            <div>
+              <h3 className="text-xl md:text-2xl font-normal text-foreground">{title}</h3>
+              <p className="text-muted-foreground text-[0.9375rem] mt-0.5">{subtitle}</p>
+            </div>
+          </div>
+        </div>
+        {isLoading ? (
+          <div className="flex gap-2 overflow-x-auto pb-2 mx-1 px-1 scrollbar-thin">
+            {[1, 2, 3, 4].map((i) => (
+              <CardSkeleton key={i} />
+            ))}
+          </div>
+        ) : isError ? (
+          <ErrorState error={error as any} onRetry={onRetry} />
+        ) : (
+          <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-2 mx-1 px-1 scrollbar-thin">
+            {list.map((m: any) => (
+              <div key={m.id} className="flex shrink-0 w-[280px] max-w-[280px]">
+                <MasterCard
+                  master={{
+                    ...m,
+                    displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
+                  }}
+                  compact
+                  sectionBadge={sectionBadge}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </>
+    );
 
     return (
-        <Box sx={{ mb: { xs: 3, md: 4 } }}>
-            <Box sx={{ mb: 1.5 }}>
-                <Stack direction="row" alignItems="flex-start" spacing={1.5}>
-                    <Box
-                        sx={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            width: 40,
-                            height: 40,
-                            borderRadius: '50%',
-                            bgcolor: iconBgColor || effectiveIconBg,
-                            color: 'background.paper',
-                            boxShadow: 1,
-                            flexShrink: 0,
-                        }}
-                    >
-                        <Icon sx={{ fontSize: 20 }} />
-                    </Box>
-                    <Box>
-                        <Typography
-                            variant="h4"
-                            sx={{
-                                fontWeight: 400,
-                                color: 'text.primary',
-                                fontSize: { xs: '1.5rem', md: '1.5rem' },
-                            }}
-                        >
-                            {title}
-                        </Typography>
-                        <Typography
-                            variant="body1"
-                            sx={{
-                                color: 'text.secondary',
-                                fontWeight: 400,
-                                fontSize: '0.9375rem',
-                                mt: 0.25,
-                            }}
-                        >
-                            {subtitle}
-                        </Typography>
-                    </Box>
-                </Stack>
-            </Box>
-            {isLoading ? (
-                <CardsSkeleton count={4} />
-            ) : isError ? (
-                <ErrorState error={error as any} onRetry={onRetry} />
-            ) : (
-                <Grid container spacing={3}>
-                    {list.map((m: any) => (
-                        <Grid key={m.id} item xs={12} sm={6} md={3}>
-                            <MasterCard
-                                master={{
-                                    ...m,
-                                    displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
-                                }}
-                                compact
-                                sectionBadge={sectionBadge}
-                            />
-                        </Grid>
-                    ))}
-                </Grid>
-            )}
-        </Box>
+      <div
+        className={cn(
+          'mb-6 md:mb-8',
+          sectionBg && 'rounded-2xl py-4 md:py-5 px-4 sm:px-6 md:px-8'
+        )}
+      >
+        {content}
+      </div>
     );
+  }
+
+  return (
+    <div className="mb-6 md:mb-8">
+      <div className="mb-4">
+        <div className="flex flex-row items-start gap-3">
+          <div
+            className={cn(
+              'flex items-center justify-center w-10 h-10 rounded-full text-primary-foreground shrink-0 shadow-sm',
+              iconBgColor ?? effectiveIconBg
+            )}
+          >
+            <Icon className="h-5 w-5" />
+          </div>
+          <div>
+            <h3 className="text-xl md:text-2xl font-normal text-foreground">{title}</h3>
+            <p className="text-muted-foreground text-[0.9375rem] mt-0.5">{subtitle}</p>
+          </div>
+        </div>
+      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <CardSkeleton key={i} />
+          ))}
+        </div>
+      ) : isError ? (
+        <ErrorState error={error as any} onRetry={onRetry} />
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+          {list.map((m: any) => (
+            <MasterCard
+              key={m.id}
+              master={{
+                ...m,
+                displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
+              }}
+              compact
+              sectionBadge={sectionBadge}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 };

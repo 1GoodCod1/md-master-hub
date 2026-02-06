@@ -1,33 +1,24 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import {
-  Box,
-  Paper,
-  Typography,
-  useMediaQuery,
-  alpha,
-} from '@mui/material';
-import { useTheme } from '@mui/material/styles';
 import { useTranslation } from 'react-i18next';
 import { ChatList, ChatWindow } from '@/components/chat';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { useAppSelector } from '@/app/hooks';
+import { useIsMdUp } from '@/hooks/useMediaQuery';
 import { connectChatSocket, disconnectChatSocket } from '@/services/chatSocket';
 import { store } from '@/app/store';
+import { Card, CardContent } from '@/components/ui/card';
 
 export default function ChatPage() {
   const { t } = useTranslation();
-  const theme = useTheme();
   const navigate = useNavigate();
   const { conversationId } = useParams();
-  const isMobile = useMediaQuery(theme.breakpoints.down('md'));
+  const isMdUp = useIsMdUp();
 
   const currentUser = useAppSelector((state) => state.auth.me);
-  const currentUserId = currentUser?.id || '';
+  const currentUserId = currentUser?.id ?? '';
 
-  const [selectedConversation, setSelectedConversation] = useState<string | null>(
-    conversationId || null,
-  );
+  const [selectedConversation, setSelectedConversation] = useState<string | null>(conversationId ?? null);
 
   useEffect(() => {
     connectChatSocket(store);
@@ -52,21 +43,13 @@ export default function ChatPage() {
     navigate('/dashboard/chat');
   };
 
-  if (isMobile) {
+  const layoutHeight = 'calc(100vh - 120px)';
+
+  if (!isMdUp) {
     return (
-      <Box sx={{ height: 'calc(100vh - 120px)' }}>
-        <PageHeader
-          title={t('dashboard.chat')}
-          subtitle={t('dashboard.chatSubtitle')}
-        />
-        <Paper
-          sx={{
-            height: 'calc(100% - 80px)',
-            mt: 2,
-            overflow: 'hidden',
-            borderRadius: 3,
-          }}
-        >
+      <div className="flex flex-col" style={{ height: layoutHeight }}>
+        <PageHeader title={t('dashboard.chat')} subtitle={t('dashboard.chatSubtitle')} />
+        <Card className="mt-4 flex flex-1 flex-col overflow-hidden rounded-xl">
           {selectedConversation ? (
             <ChatWindow
               conversationId={selectedConversation}
@@ -75,67 +58,37 @@ export default function ChatPage() {
               currentUserRole="MASTER"
             />
           ) : (
-            <ChatList
-              onSelectConversation={handleSelectConversation}
-              selectedConversationId={selectedConversation || undefined}
-              userRole="MASTER"
-            />
+            <div className="flex-1 overflow-auto">
+              <ChatList
+                onSelectConversation={handleSelectConversation}
+                selectedConversationId={selectedConversation ?? undefined}
+                userRole="MASTER"
+              />
+            </div>
           )}
-        </Paper>
-      </Box>
+        </Card>
+      </div>
     );
   }
 
   return (
-    <Box sx={{ height: 'calc(100vh - 120px)' }}>
-      <PageHeader
-        title={t('dashboard.chat')}
-        subtitle={t('dashboard.chatSubtitle')}
-      />
-      <Box
-        sx={{
-          display: 'flex',
-          gap: 2,
-          mt: 2,
-          height: 'calc(100% - 80px)',
-        }}
-      >
-        {/* Conversations list */}
-        <Paper
-          sx={{
-            width: 360,
-            flexShrink: 0,
-            overflow: 'hidden',
-            borderRadius: 3,
-          }}
-        >
-          <Box
-            sx={{
-              p: 2,
-              borderBottom: `1px solid ${alpha(theme.palette.divider, 0.1)}`,
-            }}
-          >
-            <Typography variant="h6" sx={{ fontWeight: 600 }}>
-              {t('dashboard.allChats')}
-            </Typography>
-          </Box>
-          <Box sx={{ height: 'calc(100% - 60px)', overflow: 'auto' }}>
+    <div className="flex flex-col gap-4" style={{ height: layoutHeight }}>
+      <PageHeader title={t('dashboard.chat')} subtitle={t('dashboard.chatSubtitle')} />
+      <div className="flex flex-1 gap-4 overflow-hidden" style={{ minHeight: 0 }}>
+        <Card className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-xl">
+          <CardContent className="border-b border-border/50 p-4">
+            <h2 className="font-semibold">{t('dashboard.allChats')}</h2>
+          </CardContent>
+          <div className="min-h-0 flex-1 overflow-auto">
             <ChatList
               onSelectConversation={handleSelectConversation}
-              selectedConversationId={selectedConversation || undefined}
+              selectedConversationId={selectedConversation ?? undefined}
               userRole="MASTER"
             />
-          </Box>
-        </Paper>
+          </div>
+        </Card>
 
-        {/* Chat window */}
-        <Paper
-          sx={{
-            flex: 1,
-            overflow: 'hidden',
-            borderRadius: 3,
-          }}
-        >
+        <Card className="min-w-0 flex-1 overflow-hidden rounded-xl">
           {selectedConversation ? (
             <ChatWindow
               conversationId={selectedConversation}
@@ -143,22 +96,12 @@ export default function ChatPage() {
               currentUserRole="MASTER"
             />
           ) : (
-            <Box
-              sx={{
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                p: 4,
-              }}
-            >
-              <Typography color="text.secondary" textAlign="center">
-                {t('dashboard.selectChat')}
-              </Typography>
-            </Box>
+            <div className="flex h-full items-center justify-center p-6">
+              <p className="text-center text-sm text-muted-foreground">{t('dashboard.selectChat')}</p>
+            </div>
           )}
-        </Paper>
-      </Box>
-    </Box>
+        </Card>
+      </div>
+    </div>
   );
 }

@@ -1,40 +1,16 @@
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import {
-  Box,
-  Container,
-  Typography,
-  Paper,
-  Button,
-  Stack,
-  Chip,
-  TextField,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Card,
-  CardContent,
-  IconButton,
-  Alert,
-  Pagination,
-  CircularProgress,
-} from '@mui/material';
-import {
-  ThumbUp,
-  ThumbUpOutlined,
-  Add,
-  FilterList,
-  Sort,
+  ThumbsUp,
+  Plus,
+  Filter,
+  ArrowUpDown,
   Check,
-  Close,
-  HourglassEmpty,
-  Build,
-} from '@mui/icons-material';
+  X,
+  Hourglass,
+  Wrench,
+  Loader2,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed } from '@/features/auth/selectors';
@@ -43,7 +19,80 @@ import {
   useIdeaCreateMutation,
   useIdeaToggleVoteMutation,
 } from '@/features/ideas/ideasApi';
-import { IdeaStatusFilter, IdeaSortBy, IdeaStatus, type Idea } from '@/types/ideas';
+import {
+  IdeaStatusFilter,
+  IdeaSortBy,
+  IdeaStatus,
+  type Idea,
+  type IdeaAuthor,
+} from '@/types/ideas';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
+} from '@/components/ui/pagination';
+import { cn } from '@/lib/utils';
+
+function getStatusVariant(status: IdeaStatus): 'default' | 'secondary' | 'destructive' | 'outline' {
+  switch (status) {
+    case IdeaStatus.APPROVED:
+      return 'default';
+    case IdeaStatus.REJECTED:
+      return 'destructive';
+    case IdeaStatus.PENDING:
+      return 'secondary';
+    case IdeaStatus.IMPLEMENTED:
+      return 'outline';
+    default:
+      return 'secondary';
+  }
+}
+
+function getStatusIcon(status: IdeaStatus) {
+  switch (status) {
+    case IdeaStatus.PENDING:
+      return <Hourglass className="size-3.5" />;
+    case IdeaStatus.APPROVED:
+      return <Check className="size-3.5" />;
+    case IdeaStatus.REJECTED:
+      return <X className="size-3.5" />;
+    case IdeaStatus.IMPLEMENTED:
+      return <Wrench className="size-3.5" />;
+    default:
+      return null;
+  }
+}
+
+function getAuthorName(idea: Idea & { author: IdeaAuthor }): string {
+  if (idea.author?.masterProfile) {
+    return `${idea.author.masterProfile.firstName} ${idea.author.masterProfile.lastName}`;
+  }
+  return (idea.author as { email?: string })?.email ?? '';
+}
 
 export default function IdeasPage() {
   const { t, i18n } = useTranslation();
@@ -69,7 +118,6 @@ export default function IdeasPage() {
 
   const handleCreateIdea = async () => {
     if (!newIdeaTitle.trim() || !newIdeaDescription.trim()) return;
-
     try {
       await createIdea({
         title: newIdeaTitle.trim(),
@@ -95,36 +143,6 @@ export default function IdeasPage() {
     }
   };
 
-  const getStatusColor = (status: IdeaStatus) => {
-    switch (status) {
-      case IdeaStatus.PENDING:
-        return 'warning';
-      case IdeaStatus.APPROVED:
-        return 'success';
-      case IdeaStatus.REJECTED:
-        return 'error';
-      case IdeaStatus.IMPLEMENTED:
-        return 'info';
-      default:
-        return 'default';
-    }
-  };
-
-  const getStatusIcon = (status: IdeaStatus) => {
-    switch (status) {
-      case IdeaStatus.PENDING:
-        return <HourglassEmpty fontSize="small" />;
-      case IdeaStatus.APPROVED:
-        return <Check fontSize="small" />;
-      case IdeaStatus.REJECTED:
-        return <Close fontSize="small" />;
-      case IdeaStatus.IMPLEMENTED:
-        return <Build fontSize="small" />;
-      default:
-        return null;
-    }
-  };
-
   const getStatusLabel = (status: IdeaStatus) => {
     switch (status) {
       case IdeaStatus.PENDING:
@@ -140,232 +158,240 @@ export default function IdeasPage() {
     }
   };
 
-  const getAuthorName = (idea: any) => {
-    if (idea.author.masterProfile) {
-      return `${idea.author.masterProfile.firstName} ${idea.author.masterProfile.lastName}`;
-    }
-    return idea.author.email;
-  };
+  const pagination = data?.pagination;
+  const totalPages = pagination?.totalPages ?? 0;
 
   return (
-    <Container maxWidth="lg" sx={{ py: 4 }}>
-      {/* Header */}
-      <Box sx={{ mb: 4 }}>
-        <Typography variant="h3" gutterBottom fontWeight="bold">
-          💡 {t('ideas.title')}
-        </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-          {t('ideas.subtitle')}
-        </Typography>
+    <div className="mx-auto max-w-4xl px-4 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold">💡 {t('ideas.title')}</h1>
+        <p className="mt-2 text-muted-foreground">{t('ideas.subtitle')}</p>
 
         {!isAuthed && (
-          <Alert severity="info" sx={{ mb: 2 }}>
-            {t('ideas.loginToVote')}
+          <Alert className="mt-4 rounded-lg">
+            <AlertDescription>{t('ideas.loginToVote')}</AlertDescription>
           </Alert>
         )}
 
-        {/* Controls */}
-        <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3 }}>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {isAuthed && (
-            <Button
-              variant="contained"
-              startIcon={<Add />}
-              onClick={() => setCreateDialogOpen(true)}
-              sx={{ whiteSpace: 'nowrap' }}
-            >
+            <Button onClick={() => setCreateDialogOpen(true)} className="gap-2 whitespace-nowrap">
+              <Plus className="size-4" />
               {t('ideas.suggest')}
             </Button>
           )}
 
-          <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>{t('ideas.filter.status')}</InputLabel>
+          <div className="flex items-center gap-2">
+            <Filter className="size-4 text-muted-foreground" />
+            <Label className="sr-only">{t('ideas.filter.status')}</Label>
             <Select
               value={statusFilter}
-              label={t('ideas.filter.status')}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as IdeaStatusFilter);
+              onValueChange={(v) => {
+                setStatusFilter(v as IdeaStatusFilter);
                 setPage(1);
               }}
-              startAdornment={<FilterList fontSize="small" sx={{ mr: 1 }} />}
             >
-              <MenuItem value={IdeaStatusFilter.ALL}>{t('ideas.status.all')}</MenuItem>
-              <MenuItem value={IdeaStatusFilter.PENDING}>{t('ideas.status.pending')}</MenuItem>
-              <MenuItem value={IdeaStatusFilter.APPROVED}>{t('ideas.status.approved')}</MenuItem>
-              <MenuItem value={IdeaStatusFilter.REJECTED}>{t('ideas.status.rejected')}</MenuItem>
-              <MenuItem value={IdeaStatusFilter.IMPLEMENTED}>{t('ideas.status.implemented')}</MenuItem>
+              <SelectTrigger className="min-w-[150px]">
+                <SelectValue placeholder={t('ideas.filter.status')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={IdeaStatusFilter.ALL}>{t('ideas.status.all')}</SelectItem>
+                <SelectItem value={IdeaStatusFilter.PENDING}>{t('ideas.status.pending')}</SelectItem>
+                <SelectItem value={IdeaStatusFilter.APPROVED}>{t('ideas.status.approved')}</SelectItem>
+                <SelectItem value={IdeaStatusFilter.REJECTED}>{t('ideas.status.rejected')}</SelectItem>
+                <SelectItem value={IdeaStatusFilter.IMPLEMENTED}>{t('ideas.status.implemented')}</SelectItem>
+              </SelectContent>
             </Select>
-          </FormControl>
+          </div>
 
-          <FormControl size="small" sx={{ minWidth: 150 }}>
-            <InputLabel>{t('ideas.filter.sort')}</InputLabel>
+          <div className="flex items-center gap-2">
+            <ArrowUpDown className="size-4 text-muted-foreground" />
+            <Label className="sr-only">{t('ideas.filter.sort')}</Label>
             <Select
               value={sortBy}
-              label={t('ideas.filter.sort')}
-              onChange={(e) => {
-                setSortBy(e.target.value as IdeaSortBy);
+              onValueChange={(v) => {
+                setSortBy(v as IdeaSortBy);
                 setPage(1);
               }}
-              startAdornment={<Sort fontSize="small" sx={{ mr: 1 }} />}
             >
-              <MenuItem value={IdeaSortBy.VOTES}>{t('ideas.sortBy.votes')}</MenuItem>
-              <MenuItem value={IdeaSortBy.CREATED_AT}>{t('ideas.sortBy.createdAt')}</MenuItem>
-              <MenuItem value={IdeaSortBy.UPDATED_AT}>{t('ideas.sortBy.updatedAt')}</MenuItem>
+              <SelectTrigger className="min-w-[150px]">
+                <SelectValue placeholder={t('ideas.filter.sort')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={IdeaSortBy.VOTES}>{t('ideas.sortBy.votes')}</SelectItem>
+                <SelectItem value={IdeaSortBy.CREATED_AT}>{t('ideas.sortBy.createdAt')}</SelectItem>
+                <SelectItem value={IdeaSortBy.UPDATED_AT}>{t('ideas.sortBy.updatedAt')}</SelectItem>
+              </SelectContent>
             </Select>
-          </FormControl>
-        </Stack>
-      </Box>
+          </div>
+        </div>
+      </div>
 
-      {/* Loading State */}
       {isLoading && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
-          <CircularProgress />
-        </Box>
+        <div className="flex justify-center py-12">
+          <Loader2 className="size-8 animate-spin text-primary" />
+        </div>
       )}
 
-      {/* Error State */}
       {error && (
-        <Alert severity="error" sx={{ mb: 2 }}>
-          {t('ideas.errors.loadFailed')}
+        <Alert variant="destructive" className="mb-6 rounded-lg">
+          <AlertDescription>{t('ideas.errors.loadFailed')}</AlertDescription>
         </Alert>
       )}
 
-      {/* Ideas List */}
       {!isLoading && data?.ideas && (
         <>
-          <Stack spacing={2}>
+          <div className="space-y-4">
             {data.ideas.length === 0 ? (
-              <Paper sx={{ p: 4, textAlign: 'center' }}>
-                <Typography color="text.secondary">
+              <Card className="border-border">
+                <CardContent className="py-12 text-center text-muted-foreground">
                   {t('ideas.noIdeas')}
-                </Typography>
-              </Paper>
+                </CardContent>
+              </Card>
             ) : (
               data.ideas.map((idea: Idea) => (
-                <Card key={idea.id} elevation={1}>
-                  <CardContent>
-                    <Stack direction="row" spacing={2} alignItems="flex-start">
-                      {/* Vote Button */}
-                      <Stack alignItems="center" sx={{ minWidth: 60 }}>
-                        <IconButton
-                          color={idea.hasVoted ? 'primary' : 'default'}
-                          onClick={() => handleVote(idea.id)}
-                          disabled={idea.status !== IdeaStatus.APPROVED}
-                        >
-                          {idea.hasVoted ? <ThumbUp /> : <ThumbUpOutlined />}
-                        </IconButton>
-                        <Typography variant="h6" fontWeight="bold">
-                          {idea.votesCount}
-                        </Typography>
-                      </Stack>
+                <Card key={idea.id} className="border-border transition-shadow hover:shadow-md">
+                  <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:gap-6">
+                    <div className="flex min-w-[60px] flex-col items-center gap-1">
+                      <Button
+                        variant={idea.hasVoted ? 'default' : 'ghost'}
+                        size="icon"
+                        onClick={() => handleVote(idea.id)}
+                        disabled={idea.status !== IdeaStatus.APPROVED}
+                        className="shrink-0"
+                      >
+                        <ThumbsUp className={cn('size-5', idea.hasVoted && 'fill-current')} />
+                      </Button>
+                      <span className="text-lg font-bold">{idea.votesCount}</span>
+                    </div>
 
-                      {/* Content */}
-                      <Box sx={{ flex: 1 }}>
-                        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
-                          <Typography variant="h6" fontWeight="bold">
-                            {idea.title}
-                          </Typography>
-                          <Chip
-                            label={getStatusLabel(idea.status)}
-                            color={getStatusColor(idea.status)}
-                            size="small"
-                            icon={getStatusIcon(idea.status) || undefined}
-                          />
-                        </Stack>
+                    <div className="min-w-0 flex-1 space-y-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-lg font-bold">{idea.title}</h2>
+                        <Badge variant={getStatusVariant(idea.status)} className="gap-1 font-semibold">
+                          {getStatusIcon(idea.status)}
+                          {getStatusLabel(idea.status)}
+                        </Badge>
+                      </div>
 
-                        <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                          {idea.description}
-                        </Typography>
+                      <p className="text-sm text-muted-foreground">{idea.description}</p>
 
-                        <Stack direction="row" spacing={2} alignItems="center">
-                          <Typography variant="caption" color="text.secondary">
-                            {t('ideas.card.author', { name: getAuthorName(idea) })}
-                          </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            {formatDateShort(idea.createdAt, locale)}
-                          </Typography>
-                        </Stack>
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                        <span>{t('ideas.card.author', { name: getAuthorName(idea as Idea & { author: IdeaAuthor }) })}</span>
+                        <span>{formatDateShort(idea.createdAt, locale)}</span>
+                      </div>
 
-                        {idea.adminNote && (
-                          <Alert severity="info" sx={{ mt: 2 }}>
-                            <Typography variant="body2">
-                              <strong>{t('ideas.card.adminNote')}</strong> {idea.adminNote}
-                            </Typography>
-                          </Alert>
-                        )}
-                      </Box>
-                    </Stack>
+                      {idea.adminNote && (
+                        <Alert className="mt-3 rounded-lg">
+                          <AlertDescription>
+                            <strong>{t('ideas.card.adminNote')}</strong> {idea.adminNote}
+                          </AlertDescription>
+                        </Alert>
+                      )}
+                    </div>
                   </CardContent>
                 </Card>
               ))
             )}
-          </Stack>
+          </div>
 
-          {/* Pagination */}
-          {data?.pagination && data.pagination.totalPages > 1 && (
-            <Box sx={{ display: 'flex', justifyContent: 'center', mt: 4 }}>
-              <Pagination
-                count={data.pagination.totalPages}
-                page={page}
-                onChange={(_, value) => setPage(value)}
-                color="primary"
-              />
-            </Box>
+          {totalPages > 1 && (
+            <Pagination className="mt-8">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (page > 1) setPage(page - 1);
+                    }}
+                    className={page <= 1 ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                  />
+                </PaginationItem>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
+                  <PaginationItem key={p}>
+                    <PaginationLink
+                      href="#"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setPage(p);
+                      }}
+                      isActive={page === p}
+                      className="cursor-pointer"
+                    >
+                      {p}
+                    </PaginationLink>
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <PaginationNext
+                    href="#"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (page < totalPages) setPage(page + 1);
+                    }}
+                    className={page >= totalPages ? 'pointer-events-none opacity-50' : 'cursor-pointer'}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
           )}
         </>
       )}
 
-      {/* Create Idea Dialog */}
-      <Dialog
-        open={createDialogOpen}
-        onClose={() => !isCreating && setCreateDialogOpen(false)}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle>{t('ideas.create.title')}</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            <TextField
-              label={t('ideas.create.titleField')}
-              fullWidth
-              value={newIdeaTitle}
-              onChange={(e) => setNewIdeaTitle(e.target.value)}
-              placeholder={t('ideas.create.titlePlaceholder')}
-              inputProps={{ maxLength: 200 }}
-              helperText={t('ideas.create.titleHelper', { count: newIdeaTitle.length })}
-            />
-            <TextField
-              label={t('ideas.create.descriptionField')}
-              fullWidth
-              multiline
-              rows={6}
-              value={newIdeaDescription}
-              onChange={(e) => setNewIdeaDescription(e.target.value)}
-              placeholder={t('ideas.create.descriptionPlaceholder')}
-              inputProps={{ maxLength: 2000 }}
-              helperText={t('ideas.create.descriptionHelper', { count: newIdeaDescription.length })}
-            />
-            <Alert severity="info">
-              {t('ideas.create.moderationNote')}
+      <Dialog open={createDialogOpen} onOpenChange={(open) => !isCreating && setCreateDialogOpen(open)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t('ideas.create.title')}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>{t('ideas.create.titleField')}</Label>
+              <Input
+                value={newIdeaTitle}
+                onChange={(e) => setNewIdeaTitle(e.target.value)}
+                placeholder={t('ideas.create.titlePlaceholder')}
+                maxLength={200}
+              />
+              <p className="text-xs text-muted-foreground">
+                {t('ideas.create.titleHelper', { count: newIdeaTitle.length })}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label>{t('ideas.create.descriptionField')}</Label>
+              <Textarea
+                value={newIdeaDescription}
+                onChange={(e) => setNewIdeaDescription(e.target.value)}
+                placeholder={t('ideas.create.descriptionPlaceholder')}
+                rows={6}
+                maxLength={2000}
+                className="resize-none"
+              />
+              <p className="text-xs text-muted-foreground">
+                {t('ideas.create.descriptionHelper', { count: newIdeaDescription.length })}
+              </p>
+            </div>
+            <Alert className="rounded-lg">
+              <AlertDescription>{t('ideas.create.moderationNote')}</AlertDescription>
             </Alert>
-          </Stack>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreateDialogOpen(false)} disabled={isCreating}>
+              {t('ideas.create.cancel')}
+            </Button>
+            <Button
+              onClick={handleCreateIdea}
+              disabled={
+                isCreating ||
+                newIdeaTitle.trim().length < 5 ||
+                newIdeaDescription.trim().length < 20
+              }
+            >
+              {isCreating ? <Loader2 className="size-5 animate-spin" /> : t('ideas.create.submit')}
+            </Button>
+          </DialogFooter>
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setCreateDialogOpen(false)} disabled={isCreating}>
-            {t('ideas.create.cancel')}
-          </Button>
-          <Button
-            onClick={handleCreateIdea}
-            variant="contained"
-            disabled={
-              isCreating ||
-              newIdeaTitle.trim().length < 5 ||
-              newIdeaDescription.trim().length < 20
-            }
-          >
-            {isCreating ? <CircularProgress size={24} /> : t('ideas.create.submit')}
-          </Button>
-        </DialogActions>
       </Dialog>
-    </Container>
+    </div>
   );
 }

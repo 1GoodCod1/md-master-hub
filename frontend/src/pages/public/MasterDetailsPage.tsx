@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Grid } from '@mui/material';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { useAppSelector } from '@/app/hooks';
 import { useMastersByIdQuery } from '@/features/masters/mastersApi';
 import { useReviewsForMasterQuery, useReviewsCanCreateQuery } from '@/features/reviews/reviewsApi';
@@ -80,14 +80,10 @@ export default function MasterDetailsPage() {
   const photos = Array.isArray(galleryQuery.data?.items) ? galleryQuery.data.items.slice(0, 15) : [];
 
   return (
-    <Box
-      sx={{
-        animation: 'pageFade 0.4s ease-out',
-        '@keyframes pageFade': {
-          '0%': { opacity: 0 },
-          '100%': { opacity: 1 },
-        },
-      }}
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.4 }}
     >
       <MasterProfileHero
         title={title}
@@ -110,18 +106,18 @@ export default function MasterDetailsPage() {
         maxActiveLeads={maxActiveLeads}
       />
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={7}>
-          <MasterDetailsInfo
-            description={m?.description}
-            isVerified={Boolean(m?.user?.isVerified)}
-            tariff={m?.tariff}
-            isVip={m?.vip}
-            showContactInfo={false}
-            experienceYears={m?.experienceYears}
-          />
+      <div className="container max-w-7xl mx-auto px-4 py-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+          <div className="md:col-span-7 space-y-6">
+            <MasterDetailsInfo
+              description={m?.description}
+              isVerified={Boolean(m?.user?.isVerified)}
+              tariff={m?.tariff}
+              isVip={m?.vip}
+              showContactInfo={false}
+              experienceYears={m?.experienceYears}
+            />
 
-          <Box sx={{ mt: 3 }}>
             <MasterDetailsGallery
               photos={photos}
               isLoading={galleryQuery.isLoading}
@@ -129,42 +125,40 @@ export default function MasterDetailsPage() {
               error={galleryQuery.error}
               onRetry={galleryQuery.refetch}
             />
-          </Box>
 
-          {masterId && (
-            <Box sx={{ mt: 3 }}>
+            {masterId && (
               <SimilarMasters masterId={masterId} limit={4} />
-            </Box>
-          )}
+            )}
 
-          <Box ref={reviewsSectionRef} sx={{ mt: 3 }}>
-            <MasterDetailsReviews
-              reviews={reviewsQuery.data?.data ?? reviewsQuery.data ?? []}
-              isLoading={reviewsQuery.isLoading}
-              isError={reviewsQuery.isError}
-              error={reviewsQuery.error}
-              onRetry={reviewsQuery.refetch}
-              isClient={isClient}
-              canCreateReview={canCreateReviewQuery.data}
-              reviewSubmission={reviewSubmission}
-            />
-          </Box>
-        </Grid>
+            <div ref={reviewsSectionRef}>
+              <MasterDetailsReviews
+                reviews={reviewsQuery.data?.data ?? reviewsQuery.data ?? []}
+                isLoading={reviewsQuery.isLoading}
+                isError={reviewsQuery.isError}
+                error={reviewsQuery.error}
+                onRetry={reviewsQuery.refetch}
+                isClient={isClient}
+                canCreateReview={canCreateReviewQuery.data}
+                reviewSubmission={reviewSubmission}
+              />
+            </div>
+          </div>
 
-        <Grid item xs={12} md={5}>
-          <Box sx={{ position: { md: 'sticky' }, top: 100 }}>
-            <MasterDetailsLeadForm
-              isAuthed={isAuthed}
-              role={role}
-              masterId={masterId}
-              fullName={fullName}
-              leadSubmission={leadSubmission}
-              isMasterAvailable={isMasterAvailable}
-              availabilityStatus={availabilityStatus}
-            />
-          </Box>
-        </Grid>
-      </Grid>
-    </Box>
+          <div className="md:col-span-5">
+            <div className="md:sticky md:top-24">
+              <MasterDetailsLeadForm
+                isAuthed={isAuthed}
+                role={role}
+                masterId={masterId}
+                fullName={fullName}
+                leadSubmission={leadSubmission}
+                isMasterAvailable={isMasterAvailable}
+                availabilityStatus={availabilityStatus}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
   );
 }

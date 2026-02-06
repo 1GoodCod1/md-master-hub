@@ -1,8 +1,5 @@
-import { Chip } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import BlockIcon from '@mui/icons-material/Block';
-import PendingIcon from '@mui/icons-material/Pending';
-import { useTheme } from '@mui/material';
+import { CheckCircle, Ban, Clock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 interface StatusCellProps {
   isVerified: boolean;
@@ -10,73 +7,32 @@ interface StatusCellProps {
 }
 
 export default function StatusCell({ isVerified, isBanned }: StatusCellProps) {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
-
-  // Логика статусов:
-  // 1. Verified && !Banned → "Active" (зеленый)
-  // 2. !Verified && Banned → "Blocked" (красный)
-  // 3. !Verified && !Banned → "Pending" (желтый)
-
   if (isVerified && !isBanned) {
     return (
-      <Chip
-        icon={<CheckCircleIcon sx={{ fontSize: 18, color: '#fff' }} />}
-        label="Active"
-        size="medium"
-        sx={{
-          bgcolor: isDark ? '#27AE60' : '#2ECC71',
-          color: '#fff',
-          fontWeight: 600,
-          fontSize: '0.85rem',
-          borderRadius: 2,
-          px: 1.5,
-          py: 0.5,
-          height: 32,
-          boxShadow: '0 3px 8px rgba(39, 174, 96, 0.35)',
-        }}
-      />
+      <Badge
+        className="gap-1.5 font-semibold text-sm h-8 px-3 rounded-lg text-white border-0 bg-emerald-600 shadow-[0_3px_8px_rgba(39,174,96,0.35)]"
+      >
+        <CheckCircle className="size-4" />
+        Active
+      </Badge>
     );
   }
-
   if (!isVerified && isBanned) {
     return (
-      <Chip
-        icon={<BlockIcon sx={{ fontSize: 18, color: '#fff' }} />}
-        label="Blocked"
-        size="medium"
-        sx={{
-          bgcolor: isDark ? '#DC143C' : '#E74C3C',
-          color: '#fff',
-          fontWeight: 600,
-          fontSize: '0.85rem',
-          borderRadius: 2,
-          px: 1.5,
-          py: 0.5,
-          height: 32,
-          boxShadow: '0 3px 8px rgba(220, 20, 60, 0.45)',
-        }}
-      />
+      <Badge
+        className="gap-1.5 font-semibold text-sm h-8 px-3 rounded-lg text-white border-0 bg-destructive shadow-[0_3px_8px_rgba(220,20,60,0.45)]"
+      >
+        <Ban className="size-4" />
+        Blocked
+      </Badge>
     );
   }
-
-  // !Verified && !Banned → "Pending"
   return (
-    <Chip
-      icon={<PendingIcon sx={{ fontSize: 18, color: '#fff' }} />}
-      label="Pending"
-      size="medium"
-      sx={{
-        bgcolor: isDark ? '#F39C12' : '#F1C40F',
-        color: '#fff',
-        fontWeight: 600,
-        fontSize: '0.85rem',
-        borderRadius: 2,
-        px: 1.5,
-        py: 0.5,
-        height: 32,
-        boxShadow: '0 3px 8px rgba(243, 156, 18, 0.35)',
-      }}
-    />
+    <Badge
+      className="gap-1.5 font-semibold text-sm h-8 px-3 rounded-lg text-white border-0 bg-amber-500 shadow-[0_3px_8px_rgba(243,156,18,0.35)]"
+    >
+      <Clock className="size-4" />
+      Pending
+    </Badge>
   );
 }

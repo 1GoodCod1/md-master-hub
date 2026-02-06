@@ -1,4 +1,3 @@
-import { Container, Grid } from '@mui/material';
 import { useTranslation } from 'react-i18next';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState } from '@/components/common/States';
@@ -30,10 +29,10 @@ export default function ClientLeadsPage() {
   } = useReviewModal();
 
   if (isLoading) return <CardsSkeleton count={5} />;
-  if (isError) return <ErrorState error={error as any} onRetry={refetch} />;
+  if (isError) return <ErrorState error={error as Error} onRetry={refetch} />;
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 3, md: 4 } }}>
+    <div className="mx-auto max-w-6xl py-6 md:py-8">
       <PageHeader
         title={t('clientDashboard.myLeads')}
         subtitle={t('clientDashboard.leadsSubtitle')}
@@ -44,17 +43,16 @@ export default function ClientLeadsPage() {
       {items.length === 0 ? (
         <LeadsEmptyState />
       ) : (
-        <Grid container spacing={3}>
-          {items.map((lead: any) => (
-            <Grid item xs={12} key={lead.id}>
-              <LeadCard
-                lead={lead}
-                onOpenReviewModal={openReviewModal}
-                reviewsSubmittedMasterIds={submittedMasterIds}
-              />
-            </Grid>
+        <div className="flex flex-col gap-6">
+          {items.map((lead: { id: string }) => (
+            <LeadCard
+              key={lead.id}
+              lead={lead}
+              onOpenReviewModal={openReviewModal}
+              reviewsSubmittedMasterIds={submittedMasterIds}
+            />
           ))}
-        </Grid>
+        </div>
       )}
 
       <ReviewModal
@@ -70,6 +68,6 @@ export default function ClientLeadsPage() {
         onPhotosChange={setPhotos}
         onSubmit={submitReview}
       />
-    </Container>
+    </div>
   );
 }

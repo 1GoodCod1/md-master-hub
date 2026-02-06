@@ -18,8 +18,6 @@ Thumbs.db
 
 # Docker
 Dockerfile
-docker-compose*.yml
-.docker/
 
 # Environment files
 .env

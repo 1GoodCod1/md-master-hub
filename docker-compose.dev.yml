@@ -1,13 +1,11 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:18
     container_name: moldmasters-postgres
     environment:
-      POSTGRES_DB: project3
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: bacardi
+      POSTGRES_DB: ${POSTGRES_DB:-project3}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bacardi}
     ports:
       - "5432:5432"
     volumes:
@@ -54,39 +52,39 @@ services:
 
   prisma-studio:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
       target: development
     container_name: moldmasters-prisma-studio
     ports:
       - "5555:5555"
     volumes:
-      - ./prisma:/app/prisma
+      - ./backend/prisma:/app/prisma
     depends_on:
       postgres:
         condition: service_healthy
     networks:
       - moldmasters-network
     environment:
-      HOST: "0.0.0.0" 
-    command: npx prisma studio --url="postgresql://postgres:bacardi@postgres:5432/project3" --port 5555 --browser none
+      HOST: "0.0.0.0"
+    command: npx prisma studio --url="postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-bacardi}@postgres:5432/${POSTGRES_DB:-project3}" --port 5555 --browser none
 
   api:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
-      target: development 
+      target: development
     container_name: moldmasters-api-dev
     ports:
       - "4000:4000"
     env_file:
-      - .env.docker
+      - ./backend/.env.docker
     volumes:
-      - ./src:/app/src  
-      - ./prisma:/app/prisma
-      - ./logs:/app/logs
-      - ./uploads:/app/uploads
-      - /app/node_modules 
+      - ./backend/src:/app/src
+      - ./backend/prisma:/app/prisma
+      - ./backend/logs:/app/logs
+      - ./backend/uploads:/app/uploads
+      - /app/node_modules
     depends_on:
       postgres:
         condition: service_healthy
@@ -96,31 +94,31 @@ services:
       - moldmasters-network
     command: npm run start:dev
     restart: unless-stopped
-    stop_grace_period: 15s 
+    stop_grace_period: 15s
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:4000/health"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 60s  
+      start_period: 60s
 
   frontend:
     build:
-      context: ../frontend
+      context: ./frontend
       dockerfile: Dockerfile
-      target: development 
+      target: development
     container_name: moldmasters-frontend-dev
     ports:
       - "3000:3000"
     volumes:
-      - ../frontend/src:/app/src 
-      - ../frontend/public:/app/public
-      - ../frontend/index.html:/app/index.html
-      - ../frontend/vite.config.ts:/app/vite.config.ts
-      - ../frontend/tsconfig.json:/app/tsconfig.json
-      - ../frontend/package.json:/app/package.json
-      - ../frontend/.env.docker:/app/.env:ro
-      - /app/node_modules 
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/vite.config.ts:/app/vite.config.ts
+      - ./frontend/tsconfig.json:/app/tsconfig.json
+      - ./frontend/package.json:/app/package.json
+      - ./frontend/.env.docker:/app/.env:ro
+      - /app/node_modules
     networks:
       - moldmasters-network
     depends_on:

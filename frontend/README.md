@@ -28,7 +28,7 @@ This is a modern **Single Page Application (SPA)** designed for both clients and
 ## 🏗 Development Setup
 
 ### 🐳 Running with Docker
-If you are using the root `docker-compose` setup from the backend folder, the frontend is available at:
+If you are using the root `docker-compose.dev.yml` setup, the frontend is available at:
 - `http://localhost:3000`
 
 ### 💻 Local Execution

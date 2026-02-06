@@ -36,10 +36,11 @@ The system is decomposed to ensure **Single Responsibility Principle (SRP)**:
    ```bash
    cp .env.example .env
    ```
-3. Boot up the environment:
+3. Boot up the environment (from project root):
    ```bash
    docker-compose -f docker-compose.dev.yml up -d
    ```
+   Or from backend: `npm run docker:dev:up`
 
 ### 💻 Local Development
 1. Install dependencies:

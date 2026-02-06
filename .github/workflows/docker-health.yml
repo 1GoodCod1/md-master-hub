@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 env:
-  COMPOSE_FILE: backend/docker-compose.dev.yml
+  COMPOSE_FILE: docker-compose.dev.yml
 
 jobs:
   stack-health-check:
@@ -17,10 +17,10 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Create .env file
-        working-directory: ./backend
+      - name: Create .env.docker files
         run: |
-          cat > .env << EOF
+          mkdir -p backend frontend
+          cat > backend/.env.docker << EOF
           DATABASE_URL=postgresql://postgres:bacardi@postgres:5432/project3
           JWT_ACCESS_SECRET=test-jwt-access-secret-key-32chars
           JWT_REFRESH_SECRET=test-jwt-refresh-secret-key-32chars
@@ -29,9 +29,14 @@ jobs:
           REDIS_PORT=6379
           NODE_ENV=development
           EOF
+          cat > frontend/.env.docker << EOF
+          VITE_API_URL=http://localhost:4000
+          VITE_WS_URL=ws://localhost:4000
+          VITE_ENV=development
+          VITE_USE_HTTPONLY=true
+          EOF
 
       - name: Start full stack
-        working-directory: ./backend
         run: |
           docker-compose -f docker-compose.dev.yml up -d
           sleep 30
@@ -47,9 +52,7 @@ jobs:
           docker exec moldmasters-redis redis-cli INFO server
 
       - name: Run database migrations
-        working-directory: ./backend
-        run: |
-          docker exec moldmasters-api-dev npx prisma migrate deploy
+        run: docker exec moldmasters-api-dev npx prisma migrate deploy
 
       - name: Check API health
         run: |
@@ -62,18 +65,14 @@ jobs:
 
       - name: Check service logs
         if: always()
-        working-directory: ./backend
         run: |
           echo "=== PostgreSQL Logs ==="
           docker-compose -f docker-compose.dev.yml logs postgres
           echo "=== Redis Logs ==="
-          docker-compose -f docker-compose.dev.yml logs redis
-          echo "=== API Logs ==="
           docker-compose -f docker-compose.dev.yml logs api
 
       - name: Cleanup
         if: always()
-        working-directory: ./backend
         run: docker-compose -f docker-compose.dev.yml down -v
 
       - name: Notify on failure

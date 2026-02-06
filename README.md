@@ -28,9 +28,11 @@ cp .env.example .env
 - `ID_ENCRYPTION_SECRET`: A 32-character secret for ID masking.
 
 ### 2. Launch with Docker (Recommended) 🐳
-The easiest way to start the entire stack (API, Frontend, DB, Redis) is using Docker Compose:
+Copy Docker env templates (if not present) and start the stack:
 ```bash
-cd backend
+# From project root
+cp backend/.env.docker.example backend/.env.docker
+cp frontend/.env.docker.example frontend/.env.docker
 docker-compose -f docker-compose.dev.yml up -d --build
 ```
 

@@ -23,6 +23,8 @@ export interface IdeaAuthor {
   id: string;
   email: string;
   role: string;
+  firstName?: string | null;
+  lastName?: string | null;
   masterProfile?: {
     id: string;
   };

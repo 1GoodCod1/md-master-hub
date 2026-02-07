@@ -49,6 +49,8 @@ export class IdeasQueryService {
               id: true,
               email: true,
               role: true,
+              firstName: true,
+              lastName: true,
               masterProfile: {
                 select: {
                   id: true,
@@ -86,6 +88,8 @@ export class IdeasQueryService {
             id: true,
             email: true,
             role: true,
+            firstName: true,
+            lastName: true,
             masterProfile: {
               select: {
                 id: true,

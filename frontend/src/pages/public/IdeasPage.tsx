@@ -24,7 +24,6 @@ import {
   IdeaSortBy,
   IdeaStatus,
   type Idea,
-  type IdeaAuthor,
 } from '@/types/ideas';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -87,12 +86,12 @@ function getStatusIcon(status: IdeaStatus) {
   }
 }
 
-function getAuthorName(idea: Idea & { author: IdeaAuthor }): string {
-  const author = idea.author as IdeaAuthor & { firstName?: string; lastName?: string };
+function getAuthorName(idea: Idea): string {
+  const author = idea.author;
   if (author?.firstName || author?.lastName) {
-    return `${author.firstName || ''} ${author.lastName || ''}`.trim();
+    return `${author.firstName ?? ''} ${author.lastName ?? ''}`.trim();
   }
-  return (author as { email?: string })?.email ?? '';
+  return author?.email ?? '';
 }
 
 export default function IdeasPage() {
@@ -278,7 +277,7 @@ export default function IdeasPage() {
                       <p className="text-sm text-muted-foreground">{idea.description}</p>
 
                       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                        <span>{t('ideas.card.author', { name: getAuthorName(idea as Idea & { author: IdeaAuthor }) })}</span>
+                        <span>{t('ideas.card.author', { name: getAuthorName(idea) })}</span>
                         <span>{formatDateShort(idea.createdAt, locale)}</span>
                       </div>
 

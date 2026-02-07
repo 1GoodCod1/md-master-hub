@@ -25,7 +25,7 @@ export default () => ({
     accessExpiry: process.env.JWT_ACCESS_EXPIRY || '3d',
   },
 
-  // httpOnly cookie for refresh token: only in dev (prod: set USE_HTTPONLY_COOKIE=true when ready)
+  // httpOnly cookie for refresh token: only when USE_HTTPONLY_COOKIE=true (must match frontend VITE_USE_HTTPONLY)
   auth: {
     useHttpOnlyCookie:
       process.env.NODE_ENV !== 'production' ||

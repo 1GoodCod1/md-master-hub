@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -71,9 +72,7 @@ async function bootstrap() {
   try {
     console.log('[2] Creating NestFactory...');
     const startTime = Date.now();
-    // credentials: true needed when using httpOnly refresh cookie (dev only; uncomment for prod)
     const useHttpOnlyCookie = process.env.NODE_ENV !== 'production';
-    // const useHttpOnlyCookie = process.env.NODE_ENV !== 'production' || process.env.USE_HTTPONLY_COOKIE === 'true'; // prod
     const app = await NestFactory.create(AppModule, {
       logger: false,
       bufferLogs: true,

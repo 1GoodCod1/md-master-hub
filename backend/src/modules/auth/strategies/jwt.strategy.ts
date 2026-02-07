@@ -5,6 +5,17 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 
+interface CachedUserProfile {
+  id: string;
+  email: string;
+  phone: string | null;
+  role: string;
+  phoneVerified?: boolean;
+  isVerified?: boolean;
+  masterProfile: unknown;
+  isBanned: boolean;
+}
+
 /**
  * Стратегия аутентификации на основе JWT токенов.
  * Использует CacheService для быстрой проверки статуса пользователя (бан, верификация)
@@ -17,10 +28,13 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
   ) {
+    const secret = configService.get<string>('jwt.accessSecret') ?? '';
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-call -- PassportStrategy/Strategy types from passport-jwt
     super({
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access -- passport-jwt types incomplete
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get('jwt.accessSecret'),
+      secretOrKey: secret,
     });
   }
 
@@ -28,12 +42,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
    * Валидация токена и извлечение данных пользователя.
    * Сначала ищет пользователя в кэше, если не находит - запрашивает в БД и кэширует.
    */
-  async validate(payload: any) {
+  async validate(payload: { sub: string; [key: string]: unknown }) {
     const userId = payload.sub;
     const cacheKey = this.cache.keys.userMasterProfile(userId);
 
     // Проверка в кэше
-    const cached = await this.cache.get(cacheKey);
+    const cached = await this.cache.get<CachedUserProfile>(cacheKey);
     if (cached) {
       if (cached.isBanned) {
         throw new UnauthorizedException('Ваш аккаунт заблокирован');

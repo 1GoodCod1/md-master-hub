@@ -227,6 +227,12 @@ export class AdminController {
     }
   }
 
+  @Post('cache/tariffs/invalidate')
+  @ApiOperation({ summary: 'Invalidate tariffs cache (e.g. after seed)' })
+  async invalidateTariffsCache(): Promise<{ invalidated: number }> {
+    return this.adminService.invalidateTariffsCache();
+  }
+
   @Get('system/info')
   @ApiOperation({ summary: 'Get system information' })
   async getSystemInfo(): Promise<{ stats: SystemStats; timestamp: string }> {

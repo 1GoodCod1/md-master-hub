@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
@@ -6,6 +6,8 @@ import { TariffType } from '@prisma/client';
 
 @Injectable()
 export class TariffsQueryService {
+  private readonly logger = new Logger(TariffsQueryService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
@@ -24,7 +26,7 @@ export class TariffsQueryService {
       filterKey,
     ]);
 
-    return this.cache.getOrSet(
+    const cached = await this.cache.getOrSet(
       cacheKey,
       async () => {
         const where: Prisma.TariffWhereInput = {};
@@ -39,6 +41,28 @@ export class TariffsQueryService {
       },
       this.cache.ttl.tariffs,
     );
+
+    // Если из кэша пришёл пустой массив — проверяем БД и при наличии данных сбрасываем кэш
+    if (Array.isArray(cached) && cached.length === 0) {
+      const where: Prisma.TariffWhereInput = {};
+      if (filters.isActive !== undefined) {
+        where.isActive = filters.isActive;
+      }
+      const count = await this.prisma.tariff.count({ where });
+      if (count > 0) {
+        this.logger.warn(
+          `Tariffs cache was stale (empty). DB has ${count} tariffs. Invalidating cache.`,
+        );
+        await this.cache.del(cacheKey);
+        await this.cache.invalidate('cache:tariffs:all:*');
+        return this.prisma.tariff.findMany({
+          where,
+          orderBy: { sortOrder: 'asc' },
+        });
+      }
+    }
+
+    return cached;
   }
 
   /**

@@ -158,7 +158,7 @@ export const MasterCard = React.memo(function MasterCard({
   return (
     <Card
       className={cn(
-        'h-full overflow-hidden border border-amber-200/50 dark:border-white/[0.08] bg-card shadow-md shadow-amber-900/5 dark:shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:shadow-lg dark:hover:shadow-black/25 cursor-pointer',
+        'h-full overflow-hidden border-2 border-amber-200 dark:border-white/[0.08] bg-card shadow-lg shadow-amber-900/10 dark:shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-900/15 dark:hover:shadow-black/25 cursor-pointer',
         compact && 'min-h-[239px]'
       )}
     >

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { GridColDef } from '@/types/dataGrid';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -45,6 +45,8 @@ export default function TariffAdminPage() {
     handleDelete,
     handleBulkDelete,
     handleConfirm,
+    handleInvalidateCache,
+    invalidateCacheLoading,
   } = useAdminTariffs();
 
   const columns = React.useMemo<GridColDef<Row>[]>(() => {
@@ -111,12 +113,23 @@ export default function TariffAdminPage() {
         title={t('admin.tariffs.title')}
         subtitle={t('admin.tariffs.subtitle')}
         actions={
-          <Button variant="outline" size="sm" asChild>
-            <RouterLink to="/plans" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2">
-              <ExternalLink className="size-4" />
-              {t('admin.tariffs.viewPublicPage')}
-            </RouterLink>
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleInvalidateCache}
+              disabled={invalidateCacheLoading}
+            >
+              <RefreshCw className={invalidateCacheLoading ? 'size-4 animate-spin' : 'size-4'} />
+              {t('admin.tariffs.invalidateCache')}
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <RouterLink to="/plans" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2">
+                <ExternalLink className="size-4" />
+                {t('admin.tariffs.viewPublicPage')}
+              </RouterLink>
+            </Button>
+          </div>
         }
       />
       <SectionCard title={t('admin.tariffs.title')} subtitle={t('admin.tariffs.subtitle')}>

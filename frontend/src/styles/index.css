@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Tailwind v4: class-based dark mode (responds to .dark on <html>) */
+@custom-variant dark (&&:where(.dark, .dark *));
+
 /* ========== Design system: shadcn + professional light / warm dark ========== */
 :root {
   /* Light: neutral cool gray (professional SaaS-style) */
@@ -25,6 +28,11 @@
   --cta: 25 95% 53%;
   --cta-foreground: 0 0% 100%;
   --radius: 0.75rem;
+  /* Home page gradient (light): subtle cool top → neutral */
+  --home-gradient-from: 215 20% 98%;
+  --home-gradient-to: 220 14% 96%;
+  /* Overlay backdrop */
+  --select-backdrop: hsla(40, 15%, 20%, 0.12);
 }
 
 /* Dark mode: #14120b base — deep warm black, subtle borders */
@@ -51,6 +59,22 @@ html[data-theme="dark"],
   --ring: 174 72% 45%;
   --cta: 38 92% 50%;
   --cta-foreground: 0 0% 100%;
+  /* Home page gradient (dark): deep warm top → darker bottom */
+  --home-gradient-from: 47 26% 9%;
+  --home-gradient-to: 47 29% 5%;
+  /* Overlay backdrop */
+  --select-backdrop: rgba(0, 0, 0, 0.5);
+}
+
+/* Home page — professional gradient background */
+.bg-home-gradient {
+  background: linear-gradient(
+    180deg,
+    hsl(var(--home-gradient-from)) 0%,
+    hsl(var(--home-gradient-to)) 50%,
+    hsl(var(--background)) 100%
+  );
+  background-attachment: scroll;
 }
 
 * {
@@ -73,20 +97,10 @@ body {
   transition: background-color 0.3s ease, color 0.2s ease;
 }
 
-html[data-theme="dark"] body,
-.dark body {
-  background-color: hsl(var(--background));
-}
-
 #root {
   min-height: 100vh;
   background-color: hsl(var(--background));
   transition: background-color 0.3s ease;
-}
-
-html[data-theme="dark"] #root,
-.dark #root {
-  background-color: hsl(var(--background));
 }
 
 ::-webkit-scrollbar {
@@ -139,12 +153,8 @@ html[data-theme="dark"] #root,
 
 /* Modal/Dialog — opaque background, no transparency */
 [role="dialog"] {
-  background-color: hsl(0 0% 100%) !important;
+  background-color: hsl(var(--card)) !important;
   color: hsl(var(--foreground));
-}
-html[data-theme="dark"] [role="dialog"],
-.dark [role="dialog"] {
-  background-color: #1a1812 !important;
 }
 
 /* Select dropdown backdrop — hide content behind when open */
@@ -153,38 +163,17 @@ html[data-theme="dark"] [role="dialog"],
   position: fixed;
   inset: 0;
   z-index: -1;
-}
-html:not([data-theme="dark"]):not(.dark) .select-dropdown-content[data-state="open"]::before {
-  background: hsla(40, 15%, 20%, 0.12);
-}
-html[data-theme="dark"] .select-dropdown-content[data-state="open"]::before,
-.dark .select-dropdown-content[data-state="open"]::before {
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--select-backdrop);
 }
 
-/* Override browser autofill — match input style (light mode) */
+/* Override browser autofill — match input style (auto-switches via CSS vars) */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus,
 input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px hsl(0 0% 100%) inset !important;
-  box-shadow: 0 0 0 30px hsl(0 0% 100%) inset !important;
-  -webkit-text-fill-color: hsl(40 15% 12%) !important;
-  caret-color: hsl(40 15% 12%);
-}
-
-/* Dark mode autofill — match dark input style */
-html[data-theme="dark"] input:-webkit-autofill,
-html[data-theme="dark"] input:-webkit-autofill:hover,
-html[data-theme="dark"] input:-webkit-autofill:focus,
-html[data-theme="dark"] input:-webkit-autofill:active,
-.dark input:-webkit-autofill,
-.dark input:-webkit-autofill:hover,
-.dark input:-webkit-autofill:focus,
-.dark input:-webkit-autofill:active {
-  -webkit-box-shadow: 0 0 0 30px hsl(47, 22%, 9%) inset !important;
-  box-shadow: 0 0 0 30px hsl(47, 22%, 9%) inset !important;
-  -webkit-text-fill-color: hsl(47, 10%, 92%) !important;
-  caret-color: hsl(47, 10%, 92%);
+  -webkit-box-shadow: 0 0 0 30px hsl(var(--card)) inset !important;
+  box-shadow: 0 0 0 30px hsl(var(--card)) inset !important;
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+  caret-color: hsl(var(--foreground));
 }
 

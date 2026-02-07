@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import type { GridRowSelectionModel } from '@/types/dataGrid';
 import {
   useGetTariffsQuery,
@@ -9,14 +9,31 @@ import {
   type CreateTariffDto,
   type UpdateTariffDto,
 } from '@/features/tariffs/tariffsApi';
+import { useAdminInvalidateTariffsCacheMutation } from '@/features/admin/adminApi';
 import toast from 'react-hot-toast';
 
 type Row = Tariff & {
   [k: string]: any;
 };
 
+const LOG = true; // set to false to disable admin tariffs logs
+
 export function useAdminTariffs() {
   const q = useGetTariffsQuery();
+  const [invalidateCache, invalidateState] = useAdminInvalidateTariffsCacheMutation();
+
+  useEffect(() => {
+    if (!LOG) return;
+    console.log('[useAdminTariffs] query state:', {
+      status: q.status,
+      isLoading: q.isLoading,
+      isFetching: q.isFetching,
+      isError: q.isError,
+      error: q.error,
+      dataLength: Array.isArray(q.data) ? q.data.length : (q.data ? 'not array' : 'undefined'),
+      data: q.data,
+    });
+  }, [q.status, q.isLoading, q.isFetching, q.isError, q.error, q.data]);
   const [del] = useDeleteTariffMutation();
   const [create] = useCreateTariffMutation();
   const [update] = useUpdateTariffMutation();
@@ -108,6 +125,15 @@ export function useAdminTariffs() {
     }
   };
 
+  const handleInvalidateCache = async () => {
+    try {
+      const res = await invalidateCache().unwrap();
+      toast.success(`Cache invalidated (${res.invalidated} keys). List will refresh.`);
+    } catch (e: any) {
+      toast.error(e?.data?.message ?? e?.message ?? 'Failed to invalidate cache');
+    }
+  };
+
   return {
     q,
     selection,
@@ -128,5 +154,7 @@ export function useAdminTariffs() {
     handleDelete,
     handleBulkDelete,
     handleConfirm,
+    handleInvalidateCache,
+    invalidateCacheLoading: invalidateState.isLoading,
   };
 }

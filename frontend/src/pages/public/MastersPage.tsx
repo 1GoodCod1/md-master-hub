@@ -27,7 +27,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 function CardSkeleton() {
   return (
-    <div className="rounded-xl border border-border p-4 space-y-3">
+    <div className="rounded-xl border-2 border-amber-200 dark:border-white/[0.08] bg-card p-4 space-y-3 shadow-lg shadow-amber-900/10 dark:shadow-none">
       <Skeleton className="h-14 w-14 rounded-full" />
       <Skeleton className="h-6 w-[70%]" />
       <Skeleton className="h-5 w-[50%]" />
@@ -159,14 +159,14 @@ export default function MastersPage() {
           </h1>
           <p className="text-muted-foreground mt-1">{t('masters.subtitle')}</p>
         </div>
-        <Button variant="outline" onClick={resetFilters} className="shrink-0 gap-2 border-border hover:bg-primary/10 hover:border-primary">
+        <Button variant="outline" onClick={resetFilters} className="shrink-0 gap-2 border-amber-200/60 dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-amber-400">
           <SlidersHorizontal className="h-4 w-4 text-primary" />
           {t('common.reset')}
         </Button>
       </div>
 
       {/* Filters card */}
-      <Card className="mb-6 border-border shadow-sm">
+      <Card className="mb-6 border-2 border-amber-300 dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
         <CardContent className="p-5 md:p-6">
           <div className="flex items-center gap-3 mb-2">
             <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-primary text-primary-foreground shrink-0">
@@ -190,7 +190,7 @@ export default function MastersPage() {
                     placeholder={t('masters.searchPlaceholder')}
                     value={query.q}
                     onChange={(e) => setQuery((s) => ({ ...s, page: 1, q: e.target.value }))}
-                    className="pl-9"
+                    className="pl-9 border-amber-200 dark:border-white/10 bg-secondary/80 focus-visible:border-amber-300 dark:focus-visible:border-white/20"
                   />
                 </div>
               </div>
@@ -201,7 +201,7 @@ export default function MastersPage() {
                   onValueChange={(v) => setQuery((s) => ({ ...s, page: 1, categoryValue: v === 'all' ? '' : v }))}
                   disabled={filters.isLoading}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full border-amber-200 dark:border-white/10 bg-secondary/80 focus:border-amber-300 dark:focus:border-white/20">
                     <SelectValue placeholder={t('common.all')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -221,7 +221,7 @@ export default function MastersPage() {
                   onValueChange={(v) => setQuery((s) => ({ ...s, page: 1, cityValue: v === 'all' ? '' : v }))}
                   disabled={filters.isLoading}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full border-amber-200 dark:border-white/10 bg-secondary/80 focus:border-amber-300 dark:focus:border-white/20">
                     <SelectValue placeholder={t('common.all')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -248,7 +248,7 @@ export default function MastersPage() {
                     }));
                   }}
                 >
-                  <SelectTrigger className="w-full">
+                  <SelectTrigger className="w-full border-amber-200 dark:border-white/10 bg-secondary/80 focus:border-amber-300 dark:focus:border-white/20">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -277,7 +277,7 @@ export default function MastersPage() {
         <ErrorState error={list.error as any} onRetry={list.refetch} />
       ) : items.length ? (
         <>
-          <div className="mb-4 rounded-lg border border-primary/20 bg-primary/10 px-4 py-2">
+          <div className="mb-4 rounded-lg bg-amber-100/80 dark:bg-amber-900/15 px-4 py-2">
             <p className="text-sm font-semibold text-primary">
               {t('masters.found', { count: total })}
             </p>
@@ -295,25 +295,25 @@ export default function MastersPage() {
             ))}
           </div>
 
-          <Card className="mt-8 mb-4 border-border">
+          <Card className="mt-8 mb-4 border-2 border-amber-300 dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
             <CardContent className="p-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <Button
                   variant="outline"
                   disabled={!canPrev || list.isFetching}
                   onClick={() => setQuery((s) => ({ ...s, page: s.page - 1 }))}
-                  className="min-h-11 border-border hover:bg-primary/10 hover:border-primary hover:-translate-x-0.5 transition-transform"
+                  className="min-h-11 border-amber-200/60 dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-amber-400 hover:-translate-x-0.5 transition-transform"
                 >
                   {t('common.prev')}
                 </Button>
-                <span className="px-4 py-2 rounded-md bg-primary/10 font-semibold text-primary text-sm md:text-base">
+                <span className="px-4 py-2 rounded-md bg-amber-100/80 dark:bg-amber-900/15 font-semibold text-primary text-sm md:text-base">
                   {t('common.page')} {query.page} {totalPages > 0 && t('common.pageOf', { total: totalPages })}
                 </span>
                 <Button
                   variant="outline"
                   disabled={!canNext || list.isFetching}
                   onClick={() => setQuery((s) => ({ ...s, page: s.page + 1 }))}
-                  className="min-h-11 border-border hover:bg-primary/10 hover:border-primary hover:translate-x-0.5 transition-transform"
+                  className="min-h-11 border-amber-200/60 dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-amber-400 hover:translate-x-0.5 transition-transform"
                 >
                   {t('common.next')}
                 </Button>

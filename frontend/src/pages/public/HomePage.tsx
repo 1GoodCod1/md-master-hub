@@ -23,13 +23,13 @@ export default function HomePage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="relative min-h-screen w-full bg-background"
+      className="relative min-h-screen w-full bg-home-gradient"
     >
       <section className="relative">
         <HeroSection isAuthed={isAuthed} />
       </section>
 
-      <section className="relative bg-background">
+      <section className="relative bg-transparent">
         <div className="container max-w-7xl mx-auto px-4 pt-6 pb-6 md:pt-8 md:pb-12">
         <MastersGridSection
           title={t('home.popularMasters')}

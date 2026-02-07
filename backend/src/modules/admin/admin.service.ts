@@ -11,6 +11,7 @@ import {
   SystemStats,
 } from './services/admin-system.service';
 import { TasksActivityService } from '../tasks/services/tasks-activity.service';
+import { CacheService } from '../shared/cache/cache.service';
 
 /**
  * Главный сервис админки - координатор для специализированных сервисов
@@ -30,6 +31,7 @@ export class AdminService {
     private readonly analyticsService: AdminAnalyticsService,
     private readonly systemService: AdminSystemService,
     private readonly activityService: TasksActivityService,
+    private readonly cache: CacheService,
   ) {}
 
   // ==================== DASHBOARD ====================
@@ -168,6 +170,13 @@ export class AdminService {
 
   async getBackupPath(filename: string) {
     return this.systemService.getBackupPath(filename);
+  }
+
+  /** Сброс кэша тарифов (после сида или если список пустой из кэша) */
+  async invalidateTariffsCache(): Promise<{ invalidated: number }> {
+    const invalidated = await this.cache.invalidate('cache:tariffs:all:*');
+    this.logger.log(`Tariffs cache invalidated, keys removed: ${invalidated}`);
+    return { invalidated };
   }
 
   // ==================== СТАТИСТИКА АКТИВНОСТИ МАСТЕРОВ ====================

@@ -62,6 +62,10 @@ export const adminApi = api.injectEndpoints({
     adminSystemInfo: build.query<any, void>({
       query: () => ({ url: '/admin/system/info', method: 'GET' }),
     }),
+    adminInvalidateTariffsCache: build.mutation<{ invalidated: number }, void>({
+      query: () => ({ url: '/admin/cache/tariffs/invalidate', method: 'POST' }),
+      invalidatesTags: ['Tariffs'],
+    }),
   }),
 });
 
@@ -79,4 +83,5 @@ export const {
   useAdminCreateBackupMutation,
   useAdminListBackupsQuery,
   useAdminSystemInfoQuery,
+  useAdminInvalidateTariffsCacheMutation,
 } = adminApi;

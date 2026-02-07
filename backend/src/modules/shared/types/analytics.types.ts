@@ -84,12 +84,15 @@ export interface SystemAnalyticsResponse {
     keys: number;
     memory: string;
   };
-  queues: Record<string, {
-    waiting: number;
-    active: number;
-    completed: number;
-    failed: number;
-  }>;
+  queues: Record<
+    string,
+    {
+      waiting: number;
+      active: number;
+      completed: number;
+      failed: number;
+    }
+  >;
   system: {
     cpu: {
       loadavg: number[];
@@ -108,9 +111,9 @@ export interface SystemAnalyticsResponse {
 
 // Расширенная аналитика для PREMIUM
 export interface ConversionMetrics {
-  viewsToLeads: number; 
-  leadsToReviews: number; 
-  avgResponseTime: number; 
+  viewsToLeads: number;
+  leadsToReviews: number;
+  avgResponseTime: number;
 }
 
 export interface TrendAnalysis {

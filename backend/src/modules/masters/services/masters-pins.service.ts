@@ -1,9 +1,13 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 
 @Injectable()
 export class MastersPinsService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Получить активные закрепления мастера
@@ -31,21 +35,30 @@ export class MastersPinsService {
   /**
    * Создать закрепление (после оплаты)
    */
-  async createPin(masterId: string, data: { categoryId?: string; cityId?: string; days: number }) {
+  async createPin(
+    masterId: string,
+    data: { categoryId?: string; cityId?: string; days: number },
+  ) {
     const { categoryId, cityId, days } = data;
 
     // Валидация: должен быть указан либо categoryId, либо cityId
     if (!categoryId && !cityId) {
-      throw new BadRequestException('Either categoryId or cityId must be provided');
+      throw new BadRequestException(
+        'Either categoryId or cityId must be provided',
+      );
     }
 
     if (categoryId && cityId) {
-      throw new BadRequestException('Cannot pin to both category and city at the same time. Choose one.');
+      throw new BadRequestException(
+        'Cannot pin to both category and city at the same time. Choose one.',
+      );
     }
 
     // Проверка существования категории/города
     if (categoryId) {
-      const category = await this.prisma.category.findUnique({ where: { id: categoryId } });
+      const category = await this.prisma.category.findUnique({
+        where: { id: categoryId },
+      });
       if (!category) throw new NotFoundException('Category not found');
     }
 

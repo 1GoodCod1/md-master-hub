@@ -8,11 +8,7 @@ import { UsersManageService } from './services/users-manage.service';
 @Module({
   imports: [PrismaModule],
   controllers: [UsersController],
-  providers: [
-    UsersService,
-    UsersQueryService,
-    UsersManageService,
-  ],
+  providers: [UsersService, UsersQueryService, UsersManageService],
   exports: [UsersService],
 })
-export class UsersModule { }
+export class UsersModule {}

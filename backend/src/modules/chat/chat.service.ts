@@ -8,9 +8,9 @@ import {
 import { PrismaService } from '../shared/database/prisma.service';
 import { RedisService } from '../shared/redis/redis.service';
 import { CreateConversationDto, SendMessageDto } from './dto';
-import { SenderType, UserRole } from '@prisma/client';
+import { Prisma, SenderType, UserRole } from '@prisma/client';
 
-interface AuthUser {
+export interface AuthUser {
   id: string;
   role: UserRole;
   masterProfileId?: string;
@@ -29,7 +29,7 @@ export class ChatService {
    * Get all conversations for a user (master or client)
    */
   async getConversations(user: AuthUser) {
-    const where: any = {};
+    const where: Prisma.ConversationWhereInput = {};
 
     if (user.role === 'MASTER') {
       const master = await this.prisma.master.findUnique({
@@ -43,7 +43,7 @@ export class ChatService {
     } else if (user.role === 'CLIENT') {
       where.clientId = user.id;
     } else if (user.role === 'ADMIN') {
-
+      // ADMIN sees all conversations; no extra filter
     } else {
       throw new ForbiddenException('Invalid role');
     }
@@ -170,7 +170,7 @@ export class ChatService {
       throw new NotFoundException('Conversation not found');
     }
 
-    await this.checkConversationAccess(conversation, user);
+    this.checkConversationAccess(conversation, user);
 
     return conversation;
   }
@@ -195,7 +195,7 @@ export class ChatService {
       throw new NotFoundException('Conversation not found');
     }
 
-    await this.checkConversationAccess(conversation, user);
+    this.checkConversationAccess(conversation, user);
 
     const skip = (page - 1) * limit;
 
@@ -225,7 +225,7 @@ export class ChatService {
     ]);
 
     return {
-      messages: messages.reverse(), 
+      messages: messages.reverse(),
       pagination: {
         page,
         limit,
@@ -306,7 +306,9 @@ export class ChatService {
       },
     });
 
-    this.logger.log(`Conversation created: ${conversation.id} for lead ${dto.leadId}`);
+    this.logger.log(
+      `Conversation created: ${conversation.id} for lead ${dto.leadId}`,
+    );
 
     return conversation;
   }
@@ -334,7 +336,7 @@ export class ChatService {
       throw new BadRequestException('Conversation is closed');
     }
 
-    await this.checkConversationAccess(conversation, user);
+    this.checkConversationAccess(conversation, user);
 
     const senderType: SenderType =
       user.role === 'MASTER' && conversation.master.userId === user.id
@@ -407,7 +409,7 @@ export class ChatService {
       throw new NotFoundException('Conversation not found');
     }
 
-    await this.checkConversationAccess(conversation, user);
+    this.checkConversationAccess(conversation, user);
 
     const senderTypeToMark: SenderType =
       user.role === 'MASTER' && conversation.master.userId === user.id
@@ -477,7 +479,7 @@ export class ChatService {
       return null;
     }
 
-    await this.checkConversationAccess(conversation, user);
+    this.checkConversationAccess(conversation, user);
 
     return conversation;
   }
@@ -497,11 +499,14 @@ export class ChatService {
       throw new NotFoundException('Conversation not found');
     }
 
-    const isMaster = user.role === 'MASTER' && conversation.master.userId === user.id;
+    const isMaster =
+      user.role === 'MASTER' && conversation.master.userId === user.id;
     const isAdmin = user.role === 'ADMIN';
 
     if (!isMaster && !isAdmin) {
-      throw new ForbiddenException('Only master or admin can close conversation');
+      throw new ForbiddenException(
+        'Only master or admin can close conversation',
+      );
     }
 
     const updated = await this.prisma.conversation.update({
@@ -518,7 +523,7 @@ export class ChatService {
    * Get unread count for user
    */
   async getUnreadCount(user: AuthUser) {
-    const where: any = { readAt: null };
+    const where: Prisma.MessageWhereInput = { readAt: null };
 
     if (user.role === 'MASTER') {
       const master = await this.prisma.master.findUnique({
@@ -526,7 +531,7 @@ export class ChatService {
         select: { id: true },
       });
       if (!master) return { count: 0 };
-      
+
       where.conversation = { masterId: master.id };
       where.senderType = 'CLIENT';
     } else if (user.role === 'CLIENT') {
@@ -543,12 +548,16 @@ export class ChatService {
   /**
    * Check if user has access to conversation
    */
-  private async checkConversationAccess(
-    conversation: { masterId: string; clientId: string | null; master?: { userId: string } },
+  private checkConversationAccess(
+    conversation: {
+      masterId: string;
+      clientId: string | null;
+      master?: { userId: string };
+    },
     user: AuthUser,
   ) {
     if (user.role === 'ADMIN') {
-      return; 
+      return;
     }
 
     const masterUserId = conversation.master?.userId;

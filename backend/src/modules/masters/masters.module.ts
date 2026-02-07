@@ -14,11 +14,7 @@ import { MastersStatsService } from './services/masters-stats.service';
 import { MastersTariffService } from './services/masters-tariff.service';
 
 @Module({
-  imports: [
-    PrismaModule,
-    RedisModule,
-    CacheModule,
-  ],
+  imports: [PrismaModule, RedisModule, CacheModule],
   controllers: [MastersController, SearchController],
   providers: [
     MastersService,
@@ -32,4 +28,4 @@ import { MastersTariffService } from './services/masters-tariff.service';
   ],
   exports: [MastersService, MastersPinsService],
 })
-export class MastersModule { }
+export class MastersModule {}

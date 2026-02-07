@@ -17,6 +17,7 @@ import { WebsocketService } from './websocket.service';
 import { WebsocketErrorHandlerService } from './services/websocket-error-handler.service';
 import { PrismaService } from '../shared/database/prisma.service';
 import { sanitizeMasterId } from './utils/websocket-sanitizer.util';
+import type { SocketData } from './services/websocket-connection.service';
 
 @NestWebSocketGateway({
   cors: {
@@ -28,7 +29,8 @@ import { sanitizeMasterId } from './utils/websocket-sanitizer.util';
   allowEIO3: true, // Поддержка старых клиентов
 })
 export class WebsocketGateway
-  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Server;
 
@@ -44,7 +46,7 @@ export class WebsocketGateway
   }
 
   // Получаем PrismaService лениво, когда он понадобится
-  private async getPrismaService(): Promise<PrismaService | null> {
+  private getPrismaService(): PrismaService | null {
     if (!this.prisma) {
       try {
         this.prisma = this.moduleRef.get(PrismaService, { strict: false });
@@ -52,8 +54,9 @@ export class WebsocketGateway
           this.logger.warn('PrismaService not found in module');
           return null;
         }
-      } catch (error: any) {
-        this.logger.warn(`Failed to get PrismaService: ${error?.message || 'Unknown error'}`);
+      } catch (error: unknown) {
+        const msg = error instanceof Error ? error.message : 'Unknown error';
+        this.logger.warn(`Failed to get PrismaService: ${msg}`);
         return null;
       }
     }
@@ -65,8 +68,9 @@ export class WebsocketGateway
     try {
       this.websocketService.initServer(server);
       this.logger.log('Websocket Gateway инициализирован успешно');
-    } catch (error: any) {
-      this.logger.error(`Ошибка при инициализации Gateway: ${error?.message || 'Unknown error'}`);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Ошибка при инициализации Gateway: ${msg}`);
     }
   }
 
@@ -76,7 +80,8 @@ export class WebsocketGateway
       if (userId) {
         // Отправляем приветственное сообщение и проверяем оффлайн уведомления
         try {
-          const offlineNotifications = await this.websocketService.getOfflineNotifications(userId);
+          const offlineNotifications =
+            await this.websocketService.getOfflineNotifications(userId);
 
           client.emit('connected', {
             message: 'Успешное подключение к уведомлениям',
@@ -86,10 +91,13 @@ export class WebsocketGateway
           });
 
           for (const notification of offlineNotifications) {
-            client.emit(notification.event, notification.data);
+            if (typeof notification.event === 'string') {
+              client.emit(notification.event, notification.data);
+            }
           }
-        } catch (error: any) {
-          this.logger.error(`Error getting offline notifications: ${error?.message || 'Unknown error'}`);
+        } catch (error: unknown) {
+          const msg = error instanceof Error ? error.message : 'Unknown error';
+          this.logger.error(`Error getting offline notifications: ${msg}`);
           client.emit('connected', {
             message: 'Успешное подключение к уведомлениям',
             userId,
@@ -98,8 +106,9 @@ export class WebsocketGateway
           });
         }
       }
-    } catch (error: any) {
-      this.logger.error(`Error in handleConnection: ${error?.message || 'Unknown error'}`);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Error in handleConnection: ${msg}`);
       client.disconnect();
     }
   }
@@ -107,8 +116,9 @@ export class WebsocketGateway
   async handleDisconnect(client: Socket) {
     try {
       await this.websocketService.handleDisconnect(client);
-    } catch (error: any) {
-      this.logger.error(`Error in handleDisconnect: ${error?.message || 'Unknown error'}`);
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : 'Unknown error';
+      this.logger.error(`Error in handleDisconnect: ${msg}`);
     }
   }
 
@@ -119,12 +129,17 @@ export class WebsocketGateway
     @MessageBody() data: { masterId: string },
   ) {
     try {
-      const userId = client.data.userId;
-      
+      const userId = (client.data as SocketData).userId;
+
       // Валидация и санитизация входных данных
-      this.errorHandler.validateInput(data, {
-        masterId: (value) => typeof value === 'string' && value.trim().length > 0,
-      }, 'handleSubscribeToMaster');
+      this.errorHandler.validateInput(
+        data,
+        {
+          masterId: (value) =>
+            typeof value === 'string' && value.trim().length > 0,
+        },
+        'handleSubscribeToMaster',
+      );
 
       const sanitizedMasterId = sanitizeMasterId(data.masterId);
       if (!sanitizedMasterId) {
@@ -134,20 +149,21 @@ export class WebsocketGateway
           userId,
         );
       }
-      
+
       // ЗАЩИТА: Проверяем, что пользователь может подписаться на этого мастера
-      const prisma = await this.getPrismaService();
+      const prisma = this.getPrismaService();
       if (!prisma) {
         this.logger.warn('PrismaService not available, skipping validation');
-        client.join(`master:${sanitizedMasterId}`);
+        await client.join(`master:${sanitizedMasterId}`);
         return { success: true, masterId: sanitizedMasterId };
       }
-      
+
       const user = await this.errorHandler.handleAsyncError(
-        () => prisma.user.findUnique({
-          where: { id: userId },
-          include: { masterProfile: true },
-        }),
+        () =>
+          prisma.user.findUnique({
+            where: { id: userId },
+            include: { masterProfile: true },
+          }),
         'handleSubscribeToMaster - findUser',
         userId,
       );
@@ -160,11 +176,14 @@ export class WebsocketGateway
         );
       }
 
-      const isMasterOwner = user.role === 'MASTER' && user.masterProfile?.id === sanitizedMasterId;
+      const isMasterOwner =
+        user.role === 'MASTER' && user.masterProfile?.id === sanitizedMasterId;
       const isAdmin = user.role === 'ADMIN';
 
       if (!isMasterOwner && !isAdmin) {
-        this.logger.warn(`Unauthorized subscribe attempt: userId=${userId}, masterId=${sanitizedMasterId}`);
+        this.logger.warn(
+          `Unauthorized subscribe attempt: userId=${userId}, masterId=${sanitizedMasterId}`,
+        );
         throw this.errorHandler.handleError(
           new Error('Unauthorized to subscribe to this master'),
           'handleSubscribeToMaster',
@@ -172,23 +191,29 @@ export class WebsocketGateway
         );
       }
 
-      client.join(`master:${sanitizedMasterId}`);
-      this.logger.log(`User ${userId} subscribed to master:${sanitizedMasterId}`);
+      await client.join(`master:${sanitizedMasterId}`);
+      this.logger.log(
+        `User ${userId} subscribed to master:${sanitizedMasterId}`,
+      );
       return { success: true, masterId: sanitizedMasterId };
-    } catch (error: any) {
+    } catch (error: unknown) {
       if (error instanceof WsException) {
         throw error;
       }
-      throw this.errorHandler.handleError(error, 'handleSubscribeToMaster', client.data.userId);
+      throw this.errorHandler.handleError(
+        error,
+        'handleSubscribeToMaster',
+        (client.data as SocketData).userId,
+      );
     }
   }
 
   @SubscribeMessage('unsubscribe:master')
-  handleUnsubscribeFromMaster(
+  async handleUnsubscribeFromMaster(
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { masterId: string },
   ) {
-    client.leave(`master:${data.masterId}`);
+    await client.leave(`master:${data.masterId}`);
     return { success: true, masterId: data.masterId };
   }
 
@@ -197,7 +222,7 @@ export class WebsocketGateway
     @ConnectedSocket() client: Socket,
     @MessageBody() data: { masterId: string; isTyping: boolean },
   ) {
-    const userId = client.data.userId;
+    const userId = (client.data as SocketData).userId;
     this.server.to(`master:${data.masterId}`).emit('user:typing', {
       userId,
       isTyping: data.isTyping,

@@ -57,7 +57,7 @@ export class CacheService {
       const client = this.redis.getClient();
       const keys: string[] = [];
       let cursor = '0';
-      
+
       // Используем SCAN вместо KEYS для неблокирующей операции
       do {
         const [nextCursor, foundKeys] = await client.scan(
@@ -65,27 +65,30 @@ export class CacheService {
           'MATCH',
           pattern,
           'COUNT',
-          100
+          100,
         );
         cursor = nextCursor;
         keys.push(...foundKeys);
       } while (cursor !== '0');
-      
+
       if (keys.length === 0) return 0;
-      
+
       // Delete in batches of 100 to avoid blocking Redis
       const batchSize = 100;
       let deleted = 0;
-      
+
       for (let i = 0; i < keys.length; i += batchSize) {
         const batch = keys.slice(i, i + batchSize);
-        await Promise.all(batch.map(key => this.redis.del(key)));
+        await Promise.all(batch.map((key) => this.redis.del(key)));
         deleted += batch.length;
       }
-      
+
       return deleted;
     } catch (error) {
-      this.logger.error(`Cache delByPattern error for pattern ${pattern}:`, error);
+      this.logger.error(
+        `Cache delByPattern error for pattern ${pattern}:`,
+        error,
+      );
       return 0;
     }
   }
@@ -124,7 +127,9 @@ export class CacheService {
       } catch (error) {
         lastError = error;
         if (attempt === 0 && this.isRetryableConnectionError(error)) {
-          this.logger.warn(`Cache getOrSet retry after connection error: ${error instanceof Error ? error.message : error}`);
+          this.logger.warn(
+            `Cache getOrSet retry after connection error: ${error instanceof Error ? error.message : error}`,
+          );
           continue;
         }
         throw error;
@@ -187,8 +192,11 @@ export class CacheService {
   /**
    * Build cache key with prefix
    */
-  buildKey(parts: (string | number | null | undefined)[], prefix?: string): string {
-    const filtered = parts.filter(p => p !== null && p !== undefined);
+  buildKey(
+    parts: (string | number | null | undefined)[],
+    prefix?: string,
+  ): string {
+    const filtered = parts.filter((p) => p !== null && p !== undefined);
     const key = filtered.join(':');
     return prefix ? `${prefix}:${key}` : key;
   }
@@ -223,47 +231,64 @@ export class CacheService {
         params.search || 'null',
         params.tariffType || 'null',
         params.minRating || 'null',
-        params.isFeatured !== undefined && params.isFeatured !== null ? String(params.isFeatured) : 'null',
+        params.isFeatured !== undefined && params.isFeatured !== null
+          ? String(params.isFeatured)
+          : 'null',
       ]);
     },
 
     // Master profile
-    masterFull: (idOrSlug: string) => 
+    masterFull: (idOrSlug: string) =>
       this.buildKey(['cache', 'master', idOrSlug, 'full']),
 
-    masterStats: (id: string) => 
+    masterStats: (id: string) =>
       this.buildKey(['cache', 'master', id, 'stats']),
 
     masterReviews: (id: string, page: number, limit: number, status?: string) =>
-      this.buildKey(['cache', 'master', id, 'reviews', status || 'all', 'page', page, 'limit', limit]),
+      this.buildKey([
+        'cache',
+        'master',
+        id,
+        'reviews',
+        status || 'all',
+        'page',
+        page,
+        'limit',
+        limit,
+      ]),
 
     // Categories
-    categoriesAll: () => 
-      this.buildKey(['cache', 'categories', 'all']),
+    categoriesAll: () => this.buildKey(['cache', 'categories', 'all']),
 
     categoryWithStats: (id: string) =>
       this.buildKey(['cache', 'category', id, 'with-stats']),
 
     // Cities
-    citiesAll: () =>
-      this.buildKey(['cache', 'cities', 'all']),
+    citiesAll: () => this.buildKey(['cache', 'cities', 'all']),
 
     cityWithStats: (id: string) =>
       this.buildKey(['cache', 'city', id, 'with-stats']),
 
     // Tariffs
-    tariffsAll: () =>
-      this.buildKey(['cache', 'tariffs', 'all']),
-    
-    tariffById: (id: string) =>
-      this.buildKey(['cache', 'tariff', id]),
-    
+    tariffsAll: () => this.buildKey(['cache', 'tariffs', 'all']),
+
+    tariffById: (id: string) => this.buildKey(['cache', 'tariff', id]),
+
     tariffByType: (type: string) =>
       this.buildKey(['cache', 'tariff', 'type', type]),
 
     // Leads
     masterLeads: (masterId: string, status: string | null, page: number) =>
-      this.buildKey(['cache', 'master', masterId, 'leads', 'status', status || 'null', 'page', page]),
+      this.buildKey([
+        'cache',
+        'master',
+        masterId,
+        'leads',
+        'status',
+        status || 'null',
+        'page',
+        page,
+      ]),
 
     // User
     userProfile: (id: string) =>
@@ -277,8 +302,19 @@ export class CacheService {
       this.buildKey(['cache', 'analytics', 'master', masterId, period, type]),
 
     // Top masters
-    topMasters: (categoryId: string | null, cityId: string | null, limit: number) =>
-      this.buildKey(['cache', 'masters', 'top', categoryId || 'null', cityId || 'null', limit]),
+    topMasters: (
+      categoryId: string | null,
+      cityId: string | null,
+      limit: number,
+    ) =>
+      this.buildKey([
+        'cache',
+        'masters',
+        'top',
+        categoryId || 'null',
+        cityId || 'null',
+        limit,
+      ]),
 
     // Popular masters
     popularMasters: (limit: number) =>

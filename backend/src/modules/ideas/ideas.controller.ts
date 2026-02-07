@@ -25,6 +25,10 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
+import type { Request } from 'express';
+
+type RequestWithOptionalUser = Request & { user?: { id: string } };
+type RequestWithUser = Request & { user: { id: string; role?: string } };
 
 @ApiTags('Ideas')
 @Controller('ideas')
@@ -35,22 +39,30 @@ export class IdeasController {
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({
     summary: 'Get all ideas',
-    description: 'Get list of ideas with filters and pagination. Public endpoint.',
+    description:
+      'Get list of ideas with filters and pagination. Public endpoint.',
   })
   @ApiResponse({ status: 200, description: 'Ideas retrieved successfully' })
-  async findAll(@Query() queryDto: QueryIdeasDto, @Req() req: any) {
+  async findAll(
+    @Query() queryDto: QueryIdeasDto,
+    @Req() req: RequestWithOptionalUser,
+  ) {
     const result = await this.ideasService.findAll(queryDto);
-    
+
     // Если пользователь авторизован, добавляем информацию о его голосах
-    if (req.user?.id) {
+    const userId = req.user?.id;
+    if (userId) {
       const ideasWithVoteStatus = await Promise.all(
         result.ideas.map(async (idea) => {
-          const hasVoted = await this.ideasService.checkUserVoted(idea.id, req.user.id);
+          const hasVoted = await this.ideasService.checkUserVoted(
+            idea.id,
+            userId,
+          );
           return {
             ...idea,
             hasVoted,
           };
-        })
+        }),
       );
       return {
         ...result,
@@ -69,9 +81,9 @@ export class IdeasController {
   })
   @ApiResponse({ status: 200, description: 'Idea retrieved successfully' })
   @ApiResponse({ status: 404, description: 'Idea not found' })
-  async findOne(@Param('id') id: string, @Req() req: any) {
+  async findOne(@Param('id') id: string, @Req() req: RequestWithOptionalUser) {
     const idea = await this.ideasService.findOne(id);
-    
+
     if (req.user?.id) {
       const hasVoted = await this.ideasService.checkUserVoted(id, req.user.id);
       return {
@@ -93,7 +105,10 @@ export class IdeasController {
   })
   @ApiResponse({ status: 201, description: 'Idea created successfully' })
   @ApiResponse({ status: 400, description: 'Bad request' })
-  async create(@Body() createIdeaDto: CreateIdeaDto, @Req() req: any) {
+  async create(
+    @Body() createIdeaDto: CreateIdeaDto,
+    @Req() req: RequestWithUser,
+  ) {
     return this.ideasService.create(req.user.id, createIdeaDto);
   }
 
@@ -125,7 +140,7 @@ export class IdeasController {
   @ApiResponse({ status: 200, description: 'Vote toggled successfully' })
   @ApiResponse({ status: 403, description: 'Can only vote for approved ideas' })
   @ApiResponse({ status: 404, description: 'Idea not found' })
-  async toggleVote(@Param('id') id: string, @Req() req: any) {
+  async toggleVote(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.ideasService.toggleVote(id, req.user.id);
   }
 
@@ -139,7 +154,7 @@ export class IdeasController {
   @ApiResponse({ status: 200, description: 'Idea deleted successfully' })
   @ApiResponse({ status: 403, description: 'Forbidden' })
   @ApiResponse({ status: 404, description: 'Idea not found' })
-  async delete(@Param('id') id: string, @Req() req: any) {
-    return this.ideasService.delete(id, req.user.id, req.user.role);
+  async delete(@Param('id') id: string, @Req() req: RequestWithUser) {
+    return this.ideasService.delete(id, req.user.id, req.user.role ?? '');
   }
 }

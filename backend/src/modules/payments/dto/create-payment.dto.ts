@@ -9,7 +9,7 @@ export class CreatePaymentDto {
   masterId: string;
 
   @ApiProperty({ enum: TariffType })
-  @IsEnum(TariffType) 
+  @IsEnum(TariffType)
   @IsNotEmpty()
-  tariffType: TariffType; 
+  tariffType: TariffType;
 }

@@ -1,7 +1,17 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { TariffType } from '@prisma/client';
+import type { Request } from 'express';
 import { PLANS_KEY } from '../decorators/plans.decorator';
+
+interface RequestUserWithProfile {
+  role?: string;
+  masterProfile?: {
+    lifetimePremium?: boolean;
+    tariffType?: TariffType;
+    tariffExpiresAt?: Date | string | null;
+  } | null;
+}
 
 const PLAN_RANK: Record<TariffType, number> = {
   BASIC: 1,
@@ -9,14 +19,16 @@ const PLAN_RANK: Record<TariffType, number> = {
   PREMIUM: 3,
 };
 
-function getEffectivePlan(user: any): TariffType {
+function getEffectivePlan(
+  user: RequestUserWithProfile | null | undefined,
+): TariffType {
   const mp = user?.masterProfile;
-  
+
   // Если у мастера пожизненный премиум, всегда возвращаем PREMIUM
   if (mp?.lifetimePremium === true) {
     return TariffType.PREMIUM;
   }
-  
+
   const type = (mp?.tariffType as TariffType) ?? TariffType.BASIC;
   const exp = mp?.tariffExpiresAt ? new Date(mp.tariffExpiresAt) : null;
 
@@ -38,7 +50,9 @@ export class PlansGuard implements CanActivate {
 
     if (!required || required.length === 0) return true;
 
-    const req = ctx.switchToHttp().getRequest();
+    const req = ctx
+      .switchToHttp()
+      .getRequest<Request & { user?: RequestUserWithProfile }>();
     const user = req.user;
 
     // admin — полный доступ

@@ -23,15 +23,13 @@ export class CacheWarmingService implements OnModuleInit {
    * Предзагружает критичные данные в кеш (неблокирующий режим)
    */
   onModuleInit() {
-    setImmediate(async () => {
+    setImmediate(() => {
       this.logger.log('Starting initial cache warming...');
-      
-      try {
-        await this.warmCriticalCache();
-        this.logger.log('Initial cache warming completed');
-      } catch (error) {
-        this.logger.error('Failed to warm initial cache', error);
-      }
+      void this.warmCriticalCache()
+        .then(() => this.logger.log('Initial cache warming completed'))
+        .catch((error) =>
+          this.logger.error('Failed to warm initial cache', error),
+        );
     });
   }
 
@@ -58,9 +56,9 @@ export class CacheWarmingService implements OnModuleInit {
   @Cron(CronExpression.EVERY_10_MINUTES)
   async warmCache() {
     this.logger.log('Starting scheduled cache warming...');
-    
+
     const startTime = Date.now();
-    
+
     try {
       await Promise.allSettled([
         // Основные данные
@@ -90,7 +88,7 @@ export class CacheWarmingService implements OnModuleInit {
         this.mastersService.getPopularMasters(20), // Страница мастеров
         this.mastersService.getPopularMasters(50), // Для пагинации
       ]);
-      
+
       this.logger.debug('Popular masters cache warmed');
     } catch (error) {
       this.logger.error('Failed to warm popular masters cache', error);
@@ -106,7 +104,7 @@ export class CacheWarmingService implements OnModuleInit {
         this.mastersService.getNewMasters(10), // Главная страница
         this.mastersService.getNewMasters(20), // Страница мастеров
       ]);
-      
+
       this.logger.debug('New masters cache warmed');
     } catch (error) {
       this.logger.error('Failed to warm new masters cache', error);
@@ -140,7 +138,7 @@ export class CacheWarmingService implements OnModuleInit {
         // Города - все
         this.citiesService.findAll(),
       ]);
-      
+
       this.logger.debug('Categories and cities cache warmed');
     } catch (error) {
       this.logger.error('Failed to warm categories and cities cache', error);
@@ -160,7 +158,7 @@ export class CacheWarmingService implements OnModuleInit {
         this.tariffsService.findByType('VIP').catch(() => null),
         this.tariffsService.findByType('PREMIUM').catch(() => null),
       ]);
-      
+
       this.logger.debug('Tariffs cache warmed');
     } catch (error) {
       this.logger.error('Failed to warm tariffs cache', error);
@@ -183,30 +181,40 @@ export class CacheWarmingService implements OnModuleInit {
       // Топ по категориям (без города)
       for (const category of categories.slice(0, 5)) {
         topMastersPromises.push(
-          this.mastersService.findAll({
-            categoryId: category.id,
-            limit: 10,
-            page: 1,
-            sortBy: 'rating',
-            sortOrder: 'desc',
-          } as any).catch(err => {
-            this.logger.warn(`Failed to warm top masters for category ${category.id}`, err);
-          })
+          this.mastersService
+            .findAll({
+              categoryId: category.id,
+              limit: 10,
+              page: 1,
+              sortBy: 'rating',
+              sortOrder: 'desc',
+            } as any)
+            .catch((err) => {
+              this.logger.warn(
+                `Failed to warm top masters for category ${category.id}`,
+                err,
+              );
+            }),
         );
       }
 
       // Топ по городам (без категории)
       for (const city of cities.slice(0, 5)) {
         topMastersPromises.push(
-          this.mastersService.findAll({
-            cityId: city.id,
-            limit: 10,
-            page: 1,
-            sortBy: 'rating',
-            sortOrder: 'desc',
-          } as any).catch(err => {
-            this.logger.warn(`Failed to warm top masters for city ${city.id}`, err);
-          })
+          this.mastersService
+            .findAll({
+              cityId: city.id,
+              limit: 10,
+              page: 1,
+              sortBy: 'rating',
+              sortOrder: 'desc',
+            } as any)
+            .catch((err) => {
+              this.logger.warn(
+                `Failed to warm top masters for city ${city.id}`,
+                err,
+              );
+            }),
         );
       }
 
@@ -214,16 +222,21 @@ export class CacheWarmingService implements OnModuleInit {
       for (const category of categories.slice(0, 3)) {
         for (const city of cities.slice(0, 3)) {
           topMastersPromises.push(
-            this.mastersService.findAll({
-              categoryId: category.id,
-              cityId: city.id,
-              limit: 10,
-              page: 1,
-              sortBy: 'rating',
-              sortOrder: 'desc',
-            } as any).catch(err => {
-              this.logger.warn(`Failed to warm top masters for category ${category.id} + city ${city.id}`, err);
-            })
+            this.mastersService
+              .findAll({
+                categoryId: category.id,
+                cityId: city.id,
+                limit: 10,
+                page: 1,
+                sortBy: 'rating',
+                sortOrder: 'desc',
+              } as any)
+              .catch((err) => {
+                this.logger.warn(
+                  `Failed to warm top masters for category ${category.id} + city ${city.id}`,
+                  err,
+                );
+              }),
           );
         }
       }

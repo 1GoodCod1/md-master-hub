@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { RedisService } from '../shared/redis/redis.service';
 
@@ -7,8 +8,8 @@ interface AuditLogData {
   action: string;
   entityType?: string;
   entityId?: string;
-  oldData?: any;
-  newData?: any;
+  oldData?: Prisma.InputJsonValue;
+  newData?: Prisma.InputJsonValue;
   ipAddress?: string;
   userAgent?: string;
 }
@@ -33,13 +34,13 @@ export class AuditService {
 
         // Если пользователь не найден, не создаем запись или используем null
         if (!userExists) {
-          data.userId = null; 
+          data.userId = null;
         }
       }
 
       const log = await this.prisma.auditLog.create({
         data: {
-          userId: data.userId || null, 
+          userId: data.userId || null,
           action: data.action,
           entityType: data.entityType,
           entityId: data.entityId,
@@ -51,14 +52,23 @@ export class AuditService {
       });
 
       try {
-        await this.redis.getClient().xadd('audit:stream', '*', 
-          'action', data.action,
-          'userId', data.userId || 'system',
-          'entityType', data.entityType || '',
-          'entityId', data.entityId || '',
-          'timestamp', new Date().toISOString(),
-        );
-      } catch (redisError) {
+        await this.redis
+          .getClient()
+          .xadd(
+            'audit:stream',
+            '*',
+            'action',
+            data.action,
+            'userId',
+            data.userId || 'system',
+            'entityType',
+            data.entityType || '',
+            'entityId',
+            data.entityId || '',
+            'timestamp',
+            new Date().toISOString(),
+          );
+      } catch {
         this.logger.debug('Redis Streams not available for audit logging');
       }
 
@@ -108,7 +118,7 @@ export class AuditService {
 
     const skip = (page - 1) * limit;
 
-    const where: any = {};
+    const where: Prisma.AuditLogWhereInput = {};
 
     if (userId) where.userId = userId;
     if (action) where.action = action;
@@ -152,20 +162,26 @@ export class AuditService {
   async getRecentStream(limit: number = 100) {
     try {
       const redis = this.redis.getClient();
-      const stream = await redis.xrevrange('audit:stream', '+', '-', 'COUNT', limit);
-      
+      const stream = await redis.xrevrange(
+        'audit:stream',
+        '+',
+        '-',
+        'COUNT',
+        limit,
+      );
+
       return {
-        items: stream.map(([id, fields]) => {
-          const entry: any = { id };
+        items: stream.map(([id, fields]: [string, string[]]) => {
+          const entry: Record<string, string> = { id };
           for (let i = 0; i < fields.length; i += 2) {
             entry[fields[i]] = fields[i + 1];
           }
           return entry;
         }),
       };
-    } catch (error) {
+    } catch {
       this.logger.warn('Redis Streams not available, falling back to database');
-      
+
       const logs = await this.prisma.auditLog.findMany({
         orderBy: { createdAt: 'desc' },
         take: limit,
@@ -180,7 +196,7 @@ export class AuditService {
       });
 
       return {
-        items: logs.map(log => ({
+        items: logs.map((log) => ({
           id: log.id,
           action: log.action,
           entity: log.entityType,
@@ -234,7 +250,7 @@ export class AuditService {
     return {
       timeframe,
       totalLogs,
-      byAction: byAction.map(item => ({
+      byAction: byAction.map((item) => ({
         action: item.action,
         count: item._count,
       })),

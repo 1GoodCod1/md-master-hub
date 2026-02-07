@@ -4,6 +4,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import Stripe from 'stripe';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { CreatePinPaymentDto } from './dto/create-pin-payment.dto';
 import { CreateExtraPhotosPaymentDto } from './dto/create-extra-photos-payment.dto';
@@ -12,6 +13,7 @@ import { PaymentsStripeService } from './services/payments-stripe.service';
 import { PaymentsWebhookService } from './services/payments-webhook.service';
 import { PaymentsQueryService } from './services/payments-query.service';
 import { PaymentsUpgradeService } from './services/payments-upgrade.service';
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 
 /**
  * PaymentsService — координатор модуля платежей.
@@ -25,7 +27,7 @@ export class PaymentsService {
     private readonly queryService: PaymentsQueryService,
     private readonly upgradeService: PaymentsUpgradeService,
     private readonly configService: ConfigService,
-  ) { }
+  ) {}
 
   // ==================== СОЗДАНИЕ ПЛАТЕЖЕЙ ====================
 
@@ -37,29 +39,38 @@ export class PaymentsService {
     return this.stripeService.createPinCheckout(dto, userId);
   }
 
-  async createExtraPhotosCheckout(dto: CreateExtraPhotosPaymentDto, userId: string) {
+  async createExtraPhotosCheckout(
+    dto: CreateExtraPhotosPaymentDto,
+    userId: string,
+  ) {
     return this.stripeService.createExtraPhotosCheckout(dto, userId);
   }
 
-  async createPremiumLeadCheckout(dto: CreatePremiumLeadPaymentDto, userId?: string) {
+  async createPremiumLeadCheckout(
+    dto: CreatePremiumLeadPaymentDto,
+    userId?: string,
+  ) {
     return this.stripeService.createPremiumLeadCheckout(dto, userId);
   }
 
   // ==================== ВЕБХУКИ ====================
 
   async handleWebhook(payload: Buffer | string, signature: string) {
-    const webhookSecret = this.configService.get<string>('stripe.webhookSecret');
+    const webhookSecret = this.configService.get<string>(
+      'stripe.webhookSecret',
+    );
     const stripe = this.stripeService.getStripeInstance();
 
     if (!webhookSecret) {
       throw new BadRequestException('Webhook secret not configured');
     }
 
-    let event: any;
+    let event: Stripe.Event;
     try {
       event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
-    } catch (err: any) {
-      throw new BadRequestException(`Webhook Error: ${err.message}`);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : String(err);
+      throw new BadRequestException(`Webhook Error: ${msg}`);
     }
 
     switch (event.type) {
@@ -82,7 +93,7 @@ export class PaymentsService {
   /**
    * Получить платежи мастера с проверкой прав (ADMIN или сам мастер)
    */
-  async getPaymentsForMaster(masterId: string, authUser: any) {
+  async getPaymentsForMaster(masterId: string, authUser: JwtUser) {
     this.validateMasterAccess(masterId, authUser);
     return this.queryService.getPaymentsForMaster(masterId);
   }
@@ -90,7 +101,7 @@ export class PaymentsService {
   /**
    * Получить статистику платежей с проверкой прав
    */
-  async getPaymentStats(masterId: string, authUser: any) {
+  async getPaymentStats(masterId: string, authUser: JwtUser) {
     this.validateMasterAccess(masterId, authUser);
     return this.queryService.getPaymentStats(masterId);
   }
@@ -114,7 +125,7 @@ export class PaymentsService {
   /**
    * Универсальная проверка прав доступа к финансовым данным мастера
    */
-  private validateMasterAccess(masterId: string, authUser: any) {
+  private validateMasterAccess(masterId: string, authUser: JwtUser) {
     if (authUser.role === 'ADMIN') return;
 
     const ownMasterId = authUser.masterProfile?.id;

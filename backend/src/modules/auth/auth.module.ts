@@ -50,4 +50,4 @@ import { RefreshCookieService } from './services/refresh-cookie.service';
   ],
   exports: [AuthService],
 })
-export class AuthModule { }
+export class AuthModule {}

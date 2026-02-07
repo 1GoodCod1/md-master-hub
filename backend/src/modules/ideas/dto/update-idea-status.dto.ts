@@ -13,6 +13,8 @@ export class UpdateIdeaStatusDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(500, { message: 'Заметка админа не должна превышать 500 символов' })
+  @MaxLength(500, {
+    message: 'Заметка админа не должна превышать 500 символов',
+  })
   adminNote?: string;
 }

@@ -46,7 +46,8 @@ export class HttpExceptionFilter implements ExceptionFilter {
     const isAuthClientError =
       status === 401 &&
       typeof request.url === 'string' &&
-      (request.url.includes('/auth/refresh') || request.url.includes('/auth/login'));
+      (request.url.includes('/auth/refresh') ||
+        request.url.includes('/auth/login'));
     if (isAuthClientError) {
       this.logger.warn(
         `${request.method} ${request.url} - ${status} - ${JSON.stringify(message)}`,

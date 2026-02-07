@@ -16,7 +16,7 @@ export class SecurityService {
     private readonly suspiciousService: SecuritySuspiciousService,
     private readonly banService: SecurityBanService,
     private readonly authService: SecurityAuthService,
-  ) { }
+  ) {}
 
   /**
    * Cron job для автоматической проверки безопасности (каждые 10 минут)
@@ -26,19 +26,33 @@ export class SecurityService {
     const usersToBlock = await this.suspiciousService.checkSuspiciousAccounts();
 
     for (const user of usersToBlock) {
-      await this.banService.banUser(user.id, 'Автоматическая блокировка: высокий рейтинг подозрительности', 'system');
+      await this.banService.banUser(
+        user.id,
+        'Автоматическая блокировка: высокий рейтинг подозрительности',
+        'system',
+      );
     }
 
     if (usersToBlock.length > 0) {
-      this.logger.log(`Автоматическая проверка завершена. Заблокировано пользователей: ${usersToBlock.length}`);
+      this.logger.log(
+        `Автоматическая проверка завершена. Заблокировано пользователей: ${usersToBlock.length}`,
+      );
     }
   }
 
   /**
    * Увеличить рейтинг подозрительности пользователя
    */
-  async increaseSuspiciousScore(userId: string, points: number, reason: string) {
-    return this.suspiciousService.increaseSuspiciousScore(userId, points, reason);
+  async increaseSuspiciousScore(
+    userId: string,
+    points: number,
+    reason: string,
+  ) {
+    return this.suspiciousService.increaseSuspiciousScore(
+      userId,
+      points,
+      reason,
+    );
   }
 
   /**
@@ -65,7 +79,12 @@ export class SecurityService {
   /**
    * Добавить IP в черный список
    */
-  async blacklistIp(ipAddress: string, reason: string, blockedBy: string, expiresAt?: Date) {
+  async blacklistIp(
+    ipAddress: string,
+    reason: string,
+    blockedBy: string,
+    expiresAt?: Date,
+  ) {
     return this.banService.blacklistIp(ipAddress, reason, blockedBy, expiresAt);
   }
 
@@ -86,11 +105,23 @@ export class SecurityService {
     success: boolean,
     failReason?: string,
   ) {
-    const result = await this.authService.logLogin(userId, ipAddress, userAgent, success, failReason);
+    const result = await this.authService.logLogin(
+      userId,
+      ipAddress,
+      userAgent,
+      success,
+      failReason,
+    );
 
     if (!success && result.failedAttempts >= 5) {
-      await this.suspiciousService.increaseSuspiciousScore(userId, 20, 'Множественные неудачные попытки входа');
-      this.logger.warn(`Пользователь ${userId} совершил ${result.failedAttempts} неудачных попыток входа`);
+      await this.suspiciousService.increaseSuspiciousScore(
+        userId,
+        20,
+        'Множественные неудачные попытки входа',
+      );
+      this.logger.warn(
+        `Пользователь ${userId} совершил ${result.failedAttempts} неудачных попыток входа`,
+      );
     }
   }
 
@@ -104,7 +135,15 @@ export class SecurityService {
   /**
    * Изменить пароль
    */
-  async changePassword(userId: string, currentPassword: string, newPassword: string) {
-    return this.authService.changePassword(userId, currentPassword, newPassword);
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+  ) {
+    return this.authService.changePassword(
+      userId,
+      currentPassword,
+      newPassword,
+    );
   }
 }

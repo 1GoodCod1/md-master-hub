@@ -1,5 +1,20 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
 import { TariffsService } from './tariffs.service';
 import { CreateTariffDto } from './dto/create-tariff.dto';
 import { UpdateTariffDto } from './dto/update-tariff.dto';
@@ -10,13 +25,13 @@ import { Roles } from '../../common/decorators/roles.decorator';
 @ApiTags('Tariffs')
 @Controller('tariffs')
 export class TariffsController {
-  constructor(private readonly tariffsService: TariffsService) { }
+  constructor(private readonly tariffsService: TariffsService) {}
 
   @Get()
   @ApiOperation({ summary: 'Получить все тарифы (публично)' })
   @ApiQuery({ name: 'isActive', required: false, type: Boolean })
   async findAll(@Query('isActive') isActive?: string) {
-    const filters: any = {};
+    const filters: { isActive?: boolean } = {};
     if (isActive !== undefined) {
       filters.isActive = isActive === 'true';
     }
@@ -49,7 +64,10 @@ export class TariffsController {
   @Roles('ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Обновить тариф (Admin only)' })
-  async update(@Param('id') id: string, @Body() updateTariffDto: UpdateTariffDto) {
+  async update(
+    @Param('id') id: string,
+    @Body() updateTariffDto: UpdateTariffDto,
+  ) {
     return this.tariffsService.update(id, updateTariffDto);
   }
 

@@ -1,5 +1,21 @@
-import { Controller, Post, Get, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
+import type { RequestWithUser } from '../../common/decorators/get-user.decorator';
 import { VerificationService } from './verification.service';
 import { SubmitVerificationDto } from './dto/submit-verification.dto';
 import { ReviewVerificationDto } from './dto/review-verification.dto';
@@ -10,15 +26,21 @@ import { Roles } from '../../common/decorators/roles.decorator';
 @ApiTags('Verification')
 @Controller('verification')
 export class VerificationController {
-  constructor(private readonly verificationService: VerificationService) { }
+  constructor(private readonly verificationService: VerificationService) {}
 
   @Post('submit')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Подать заявку на верификацию (Master only)' })
-  @ApiResponse({ status: 200, description: 'Заявка на верификацию успешно отправлена' })
-  async submitVerification(@Req() req: any, @Body() dto: SubmitVerificationDto) {
+  @ApiResponse({
+    status: 200,
+    description: 'Заявка на верификацию успешно отправлена',
+  })
+  async submitVerification(
+    @Req() req: RequestWithUser,
+    @Body() dto: SubmitVerificationDto,
+  ) {
     return this.verificationService.submitVerification(req.user.id, dto);
   }
 
@@ -28,7 +50,7 @@ export class VerificationController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Получить текущий статус верификации мастера' })
   @ApiResponse({ status: 200, description: 'Статус верификации получен' })
-  async getMyStatus(@Req() req: any) {
+  async getMyStatus(@Req() req: RequestWithUser) {
     return this.verificationService.getMyVerificationStatus(req.user.id);
   }
 
@@ -36,7 +58,9 @@ export class VerificationController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Статистика верификаций: одобрено / 100 (Admin only)' })
+  @ApiOperation({
+    summary: 'Статистика верификаций: одобрено / 100 (Admin only)',
+  })
   async getVerificationStats() {
     return this.verificationService.getVerificationStats();
   }
@@ -45,7 +69,9 @@ export class VerificationController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Получить список заявок на верификацию (Admin only)' })
+  @ApiOperation({
+    summary: 'Получить список заявок на верификацию (Admin only)',
+  })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   async getPendingVerifications(
@@ -61,7 +87,9 @@ export class VerificationController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Получить детали заявки на верификацию (Admin only)' })
+  @ApiOperation({
+    summary: 'Получить детали заявки на верификацию (Admin only)',
+  })
   @ApiResponse({ status: 200, description: 'Детали верификации получены' })
   async getVerificationDetails(@Param('id') id: string) {
     return this.verificationService.getVerificationDetails(id);
@@ -75,7 +103,7 @@ export class VerificationController {
   @ApiResponse({ status: 200, description: 'Заявка рассмотрена успешно' })
   async reviewVerification(
     @Param('id') id: string,
-    @Req() req: any,
+    @Req() req: RequestWithUser,
     @Body() dto: ReviewVerificationDto,
   ) {
     return this.verificationService.reviewVerification(id, req.user.id, dto);

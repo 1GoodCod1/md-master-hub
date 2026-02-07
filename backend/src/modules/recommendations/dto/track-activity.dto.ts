@@ -6,7 +6,9 @@ const ALLOWED_ACTIONS = ['filter', 'search'] as const;
 
 export class TrackActivityDto {
   @ApiPropertyOptional({ enum: ALLOWED_ACTIONS, example: 'filter' })
-  @IsIn(ALLOWED_ACTIONS, { message: `action must be one of: ${ALLOWED_ACTIONS.join(', ')}` })
+  @IsIn(ALLOWED_ACTIONS, {
+    message: `action must be one of: ${ALLOWED_ACTIONS.join(', ')}`,
+  })
   action: (typeof ALLOWED_ACTIONS)[number];
 
   @ApiPropertyOptional()

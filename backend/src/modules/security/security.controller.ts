@@ -1,5 +1,14 @@
-import { Controller, Post, Get, Body, Param, UseGuards, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Get,
+  Body,
+  Param,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import type { RequestWithUser } from '../../common/decorators/get-user.decorator';
 import { SecurityService } from './security.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -9,13 +18,13 @@ import { ChangePasswordDto } from './dto/change-password.dto';
 @ApiTags('Security')
 @Controller('security')
 export class SecurityController {
-  constructor(private readonly securityService: SecurityService) { }
+  constructor(private readonly securityService: SecurityService) {}
 
   @Get('login-history')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Получить историю входов пользователя' })
-  async getMyLoginHistory(@Req() req: any) {
+  async getMyLoginHistory(@Req() req: RequestWithUser) {
     return this.securityService.getLoginHistory(req.user.id);
   }
 
@@ -25,7 +34,7 @@ export class SecurityController {
   @ApiOperation({ summary: 'Смена пароля' })
   async changePassword(
     @Body() changePasswordDto: ChangePasswordDto,
-    @Req() req: any,
+    @Req() req: RequestWithUser,
   ) {
     return this.securityService.changePassword(
       req.user.id,
@@ -42,7 +51,7 @@ export class SecurityController {
   async banUser(
     @Param('userId') userId: string,
     @Body() body: { reason: string },
-    @Req() req: any,
+    @Req() req: RequestWithUser,
   ) {
     await this.securityService.banUser(userId, body.reason, req.user.id);
     return { success: true, message: 'Пользователь заблокирован' };
@@ -53,7 +62,10 @@ export class SecurityController {
   @Roles('ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Разблокировать пользователя (Admin only)' })
-  async unbanUser(@Param('userId') userId: string, @Req() req: any) {
+  async unbanUser(
+    @Param('userId') userId: string,
+    @Req() req: RequestWithUser,
+  ) {
     await this.securityService.unbanUser(userId, req.user.id);
     return { success: true, message: 'Пользователь разблокирован' };
   }
@@ -65,7 +77,7 @@ export class SecurityController {
   @ApiOperation({ summary: 'Добавить IP в черный список (Admin only)' })
   async blacklistIp(
     @Body() body: { ipAddress: string; reason: string; expiresAt?: Date },
-    @Req() req: any,
+    @Req() req: RequestWithUser,
   ) {
     await this.securityService.blacklistIp(
       body.ipAddress,

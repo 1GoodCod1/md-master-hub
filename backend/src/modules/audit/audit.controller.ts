@@ -1,13 +1,7 @@
-import {
-  Controller,
-  Get,
-  Query,
-  UseGuards,
-} from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
-  ApiResponse,
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
@@ -42,7 +36,13 @@ export class AuditController {
     @Query('page') page: string | number = 1,
     @Query('limit') limit: string | number = 50,
   ) {
-    const filters: any = {};
+    const filters: {
+      userId?: string;
+      action?: string;
+      entityType?: string;
+      startDate?: Date;
+      endDate?: Date;
+    } = {};
     if (userId) filters.userId = userId;
     if (action) filters.action = action;
     if (entityType) filters.entityType = entityType;
@@ -76,8 +76,14 @@ export class AuditController {
   @Roles('ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get audit statistics (admin only)' })
-  @ApiQuery({ name: 'timeframe', required: false, enum: ['day', 'week', 'month'] })
-  async getStats(@Query('timeframe') timeframe: 'day' | 'week' | 'month' = 'day') {
+  @ApiQuery({
+    name: 'timeframe',
+    required: false,
+    enum: ['day', 'week', 'month'],
+  })
+  async getStats(
+    @Query('timeframe') timeframe: 'day' | 'week' | 'month' = 'day',
+  ) {
     return this.auditService.getStats(timeframe);
   }
 }

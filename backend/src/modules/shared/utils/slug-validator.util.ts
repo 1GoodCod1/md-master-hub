@@ -5,10 +5,10 @@
 
 /**
  * Валидирует slug - разрешены только буквы, цифры, дефисы и подчеркивания
- * 
+ *
  * @param slug - Slug для валидации
  * @returns Санитизированный slug или null если невалиден
- * 
+ *
  * @example
  * validateSlug('john-doe-plumber') // 'john-doe-plumber'
  * validateSlug('john<script>') // null
@@ -37,10 +37,10 @@ export function validateSlug(slug: string | undefined | null): string | null {
 
 /**
  * Валидирует UUID v4
- * 
+ *
  * @param id - ID для валидации
  * @returns true если валидный UUID
- * 
+ *
  * @example
  * validateUUID('550e8400-e29b-41d4-a716-446655440000') // true
  * validateUUID('invalid') // false
@@ -51,16 +51,17 @@ export function validateUUID(id: string | undefined | null): boolean {
     return false;
   }
 
-  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const uuidPattern =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   return uuidPattern.test(id);
 }
 
 /**
  * Валидирует CUID (используется Prisma по умолчанию)
- * 
+ *
  * @param id - ID для валидации
  * @returns true если валидный CUID
- * 
+ *
  * @example
  * validateCUID('cjld2cjxh0000qzrmn831i7rn') // true
  * validateCUID('invalid') // false
@@ -77,7 +78,7 @@ export function validateCUID(id: string | undefined | null): boolean {
 
 /**
  * Универсальная валидация ID - проверяет UUID, CUID или обычный числовой ID
- * 
+ *
  * @param id - ID для валидации
  * @returns true если ID валиден
  */
@@ -93,7 +94,7 @@ export function validateId(id: string | undefined | null): boolean {
 /**
  * Санитизирует slug или ID перед использованием
  * Если невалиден - выбрасывает исключение
- * 
+ *
  * @param value - Значение для санитизации
  * @param type - Тип валидации ('slug' | 'id')
  * @returns Санитизированное значение
@@ -101,7 +102,7 @@ export function validateId(id: string | undefined | null): boolean {
  */
 export function sanitizeParam(
   value: string | undefined | null,
-  type: 'slug' | 'id' = 'id'
+  type: 'slug' | 'id' = 'id',
 ): string {
   if (type === 'slug') {
     const sanitized = validateSlug(value);
@@ -123,14 +124,14 @@ export function sanitizeParam(
 
 /**
  * Валидирует массив slug/id параметров
- * 
+ *
  * @param values - Массив значений
  * @param type - Тип валидации
  * @returns Массив валидных значений (невалидные фильтруются)
  */
 export function validateParamArray(
   values: (string | undefined | null)[],
-  type: 'slug' | 'id' = 'id'
+  type: 'slug' | 'id' = 'id',
 ): string[] {
   if (!Array.isArray(values)) {
     return [];

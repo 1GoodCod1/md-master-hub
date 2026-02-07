@@ -11,9 +11,10 @@ export class SmsProcessor {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @Process('send-sms')
-  async handleSMS(job: Job<SMSJobData>) { // Указали тип
+  async handleSMS(job: Job<SMSJobData>) {
+    // Указали тип
     this.logger.debug(`Processing SMS job ${job.id} to ${job.data.to}`);
-    
+
     try {
       await this.notificationsService.processSMSJob(job);
       this.logger.log(`SMS job ${job.id} completed successfully`);
@@ -26,9 +27,9 @@ export class SmsProcessor {
   @Process('send-bulk-sms')
   async handleBulkSMS(job: Job<{ recipients: string[]; message: string }>) {
     this.logger.debug(`Processing bulk SMS job ${job.id}`);
-    
+
     const { recipients, message } = job.data;
-    
+
     for (const recipient of recipients) {
       try {
         await this.notificationsService.sendSMS(recipient, message);

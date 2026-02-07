@@ -13,7 +13,7 @@ export class RateLimitMiddleware implements NestMiddleware {
     const maxRequests = 100;
 
     const current = await this.redis.getClient().incr(key);
-    
+
     if (current === 1) {
       await this.redis.getClient().expire(key, windowMs / 1000);
     }

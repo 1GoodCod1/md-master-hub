@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
+import type { RequestWithOptionalUser } from '../../common/decorators/get-user.decorator';
 import { PrismaService } from '../shared/database/prisma.service';
 import { SearchMastersDto } from './dto/search-masters.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -26,7 +31,7 @@ export class MastersService {
     private readonly tariffService: MastersTariffService,
     private readonly pinsService: MastersPinsService,
     private readonly eventEmitter: EventEmitter2,
-  ) { }
+  ) {}
 
   // ==================== ПОИСК И ФИЛЬТРАЦИЯ ====================
 
@@ -53,17 +58,34 @@ export class MastersService {
    */
   async findOne(
     slugOrId: string,
-    req: any,
+    req: RequestWithOptionalUser,
     incrementViews = false,
-  ) {
+  ): Promise<unknown> {
     const decodedId = decodeId(slugOrId);
     const identifier = decodedId || slugOrId;
 
     const userId = req.user?.id;
-    const sessionId = req.sessionID || req.headers['x-session-id'];
-    const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection?.remoteAddress;
+    const reqWithSession = req as RequestWithOptionalUser & {
+      sessionID?: string;
+    };
+    const sessionId =
+      reqWithSession.sessionID ||
+      (req.headers['x-session-id'] as string | undefined);
+    const ipAddress =
+      req.ip ||
+      (req.headers['x-forwarded-for'] as string | undefined) ||
+      req.socket?.remoteAddress;
     const userAgent = req.headers['user-agent'];
 
+    const onViewIncrement = (
+      masterId: string,
+      uid?: string,
+      sid?: string,
+      ip?: string,
+      ua?: string,
+      catId?: string,
+      cityId?: string,
+    ) => this.handleViewIncrement(masterId, uid, sid, ip, ua, catId, cityId);
     return this.profileService.findOne(
       identifier,
       incrementViews,
@@ -73,7 +95,7 @@ export class MastersService {
       userAgent,
       undefined,
       undefined,
-      this.handleViewIncrement.bind(this),
+      onViewIncrement,
     );
   }
 
@@ -81,7 +103,10 @@ export class MastersService {
     return this.profileService.getProfile(userId);
   }
 
-  async updateProfile(userId: string, updateDto: any) {
+  async updateProfile(
+    userId: string,
+    updateDto: import('./dto/update-master.dto').UpdateMasterDto,
+  ) {
     return this.profileService.updateProfile(userId, updateDto);
   }
 
@@ -98,19 +123,15 @@ export class MastersService {
   }
 
   async removeMyPhoto(userId: string, fileId: string) {
-    return this.photosService.removeMyPhoto(
-      userId,
-      fileId,
-      this.invalidateMasterCache.bind(this),
-    );
+    const onInvalidate = (masterId: string, slug: string | null) =>
+      this.invalidateMasterCache(masterId, slug);
+    return this.photosService.removeMyPhoto(userId, fileId, onInvalidate);
   }
 
   async setMyAvatar(userId: string, fileId: string) {
-    return this.photosService.setMyAvatar(
-      userId,
-      fileId,
-      this.invalidateMasterCache.bind(this),
-    );
+    const onInvalidate = (masterId: string, slug: string | null) =>
+      this.invalidateMasterCache(masterId, slug);
+    return this.photosService.setMyAvatar(userId, fileId, onInvalidate);
   }
 
   // ==================== СТАТИСТИКА ====================
@@ -133,19 +154,29 @@ export class MastersService {
         { verification: { status: 'APPROVED' as const } },
       ],
     };
-    const [verifiedMastersCount, verifiedOnlineMastersCount, completedProjectsCount, ratingAgg] =
-      await Promise.all([
-        this.prisma.master.count({ where: verifiedWhere }),
-        this.prisma.master.count({
-          where: {
-            ...verifiedWhere,
-            isOnline: true,
-          },
-        }),
-        this.prisma.lead.count({ where: { status: 'CLOSED' } }),
-        this.prisma.master.aggregate({ _avg: { rating: true }, where: { rating: { gt: 0 } } }),
-      ]);
-    const averageRating = ratingAgg._avg.rating != null ? Math.round(ratingAgg._avg.rating * 10) / 10 : 4.9;
+    const [
+      verifiedMastersCount,
+      verifiedOnlineMastersCount,
+      completedProjectsCount,
+      ratingAgg,
+    ] = await Promise.all([
+      this.prisma.master.count({ where: verifiedWhere }),
+      this.prisma.master.count({
+        where: {
+          ...verifiedWhere,
+          isOnline: true,
+        },
+      }),
+      this.prisma.lead.count({ where: { status: 'CLOSED' } }),
+      this.prisma.master.aggregate({
+        _avg: { rating: true },
+        where: { rating: { gt: 0 } },
+      }),
+    ]);
+    const averageRating =
+      ratingAgg._avg.rating != null
+        ? Math.round(ratingAgg._avg.rating * 10) / 10
+        : 4.9;
     return {
       verifiedMastersCount,
       verifiedOnlineMastersCount,
@@ -164,10 +195,10 @@ export class MastersService {
 
   async updateOnlineStatus(userId: string, isOnline: boolean) {
     const master = await this.profileService.getProfile(userId);
-    
+
     const updated = await this.prisma.master.update({
       where: { id: master.id },
-      data: { 
+      data: {
         isOnline,
         lastActivityAt: new Date(),
       },
@@ -188,14 +219,24 @@ export class MastersService {
     };
   }
 
-  async updateAvailabilityStatus(userId: string, dto: { availabilityStatus: string; maxActiveLeads?: number }) {
+  async updateAvailabilityStatus(
+    userId: string,
+    dto: { availabilityStatus: string; maxActiveLeads?: number },
+  ) {
     const master = await this.profileService.getProfile(userId);
-    const isPremium = master.lifetimePremium === true || master.tariffType === 'PREMIUM';
+    const isPremium =
+      master.lifetimePremium === true || master.tariffType === 'PREMIUM';
     if (!isPremium) {
-      throw new ForbiddenException('Availability status (Available/Busy) and max leads limit are PREMIUM features.');
+      throw new ForbiddenException(
+        'Availability status (Available/Busy) and max leads limit are PREMIUM features.',
+      );
     }
 
-    const updateData: any = {
+    const updateData: {
+      availabilityStatus: string;
+      lastActivityAt: Date;
+      maxActiveLeads?: number;
+    } = {
       availabilityStatus: dto.availabilityStatus,
       lastActivityAt: new Date(),
     };
@@ -205,7 +246,9 @@ export class MastersService {
     }
 
     // Если статус меняется на AVAILABLE и есть подписчики, отправим уведомления
-    const needsNotification = dto.availabilityStatus === 'AVAILABLE' && master.availabilityStatus !== 'AVAILABLE';
+    const needsNotification =
+      dto.availabilityStatus === 'AVAILABLE' &&
+      master.availabilityStatus !== 'AVAILABLE';
 
     const updated = await this.prisma.master.update({
       where: { id: master.id },
@@ -235,7 +278,7 @@ export class MastersService {
 
   async getAvailabilityStatus(userId: string) {
     const master = await this.profileService.getProfile(userId);
-    
+
     const data = await this.prisma.master.findUnique({
       where: { id: master.id },
       select: {
@@ -254,7 +297,9 @@ export class MastersService {
     return {
       success: true,
       ...data,
-      canAcceptLeads: data.availabilityStatus === 'AVAILABLE' && data.currentActiveLeads < data.maxActiveLeads,
+      canAcceptLeads:
+        data.availabilityStatus === 'AVAILABLE' &&
+        data.currentActiveLeads < data.maxActiveLeads,
     };
   }
 
@@ -271,7 +316,7 @@ export class MastersService {
           data: { lastActivityAt: new Date() },
         });
       }
-    } catch (error) {
+    } catch {
       // Игнорируем ошибки обновления активности
     }
   }
@@ -283,11 +328,13 @@ export class MastersService {
   }
 
   async updateTariff(masterId: string, tariffTypeStr: string, days: number) {
+    const onInvalidate = (mid: string, slug: string | null) =>
+      this.invalidateMasterCache(mid, slug);
     return this.tariffService.updateTariff(
       masterId,
       tariffTypeStr,
       days,
-      this.invalidateMasterCache.bind(this),
+      onInvalidate,
     );
   }
 
@@ -301,7 +348,15 @@ export class MastersService {
     return this.pinsService.getPinStats(userId);
   }
 
-  async createPin(userId: string, createPinDto: any) {
+  async createPin(
+    userId: string,
+    createPinDto: {
+      categoryId?: string;
+      cityId?: string;
+      days: number;
+      amount: number;
+    },
+  ) {
     const master = await this.profileService.getProfile(userId);
     return this.pinsService.createPin(master.id, createPinDto);
   }

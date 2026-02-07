@@ -1,5 +1,15 @@
-import { Controller, Get, Put, Delete, Body, Param, UseGuards, Req } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Put,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Req,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
+import type { RequestWithUser } from '../../common/decorators/get-user.decorator';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { SetUserAvatarDto } from './dto/set-avatar.dto';
@@ -10,7 +20,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 @ApiTags('Users')
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -43,7 +53,9 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Заблокировать/разблокировать пользователя (Admin only)' })
+  @ApiOperation({
+    summary: 'Заблокировать/разблокировать пользователя (Admin only)',
+  })
   async toggleBan(@Param('id') id: string) {
     return this.usersService.toggleBan(id);
   }
@@ -52,7 +64,9 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Верифицировать/снять верификацию пользователя (Admin only)' })
+  @ApiOperation({
+    summary: 'Верифицировать/снять верификацию пользователя (Admin only)',
+  })
   async toggleVerify(@Param('id') id: string) {
     return this.usersService.toggleVerify(id);
   }
@@ -61,7 +75,9 @@ export class UsersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Получить статистику по пользователям (Admin only)' })
+  @ApiOperation({
+    summary: 'Получить статистику по пользователям (Admin only)',
+  })
   async getStatistics() {
     return this.usersService.getStatistics();
   }
@@ -71,10 +87,11 @@ export class UsersController {
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Установить или удалить аватар текущего пользователя',
-    description: 'Укажите fileId для установки аватара, или пустую строку/null для удаления'
+    description:
+      'Укажите fileId для установки аватара, или пустую строку/null для удаления',
   })
   async setMyAvatar(
-    @Req() req: any,
+    @Req() req: RequestWithUser,
     @Body() dto: SetUserAvatarDto,
   ) {
     return this.usersService.setAvatar(req.user.id, dto.fileId);
@@ -85,7 +102,7 @@ export class UsersController {
   @Roles('CLIENT')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Получить мои фотографии (только для роли CLIENT)' })
-  async getMyPhotos(@Req() req: any) {
+  async getMyPhotos(@Req() req: RequestWithUser) {
     return this.usersService.getMyPhotos(req.user.id);
   }
 
@@ -94,7 +111,10 @@ export class UsersController {
   @Roles('CLIENT')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Удалить фотографию из галереи клиента' })
-  async removeMyPhoto(@Req() req: any, @Param('fileId') fileId: string) {
+  async removeMyPhoto(
+    @Req() req: RequestWithUser,
+    @Param('fileId') fileId: string,
+  ) {
     return this.usersService.removeMyPhoto(req.user.id, fileId);
   }
 }

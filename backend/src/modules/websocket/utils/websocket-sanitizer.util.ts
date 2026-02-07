@@ -1,4 +1,7 @@
-import { sanitizeObject, sanitizeStrict } from '../../shared/utils/sanitize-html.util';
+import {
+  sanitizeObject,
+  sanitizeStrict,
+} from '../../shared/utils/sanitize-html.util';
 
 /**
  * Утилиты для санитизации данных WebSocket
@@ -9,30 +12,35 @@ import { sanitizeObject, sanitizeStrict } from '../../shared/utils/sanitize-html
  * Санитизация данных уведомления перед отправкой через WebSocket
  * Удаляет потенциально опасный HTML и JavaScript
  */
-export function sanitizeNotificationData(data: any): any {
-  if (!data || typeof data !== 'object') {
+export function sanitizeNotificationData(data: unknown): unknown {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return data;
   }
 
-  // Создаем копию объекта для санитизации
-  const sanitized = { ...data };
+  const source = data as Record<string, unknown>;
+  const sanitized: Record<string, unknown> = { ...source };
 
-  // Санитизируем строковые поля
-  if (sanitized.title && typeof sanitized.title === 'string') {
+  if (typeof sanitized.title === 'string') {
     sanitized.title = sanitizeStrict(sanitized.title);
   }
 
-  if (sanitized.message && typeof sanitized.message === 'string') {
+  if (typeof sanitized.message === 'string') {
     sanitized.message = sanitizeStrict(sanitized.message);
   }
 
-  // Санитизируем вложенные объекты
-  if (sanitized.data && typeof sanitized.data === 'object') {
+  if (
+    sanitized.data !== null &&
+    sanitized.data !== undefined &&
+    typeof sanitized.data === 'object'
+  ) {
     sanitized.data = sanitizeObject(sanitized.data, 'strict');
   }
 
-  // Санитизируем metadata если есть
-  if (sanitized.metadata && typeof sanitized.metadata === 'object') {
+  if (
+    sanitized.metadata !== null &&
+    sanitized.metadata !== undefined &&
+    typeof sanitized.metadata === 'object'
+  ) {
     sanitized.metadata = sanitizeObject(sanitized.metadata, 'strict');
   }
 
@@ -42,25 +50,27 @@ export function sanitizeNotificationData(data: any): any {
 /**
  * Санитизация данных лида
  */
-export function sanitizeLeadData(leadData: any): any {
-  if (!leadData || typeof leadData !== 'object') {
+export function sanitizeLeadData(leadData: unknown): unknown {
+  if (!leadData || typeof leadData !== 'object' || Array.isArray(leadData)) {
     return leadData;
   }
 
-  const sanitized = { ...leadData };
+  const source = leadData as Record<string, unknown>;
+  const sanitized: Record<string, unknown> = { ...source };
 
-  // Санитизируем поля лида
-  if (sanitized.clientName && typeof sanitized.clientName === 'string') {
+  if (typeof sanitized.clientName === 'string') {
     sanitized.clientName = sanitizeStrict(sanitized.clientName);
   }
 
-  if (sanitized.message && typeof sanitized.message === 'string') {
+  if (typeof sanitized.message === 'string') {
     sanitized.message = sanitizeStrict(sanitized.message);
   }
 
-  if (sanitized.clientPhone && typeof sanitized.clientPhone === 'string') {
-    // Телефон санитизируем, но оставляем только цифры и допустимые символы
-    sanitized.clientPhone = sanitizeStrict(sanitized.clientPhone).replace(/[^\d+\-() ]/g, '');
+  if (typeof sanitized.clientPhone === 'string') {
+    sanitized.clientPhone = sanitizeStrict(sanitized.clientPhone).replace(
+      /[^\d+\-() ]/g,
+      '',
+    );
   }
 
   return sanitized;
@@ -69,22 +79,30 @@ export function sanitizeLeadData(leadData: any): any {
 /**
  * Санитизация данных платежа
  */
-export function sanitizePaymentData(paymentData: any): any {
-  if (!paymentData || typeof paymentData !== 'object') {
+export function sanitizePaymentData(paymentData: unknown): unknown {
+  if (
+    !paymentData ||
+    typeof paymentData !== 'object' ||
+    Array.isArray(paymentData)
+  ) {
     return paymentData;
   }
 
-  const sanitized = { ...paymentData };
+  const source = paymentData as Record<string, unknown>;
+  const sanitized: Record<string, unknown> = { ...source };
 
-  // Санитизируем строковые поля
-  if (sanitized.tariffType && typeof sanitized.tariffType === 'string') {
+  if (typeof sanitized.tariffType === 'string') {
     sanitized.tariffType = sanitizeStrict(sanitized.tariffType);
   }
 
   // Важные: не санитизируем числовые поля (amount, id и т.д.)
   // но проверяем их тип
-  if (sanitized.amount && typeof sanitized.amount !== 'number') {
-    sanitized.amount = parseFloat(sanitized.amount) || 0;
+  if (
+    sanitized.amount !== undefined &&
+    sanitized.amount !== null &&
+    typeof sanitized.amount !== 'number'
+  ) {
+    sanitized.amount = Number(sanitized.amount) || 0;
   }
 
   return sanitized;
@@ -93,24 +111,29 @@ export function sanitizePaymentData(paymentData: any): any {
 /**
  * Санитизация данных отзыва
  */
-export function sanitizeReviewData(reviewData: any): any {
-  if (!reviewData || typeof reviewData !== 'object') {
+export function sanitizeReviewData(reviewData: unknown): unknown {
+  if (
+    !reviewData ||
+    typeof reviewData !== 'object' ||
+    Array.isArray(reviewData)
+  ) {
     return reviewData;
   }
 
-  const sanitized = { ...reviewData };
+  const source = reviewData as Record<string, unknown>;
+  const sanitized: Record<string, unknown> = { ...source };
 
-  // Санитизируем текст отзыва
-  if (sanitized.comment && typeof sanitized.comment === 'string') {
+  if (typeof sanitized.comment === 'string') {
     sanitized.comment = sanitizeStrict(sanitized.comment);
   }
 
   // Проверяем рейтинг (должен быть числом от 1 до 5)
-  if (sanitized.rating) {
-    const rating = typeof sanitized.rating === 'number' 
-      ? sanitized.rating 
-      : parseFloat(sanitized.rating);
-    
+  if (sanitized.rating !== undefined && sanitized.rating !== null) {
+    const rating =
+      typeof sanitized.rating === 'number'
+        ? sanitized.rating
+        : Number(sanitized.rating);
+
     if (isNaN(rating) || rating < 1 || rating > 5) {
       sanitized.rating = 5; // Значение по умолчанию
     } else {
@@ -125,7 +148,7 @@ export function sanitizeReviewData(reviewData: any): any {
  * Санитизация произвольных данных для WebSocket
  * Рекурсивно санитизирует все строковые поля
  */
-export function sanitizeWebSocketData(data: any): any {
+export function sanitizeWebSocketData(data: unknown): unknown {
   if (data === null || data === undefined) {
     return data;
   }
@@ -139,7 +162,7 @@ export function sanitizeWebSocketData(data: any): any {
   }
 
   if (Array.isArray(data)) {
-    return data.map(item => sanitizeWebSocketData(item));
+    return data.map((item) => sanitizeWebSocketData(item));
   }
 
   if (typeof data === 'object') {
@@ -158,9 +181,9 @@ export function sanitizeMasterId(masterId: any): string | null {
   }
 
   const id = String(masterId).trim();
-  
+
   // UUID формат или простой ID (только буквы, цифры, дефисы)
-  if (!/^[a-zA-Z0-9\-]+$/.test(id)) {
+  if (!/^[a-zA-Z0-9\\-]+$/.test(id)) {
     return null;
   }
 
@@ -176,9 +199,9 @@ export function sanitizeUserId(userId: any): string | null {
   }
 
   const id = String(userId).trim();
-  
+
   // UUID формат или простой ID
-  if (!/^[a-zA-Z0-9\-]+$/.test(id)) {
+  if (!/^[a-zA-Z0-9\\-]+$/.test(id)) {
     return null;
   }
 

@@ -62,7 +62,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
 
     if (!user || user.isBanned) {
-      throw new UnauthorizedException(user?.isBanned ? 'Ваш аккаунт заблокирован' : 'Пользователь не найден');
+      throw new UnauthorizedException(
+        user?.isBanned ? 'Ваш аккаунт заблокирован' : 'Пользователь не найден',
+      );
     }
 
     const result = {

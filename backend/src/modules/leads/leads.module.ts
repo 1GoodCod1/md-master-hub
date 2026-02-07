@@ -13,12 +13,7 @@ import { LeadsQueryService } from './services/leads-query.service';
 import { LeadsActionsService } from './services/leads-actions.service';
 
 @Module({
-  imports: [
-    PrismaModule,
-    RedisModule,
-    NotificationsModule,
-    WebSocketModule,
-  ],
+  imports: [PrismaModule, RedisModule, NotificationsModule, WebSocketModule],
   controllers: [LeadsController],
   providers: [
     LeadsService,
@@ -31,4 +26,4 @@ import { LeadsActionsService } from './services/leads-actions.service';
   ],
   exports: [LeadsService],
 })
-export class LeadsModule { }
+export class LeadsModule {}

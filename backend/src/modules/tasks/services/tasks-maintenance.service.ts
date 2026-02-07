@@ -1,162 +1,166 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type Redis from 'ioredis';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { RedisService } from '../../shared/redis/redis.service';
 import { NotificationsService } from '../../notifications/notifications.service';
 
 interface QueueStats {
-    waiting: number;
-    active: number;
-    completed: number;
-    failed: number;
+  waiting: number;
+  active: number;
+  completed: number;
+  failed: number;
 }
 
 @Injectable()
 export class TasksMaintenanceService {
-    private readonly logger = new Logger(TasksMaintenanceService.name);
+  private readonly logger = new Logger(TasksMaintenanceService.name);
 
-    constructor(
-        private readonly prisma: PrismaService,
-        private readonly redis: RedisService,
-        private readonly notifications: NotificationsService,
-    ) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly redis: RedisService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
-    /**
-     * Очистка старых лидов (старше 30 дней со статусом CLOSED)
-     */
-    async cleanOldLeads() {
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  /**
+   * Очистка старых лидов (старше 30 дней со статусом CLOSED)
+   */
+  async cleanOldLeads() {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-        const result = await this.prisma.lead.deleteMany({
-            where: {
-                status: 'CLOSED',
-                updatedAt: { lt: thirtyDaysAgo },
-            },
+    const result = await this.prisma.lead.deleteMany({
+      where: {
+        status: 'CLOSED',
+        updatedAt: { lt: thirtyDaysAgo },
+      },
+    });
+
+    this.logger.log(`Cleaned ${result.count} old leads`);
+  }
+
+  /**
+   * Синхронизация счетчиков просмотров из Redis в базу данных
+   */
+  async syncRedisCounters() {
+    const redis = this.redis.getClient();
+    const keys = await redis.keys('master:*:views');
+
+    for (const key of keys) {
+      const viewsStr = await redis.get(key);
+      const views = viewsStr ? parseInt(viewsStr, 10) : 0;
+      const masterId = key.split(':')[1];
+
+      if (views > 0 && masterId) {
+        await this.prisma.master.update({
+          where: { id: masterId },
+          data: { views: { increment: views } },
         });
-
-        this.logger.log(`Cleaned ${result.count} old leads`);
+        await redis.set(key, '0');
+      }
     }
 
-    /**
-     * Синхронизация счетчиков просмотров из Redis в базу данных
-     */
-    async syncRedisCounters() {
-        const redis = this.redis.getClient();
-        const keys = await redis.keys('master:*:views');
+    this.logger.log(`Synced ${keys.length} view counters`);
+  }
 
-        for (const key of keys) {
-            const viewsStr = await redis.get(key);
-            const views = viewsStr ? parseInt(viewsStr, 10) : 0;
-            const masterId = key.split(':')[1];
+  /**
+   * Проверка здоровья системы (Redis, очереди)
+   */
+  async checkSystemHealth() {
+    const redis = this.redis.getClient();
+    const [redisPing, queueStats] = await Promise.all([
+      redis.ping(),
+      this.getQueueStats(redis),
+    ]);
 
-            if (views > 0 && masterId) {
-                await this.prisma.master.update({
-                    where: { id: masterId },
-                    data: { views: { increment: views } },
-                });
-                await redis.set(key, '0');
-            }
-        }
-
-        this.logger.log(`Synced ${keys.length} view counters`);
+    if (redisPing !== 'PONG') {
+      this.logger.error('Redis health check failed');
+      await this.notifications.sendTelegram('🚨 Redis health check failed!');
     }
 
-    /**
-     * Проверка здоровья системы (Redis, очереди)
-     */
-    async checkSystemHealth() {
-        const redis = this.redis.getClient();
-        const [redisPing, queueStats] = await Promise.all([
-            redis.ping(),
-            this.getQueueStats(redis),
-        ]);
-
-        if (redisPing !== 'PONG') {
-            this.logger.error('Redis health check failed');
-            await this.notifications.sendTelegram('🚨 Redis health check failed!');
-        }
-
-        for (const [queue, stats] of Object.entries(queueStats)) {
-            if (stats.waiting > 100) {
-                this.logger.warn(`Queue ${queue} has backlog: ${stats.waiting} jobs`);
-            }
-        }
+    for (const [queue, stats] of Object.entries(queueStats)) {
+      if (stats.waiting > 100) {
+        this.logger.warn(`Queue ${queue} has backlog: ${stats.waiting} jobs`);
+      }
     }
+  }
 
-    /**
-     * Массовое обновление рейтингов мастеров на основе отзывов
-     */
-    async updateMasterRatings() {
-        const masters = await this.prisma.master.findMany({ select: { id: true } });
+  /**
+   * Массовое обновление рейтингов мастеров на основе отзывов
+   */
+  async updateMasterRatings() {
+    const masters = await this.prisma.master.findMany({ select: { id: true } });
 
-        for (const master of masters) {
-            const reviews = await this.prisma.review.aggregate({
-                where: { masterId: master.id, status: 'VISIBLE' },
-                _avg: { rating: true },
-                _count: true,
-            });
+    for (const master of masters) {
+      const reviews = await this.prisma.review.aggregate({
+        where: { masterId: master.id, status: 'VISIBLE' },
+        _avg: { rating: true },
+        _count: true,
+      });
 
-            if (reviews._avg.rating !== null) {
-                await this.prisma.master.update({
-                    where: { id: master.id },
-                    data: {
-                        rating: reviews._avg.rating,
-                        totalReviews: reviews._count,
-                    },
-                });
-            }
-        }
-
-        this.logger.log(`Updated ratings for ${masters.length} masters`);
-    }
-
-    /**
-     * Очистка истекших токенов авторизации
-     */
-    async cleanupExpiredTokens() {
-        const now = new Date();
-
-        const deletedRefreshTokens = await this.prisma.refreshToken.deleteMany({
-            where: { expiresAt: { lt: now } },
+      if (reviews._avg.rating !== null) {
+        await this.prisma.master.update({
+          where: { id: master.id },
+          data: {
+            rating: reviews._avg.rating,
+            totalReviews: reviews._count,
+          },
         });
-
-        const deletedPasswordResetTokens = await this.prisma.passwordResetToken.deleteMany({
-            where: {
-                OR: [
-                    { expiresAt: { lt: now } },
-                    { used: true },
-                ],
-                createdAt: { lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
-            },
-        });
-
-        if (deletedRefreshTokens.count > 0 || deletedPasswordResetTokens.count > 0) {
-            this.logger.log(
-                `Cleaned up ${deletedRefreshTokens.count} expired refresh tokens and ${deletedPasswordResetTokens.count} expired password reset tokens`,
-            );
-        }
+      }
     }
 
-    private async getQueueStats(redis: any): Promise<Record<string, QueueStats>> {
-        const queues = ['sms', 'telegram'];
-        const stats: Record<string, QueueStats> = {};
+    this.logger.log(`Updated ratings for ${masters.length} masters`);
+  }
 
-        for (const queue of queues) {
-            const [waiting, active, completed, failed] = await Promise.all([
-                redis.llen(`bull:${queue}:wait`),
-                redis.llen(`bull:${queue}:active`),
-                redis.zcard(`bull:${queue}:completed`),
-                redis.zcard(`bull:${queue}:failed`),
-            ]);
+  /**
+   * Очистка истекших токенов авторизации
+   */
+  async cleanupExpiredTokens() {
+    const now = new Date();
 
-            stats[queue] = {
-                waiting: Number(waiting) || 0,
-                active: Number(active) || 0,
-                completed: Number(completed) || 0,
-                failed: Number(failed) || 0
-            };
-        }
+    const deletedRefreshTokens = await this.prisma.refreshToken.deleteMany({
+      where: { expiresAt: { lt: now } },
+    });
 
-        return stats;
+    const deletedPasswordResetTokens =
+      await this.prisma.passwordResetToken.deleteMany({
+        where: {
+          OR: [{ expiresAt: { lt: now } }, { used: true }],
+          createdAt: { lt: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) },
+        },
+      });
+
+    if (
+      deletedRefreshTokens.count > 0 ||
+      deletedPasswordResetTokens.count > 0
+    ) {
+      this.logger.log(
+        `Cleaned up ${deletedRefreshTokens.count} expired refresh tokens and ${deletedPasswordResetTokens.count} expired password reset tokens`,
+      );
     }
+  }
+
+  private async getQueueStats(
+    redis: Redis,
+  ): Promise<Record<string, QueueStats>> {
+    const queues = ['sms', 'telegram'];
+    const stats: Record<string, QueueStats> = {};
+
+    for (const queue of queues) {
+      const [waiting, active, completed, failed] = await Promise.all([
+        redis.llen(`bull:${queue}:wait`),
+        redis.llen(`bull:${queue}:active`),
+        redis.zcard(`bull:${queue}:completed`),
+        redis.zcard(`bull:${queue}:failed`),
+      ]);
+
+      stats[queue] = {
+        waiting: Number(waiting) || 0,
+        active: Number(active) || 0,
+        completed: Number(completed) || 0,
+        failed: Number(failed) || 0,
+      };
+    }
+
+    return stats;
+  }
 }

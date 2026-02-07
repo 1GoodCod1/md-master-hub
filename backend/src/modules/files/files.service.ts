@@ -1,11 +1,13 @@
-import { Injectable, BadRequestException, ForbiddenException } from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../shared/database/prisma.service';
 import { getEffectiveTariff } from '../../common/helpers/plans';
 import { validateFileMagic, unlinkIfExists } from '../shared/utils/file-magic';
 
 type UploadFileResult = Awaited<ReturnType<FilesService['uploadFile']>>;
-type UploadedDto = UploadFileResult extends { data: infer D } ? D : UploadFileResult;
+type UploadedDto = UploadFileResult extends { data: infer D }
+  ? D
+  : UploadFileResult;
 
 @Injectable()
 export class FilesService {
@@ -19,7 +21,7 @@ export class FilesService {
   }
 
   private async addToMasterGalleryIfPossible(userId: string, fileId: string) {
-    const master = await this.prisma.master.findUnique({ 
+    const master = await this.prisma.master.findUnique({
       where: { userId },
       include: { user: { select: { isVerified: true } } },
     });
@@ -67,11 +69,11 @@ export class FilesService {
   }
 
   private async addToClientGalleryIfPossible(userId: string, fileId: string) {
-    const user = await this.prisma.user.findUnique({ 
+    const user = await this.prisma.user.findUnique({
       where: { id: userId },
       select: { id: true, role: true, avatarFileId: true },
     });
-    
+
     // Добавляем фото в галерею только для клиентов
     if (!user || user.role !== 'CLIENT') return null;
 
@@ -144,7 +146,10 @@ export class FilesService {
     try {
       if (userId && this.isImage(fileRecord.mimetype)) {
         // Для мастеров
-        const master = await this.addToMasterGalleryIfPossible(userId, fileRecord.id);
+        const master = await this.addToMasterGalleryIfPossible(
+          userId,
+          fileRecord.id,
+        );
         if (master && !master.avatarFileId) {
           await this.prisma.master.update({
             where: { id: master.id },
@@ -153,7 +158,10 @@ export class FilesService {
         }
 
         // Для клиентов
-        const client = await this.addToClientGalleryIfPossible(userId, fileRecord.id);
+        const client = await this.addToClientGalleryIfPossible(
+          userId,
+          fileRecord.id,
+        );
         if (client && !client.avatarFileId) {
           await this.prisma.user.update({
             where: { id: client.id },
@@ -163,14 +171,16 @@ export class FilesService {
       }
     } catch (e) {
       // откатим запись file, чтобы не копить мусор
-      await this.prisma.file.delete({ where: { id: fileRecord.id } }).catch(() => {});
+      await this.prisma.file
+        .delete({ where: { id: fileRecord.id } })
+        .catch(() => {});
       throw e;
     }
 
     return {
       id: fileRecord.id,
-      path: fileUrl, 
-      url: fileUrl, 
+      path: fileUrl,
+      url: fileUrl,
       filename: file.originalname,
       size: file.size,
       mimetype: file.mimetype,
@@ -178,16 +188,22 @@ export class FilesService {
   }
 
   async uploadMany(files: Express.Multer.File[], userId: string | null) {
-    if (!Array.isArray(files) || files.length === 0) return { items: [] as UploadedDto[] };
-    if (files.length > 10) throw new BadRequestException('Maximum 10 files allowed');
-  
+    if (!Array.isArray(files) || files.length === 0)
+      return { items: [] as UploadedDto[] };
+    if (files.length > 10)
+      throw new BadRequestException('Maximum 10 files allowed');
+
     const items: UploadedDto[] = [];
-  
+
     for (const f of files) {
       const saved = await this.uploadFile(f, userId ?? undefined);
-      items.push(((saved as any)?.data ?? saved) as UploadedDto);
+      const item: UploadedDto =
+        typeof saved === 'object' && saved !== null && 'data' in saved
+          ? (saved as { data: UploadedDto }).data
+          : (saved as UploadedDto);
+      items.push(item);
     }
-  
+
     return { items };
   }
 

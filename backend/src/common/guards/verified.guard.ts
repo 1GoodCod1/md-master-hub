@@ -1,6 +1,16 @@
-import { CanActivate, ExecutionContext, Injectable, ForbiddenException } from '@nestjs/common';
+import {
+  CanActivate,
+  ExecutionContext,
+  Injectable,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { Request } from 'express';
 import { VERIFIED_KEY } from '../decorators/verified.decorator';
+
+interface RequestWithUser extends Request {
+  user?: { role: string; isVerified: boolean };
+}
 
 @Injectable()
 export class VerifiedGuard implements CanActivate {
@@ -14,7 +24,7 @@ export class VerifiedGuard implements CanActivate {
 
     if (required === false || required === undefined) return true;
 
-    const req = ctx.switchToHttp().getRequest();
+    const req = ctx.switchToHttp().getRequest<RequestWithUser>();
     const user = req.user;
 
     if (!user) {

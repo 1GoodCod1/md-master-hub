@@ -10,12 +10,7 @@ import { TasksMaintenanceService } from './services/tasks-maintenance.service';
 import { TasksActivityService } from './services/tasks-activity.service';
 
 @Module({
-  imports: [
-    ScheduleModule,
-    PrismaModule,
-    RedisModule,
-    NotificationsModule,
-  ],
+  imports: [ScheduleModule, PrismaModule, RedisModule, NotificationsModule],
   providers: [
     TasksService,
     TasksTariffService,
@@ -25,4 +20,4 @@ import { TasksActivityService } from './services/tasks-activity.service';
   ],
   exports: [TasksService, TasksActivityService],
 })
-export class TasksModule { }
+export class TasksModule {}

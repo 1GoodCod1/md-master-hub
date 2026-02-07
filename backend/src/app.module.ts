@@ -30,7 +30,6 @@ import { AdminModule } from './modules/admin/admin.module';
 import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { AuditModule } from './modules/audit/audit.module';
-import { HealthModule } from './modules/health/health.module';
 import { TasksModule } from './modules/tasks/tasks.module';
 import { FilesModule } from './modules/files/files.module';
 import { WebSocketModule } from './modules/websocket/websocket.module';
@@ -106,7 +105,7 @@ import { AppModule as AppRootModule } from './app/app.module';
           lazyConnect: true,
           retryStrategy: (times: number) => {
             if (times > 10) {
-              return null; 
+              return null;
             }
             return Math.min(times * 50, 2000);
           },
@@ -123,7 +122,7 @@ import { AppModule as AppRootModule } from './app/app.module';
       inject: [ConfigService],
     }),
 
-    // Monitoring 
+    // Monitoring
     PrometheusModule.register({
       defaultMetrics: {
         enabled: true,
@@ -145,10 +144,9 @@ import { AppModule as AppRootModule } from './app/app.module';
     PaymentsModule,
     AdminModule,
     AnalyticsModule,
-    NotificationsModule, 
+    NotificationsModule,
     AuditModule,
-    HealthModule,
-    TasksModule, 
+    TasksModule,
     FilesModule,
     WebSocketModule,
     FavoritesModule,
@@ -164,12 +162,9 @@ import { AppModule as AppRootModule } from './app/app.module';
     IdeasModule,
     ChatModule,
   ],
-
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(ActivityTrackerMiddleware)
-      .forRoutes('*'); 
+    consumer.apply(ActivityTrackerMiddleware).forRoutes('*');
   }
 }

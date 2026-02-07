@@ -8,15 +8,17 @@ export default () => ({
   requestTimeoutMs: parseInt(process.env.REQUEST_TIMEOUT_MS || '30000', 10),
 
   database: {
-    url: process.env.DATABASE_URL || 'postgresql://postgres:password@localhost:5432/moldmasters',
+    url:
+      process.env.DATABASE_URL ||
+      'postgresql://postgres:password@localhost:5432/moldmasters',
   },
-  
+
   redis: {
     host: process.env.REDIS_HOST || 'localhost',
     port: parseInt(process.env.REDIS_PORT || '6379', 10),
     password: process.env.REDIS_PASSWORD || '',
   },
-  
+
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET || '',
     refreshSecret: process.env.JWT_REFRESH_SECRET || '',
@@ -26,9 +28,13 @@ export default () => ({
   // httpOnly cookie for refresh token: only in dev (prod: set USE_HTTPONLY_COOKIE=true when ready)
   auth: {
     useHttpOnlyCookie:
-      process.env.NODE_ENV !== 'production' || process.env.USE_HTTPONLY_COOKIE === 'true',
+      process.env.NODE_ENV !== 'production' ||
+      process.env.USE_HTTPONLY_COOKIE === 'true',
     refreshCookieName: process.env.REFRESH_COOKIE_NAME || 'rt',
-    refreshCookieMaxAgeDays: Math.max(1, parseInt(process.env.REFRESH_COOKIE_MAX_AGE_DAYS || '7', 10) || 7),
+    refreshCookieMaxAgeDays: Math.max(
+      1,
+      parseInt(process.env.REFRESH_COOKIE_MAX_AGE_DAYS || '7', 10) || 7,
+    ),
   },
 
   idEncryption: {
@@ -42,18 +48,18 @@ export default () => ({
     priceVip: process.env.STRIPE_PRICE_VIP || '',
     pricePremium: process.env.STRIPE_PRICE_PREMIUM || '',
   },
-  
+
   twilio: {
     accountSid: process.env.TWILIO_ACCOUNT_SID || '',
     authToken: process.env.TWILIO_AUTH_TOKEN || '',
     phoneNumber: process.env.TWILIO_PHONE_NUMBER || '',
   },
-  
+
   telegram: {
     botToken: process.env.TELEGRAM_BOT_TOKEN || '',
     chatId: process.env.TELEGRAM_CHAT_ID || '',
   },
-  
+
   aws: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
@@ -62,20 +68,20 @@ export default () => ({
   },
 
   sms: {
-    enabled: process.env.SMS_ENABLED !== 'false', 
-    provider: process.env.SMS_PROVIDER || 'twilio', 
+    enabled: process.env.SMS_ENABLED !== 'false',
+    provider: process.env.SMS_PROVIDER || 'twilio',
     httpProvider: {
       url: process.env.SMS_HTTP_PROVIDER_URL,
       apiKey: process.env.SMS_HTTP_PROVIDER_API_KEY,
       apiId: process.env.SMS_HTTP_PROVIDER_API_ID,
     },
   },
-  
+
   notifications: {
     telegramEnabled: 'true',
     smsEnabled: 'true',
     quietHoursStart: 23, // 23:00
-    quietHoursEnd: 8,    // 08:00
+    quietHoursEnd: 8, // 08:00
   },
 
   email: {
@@ -89,7 +95,7 @@ export default () => ({
       pass: process.env.SMTP_PASS || '',
     },
   },
-  
+
   rateLimit: {
     ttl: parseInt(process.env.RATE_LIMIT_WINDOW || '900000', 10),
     limit: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),

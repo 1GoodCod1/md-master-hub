@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import type { RequestHandler } from 'express';
 import compression from 'compression';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -15,14 +16,21 @@ import { TimeoutInterceptor } from './common/interceptors/timeout.interceptor';
 function getCorsOrigins(): string | string[] {
   const isProd = process.env.NODE_ENV === 'production';
   if (isProd) {
-    const origins = (process.env.FRONTEND_URL || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const origins = (process.env.FRONTEND_URL || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
     if (origins.length === 0) {
-      console.error('[FATAL] FRONTEND_URL is required in production. Set env FRONTEND_URL=https://your-domain.com');
+      console.error(
+        '[FATAL] FRONTEND_URL is required in production. Set env FRONTEND_URL=https://your-domain.com',
+      );
       process.exit(1);
     }
     return origins.length === 1 ? origins[0] : origins;
   }
-  const list = [process.env.FRONTEND_URL, 'http://localhost:3000'].filter(Boolean) as string[];
+  const list = [process.env.FRONTEND_URL, 'http://localhost:3000'].filter(
+    Boolean,
+  ) as string[];
   return list.length ? list : 'http://localhost:3000';
 }
 
@@ -81,61 +89,68 @@ async function bootstrap() {
     const createTime = Date.now() - startTime;
     console.log(`[3] Application created successfully in ${createTime}ms`);
 
-  const nestLogger = WinstonModule.createLogger(winstonConfig);
-  app.useLogger(nestLogger);
+    const nestLogger = WinstonModule.createLogger(winstonConfig);
+    app.useLogger(nestLogger);
 
-  const configService = app.get(ConfigService);
-  validateProductionSecrets(configService);
+    const configService = app.get(ConfigService);
+    validateProductionSecrets(configService);
 
-  const isProd = process.env.NODE_ENV === 'production';
-  app.use(
-    helmet({
-      crossOriginResourcePolicy: { policy: 'cross-origin' },
-      contentSecurityPolicy: {
-        directives: {
-          defaultSrc: ["'self'"],
-          scriptSrc: ["'self'"],
-          styleSrc: ["'self'"],
-          imgSrc: getCspImgSrc(),
-          connectSrc: ["'self'", "https://api.stripe.com", "wss:", "ws:"],
-          frameSrc: ["https://js.stripe.com", "https://hooks.stripe.com"],
-          fontSrc: ["'self'"],
-          objectSrc: ["'none'"],
-          baseUri: ["'self'"],
-          formAction: ["'self'"],
-          frameAncestors: ["'self'"],
-          upgradeInsecureRequests: isProd ? [] : null, 
+    const isProd = process.env.NODE_ENV === 'production';
+    app.use(
+      helmet({
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+        contentSecurityPolicy: {
+          directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'"],
+            styleSrc: ["'self'"],
+            imgSrc: getCspImgSrc(),
+            connectSrc: ["'self'", 'https://api.stripe.com', 'wss:', 'ws:'],
+            frameSrc: ['https://js.stripe.com', 'https://hooks.stripe.com'],
+            fontSrc: ["'self'"],
+            objectSrc: ["'none'"],
+            baseUri: ["'self'"],
+            formAction: ["'self'"],
+            frameAncestors: ["'self'"],
+            upgradeInsecureRequests: isProd ? [] : null,
+          },
         },
-      },
-      strictTransportSecurity: isProd ? { maxAge: 31536000, includeSubDomains: true, preload: true } : false,
-      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
-    }),
-  );
-  app.use(compression());
+        strictTransportSecurity: isProd
+          ? { maxAge: 31536000, includeSubDomains: true, preload: true }
+          : false,
+        referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      }),
+    );
+    const compressionMiddleware = compression as () => RequestHandler;
+    app.use(compressionMiddleware());
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-    }),
-  );
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        transform: true,
+        transformOptions: { enableImplicitConversion: true },
+      }),
+    );
 
-  app.useGlobalFilters(new HttpExceptionFilter());
-  app.useGlobalInterceptors(new TransformInterceptor());
-  app.useGlobalInterceptors(new TimeoutInterceptor(configService.get<number>('requestTimeoutMs', 30000)));
+    app.useGlobalFilters(new HttpExceptionFilter());
+    app.useGlobalInterceptors(new TransformInterceptor());
+    app.useGlobalInterceptors(
+      new TimeoutInterceptor(
+        configService.get<number>('requestTimeoutMs', 30000),
+      ),
+    );
 
-  // Swagger 
-  const config = new DocumentBuilder()
-    .setTitle('MoldMasters API')
-    .setDescription('Marketplace for masters in Moldova')
-    .setVersion('1.0')
-    .addBearerAuth()
-    .build();
-  if (process.env.NODE_ENV !== 'production') {
-    const document = SwaggerModule.createDocument(app, config);
-    SwaggerModule.setup('docs', app, document);
-  }
+    // Swagger
+    const config = new DocumentBuilder()
+      .setTitle('MoldMasters API')
+      .setDescription('Marketplace for masters in Moldova')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .build();
+    if (process.env.NODE_ENV !== 'production') {
+      const document = SwaggerModule.createDocument(app, config);
+      SwaggerModule.setup('docs', app, document);
+    }
 
     const port = configService.get<number>('port', 4000);
     console.log(`[4] Starting server on port ${port}...`);
@@ -151,14 +166,14 @@ async function bootstrap() {
         return;
       }
       isShuttingDown = true;
-      
+
       const logger = new Logger('Shutdown');
       logger.log(`Received ${signal}, starting graceful shutdown...`);
       const shutdownTimeout = setTimeout(() => {
         logger.error('Graceful shutdown timeout, forcing exit');
         process.exit(1);
       }, 10000);
-      
+
       try {
         await Promise.race([
           app.close(),
@@ -169,16 +184,18 @@ async function bootstrap() {
         clearTimeout(shutdownTimeout);
         logger.log('Application closed gracefully');
         process.exit(0);
-      } catch (error: any) {
+      } catch (error: unknown) {
         clearTimeout(shutdownTimeout);
-        logger.warn(`Error during shutdown: ${error?.message || 'Unknown error'}`);
+        const message =
+          error instanceof Error ? error.message : 'Unknown error';
+        logger.warn(`Error during shutdown: ${message}`);
         logger.log('Application closed');
         process.exit(0);
       }
     };
-    
-    process.on('SIGTERM', () => shutdown('SIGTERM'));
-    process.on('SIGINT', () => shutdown('SIGINT'));
+
+    process.on('SIGTERM', () => void shutdown('SIGTERM'));
+    process.on('SIGINT', () => void shutdown('SIGINT'));
   } catch (error) {
     console.error('[ERROR] Failed to start application:', error);
     process.exit(1);
@@ -202,4 +219,4 @@ process.on('uncaughtException', (error) => {
   process.exit(1);
 });
 
-bootstrap();
+void bootstrap();

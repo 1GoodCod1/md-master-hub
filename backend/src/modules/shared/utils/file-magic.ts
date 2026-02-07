@@ -11,7 +11,15 @@ const MAGIC: { buf: number[]; exts: string[] }[] = [
   { buf: [0x50, 0x4b, 0x03, 0x04], exts: ['docx'] },
 ];
 
-const ALLOWED_EXTS = new Set(['jpeg', 'jpg', 'png', 'gif', 'pdf', 'doc', 'docx']);
+const ALLOWED_EXTS = new Set([
+  'jpeg',
+  'jpg',
+  'png',
+  'gif',
+  'pdf',
+  'doc',
+  'docx',
+]);
 
 function getExt(originalname: string): string {
   const i = originalname.lastIndexOf('.');
@@ -23,7 +31,10 @@ function getExt(originalname: string): string {
  * Вызывать только при file.path (локальный diskStorage). Для S3 не вызывать.
  * @throws Error с сообщением при несоответствии
  */
-export async function validateFileMagic(filePath: string, originalname: string): Promise<void> {
+export async function validateFileMagic(
+  filePath: string,
+  originalname: string,
+): Promise<void> {
   const ext = getExt(originalname);
   if (!ALLOWED_EXTS.has(ext)) {
     throw new Error('Invalid file extension');
@@ -32,9 +43,14 @@ export async function validateFileMagic(filePath: string, originalname: string):
   const head12 = head.subarray(0, 12);
   for (const { buf, exts } of MAGIC) {
     const magicBuf = Buffer.from(buf);
-    if (head12.length >= magicBuf.length && head12.subarray(0, magicBuf.length).equals(magicBuf)) {
+    if (
+      head12.length >= magicBuf.length &&
+      head12.subarray(0, magicBuf.length).equals(magicBuf)
+    ) {
       if (exts.includes(ext)) return;
-      throw new Error(`File content (${exts[0]}) does not match extension .${ext}`);
+      throw new Error(
+        `File content (${exts[0]}) does not match extension .${ext}`,
+      );
     }
   }
   throw new Error('File content could not be recognised as an allowed type');

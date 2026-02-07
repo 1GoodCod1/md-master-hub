@@ -23,7 +23,7 @@ import { NotificationsSenderService } from './services/notifications-sender.serv
             port: configService.get('redis.port'),
             password: configService.get('redis.password'),
             connectTimeout: 10000,
-            lazyConnect: true, 
+            lazyConnect: true,
             retryStrategy: (times: number) => {
               if (times > 10) return null;
               return Math.min(times * 50, 2000);
@@ -41,7 +41,7 @@ import { NotificationsSenderService } from './services/notifications-sender.serv
             port: configService.get('redis.port'),
             password: configService.get('redis.password'),
             connectTimeout: 10000,
-            lazyConnect: true, 
+            lazyConnect: true,
             retryStrategy: (times: number) => {
               if (times > 10) return null;
               return Math.min(times * 50, 2000);
@@ -66,4 +66,4 @@ import { NotificationsSenderService } from './services/notifications-sender.serv
   ],
   exports: [NotificationsService],
 })
-export class NotificationsModule { }
+export class NotificationsModule {}

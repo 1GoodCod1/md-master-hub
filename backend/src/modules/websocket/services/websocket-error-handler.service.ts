@@ -12,9 +12,9 @@ export class WebsocketErrorHandlerService {
   /**
    * Обработка ошибок с логированием и форматированием
    */
-  handleError(error: any, context: string, userId?: string): WsException {
-    const errorMessage = this.extractErrorMessage(error);
-    const errorDetails = this.extractErrorDetails(error);
+  handleError(error: unknown, context: string, userId?: string): WsException {
+    const errorMessage: string = this.extractErrorMessage(error);
+    const errorDetails: unknown = this.extractErrorDetails(error);
 
     // Логируем ошибку с контекстом
     this.logger.error(
@@ -46,7 +46,11 @@ export class WebsocketErrorHandlerService {
   /**
    * Валидация входных данных с обработкой ошибок
    */
-  validateInput(data: any, schema: Record<string, (value: any) => boolean>, context: string): void {
+  validateInput<T extends Record<string, unknown>>(
+    data: T,
+    schema: Record<string, (value: unknown) => boolean>,
+    context: string,
+  ): void {
     for (const [key, validator] of Object.entries(schema)) {
       if (!(key in data)) {
         throw this.handleError(
@@ -67,15 +71,16 @@ export class WebsocketErrorHandlerService {
   /**
    * Извлечение сообщения об ошибке
    */
-  private extractErrorMessage(error: any): string {
+  private extractErrorMessage(error: unknown): string {
     if (error instanceof Error) {
       return error.message;
     }
     if (typeof error === 'string') {
       return error;
     }
-    if (error?.message) {
-      return error.message;
+    if (error && typeof error === 'object' && 'message' in error) {
+      const msg = (error as { message: unknown }).message;
+      return typeof msg === 'string' ? msg : 'Unknown error occurred';
     }
     return 'Unknown error occurred';
   }
@@ -83,7 +88,7 @@ export class WebsocketErrorHandlerService {
   /**
    * Извлечение деталей ошибки для логирования
    */
-  private extractErrorDetails(error: any): any {
+  private extractErrorDetails(error: unknown): unknown {
     if (error instanceof Error) {
       return {
         message: error.message,
@@ -98,24 +103,31 @@ export class WebsocketErrorHandlerService {
    * Получение безопасного сообщения об ошибке для клиента
    * Не раскрывает внутренние детали системы
    */
-  private getSafeErrorMessage(error: any): string {
+  private getSafeErrorMessage(error: unknown): string {
+    const msg =
+      error instanceof Error
+        ? error.message
+        : error && typeof error === 'object' && 'message' in error
+          ? String((error as { message: unknown }).message)
+          : '';
+
     // Если это уже WsException, возвращаем его сообщение
     if (error instanceof WsException) {
       return error.message;
     }
 
     // Если это известная ошибка валидации
-    if (error?.message?.includes('validation') || error?.message?.includes('Validation')) {
+    if (msg.includes('validation') || msg.includes('Validation')) {
       return 'Validation error: Invalid input data';
     }
 
     // Если это ошибка авторизации
-    if (error?.message?.includes('unauthorized') || error?.message?.includes('Unauthorized')) {
+    if (msg.includes('unauthorized') || msg.includes('Unauthorized')) {
       return 'Unauthorized: Access denied';
     }
 
     // Если это ошибка "не найдено"
-    if (error?.message?.includes('not found') || error?.message?.includes('Not found')) {
+    if (msg.includes('not found') || msg.includes('Not found')) {
       return 'Resource not found';
     }
 
@@ -131,31 +143,31 @@ export class WebsocketErrorHandlerService {
     context: string,
     maxRetries: number = 3,
   ): Promise<T | null> {
-    let lastError: any;
-    
+    let lastError: unknown;
+
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         return await operation();
-      } catch (error: any) {
+      } catch (error: unknown) {
         lastError = error;
-        
+        const errMsg = error instanceof Error ? error.message : String(error);
         // Если это ошибка подключения, пробуем еще раз
-        if (error?.message?.includes('ECONNREFUSED') || error?.message?.includes('Connection')) {
+        if (errMsg.includes('ECONNREFUSED') || errMsg.includes('Connection')) {
           this.logger.warn(
             `[${context}] Redis connection error (attempt ${attempt}/${maxRetries}), retrying...`,
           );
-          
+
           if (attempt < maxRetries) {
             await this.delay(1000 * attempt); // Экспоненциальная задержка
             continue;
           }
         }
-        
+
         // Для других ошибок не повторяем
         break;
       }
     }
-    
+
     this.handleError(lastError, context);
     return null;
   }
@@ -164,17 +176,23 @@ export class WebsocketErrorHandlerService {
    * Задержка для повторных попыток
    */
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   /**
    * Обработка ошибок парсинга JSON
    */
-  parseJSONSafely<T>(jsonString: string, context: string, defaultValue?: T): T | null {
+  parseJSONSafely<T>(
+    jsonString: string,
+    context: string,
+    defaultValue?: T,
+  ): T | null {
     try {
       return JSON.parse(jsonString) as T;
-    } catch (error) {
-      this.logger.warn(`[${context}] Failed to parse JSON: ${jsonString.substring(0, 100)}`);
+    } catch {
+      this.logger.warn(
+        `[${context}] Failed to parse JSON: ${jsonString.substring(0, 100)}`,
+      );
       return defaultValue ?? null;
     }
   }

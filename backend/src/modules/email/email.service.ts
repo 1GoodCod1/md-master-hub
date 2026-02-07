@@ -9,7 +9,13 @@ export class EmailService {
   private transporter: Transporter | null = null;
 
   constructor(private readonly configService: ConfigService) {
-    const smtp = this.configService.get<{ host: string; port: number; secure: boolean; user: string; pass: string }>('email.smtp');
+    const smtp = this.configService.get<{
+      host: string;
+      port: number;
+      secure: boolean;
+      user: string;
+      pass: string;
+    }>('email.smtp');
     const enabled = this.configService.get<boolean>('email.enabled');
 
     if (enabled && smtp?.host && smtp?.user) {
@@ -17,11 +23,16 @@ export class EmailService {
         host: smtp.host,
         port: smtp.port,
         secure: smtp.secure,
-        auth: smtp.user && smtp.pass ? { user: smtp.user, pass: smtp.pass } : undefined,
+        auth:
+          smtp.user && smtp.pass
+            ? { user: smtp.user, pass: smtp.pass }
+            : undefined,
       });
       this.logger.log('Email SMTP transporter initialized');
     } else {
-      this.logger.log('Email disabled or SMTP not configured; reset links will be logged in development');
+      this.logger.log(
+        'Email disabled or SMTP not configured; reset links will be logged in development',
+      );
     }
   }
 
@@ -30,7 +41,8 @@ export class EmailService {
    * Если SMTP не настроен — в development логирует ссылку с токеном для тестов.
    */
   async sendPasswordResetEmail(to: string, resetLink: string): Promise<void> {
-    const from = this.configService.get<string>('email.from') || 'noreply@moldmasters.md';
+    const from =
+      this.configService.get<string>('email.from') || 'noreply@moldmasters.md';
 
     if (this.transporter) {
       try {
@@ -57,7 +69,9 @@ export class EmailService {
 
     // SMTP не настроен: в development логируем ссылку для отладки
     if (this.configService.get<string>('nodeEnv') === 'development') {
-      this.logger.warn(`[EMAIL NOT CONFIGURED] Password reset link for ${to}: ${resetLink}`);
+      this.logger.warn(
+        `[EMAIL NOT CONFIGURED] Password reset link for ${to}: ${resetLink}`,
+      );
     }
   }
 }

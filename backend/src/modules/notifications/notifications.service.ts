@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { Job } from 'bull';
 import { NotificationsQueryService } from './services/notifications-query.service';
-import { NotificationsActionService, SaveNotificationParams } from './services/notifications-action.service';
+import {
+  NotificationsActionService,
+  SaveNotificationParams,
+} from './services/notifications-action.service';
 import { NotificationsSenderService } from './services/notifications-sender.service';
-import { SMSJobData, TelegramJobData } from '../shared/types/notification.types';
+import {
+  SMSJobData,
+  TelegramJobData,
+} from '../shared/types/notification.types';
 
 /**
  * NotificationsService — координатор модуля уведомлений.
@@ -15,12 +21,15 @@ export class NotificationsService {
     private readonly queryService: NotificationsQueryService,
     private readonly actionService: NotificationsActionService,
     private readonly senderService: NotificationsSenderService,
-  ) { }
+  ) {}
 
   /**
    * Получить уведомления пользователя
    */
-  async getUserNotifications(userId: string, options: { page: number; limit: number; unreadOnly?: boolean }) {
+  async getUserNotifications(
+    userId: string,
+    options: { page: number; limit: number; unreadOnly?: boolean },
+  ) {
     return this.queryService.getUserNotifications(userId, options);
   }
 
@@ -62,7 +71,11 @@ export class NotificationsService {
   /**
    * Уведомление о новом лиде (SMS на to, Telegram — в чат мастера и/или в админ-чат)
    */
-  async sendLeadNotification(to: string, leadData: any, options?: { telegramChatId?: string }) {
+  async sendLeadNotification(
+    to: string,
+    leadData: any,
+    options?: { telegramChatId?: string },
+  ) {
     return this.senderService.sendLeadNotification(to, leadData, options);
   }
 

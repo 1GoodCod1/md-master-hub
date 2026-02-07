@@ -4,206 +4,215 @@ import { NotificationsService } from '../../notifications/notifications.service'
 
 @Injectable()
 export class TasksTariffService {
-    private readonly logger = new Logger(TasksTariffService.name);
+  private readonly logger = new Logger(TasksTariffService.name);
 
-    constructor(
-        private readonly prisma: PrismaService,
-        private readonly notifications: NotificationsService,
-    ) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
-    /**
-     * Auto-boost система для PREMIUM тарифа
-     * Пересчитывает приоритет мастеров на основе их активности
-     */
-    async autoBoostMasters() {
-        const now = new Date();
-        const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  /**
+   * Auto-boost система для PREMIUM тарифа
+   * Пересчитывает приоритет мастеров на основе их активности
+   */
+  async autoBoostMasters() {
+    const now = new Date();
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-        const premiumMasters = await this.prisma.master.findMany({
-            where: {
-                tariffType: 'PREMIUM',
-                tariffExpiresAt: { gt: now },
-            },
-            include: {
-                _count: {
-                    select: {
-                        leads: { where: { createdAt: { gte: sevenDaysAgo } } },
-                        reviews: { where: { createdAt: { gte: sevenDaysAgo } } },
-                    },
-                },
-            },
-        });
+    const premiumMasters = await this.prisma.master.findMany({
+      where: {
+        tariffType: 'PREMIUM',
+        tariffExpiresAt: { gt: now },
+      },
+      include: {
+        _count: {
+          select: {
+            leads: { where: { createdAt: { gte: sevenDaysAgo } } },
+            reviews: { where: { createdAt: { gte: sevenDaysAgo } } },
+          },
+        },
+      },
+    });
 
-        this.logger.log(`Auto-boosting ${premiumMasters.length} PREMIUM masters`);
+    this.logger.log(`Auto-boosting ${premiumMasters.length} PREMIUM masters`);
 
-        for (const master of premiumMasters) {
-            const activityScore =
-                master._count.leads * 0.3 +
-                master._count.reviews * 0.2 +
-                Math.min(master.views / 100, 1) * 0.1;
+    for (const master of premiumMasters) {
+      const activityScore =
+        master._count.leads * 0.3 +
+        master._count.reviews * 0.2 +
+        Math.min(master.views / 100, 1) * 0.1;
 
-            if (activityScore > 0) {
-                this.logger.debug(
-                    `Master ${master.id}: leads=${master._count.leads}, reviews=${master._count.reviews}, views=${master.views}, score=${activityScore.toFixed(2)}`
-                );
-            }
-        }
-
-        const lowActivityMasters = premiumMasters.filter(
-            (m) => m._count.leads === 0 && m._count.reviews === 0 && m.views < 10
+      if (activityScore > 0) {
+        this.logger.debug(
+          `Master ${master.id}: leads=${master._count.leads}, reviews=${master._count.reviews}, views=${master.views}, score=${activityScore.toFixed(2)}`,
         );
-
-        if (lowActivityMasters.length > 0) {
-            this.logger.warn(
-                `${lowActivityMasters.length} PREMIUM masters have low activity. Consider sending engagement tips.`
-            );
-        }
+      }
     }
 
-    /**
-     * Проверка и обработка истекающих тарифов
-     */
-    async checkExpiredTariffs() {
-        const now = new Date();
-        const expiredMasters = await this.prisma.master.findMany({
-            where: {
-                tariffExpiresAt: { lt: now },
-                tariffType: { not: 'BASIC' },
-            },
-            include: { user: true },
-        });
+    const lowActivityMasters = premiumMasters.filter(
+      (m) => m._count.leads === 0 && m._count.reviews === 0 && m.views < 10,
+    );
 
-        for (const master of expiredMasters) {
-            await this.prisma.master.update({
-                where: { id: master.id },
-                data: {
-                    tariffType: 'BASIC',
-                    tariffExpiresAt: null,
-                    isFeatured: false,
-                },
-            });
+    if (lowActivityMasters.length > 0) {
+      this.logger.warn(
+        `${lowActivityMasters.length} PREMIUM masters have low activity. Consider sending engagement tips.`,
+      );
+    }
+  }
 
-            await this.notifications.sendSMS(
-                master.user.phone,
-                `Ваш тариф истек. Текущий тариф: BASIC. Для продления посетите личный кабинет.`,
-                { userId: master.userId },
-            );
-        }
+  /**
+   * Проверка и обработка истекающих тарифов
+   */
+  async checkExpiredTariffs() {
+    const now = new Date();
+    const expiredMasters = await this.prisma.master.findMany({
+      where: {
+        tariffExpiresAt: { lt: now },
+        tariffType: { not: 'BASIC' },
+      },
+      include: { user: true },
+    });
 
-        this.logger.log(`Checked ${expiredMasters.length} expired tariffs`);
+    for (const master of expiredMasters) {
+      await this.prisma.master.update({
+        where: { id: master.id },
+        data: {
+          tariffType: 'BASIC',
+          tariffExpiresAt: null,
+          isFeatured: false,
+        },
+      });
+
+      await this.notifications.sendSMS(
+        master.user.phone,
+        `Ваш тариф истек. Текущий тариф: BASIC. Для продления посетите личный кабинет.`,
+        { userId: master.userId },
+      );
     }
 
-    /**
-     * Проверка таймаутов pending upgrade (12 часов)
-     */
-    async checkPendingUpgradeTimeouts() {
-        const now = new Date();
-        const twelveHoursAgo = new Date(now.getTime() - 12 * 60 * 60 * 1000);
+    this.logger.log(`Checked ${expiredMasters.length} expired tariffs`);
+  }
 
-        const expiredPendingUpgrades = await this.prisma.master.findMany({
-            where: {
-                pendingUpgradeTo: { not: null },
-                pendingUpgradeCreatedAt: { lte: twelveHoursAgo },
-            },
-            include: { user: true },
-        });
+  /**
+   * Проверка таймаутов pending upgrade (12 часов)
+   */
+  async checkPendingUpgradeTimeouts() {
+    const now = new Date();
+    const twelveHoursAgo = new Date(now.getTime() - 12 * 60 * 60 * 1000);
 
-        for (const master of expiredPendingUpgrades) {
-            const lastPayment = await this.prisma.payment.findFirst({
-                where: { masterId: master.id, status: 'SUCCESS' },
-                orderBy: { createdAt: 'desc' },
-            });
+    const expiredPendingUpgrades = await this.prisma.master.findMany({
+      where: {
+        pendingUpgradeTo: { not: null },
+        pendingUpgradeCreatedAt: { lte: twelveHoursAgo },
+      },
+      include: { user: true },
+    });
 
-            const newTariffType = lastPayment ? master.tariffType : 'BASIC';
+    for (const master of expiredPendingUpgrades) {
+      const lastPayment = await this.prisma.payment.findFirst({
+        where: { masterId: master.id, status: 'SUCCESS' },
+        orderBy: { createdAt: 'desc' },
+      });
 
-            await this.prisma.master.update({
-                where: { id: master.id },
-                data: {
-                    pendingUpgradeTo: null,
-                    pendingUpgradeCreatedAt: null,
-                    tariffType: newTariffType,
-                    isFeatured: newTariffType !== 'BASIC',
-                    ...(newTariffType === 'BASIC' && !lastPayment ? { tariffExpiresAt: null } : {}),
-                },
-            });
+      const newTariffType = lastPayment ? master.tariffType : 'BASIC';
 
-            const message = lastPayment
-                ? `Ваш запрос на обновление до PREMIUM истек (12 часов). Вы остаетесь на текущем тарифе ${master.tariffType}.`
-                : `Ваш запрос на обновление до PREMIUM истек (12 часов). Тариф изменен на BASIC.`;
+      await this.prisma.master.update({
+        where: { id: master.id },
+        data: {
+          pendingUpgradeTo: null,
+          pendingUpgradeCreatedAt: null,
+          tariffType: newTariffType,
+          isFeatured: newTariffType !== 'BASIC',
+          ...(newTariffType === 'BASIC' && !lastPayment
+            ? { tariffExpiresAt: null }
+            : {}),
+        },
+      });
 
-            await this.notifications.sendSMS(master.user.phone, message, { userId: master.userId });
-        }
+      const message = lastPayment
+        ? `Ваш запрос на обновление до PREMIUM истек (12 часов). Вы остаетесь на текущем тарифе ${master.tariffType}.`
+        : `Ваш запрос на обновление до PREMIUM истек (12 часов). Тариф изменен на BASIC.`;
 
-        if (expiredPendingUpgrades.length > 0) {
-            this.logger.log(`Cancelled ${expiredPendingUpgrades.length} expired pending upgrades`);
-        }
+      await this.notifications.sendSMS(master.user.phone, message, {
+        userId: master.userId,
+      });
     }
 
-    /**
-     * Отправка уведомлений за 2 дня до истечения тарифа
-     */
-    async sendTariffExpirationReminders() {
-        const now = new Date();
-        const twoDaysFromNow = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
-        const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+    if (expiredPendingUpgrades.length > 0) {
+      this.logger.log(
+        `Cancelled ${expiredPendingUpgrades.length} expired pending upgrades`,
+      );
+    }
+  }
 
-        const mastersToNotify = await this.prisma.master.findMany({
-            where: {
-                tariffType: { in: ['VIP', 'PREMIUM'] },
-                tariffExpiresAt: {
-                    gte: new Date(twoDaysFromNow.getTime() - 60 * 60 * 1000),
-                    lte: new Date(twoDaysFromNow.getTime() + 60 * 60 * 1000),
-                },
-            },
-            include: { user: true },
-        });
+  /**
+   * Отправка уведомлений за 2 дня до истечения тарифа
+   */
+  async sendTariffExpirationReminders() {
+    const now = new Date();
+    const twoDaysFromNow = new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000);
+    const oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
-        for (const master of mastersToNotify) {
-            const recentNotifications = await this.prisma.notification.findMany({
-                where: {
-                    userId: master.userId,
-                    type: 'sms',
-                    message: { contains: 'истекает' },
-                    createdAt: { gte: oneDayAgo },
-                },
-                take: 1,
-            });
+    const mastersToNotify = await this.prisma.master.findMany({
+      where: {
+        tariffType: { in: ['VIP', 'PREMIUM'] },
+        tariffExpiresAt: {
+          gte: new Date(twoDaysFromNow.getTime() - 60 * 60 * 1000),
+          lte: new Date(twoDaysFromNow.getTime() + 60 * 60 * 1000),
+        },
+      },
+      include: { user: true },
+    });
 
-            if (recentNotifications.length > 0) continue;
+    for (const master of mastersToNotify) {
+      const recentNotifications = await this.prisma.notification.findMany({
+        where: {
+          userId: master.userId,
+          type: 'sms',
+          message: { contains: 'истекает' },
+          createdAt: { gte: oneDayAgo },
+        },
+        take: 1,
+      });
 
-            const daysUntilExpiry = Math.ceil(
-                (master.tariffExpiresAt!.getTime() - now.getTime()) / (24 * 60 * 60 * 1000)
-            );
+      if (recentNotifications.length > 0) continue;
 
-            const message = `Ваш тариф ${master.tariffType} истекает через ${daysUntilExpiry} ${daysUntilExpiry === 1 ? 'день' : 'дня'}. Обновите тариф в личном кабинете.`;
+      const daysUntilExpiry = Math.ceil(
+        (master.tariffExpiresAt!.getTime() - now.getTime()) /
+          (24 * 60 * 60 * 1000),
+      );
 
-            await this.notifications.sendSMS(master.user.phone, message, {
-                userId: master.userId,
-                metadata: {
-                    masterId: master.id,
-                    tariffType: master.tariffType,
-                    expiresAt: master.tariffExpiresAt,
-                    daysUntilExpiry,
-                },
-            });
-        }
+      const message = `Ваш тариф ${master.tariffType} истекает через ${daysUntilExpiry} ${daysUntilExpiry === 1 ? 'день' : 'дня'}. Обновите тариф в личном кабинете.`;
 
-        if (mastersToNotify.length > 0) {
-            this.logger.log(`Sent expiration reminders to ${mastersToNotify.length} masters`);
-        }
+      await this.notifications.sendSMS(master.user.phone, message, {
+        userId: master.userId,
+        metadata: {
+          masterId: master.id,
+          tariffType: master.tariffType,
+          expiresAt: master.tariffExpiresAt,
+          daysUntilExpiry,
+        },
+      });
     }
 
-    /**
-     * Очистка истекших закреплений
-     */
-    async cleanupExpiredPins() {
-        const now = new Date();
-        const deleted = await this.prisma.masterPin.deleteMany({
-            where: { expiresAt: { lt: now } },
-        });
-
-        if (deleted.count > 0) {
-            this.logger.log(`Cleaned up ${deleted.count} expired master pins`);
-        }
+    if (mastersToNotify.length > 0) {
+      this.logger.log(
+        `Sent expiration reminders to ${mastersToNotify.length} masters`,
+      );
     }
+  }
+
+  /**
+   * Очистка истекших закреплений
+   */
+  async cleanupExpiredPins() {
+    const now = new Date();
+    const deleted = await this.prisma.masterPin.deleteMany({
+      where: { expiresAt: { lt: now } },
+    });
+
+    if (deleted.count > 0) {
+      this.logger.log(`Cleaned up ${deleted.count} expired master pins`);
+    }
+  }
 }

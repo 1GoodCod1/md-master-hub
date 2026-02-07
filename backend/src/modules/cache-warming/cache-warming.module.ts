@@ -21,4 +21,4 @@ import { AuthModule } from '../auth/auth.module';
   providers: [CacheWarmingService],
   exports: [CacheWarmingService],
 })
-export class CacheWarmingModule { }
+export class CacheWarmingModule {}

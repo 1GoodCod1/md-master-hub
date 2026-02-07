@@ -3,93 +3,93 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { NotificationType, NotificationStatus } from '@prisma/client';
 
 export interface SaveNotificationParams {
-    type: NotificationType;
-    recipient: string;
-    message: string;
-    status: NotificationStatus;
-    metadata?: Record<string, any>;
-    title?: string;
-    userId?: string;
+  type: NotificationType;
+  recipient: string;
+  message: string;
+  status: NotificationStatus;
+  metadata?: Record<string, any>;
+  title?: string;
+  userId?: string;
 }
 
 @Injectable()
 export class NotificationsActionService {
-    private readonly logger = new Logger(NotificationsActionService.name);
+  private readonly logger = new Logger(NotificationsActionService.name);
 
-    constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
-    /**
-     * Отметить уведомление как прочитанное
-     * @param userId ID пользователя
-     * @param notificationId ID уведомления
-     */
-    async markAsRead(userId: string, notificationId: string) {
-        const notification = await this.prisma.notification.findFirst({
-            where: {
-                id: notificationId,
-                userId,
-            },
-        });
+  /**
+   * Отметить уведомление как прочитанное
+   * @param userId ID пользователя
+   * @param notificationId ID уведомления
+   */
+  async markAsRead(userId: string, notificationId: string) {
+    const notification = await this.prisma.notification.findFirst({
+      where: {
+        id: notificationId,
+        userId,
+      },
+    });
 
-        if (!notification) {
-            throw new NotFoundException('Уведомление не найдено');
-        }
-
-        if (notification.readAt) {
-            return notification;
-        }
-
-        return this.prisma.notification.update({
-            where: { id: notificationId },
-            data: { readAt: new Date() },
-        });
+    if (!notification) {
+      throw new NotFoundException('Уведомление не найдено');
     }
 
-    /**
-     * Отметить все уведомления пользователя как прочитанные
-     * @param userId ID пользователя
-     */
-    async markAllAsRead(userId: string) {
-        const result = await this.prisma.notification.updateMany({
-            where: {
-                userId,
-                readAt: null,
-            },
-            data: {
-                readAt: new Date(),
-            },
-        });
-
-        return { updated: result.count };
+    if (notification.readAt) {
+      return notification;
     }
 
-    /**
-     * Сохранить уведомление в базу данных
-     * @param params Параметры уведомления
-     */
-    async saveNotification(params: SaveNotificationParams) {
-        try {
-            const userId = params.userId ?? null;
-            const metadata = {
-                ...(params.metadata || {}),
-                ...(params.recipient ? { recipient: params.recipient } : {}),
-            };
-            const hasMetadata = Object.keys(metadata).length > 0;
+    return this.prisma.notification.update({
+      where: { id: notificationId },
+      data: { readAt: new Date() },
+    });
+  }
 
-            return await this.prisma.notification.create({
-                data: {
-                    type: params.type,
-                    title: params.title || params.type.toUpperCase(),
-                    message: params.message,
-                    status: params.status,
-                    sentAt: params.status === 'sent' ? new Date() : null,
-                    ...(hasMetadata ? { metadata } : {}),
-                    userId,
-                },
-            });
-        } catch (error) {
-            this.logger.error('Ошибка при сохранении уведомления в БД:', error);
-            throw error;
-        }
+  /**
+   * Отметить все уведомления пользователя как прочитанные
+   * @param userId ID пользователя
+   */
+  async markAllAsRead(userId: string) {
+    const result = await this.prisma.notification.updateMany({
+      where: {
+        userId,
+        readAt: null,
+      },
+      data: {
+        readAt: new Date(),
+      },
+    });
+
+    return { updated: result.count };
+  }
+
+  /**
+   * Сохранить уведомление в базу данных
+   * @param params Параметры уведомления
+   */
+  async saveNotification(params: SaveNotificationParams) {
+    try {
+      const userId = params.userId ?? null;
+      const metadata = {
+        ...(params.metadata || {}),
+        ...(params.recipient ? { recipient: params.recipient } : {}),
+      };
+      const hasMetadata = Object.keys(metadata).length > 0;
+
+      return await this.prisma.notification.create({
+        data: {
+          type: params.type,
+          title: params.title || params.type.toUpperCase(),
+          message: params.message,
+          status: params.status,
+          sentAt: params.status === 'sent' ? new Date() : null,
+          ...(hasMetadata ? { metadata } : {}),
+          userId,
+        },
+      });
+    } catch (error) {
+      this.logger.error('Ошибка при сохранении уведомления в БД:', error);
+      throw error;
     }
+  }
 }

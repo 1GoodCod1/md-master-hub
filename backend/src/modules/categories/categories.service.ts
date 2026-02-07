@@ -1,4 +1,10 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { CacheService } from '../shared/cache/cache.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
@@ -16,22 +22,28 @@ export class CategoriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Получение всех категорий с учетом фильтров.
    * Результаты кешируются для снижения нагрузки на БД.
    */
-  async findAll(filters: any = {}): Promise<Category[]> {
+  async findAll(filters: Prisma.CategoryWhereInput = {}): Promise<Category[]> {
     const filterKey = JSON.stringify(filters);
-    const cacheKey = this.cache.buildKey(['cache', 'categories', 'all', filterKey]);
+    const cacheKey = this.cache.buildKey([
+      'cache',
+      'categories',
+      'all',
+      filterKey,
+    ]);
 
     return this.cache.getOrSet(
       cacheKey,
-      () => this.prisma.category.findMany({
-        where: filters,
-        orderBy: { sortOrder: 'asc' },
-      }),
+      () =>
+        this.prisma.category.findMany({
+          where: filters,
+          orderBy: { sortOrder: 'asc' },
+        }),
       this.cache.ttl.categories,
     );
   }
@@ -40,7 +52,9 @@ export class CategoriesService {
    * Поиск одной категории по ID.
    * Включает статистику количества мастеров и использует кеш.
    */
-  async findOne(id: string): Promise<Category & { _count: { masters: number } }> {
+  async findOne(
+    id: string,
+  ): Promise<Category & { _count: { masters: number } }> {
     const cacheKey = this.cache.keys.categoryWithStats(id);
 
     const category = await this.cache.getOrSet(
@@ -64,7 +78,7 @@ export class CategoriesService {
       this.cache.ttl.categories,
     );
 
-    return category as any;
+    return category as Category & { _count: { masters: number } };
   }
 
   /**
@@ -123,7 +137,8 @@ export class CategoriesService {
       await this.invalidateGlobalCaches();
       return category;
     } catch (error) {
-      this.logger.error(`Ошибка при создании категории: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Ошибка при создании категории: ${message}`);
       throw error;
     }
   }
@@ -153,8 +168,8 @@ export class CategoriesService {
     const category = await this.prisma.category.findUnique({
       where: { id },
       include: {
-        _count: { select: { masters: true } }
-      }
+        _count: { select: { masters: true } },
+      },
     });
 
     if (!category) {
@@ -162,7 +177,9 @@ export class CategoriesService {
     }
 
     if (category._count.masters > 0) {
-      throw new BadRequestException('Нельзя удалить категорию, в которой есть активные мастера');
+      throw new BadRequestException(
+        'Нельзя удалить категорию, в которой есть активные мастера',
+      );
     }
 
     const deleted = await this.prisma.category.delete({
@@ -198,7 +215,7 @@ export class CategoriesService {
       },
     });
 
-    return categories.map(category => ({
+    return categories.map((category) => ({
       id: category.id,
       name: category.name,
       mastersCount: category._count.masters,
@@ -213,7 +230,7 @@ export class CategoriesService {
   /**
    * Расчет среднего рейтинга мастеров в категории.
    */
-  private calculateAverageRating(masters: any[]): number {
+  private calculateAverageRating(masters: Array<{ rating: number }>): number {
     if (masters.length === 0) return 0;
     const total = masters.reduce((sum, m) => sum + m.rating, 0);
     return Math.round((total / masters.length) * 10) / 10;

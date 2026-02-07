@@ -9,14 +9,24 @@ import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
 import { Response } from 'express';
 
+/** User shape from JWT (req.user) for export access checks */
+interface ExportRequestUser {
+  id: string;
+  role: string;
+  sub?: string;
+}
+
 @Injectable()
 export class ExportService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Проверка прав доступа и наличия тарифа PREMIUM
    */
-  async validateExportAccess(masterId: string, user: any): Promise<void> {
+  async validateExportAccess(
+    masterId: string,
+    user: ExportRequestUser,
+  ): Promise<void> {
     const master = await this.prisma.master.findUnique({
       where: { id: masterId },
       include: { user: true },
@@ -27,20 +37,30 @@ export class ExportService {
     }
 
     // Проверка прав (только админ или владелец)
-    if (user.role !== 'ADMIN' && master.userId !== user.sub && master.userId !== user.id) {
+    if (
+      user.role !== 'ADMIN' &&
+      master.userId !== user.sub &&
+      master.userId !== user.id
+    ) {
       throw new ForbiddenException('You can only export your own data');
     }
 
     const effectiveTariff = getEffectiveTariff(master);
     if (effectiveTariff !== 'PREMIUM') {
-      throw new ForbiddenException('Export is only available for PREMIUM tariff');
+      throw new ForbiddenException(
+        'Export is only available for PREMIUM tariff',
+      );
     }
   }
 
   /**
    * Экспорт лидов в CSV
    */
-  async exportLeadsToCSV(masterId: string, user: any, res: Response): Promise<void> {
+  async exportLeadsToCSV(
+    masterId: string,
+    user: ExportRequestUser,
+    res: Response,
+  ): Promise<void> {
     await this.validateExportAccess(masterId, user);
 
     const leads = await this.prisma.lead.findMany({
@@ -60,7 +80,17 @@ export class ExportService {
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
     // CSV Header
-    const headers = ['ID', 'Client Phone', 'Client Name', 'Message', 'Status', 'Is Premium', 'Spam Score', 'Created At', 'Files Count'];
+    const headers = [
+      'ID',
+      'Client Phone',
+      'Client Name',
+      'Message',
+      'Status',
+      'Is Premium',
+      'Spam Score',
+      'Created At',
+      'Files Count',
+    ];
     res.write('\uFEFF'); // BOM for UTF-8
     res.write(headers.join(',') + '\n');
 
@@ -86,7 +116,11 @@ export class ExportService {
   /**
    * Экспорт лидов в Excel
    */
-  async exportLeadsToExcel(masterId: string, user: any, res: Response): Promise<void> {
+  async exportLeadsToExcel(
+    masterId: string,
+    user: ExportRequestUser,
+    res: Response,
+  ): Promise<void> {
     await this.validateExportAccess(masterId, user);
 
     const leads = await this.prisma.lead.findMany({
@@ -141,7 +175,10 @@ export class ExportService {
     });
 
     const filename = `leads_${masterId}_${new Date().toISOString().split('T')[0]}.xlsx`;
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
     await workbook.xlsx.write(res);
@@ -151,7 +188,11 @@ export class ExportService {
   /**
    * Экспорт аналитики в PDF
    */
-  async exportAnalyticsToPDF(masterId: string, user: any, res: Response): Promise<void> {
+  async exportAnalyticsToPDF(
+    masterId: string,
+    user: ExportRequestUser,
+    res: Response,
+  ): Promise<void> {
     await this.validateExportAccess(masterId, user);
 
     const master = await this.prisma.master.findUnique({
@@ -168,28 +209,29 @@ export class ExportService {
     }
 
     // Получаем статистику
-    const [leadsStats, reviewsStats, bookingsStats, analytics] = await Promise.all([
-      this.prisma.lead.groupBy({
-        by: ['status'],
-        where: { masterId },
-        _count: true,
-      }),
-      this.prisma.review.groupBy({
-        by: ['status'],
-        where: { masterId },
-        _count: true,
-      }),
-      this.prisma.booking.groupBy({
-        by: ['status'],
-        where: { masterId },
-        _count: true,
-      }),
-      this.prisma.masterAnalytics.findMany({
-        where: { masterId },
-        orderBy: { date: 'desc' },
-        take: 30,
-      }),
-    ]);
+    const [leadsStats, reviewsStats, bookingsStats, analytics] =
+      await Promise.all([
+        this.prisma.lead.groupBy({
+          by: ['status'],
+          where: { masterId },
+          _count: true,
+        }),
+        this.prisma.review.groupBy({
+          by: ['status'],
+          where: { masterId },
+          _count: true,
+        }),
+        this.prisma.booking.groupBy({
+          by: ['status'],
+          where: { masterId },
+          _count: true,
+        }),
+        this.prisma.masterAnalytics.findMany({
+          where: { masterId },
+          orderBy: { date: 'desc' },
+          take: 30,
+        }),
+      ]);
 
     const filename = `analytics_${masterId}_${new Date().toISOString().split('T')[0]}.pdf`;
     res.setHeader('Content-Type', 'application/pdf');
@@ -201,7 +243,9 @@ export class ExportService {
     // Header
     doc.fontSize(20).text('Analytics Report', { align: 'center' });
     doc.moveDown();
-    doc.fontSize(12).text(`Master: ${master.firstName} ${master.lastName}`, { align: 'center' });
+    doc.fontSize(12).text(`Master: ${master.firstName} ${master.lastName}`, {
+      align: 'center',
+    });
     doc.text(`Generated: ${new Date().toLocaleString()}`, { align: 'center' });
     doc.moveDown(2);
 
@@ -242,11 +286,15 @@ export class ExportService {
 
     // Recent Analytics
     if (analytics.length > 0) {
-      doc.fontSize(16).text('Recent Analytics (Last 30 Days)', { underline: true });
+      doc
+        .fontSize(16)
+        .text('Recent Analytics (Last 30 Days)', { underline: true });
       doc.moveDown();
       doc.fontSize(10);
       analytics.forEach((day) => {
-        doc.text(`${day.date.toLocaleDateString()}: ${day.leadsCount || 0} leads, ${day.viewsCount || 0} views`);
+        doc.text(
+          `${day.date.toLocaleDateString()}: ${day.leadsCount || 0} leads, ${day.viewsCount || 0} views`,
+        );
       });
     }
 

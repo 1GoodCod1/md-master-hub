@@ -1,17 +1,29 @@
-import { PipeTransform, Injectable, ArgumentMetadata, BadRequestException } from '@nestjs/common';
-import { validate } from 'class-validator';
+import {
+  PipeTransform,
+  Injectable,
+  ArgumentMetadata,
+  BadRequestException,
+} from '@nestjs/common';
+import { validate, ValidationError } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
+import type { ClassConstructor } from 'class-transformer';
 
 @Injectable()
-export class ValidationPipe implements PipeTransform<any> {
-  async transform(value: any, { metatype }: ArgumentMetadata) {
+export class ValidationPipe implements PipeTransform {
+  async transform(
+    value: unknown,
+    { metatype }: ArgumentMetadata,
+  ): Promise<unknown> {
     if (!metatype || !this.toValidate(metatype)) {
       return value;
     }
-    
-    const object = plainToInstance(metatype, value);
+
+    const object = plainToInstance(
+      metatype as ClassConstructor<object>,
+      value as object,
+    );
     const errors = await validate(object);
-    
+
     if (errors.length > 0) {
       const formattedErrors = this.formatErrors(errors);
       throw new BadRequestException({
@@ -19,16 +31,22 @@ export class ValidationPipe implements PipeTransform<any> {
         errors: formattedErrors,
       });
     }
-    
+
     return object;
   }
 
-  private toValidate(metatype: Function): boolean {
-    const types: Function[] = [String, Boolean, Number, Array, Object];
+  private toValidate(metatype: new (...args: unknown[]) => unknown): boolean {
+    const types: (new (...args: unknown[]) => unknown)[] = [
+      String,
+      Boolean,
+      Number,
+      Array,
+      Object,
+    ];
     return !types.includes(metatype);
   }
 
-  private formatErrors(errors: any[]) {
+  private formatErrors(errors: ValidationError[]): Record<string, unknown> {
     return errors.reduce((acc, err) => {
       if (err.children && err.children.length > 0) {
         acc[err.property] = this.formatErrors(err.children);

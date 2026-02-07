@@ -18,22 +18,32 @@ export class RecommendationsService {
     private readonly engineService: RecommendationsEngineService,
     private readonly trackerService: RecommendationsTrackerService,
     private readonly historyService: RecommendationsHistoryService,
-  ) { }
+  ) {}
 
   /**
    * Получить персональные рекомендации с использованием кэширования
    */
-  async getPersonalizedRecommendations(userId?: string, sessionId?: string, limit: number = 10) {
+  async getPersonalizedRecommendations(
+    userId?: string,
+    sessionId?: string,
+    limit: number = 10,
+  ): Promise<unknown[]> {
     const cacheKey = `recommendations:${userId || sessionId || 'anon'}`;
 
     try {
       const cached = await this.redis.getClient().get(cacheKey);
-      if (cached) return JSON.parse(cached);
+      if (cached) return JSON.parse(cached) as unknown[];
 
-      const recommendations = await this.engineService.calculateScores(userId, sessionId, limit);
+      const recommendations = await this.engineService.calculateScores(
+        userId,
+        sessionId,
+        limit,
+      );
 
-      await this.redis.getClient().setex(cacheKey, this.CACHE_TTL, JSON.stringify(recommendations));
-      return recommendations;
+      await this.redis
+        .getClient()
+        .setex(cacheKey, this.CACHE_TTL, JSON.stringify(recommendations));
+      return recommendations as unknown[];
     } catch (error) {
       this.logger.error('Error in recommendations:', error);
       return [];
@@ -50,7 +60,11 @@ export class RecommendationsService {
   /**
    * Получить историю недавно просмотренных
    */
-  async getRecentlyViewed(userId?: string, sessionId?: string, limit: number = 10) {
+  async getRecentlyViewed(
+    userId?: string,
+    sessionId?: string,
+    limit: number = 10,
+  ) {
     return this.historyService.getRecentlyViewed(userId, sessionId, limit);
   }
 

@@ -19,7 +19,7 @@ import { WebsocketErrorHandlerService } from './services/websocket-error-handler
       inject: [ConfigService],
     }),
     RedisModule,
-    forwardRef(() => PrismaModule), 
+    forwardRef(() => PrismaModule),
   ],
   providers: [
     WebsocketGateway,
@@ -30,4 +30,4 @@ import { WebsocketErrorHandlerService } from './services/websocket-error-handler
   ],
   exports: [WebsocketService, WebsocketGateway],
 })
-export class WebSocketModule { }
+export class WebSocketModule {}

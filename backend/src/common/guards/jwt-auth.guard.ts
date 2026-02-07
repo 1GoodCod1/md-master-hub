@@ -1,4 +1,8 @@
-import { Injectable, ExecutionContext, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  ExecutionContext,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { Reflector } from '@nestjs/core';
 
@@ -21,7 +25,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     return super.canActivate(context);
   }
 
-  handleRequest(err: any, user: any, info: any, context: ExecutionContext) {
+  handleRequest(err: any, user: any, _info: any, _context: ExecutionContext) {
     if (err || !user) {
       if (err instanceof UnauthorizedException) {
         throw err;
@@ -30,6 +34,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       // Frontend должен обработать 401 и попытаться обновить токен через /auth/refres
       throw new UnauthorizedException('Invalid or expired token');
     }
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-return -- base AuthGuard returns user as any
     return user;
   }
 }

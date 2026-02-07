@@ -14,7 +14,7 @@ export class TariffsService {
   constructor(
     private readonly queryService: TariffsQueryService,
     private readonly actionService: TariffsActionService,
-  ) { }
+  ) {}
 
   /**
    * Получить список всех тарифов

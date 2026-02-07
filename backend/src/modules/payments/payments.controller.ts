@@ -24,19 +24,31 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { GetUser } from '../../common/decorators/get-user.decorator';
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
+import type {
+  RequestWithOptionalUser,
+  RequestWithUser,
+} from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Payments')
 @Controller('payments')
 export class PaymentsController {
-  constructor(private readonly paymentsService: PaymentsService) { }
+  constructor(private readonly paymentsService: PaymentsService) {}
 
   @Post('create-checkout')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create Stripe checkout session for tariff' })
-  async createCheckout(@Body() createPaymentDto: CreatePaymentDto, @Req() req: any) {
-    return this.paymentsService.createCheckoutSession(createPaymentDto, req.user.id);
+  async createCheckout(
+    @Body() createPaymentDto: CreatePaymentDto,
+    @GetUser() user: JwtUser,
+  ) {
+    return this.paymentsService.createCheckoutSession(
+      createPaymentDto,
+      user.id,
+    );
   }
 
   @Post('create-pin-checkout')
@@ -44,15 +56,21 @@ export class PaymentsController {
   @Roles('MASTER')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create Stripe checkout session for pin' })
-  async createPinCheckout(@Body() createPinDto: CreatePinPaymentDto, @Req() req: any) {
-    return this.paymentsService.createPinCheckoutSession(createPinDto, req.user.id);
+  async createPinCheckout(
+    @Body() createPinDto: CreatePinPaymentDto,
+    @GetUser() user: JwtUser,
+  ) {
+    return this.paymentsService.createPinCheckoutSession(createPinDto, user.id);
   }
 
   @Post('webhook')
   @ApiOperation({ summary: 'Stripe webhook endpoint' })
   @ApiHeader({ name: 'stripe-signature', required: true })
-  async handleWebhook(@Headers('stripe-signature') signature: string, @Req() req: any) {
-    const raw = (req as any).rawBody;
+  async handleWebhook(
+    @Headers('stripe-signature') signature: string,
+    @Req() req: RequestWithUser & { rawBody?: Buffer },
+  ) {
+    const raw = req.rawBody;
     if (!raw || !Buffer.isBuffer(raw)) {
       throw new BadRequestException('Webhook requires raw body');
     }
@@ -64,8 +82,11 @@ export class PaymentsController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get payments for master' })
-  async getPaymentsForMaster(@Param('masterId') masterId: string, @Req() req: any) {
-    return this.paymentsService.getPaymentsForMaster(masterId, req.user);
+  async getPaymentsForMaster(
+    @Param('masterId') masterId: string,
+    @GetUser() user: JwtUser,
+  ) {
+    return this.paymentsService.getPaymentsForMaster(masterId, user);
   }
 
   @Get('stats/:masterId')
@@ -73,8 +94,11 @@ export class PaymentsController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get payment statistics' })
-  async getPaymentStats(@Param('masterId') masterId: string, @Req() req: any) {
-    return this.paymentsService.getPaymentStats(masterId, req.user);
+  async getPaymentStats(
+    @Param('masterId') masterId: string,
+    @GetUser() user: JwtUser,
+  ) {
+    return this.paymentsService.getPaymentStats(masterId, user);
   }
 
   @Get('my-payments')
@@ -82,10 +106,10 @@ export class PaymentsController {
   @Roles('MASTER')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get payments for authenticated master' })
-  async getMyPayments(@Req() req: any) {
-    const masterId = req.user.masterProfile?.id;
+  async getMyPayments(@GetUser() user: JwtUser) {
+    const masterId = user.masterProfile?.id;
     if (!masterId) throw new BadRequestException('Master profile not found');
-    return this.paymentsService.getPaymentsForMaster(masterId, req.user);
+    return this.paymentsService.getPaymentsForMaster(masterId, user);
   }
 
   @Post('confirm-pending-upgrade')
@@ -93,8 +117,8 @@ export class PaymentsController {
   @Roles('MASTER')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Confirm pending upgrade' })
-  async confirmPendingUpgrade(@Req() req: any) {
-    return this.paymentsService.confirmPendingUpgrade(req.user.id);
+  async confirmPendingUpgrade(@GetUser() user: JwtUser) {
+    return this.paymentsService.confirmPendingUpgrade(user.id);
   }
 
   @Post('cancel-pending-upgrade')
@@ -102,8 +126,8 @@ export class PaymentsController {
   @Roles('MASTER')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Cancel pending upgrade' })
-  async cancelPendingUpgrade(@Req() req: any) {
-    return this.paymentsService.cancelPendingUpgrade(req.user.id);
+  async cancelPendingUpgrade(@GetUser() user: JwtUser) {
+    return this.paymentsService.cancelPendingUpgrade(user.id);
   }
 
   @Post('create-extra-photos-checkout')
@@ -111,14 +135,20 @@ export class PaymentsController {
   @Roles('MASTER')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create checkout session for extra photos' })
-  async createExtraPhotosCheckout(@Body() dto: CreateExtraPhotosPaymentDto, @Req() req: any) {
-    return this.paymentsService.createExtraPhotosCheckout(dto, req.user.id);
+  async createExtraPhotosCheckout(
+    @Body() dto: CreateExtraPhotosPaymentDto,
+    @GetUser() user: JwtUser,
+  ) {
+    return this.paymentsService.createExtraPhotosCheckout(dto, user.id);
   }
 
   @Post('create-premium-lead-checkout')
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Create checkout session for premium lead' })
-  async createPremiumLeadCheckout(@Body() dto: CreatePremiumLeadPaymentDto, @Req() req: any) {
+  async createPremiumLeadCheckout(
+    @Body() dto: CreatePremiumLeadPaymentDto,
+    @Req() req: RequestWithOptionalUser,
+  ) {
     return this.paymentsService.createPremiumLeadCheckout(dto, req.user?.id);
   }
 

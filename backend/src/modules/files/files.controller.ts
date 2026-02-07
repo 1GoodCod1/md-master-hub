@@ -15,9 +15,13 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { FilesInterceptor } from '@nestjs/platform-express';
+import type { Request } from 'express';
 import { FilesService } from './files.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
+
+type RequestWithUser = Request & { user: { id: string } };
+type RequestWithOptionalUser = Request & { user?: { id: string } };
 
 @ApiTags('Files')
 @Controller('files')
@@ -32,7 +36,7 @@ export class FilesController {
   @ApiOperation({ summary: 'Upload file' })
   async uploadFile(
     @UploadedFile() file: Express.Multer.File,
-    @Req() req: any,
+    @Req() req: RequestWithUser,
   ) {
     return this.filesService.uploadFile(file, req.user.id);
   }
@@ -44,7 +48,7 @@ export class FilesController {
   @ApiOperation({ summary: 'Upload up to 10 files (guest allowed)' })
   async uploadMany(
     @UploadedFiles() files: Express.Multer.File[],
-    @Req() req: any,
+    @Req() req: RequestWithOptionalUser,
   ) {
     // req.user может быть undefined (гость)
     const userId = req.user?.id ?? null;

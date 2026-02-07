@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsOptional, IsBoolean, IsNumber } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsBoolean,
+  IsNumber,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 import { sanitizeStrict } from '../../shared/utils/sanitize-html.util';
 
@@ -7,25 +13,33 @@ export class CreateCategoryDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : value,
+  )
   name: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : value,
+  )
   slug: string;
 
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : value,
+  )
   description?: string;
 
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : value,
+  )
   icon?: string;
 
   @ApiProperty({ required: false, default: true })

@@ -1,9 +1,14 @@
-import { Injectable, NotFoundException, BadRequestException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  Logger,
+} from '@nestjs/common';
 import { PrismaService } from '../shared/database/prisma.service';
 import { CacheService } from '../shared/cache/cache.service';
 import { CreateCityDto } from './dto/create-city.dto';
 import { UpdateCityDto } from './dto/update-city.dto';
-import { City } from '@prisma/client';
+import { City, Prisma } from '@prisma/client';
 
 /**
  * Сервис для управления городами присутствия.
@@ -16,22 +21,23 @@ export class CitiesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Получение списка всех городов с поддержкой фильтрации.
    * Данные кешируются для оптимизации производительности.
    */
-  async findAll(filters: any = {}): Promise<City[]> {
+  async findAll(filters: Prisma.CityWhereInput = {}): Promise<City[]> {
     const filterKey = JSON.stringify(filters);
     const cacheKey = this.cache.buildKey(['cache', 'cities', 'all', filterKey]);
 
     return this.cache.getOrSet(
       cacheKey,
-      () => this.prisma.city.findMany({
-        where: filters,
-        orderBy: { name: 'asc' },
-      }),
+      () =>
+        this.prisma.city.findMany({
+          where: filters,
+          orderBy: { name: 'asc' },
+        }),
       this.cache.ttl.cities,
     );
   }
@@ -64,7 +70,7 @@ export class CitiesService {
       this.cache.ttl.cities,
     );
 
-    return city as any;
+    return city as City & { _count: { masters: number } };
   }
 
   /**
@@ -116,7 +122,8 @@ export class CitiesService {
       await this.invalidateGlobalCaches();
       return city;
     } catch (error) {
-      this.logger.error(`Не удалось создать город: ${error.message}`);
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Не удалось создать город: ${message}`);
       throw error;
     }
   }
@@ -146,8 +153,8 @@ export class CitiesService {
     const city = await this.prisma.city.findUnique({
       where: { id },
       include: {
-        _count: { select: { masters: true } }
-      }
+        _count: { select: { masters: true } },
+      },
     });
 
     if (!city) {
@@ -155,7 +162,9 @@ export class CitiesService {
     }
 
     if (city._count.masters > 0) {
-      throw new BadRequestException('Нельзя удалить город, в котором есть активные мастера');
+      throw new BadRequestException(
+        'Нельзя удалить город, в котором есть активные мастера',
+      );
     }
 
     const deleted = await this.prisma.city.delete({
@@ -191,7 +200,7 @@ export class CitiesService {
       },
     });
 
-    return cities.map(city => ({
+    return cities.map((city) => ({
       id: city.id,
       name: city.name,
       mastersCount: city._count.masters,
@@ -206,7 +215,7 @@ export class CitiesService {
   /**
    * Расчет среднего рейтинга мастеров в городе.
    */
-  private calculateAverageRating(masters: any[]): number {
+  private calculateAverageRating(masters: { rating: number }[]): number {
     if (masters.length === 0) return 0;
     const total = masters.reduce((sum, m) => sum + m.rating, 0);
     return Math.round((total / masters.length) * 10) / 10;

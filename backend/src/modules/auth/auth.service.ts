@@ -1,8 +1,4 @@
-import {
-  Injectable,
-  NotFoundException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, NotFoundException, Logger } from '@nestjs/common';
 import { PrismaService } from '../shared/database/prisma.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -25,7 +21,7 @@ export class AuthService {
     private readonly registrationService: RegistrationService,
     private readonly passwordResetService: PasswordResetService,
     private readonly loginService: LoginService,
-  ) { }
+  ) {}
 
   // ==================== РЕГИСТРАЦИЯ ====================
 

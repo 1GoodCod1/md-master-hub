@@ -13,7 +13,7 @@ export class VerificationService {
   constructor(
     private readonly queryService: VerificationQueryService,
     private readonly actionService: VerificationActionService,
-  ) { }
+  ) {}
 
   /**
    * Подать заявку на верификацию (только для мастеров)
@@ -67,7 +67,11 @@ export class VerificationService {
   /**
    * Рассмотреть заявку на верификацию (для админа)
    */
-  async reviewVerification(verificationId: string, adminId: string, dto: ReviewVerificationDto) {
+  async reviewVerification(
+    verificationId: string,
+    adminId: string,
+    dto: ReviewVerificationDto,
+  ) {
     return this.actionService.review(verificationId, adminId, dto);
   }
 }

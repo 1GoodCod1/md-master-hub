@@ -1,28 +1,47 @@
-export function getEffectiveTariff(master: any): 'BASIC' | 'VIP' | 'PREMIUM' {
-    const type = (master?.tariffType ?? 'BASIC') as 'BASIC' | 'VIP' | 'PREMIUM';
-    
-    // Если у мастера пожизненный премиум, всегда возвращаем PREMIUM
-    if (master?.lifetimePremium === true) {
-        return 'PREMIUM';
-    }
-    
-    if (type === 'BASIC') return 'BASIC';
+type TariffType = 'BASIC' | 'VIP' | 'PREMIUM';
 
-    const expRaw = master?.tariffExpiresAt ?? null;
-    const exp = expRaw ? new Date(expRaw) : null;
+interface MasterTariffFields {
+  lifetimePremium?: boolean;
+  tariffType?: TariffType;
+  tariffExpiresAt?: Date | string | null;
+}
 
-    if (!exp) return 'BASIC';
-    if (Number.isNaN(exp.getTime())) return 'BASIC';
-    if (exp.getTime() <= Date.now()) return 'BASIC';
+export function getEffectiveTariff(
+  master: MasterTariffFields | null | undefined,
+): TariffType {
+  const type = master?.tariffType ?? 'BASIC';
 
-    return type;
+  // Если у мастера пожизненный премиум, всегда возвращаем PREMIUM
+  if (master?.lifetimePremium === true) {
+    return 'PREMIUM';
   }
+
+  if (type === 'BASIC') return 'BASIC';
+
+  const expRaw = master?.tariffExpiresAt ?? null;
+  const exp = expRaw ? new Date(expRaw) : null;
+
+  if (!exp) return 'BASIC';
+  if (Number.isNaN(exp.getTime())) return 'BASIC';
+  if (exp.getTime() <= Date.now()) return 'BASIC';
+
+  return type;
+}
+
+interface MasterWithUser extends MasterTariffFields {
+  user?: {
+    phone?: string | null;
+    email?: string | null;
+    [key: string]: unknown;
+  };
+  [key: string]: unknown;
+}
 
 /**
  * Санитизация публичного профиля мастера: контакты (телефон, email) не отдаём на публику.
  * Клиент видит телефон и email мастера только в своём кабинете после отправки заявки (в списке лидов).
  */
-export function sanitizePublicMaster(master: any) {
+export function sanitizePublicMaster(master: MasterWithUser) {
   const eff = getEffectiveTariff(master);
 
   if (master?.user) {
@@ -47,10 +66,9 @@ export function maskPhone(phone?: string | null) {
   const raw = p.replace(/\s+/g, '');
 
   const last2 = raw.slice(-2);
-  const first = raw.startsWith('+373') ? '+373' : raw[0] ?? '';
 
   if (raw.startsWith('+373') && raw.length >= 4) {
-    const next = raw[4] ?? ''; 
+    const next = raw[4] ?? '';
     return `+373 ${next}** ** *${last2}`;
   }
 
@@ -60,4 +78,3 @@ export function maskPhone(phone?: string | null) {
 
   return `*** *** *${last2}`;
 }
-  

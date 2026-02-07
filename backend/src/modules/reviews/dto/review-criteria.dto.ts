@@ -2,10 +2,10 @@ import { ApiProperty } from '@nestjs/swagger';
 import { IsString, IsNotEmpty, IsNumber, Min, Max } from 'class-validator';
 
 export class ReviewCriteriaDto {
-  @ApiProperty({ 
+  @ApiProperty({
     description: 'Criteria name',
     enum: ['quality', 'speed', 'price', 'politeness'],
-    example: 'quality'
+    example: 'quality',
   })
   @IsString()
   @IsNotEmpty()

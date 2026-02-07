@@ -11,11 +11,7 @@ import { SecurityBanService } from './services/security-ban.service';
 import { SecurityAuthService } from './services/security-auth.service';
 
 @Module({
-  imports: [
-    PrismaModule,
-    RedisModule,
-    AuditModule,
-  ],
+  imports: [PrismaModule, RedisModule, AuditModule],
   controllers: [SecurityController],
   providers: [
     SecurityService,
@@ -25,4 +21,4 @@ import { SecurityAuthService } from './services/security-auth.service';
   ],
   exports: [SecurityService],
 })
-export class SecurityModule { }
+export class SecurityModule {}

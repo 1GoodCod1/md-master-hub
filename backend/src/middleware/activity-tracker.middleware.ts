@@ -3,6 +3,10 @@ import { Request, Response, NextFunction } from 'express';
 import { PrismaService } from '../modules/shared/database/prisma.service';
 import { RedisService } from '../modules/shared/redis/redis.service';
 
+interface RequestWithUser extends Request {
+  user?: { id: string; role: string };
+}
+
 /**
  * Middleware для автоматического обновления lastActivityAt для мастеров
  * Обновляет время последней активности при любых запросах от авторизованного мастера
@@ -15,12 +19,11 @@ export class ActivityTrackerMiddleware implements NestMiddleware {
     private readonly redis: RedisService,
   ) {}
 
-  async use(req: Request, res: Response, next: NextFunction) {
-    const user = (req as any).user;
-    
+  use(req: Request, res: Response, next: NextFunction): void {
+    const user = (req as RequestWithUser).user;
+
     if (user && user.role === 'MASTER') {
-      this.updateLastActivity(user.id).catch(() => {
-      });
+      this.updateLastActivity(user.id).catch(() => {});
     }
 
     next();
@@ -40,7 +43,7 @@ export class ActivityTrackerMiddleware implements NestMiddleware {
       // Обновляем только lastActivityAt. isOnline меняется только явно через updateOnlineStatus.
       await this.prisma.master.update({
         where: { id: master.id },
-        data: { 
+        data: {
           lastActivityAt: new Date(),
         },
       });

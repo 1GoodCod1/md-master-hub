@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { UsersQueryService } from './services/users-query.service';
 import { UsersManageService } from './services/users-manage.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -12,12 +13,12 @@ export class UsersService {
   constructor(
     private readonly queryService: UsersQueryService,
     private readonly manageService: UsersManageService,
-  ) { }
+  ) {}
 
   /**
    * Получить количество пользователей по фильтрам
    */
-  async count(filters: any = {}) {
+  async count(filters: Prisma.UserWhereInput = {}) {
     return this.queryService.count(filters);
   }
 

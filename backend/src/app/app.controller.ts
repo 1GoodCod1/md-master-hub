@@ -52,7 +52,7 @@ export class AppController {
   @ApiOperation({ summary: 'Readiness probe for Kubernetes' })
   async readiness(@Res() res: Response) {
     const status = await this.appService.getStatus();
-    
+
     if (status.success) {
       return res.status(200).json({
         status: 'ready',
@@ -63,8 +63,8 @@ export class AppController {
         status: 'not ready',
         timestamp: status.timestamp,
         errors: status.services
-          .filter(s => s.status !== 'up')
-          .map(s => `${s.name}: ${s.message}`),
+          .filter((s) => s.status !== 'up')
+          .map((s) => `${s.name}: ${s.message}`),
       });
     }
   }
@@ -72,9 +72,9 @@ export class AppController {
   @Get('liveness')
   @ApiOperation({ summary: 'Liveness probe for Kubernetes' })
   async liveness() {
-    return {
+    return Promise.resolve({
       status: 'alive',
       timestamp: new Date().toISOString(),
-    };
+    });
   }
 }

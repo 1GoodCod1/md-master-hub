@@ -11,11 +11,7 @@ import { TariffsActionService } from './services/tariffs-action.service';
 @Module({
   imports: [PrismaModule, RedisModule],
   controllers: [TariffsController],
-  providers: [
-    TariffsService,
-    TariffsQueryService,
-    TariffsActionService,
-  ],
+  providers: [TariffsService, TariffsQueryService, TariffsActionService],
   exports: [TariffsService],
 })
-export class TariffsModule { }
+export class TariffsModule {}

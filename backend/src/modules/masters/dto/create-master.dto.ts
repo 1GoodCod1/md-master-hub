@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsOptional, IsNumber, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsNumber,
+  Min,
+  Max,
+} from 'class-validator';
 import { Transform } from 'class-transformer';
 import { sanitizeStrict } from '../../shared/utils/sanitize-html.util';
 
@@ -7,19 +14,25 @@ export class CreateMasterDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : (value as string),
+  )
   firstName: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : (value as string),
+  )
   lastName: string;
 
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : (value as string),
+  )
   description?: string;
 
   @ApiProperty({ required: false })

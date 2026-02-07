@@ -17,4 +17,4 @@ import { ReportsQueryService } from './services/reports-query.service';
   ],
   exports: [ReportsService],
 })
-export class ReportsModule { }
+export class ReportsModule {}

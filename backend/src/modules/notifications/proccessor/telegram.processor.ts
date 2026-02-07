@@ -11,9 +11,9 @@ export class TelegramProcessor {
   constructor(private readonly notificationsService: NotificationsService) {}
 
   @Process('send-telegram')
-  async handleTelegram(job: Job<TelegramJobData>) { 
+  async handleTelegram(job: Job<TelegramJobData>) {
     this.logger.debug(`Processing Telegram job ${job.id}`);
-    
+
     try {
       await this.notificationsService.processTelegramJob(job);
       this.logger.log(`Telegram job ${job.id} completed successfully`);
@@ -26,9 +26,9 @@ export class TelegramProcessor {
   @Process('send-broadcast')
   async handleBroadcast(job: Job<{ message: string; options?: any }>) {
     this.logger.debug(`Processing broadcast job ${job.id}`);
-    
+
     const { message, options } = job.data;
-    
+
     try {
       await this.notificationsService.sendTelegram(message, options);
       this.logger.log(`Broadcast job ${job.id} completed`);

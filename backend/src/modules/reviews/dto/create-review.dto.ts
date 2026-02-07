@@ -1,5 +1,16 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsNumber, Min, Max, Matches, IsOptional, IsArray, ValidateNested, ArrayMaxSize } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsNumber,
+  Min,
+  Max,
+  Matches,
+  IsOptional,
+  IsArray,
+  ValidateNested,
+  ArrayMaxSize,
+} from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 import { ReviewCriteriaDto } from './review-criteria.dto';
 import { sanitizeStrict } from '../../shared/utils/sanitize-html.util';
@@ -10,7 +21,11 @@ export class CreateReviewDto {
   @IsNotEmpty()
   masterId: string;
 
-  @ApiProperty({ example: '+37360000000', required: false, description: 'Optional for authenticated CLIENT (uses user.phone)' })
+  @ApiProperty({
+    example: '+37360000000',
+    required: false,
+    description: 'Optional for authenticated CLIENT (uses user.phone)',
+  })
   @IsString()
   @IsOptional()
   @Matches(/^(\+373|0)\d{8}$/)
@@ -19,7 +34,9 @@ export class CreateReviewDto {
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }): string | undefined =>
+    typeof value === 'string' ? sanitizeStrict(value) : undefined,
+  )
   clientName?: string;
 
   @ApiProperty({ minimum: 1, maximum: 5 })
@@ -31,19 +48,21 @@ export class CreateReviewDto {
   @ApiProperty({ required: false, maxLength: 1000 })
   @IsString()
   @IsOptional()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }): string | undefined =>
+    typeof value === 'string' ? sanitizeStrict(value) : undefined,
+  )
   comment?: string;
 
-  @ApiProperty({ 
-    required: false, 
+  @ApiProperty({
+    required: false,
     description: 'Detailed criteria ratings',
     type: [ReviewCriteriaDto],
     example: [
       { criteria: 'quality', rating: 5 },
       { criteria: 'speed', rating: 4 },
       { criteria: 'price', rating: 3 },
-      { criteria: 'politeness', rating: 5 }
-    ]
+      { criteria: 'politeness', rating: 5 },
+    ],
   })
   @IsOptional()
   @IsArray()
@@ -51,8 +70,8 @@ export class CreateReviewDto {
   @Type(() => ReviewCriteriaDto)
   criteria?: ReviewCriteriaDto[];
 
-  @ApiProperty({ 
-    required: false, 
+  @ApiProperty({
+    required: false,
     description: 'Photo file IDs for review (max 5)',
     type: [String],
     maxItems: 5,

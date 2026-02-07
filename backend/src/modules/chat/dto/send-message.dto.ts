@@ -1,4 +1,11 @@
-import { IsString, IsUUID, IsNotEmpty, IsOptional, IsArray, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsUUID,
+  IsNotEmpty,
+  IsOptional,
+  IsArray,
+  MaxLength,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class SendMessageDto {

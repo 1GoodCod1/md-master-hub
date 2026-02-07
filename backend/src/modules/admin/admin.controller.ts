@@ -33,7 +33,7 @@ import { AdminUpdateMasterDto } from './dto/update-master.dto';
 @Roles('ADMIN')
 @ApiBearerAuth()
 export class AdminController {
-  constructor(private readonly adminService: AdminService) { }
+  constructor(private readonly adminService: AdminService) {}
 
   @Get('dashboard')
   @ApiOperation({ summary: 'Get admin dashboard data' })
@@ -57,8 +57,12 @@ export class AdminController {
   ) {
     return this.adminService.getUsers({
       role,
-      verified: verified !== undefined && verified !== null ? verified === 'true' : undefined,
-      banned: banned !== undefined && banned !== null ? banned === 'true' : undefined,
+      verified:
+        verified !== undefined && verified !== null
+          ? verified === 'true'
+          : undefined,
+      banned:
+        banned !== undefined && banned !== null ? banned === 'true' : undefined,
       page: Number(page),
       limit: Number(limit),
     });
@@ -66,10 +70,7 @@ export class AdminController {
 
   @Put('users/:id')
   @ApiOperation({ summary: 'Update user' })
-  async updateUser(
-    @Param('id') id: string,
-    @Body() dto: AdminUpdateUserDto,
-  ) {
+  async updateUser(@Param('id') id: string, @Body() dto: AdminUpdateUserDto) {
     return this.adminService.updateUser(id, dto);
   }
 
@@ -174,8 +175,14 @@ export class AdminController {
 
   @Get('analytics')
   @ApiOperation({ summary: 'Get analytics data' })
-  @ApiQuery({ name: 'timeframe', required: false, enum: ['day', 'week', 'month'] })
-  async getAnalytics(@Query('timeframe') timeframe: 'day' | 'week' | 'month' = 'day') {
+  @ApiQuery({
+    name: 'timeframe',
+    required: false,
+    enum: ['day', 'week', 'month'],
+  })
+  async getAnalytics(
+    @Query('timeframe') timeframe: 'day' | 'week' | 'month' = 'day',
+  ) {
     return this.adminService.getAnalytics(timeframe);
   }
 
@@ -195,19 +202,26 @@ export class AdminController {
   @ApiOperation({ summary: 'Download backup file' })
   @Header('Content-Type', 'application/json')
   @Header('Content-Disposition', 'attachment')
-  async downloadBackup(@Param('filename') filename: string, @Res() res: Response) {
+  async downloadBackup(
+    @Param('filename') filename: string,
+    @Res() res: Response,
+  ) {
     try {
       const { backupDir } = await this.adminService.getBackupPath(filename);
 
       return res.sendFile(filename, {
         root: backupDir,
       });
-    } catch (error) {
-      if (error.message === 'Invalid backup filename' || error.message === 'Invalid backup path') {
-        throw new BadRequestException(error.message);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (
+        message === 'Invalid backup filename' ||
+        message === 'Invalid backup path'
+      ) {
+        throw new BadRequestException(message);
       }
-      if (error.message === 'Backup file not found') {
-        throw new NotFoundException(error.message);
+      if (message === 'Backup file not found') {
+        throw new NotFoundException(message);
       }
       throw error;
     }
@@ -225,7 +239,12 @@ export class AdminController {
 
   @Get('masters/inactivity-stats')
   @ApiOperation({ summary: 'Get masters inactivity statistics' })
-  async getInactivityStats() {
+  async getInactivityStats(): Promise<{
+    totalInactive: number;
+    totalDeactivated: number;
+    thresholdDays: number;
+    ratingPenalty: number;
+  }> {
     return this.adminService.getInactivityStats();
   }
 }

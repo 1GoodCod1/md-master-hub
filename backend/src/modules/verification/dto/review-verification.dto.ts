@@ -7,11 +7,17 @@ export enum VerificationDecision {
 }
 
 export class ReviewVerificationDto {
-  @ApiProperty({ enum: VerificationDecision, example: VerificationDecision.APPROVE })
+  @ApiProperty({
+    enum: VerificationDecision,
+    example: VerificationDecision.APPROVE,
+  })
   @IsEnum(VerificationDecision)
   decision: VerificationDecision;
 
-  @ApiProperty({ example: 'Reason for rejection if applicable', required: false })
+  @ApiProperty({
+    example: 'Reason for rejection if applicable',
+    required: false,
+  })
   @IsString()
   @IsOptional()
   notes?: string;

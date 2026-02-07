@@ -9,10 +9,7 @@ import { RecommendationsHistoryService } from './services/recommendations-histor
 import { RecommendationsListener } from './listeners/recommendations.listener';
 
 @Module({
-  imports: [
-    PrismaModule,
-    RedisModule,
-  ],
+  imports: [PrismaModule, RedisModule],
   controllers: [RecommendationsController],
   providers: [
     RecommendationsService,
@@ -23,4 +20,4 @@ import { RecommendationsListener } from './listeners/recommendations.listener';
   ],
   exports: [RecommendationsService],
 })
-export class RecommendationsModule { }
+export class RecommendationsModule {}

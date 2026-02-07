@@ -1,14 +1,19 @@
-import { PrismaClient, Prisma, TariffType, UserRole, ReviewStatus, ReportStatus, BookingStatus, User, VerificationStatus } from '@prisma/client';
+import { PrismaClient, TariffType, UserRole } from '@prisma/client';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import * as bcrypt from 'bcrypt';
 import * as dotenv from 'dotenv';
-import { generateUniqueSlug } from '../src/modules/shared/utils/slug';
 
 // Загружаем переменные окружения
 dotenv.config();
 
 // Создаем пул соединений для PostgreSQL
+/* eslint-disable @typescript-eslint/no-unsafe-call */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
+/* eslint-disable @typescript-eslint/no-unsafe-argument */
+/* eslint-disable @typescript-eslint/no-unsafe-return */
+/* eslint-disable @typescript-eslint/no-unsafe-assignment */
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 10,
@@ -24,13 +29,20 @@ const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log('🌱 Seeding database...');
-  console.log('📦 Creating only essential data: Admin, Categories, Cities, Tariffs');
-  console.log('✨ No Masters, Clients, Leads - perfect for testing Early Bird!');
-  console.log('DATABASE_URL:', process.env.DATABASE_URL?.substring(0, 30) + '...');
+  console.log(
+    '📦 Creating only essential data: Admin, Categories, Cities, Tariffs',
+  );
+  console.log(
+    '✨ No Masters, Clients, Leads - perfect for testing Early Bird!',
+  );
+  console.log(
+    'DATABASE_URL:',
+    process.env.DATABASE_URL?.substring(0, 30) + '...',
+  );
 
   // Create admin user
   const adminPassword = await bcrypt.hash('admin123', 10);
-  const admin = await prisma.user.upsert({
+  await prisma.user.upsert({
     where: { email: 'admin@moldmasters.md' },
     update: {},
     create: {

@@ -1,5 +1,21 @@
-import { Controller, Get, Post, Put, Delete, Body, Param, UseGuards, Query } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Post,
+  Put,
+  Delete,
+  Body,
+  Param,
+  UseGuards,
+  Query,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiBearerAuth,
+  ApiQuery,
+} from '@nestjs/swagger';
+import { Prisma } from '@prisma/client';
 import { CitiesService } from './cities.service';
 import { CreateCityDto } from './dto/create-city.dto';
 import { UpdateCityDto } from './dto/update-city.dto';
@@ -16,7 +32,7 @@ export class CitiesController {
   @ApiOperation({ summary: 'Get all cities' })
   @ApiQuery({ name: 'isActive', required: false, type: Boolean })
   async findAll(@Query('isActive') isActive?: string) {
-    const filters: any = {};
+    const filters: Prisma.CityWhereInput = {};
     if (isActive !== undefined) {
       filters.isActive = isActive === 'true';
     }
@@ -67,7 +83,10 @@ export class CitiesController {
   @Roles('ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Toggle city active status (admin only)' })
-  async toggleActive(@Param('id') id: string, @Body('isActive') isActive: boolean) {
+  async toggleActive(
+    @Param('id') id: string,
+    @Body('isActive') isActive: boolean,
+  ) {
     return this.citiesService.update(id, { isActive });
   }
 

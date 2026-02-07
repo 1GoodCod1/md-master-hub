@@ -1,7 +1,5 @@
-import {
-  Injectable,
-  BadRequestException,
-} from '@nestjs/common';
+import { Injectable, BadRequestException } from '@nestjs/common';
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { NotificationStatus } from '@prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -25,16 +23,31 @@ export class LeadsService {
     private readonly analyticsService: LeadsAnalyticsService,
     private readonly queryService: LeadsQueryService,
     private readonly actionsService: LeadsActionsService,
-  ) { }
+  ) {}
 
   /**
    * Главный метод создания лида (Координатор)
    */
-  async create(createLeadDto: CreateLeadDto, authUser?: any, ipAddress?: string) {
-    const { masterId, clientPhone, clientName, message, fileIds, premiumPaymentSessionId } = createLeadDto;
+  async create(
+    createLeadDto: CreateLeadDto,
+    authUser?: JwtUser,
+    ipAddress?: string,
+  ) {
+    const {
+      masterId,
+      clientPhone,
+      clientName,
+      message,
+      fileIds,
+      premiumPaymentSessionId,
+    } = createLeadDto;
 
     // 1. Валидация (Мастер, Права, Файлы)
-    const master = await this.validationService.validateCreate(masterId, authUser, fileIds);
+    const master = await this.validationService.validateCreate(
+      masterId,
+      authUser,
+      fileIds,
+    );
 
     // 2. Проверка премиум статуса
     const isPremium = await this.checkPremiumPayment(premiumPaymentSessionId);
@@ -45,8 +58,11 @@ export class LeadsService {
     }
 
     // 4. Определение clientId и расчет Spam Score
-    const clientId = authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
-    const spamScore = isPremium ? 0 : await this.spamService.calculateSpamScore(createLeadDto);
+    const clientId: string | null =
+      authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
+    const spamScore = isPremium
+      ? 0
+      : this.spamService.calculateSpamScore(createLeadDto);
 
     // 4.0. Если clientName пусто и клиент залогинен — взять имя из профиля User
     let resolvedClientName = clientName?.trim() || null;
@@ -56,7 +72,10 @@ export class LeadsService {
         select: { firstName: true, lastName: true },
       });
       if (user) {
-        const full = [user.firstName, user.lastName].filter(Boolean).join(' ').trim();
+        const full = [user.firstName, user.lastName]
+          .filter(Boolean)
+          .join(' ')
+          .trim();
         if (full) resolvedClientName = full;
       }
     }
@@ -89,12 +108,14 @@ export class LeadsService {
         message,
         spamScore,
         isPremium,
-        files: fileIds?.length ? {
-          createMany: {
-            data: fileIds.map((id) => ({ fileId: id })),
-            skipDuplicates: true,
-          },
-        } : undefined,
+        files: fileIds?.length
+          ? {
+              createMany: {
+                data: fileIds.map((id) => ({ fileId: id })),
+                skipDuplicates: true,
+              },
+            }
+          : undefined,
       },
       include: {
         files: { include: { file: true } },
@@ -120,8 +141,10 @@ export class LeadsService {
     });
 
     // Автоматически установить статус BUSY если достигнут лимит
-    if (updatedMaster.currentActiveLeads >= updatedMaster.maxActiveLeads && 
-        updatedMaster.availabilityStatus === 'AVAILABLE') {
+    if (
+      updatedMaster.currentActiveLeads >= updatedMaster.maxActiveLeads &&
+      updatedMaster.availabilityStatus === 'AVAILABLE'
+    ) {
       await this.prisma.master.update({
         where: { id: masterId },
         data: {
@@ -145,17 +168,25 @@ export class LeadsService {
       });
     } catch (error) {
       // Conversation creation is not critical - log and continue
-      console.error('Failed to auto-create conversation for lead:', lead.id, error);
+      console.error(
+        'Failed to auto-create conversation for lead:',
+        lead.id,
+        error,
+      );
     }
 
     // 9. Уведомление мастера (SMS на телефон; Telegram — в чат мастера и/или админ-чат)
-    await this.notificationsService.sendLeadNotification(master.user.phone, {
-      leadId: lead.id,
-      clientName,
-      clientPhone,
-      message,
-      isPremium,
-    }, { telegramChatId: master.telegramChatId ?? undefined });
+    await this.notificationsService.sendLeadNotification(
+      master.user.phone,
+      {
+        leadId: lead.id,
+        clientName,
+        clientPhone,
+        message,
+        isPremium,
+      },
+      { telegramChatId: master.telegramChatId ?? undefined },
+    );
 
     // 10. Real-time уведомление мастеру в приложении (WebSocket; комната user:${master.userId})
     try {
@@ -166,7 +197,11 @@ export class LeadsService {
         message: message ?? '',
         isPremium,
       };
-      await this.websocketService.sendNewLeadNotification(masterId, leadPayload, master.userId);
+      await this.websocketService.sendNewLeadNotification(
+        masterId,
+        leadPayload,
+        master.userId,
+      );
     } catch (err) {
       console.error('Failed to send WebSocket lead notification:', err);
     }
@@ -174,7 +209,11 @@ export class LeadsService {
     // 10.1. Уведомление клиенту: заявка отправлена (колокольчик)
     if (clientId) {
       try {
-        const masterName = [master.firstName, master.lastName].filter(Boolean).join(' ').trim() || 'мастеру';
+        const masterName =
+          [master.firstName, master.lastName]
+            .filter(Boolean)
+            .join(' ')
+            .trim() || 'мастеру';
         await this.websocketService.sendLeadSentToClient(clientId, {
           leadId: lead.id,
           masterName,
@@ -215,12 +254,14 @@ export class LeadsService {
         metadata: {
           path: ['paymentType'],
           equals: 'PREMIUM_LEAD',
-        } as any,
+        },
       },
     });
 
     if (!payment) {
-      throw new BadRequestException('Premium payment not found or not completed');
+      throw new BadRequestException(
+        'Premium payment not found or not completed',
+      );
     }
 
     return true;
@@ -228,19 +269,23 @@ export class LeadsService {
 
   // ==================== ДЕЛЕГИРОВАНИЕ (ПОИСК И ОБНОВЛЕНИЕ) ====================
 
-  async findAll(authUser: any, status?: string) {
+  async findAll(authUser: JwtUser, status?: string) {
     return this.queryService.findAll(authUser, status);
   }
 
-  async findOne(idOrEncoded: string, authUser: any) {
+  async findOne(idOrEncoded: string, authUser: JwtUser) {
     return this.queryService.findOne(idOrEncoded, authUser);
   }
 
-  async updateStatus(leadId: string, authUser: any, updateDto: UpdateLeadStatusDto) {
+  async updateStatus(
+    leadId: string,
+    authUser: JwtUser,
+    updateDto: UpdateLeadStatusDto,
+  ) {
     return this.actionsService.updateStatus(leadId, authUser, updateDto);
   }
 
-  async getStats(authUser: any) {
+  async getStats(authUser: JwtUser) {
     return this.queryService.getStats(authUser);
   }
 
@@ -256,21 +301,22 @@ export class LeadsService {
     }
 
     // Создаём или обновляем подписку
-    const subscription = await this.prisma.masterAvailabilitySubscription.upsert({
-      where: {
-        clientId_masterId: {
+    const subscription =
+      await this.prisma.masterAvailabilitySubscription.upsert({
+        where: {
+          clientId_masterId: {
+            clientId,
+            masterId,
+          },
+        },
+        create: {
           clientId,
           masterId,
         },
-      },
-      create: {
-        clientId,
-        masterId,
-      },
-      update: {
-        notifiedAt: null, // Сбрасываем если уже были уведомления
-      },
-    });
+        update: {
+          notifiedAt: null, // Сбрасываем если уже были уведомления
+        },
+      });
 
     return {
       success: true,

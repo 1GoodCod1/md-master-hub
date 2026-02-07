@@ -13,8 +13,11 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { FavoritesService } from './favorites.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+
+type RequestWithUser = Request & { user: { id: string } };
 
 @ApiTags('Favorites')
 @Controller('favorites')
@@ -26,7 +29,7 @@ export class FavoritesController {
   @Get()
   @ApiOperation({ summary: 'Get all favorites' })
   @ApiResponse({ status: 200, description: 'List of favorites' })
-  async findAll(@Req() req: any) {
+  async findAll(@Req() req: RequestWithUser) {
     return this.favoritesService.findAll(req.user.id);
   }
 
@@ -35,7 +38,10 @@ export class FavoritesController {
   @ApiResponse({ status: 201, description: 'Master added to favorites' })
   @ApiResponse({ status: 404, description: 'Master not found' })
   @ApiResponse({ status: 400, description: 'Already in favorites' })
-  async create(@Req() req: any, @Param('masterId') masterId: string) {
+  async create(
+    @Req() req: RequestWithUser,
+    @Param('masterId') masterId: string,
+  ) {
     return this.favoritesService.create(req.user.id, masterId);
   }
 
@@ -43,14 +49,20 @@ export class FavoritesController {
   @ApiOperation({ summary: 'Remove master from favorites' })
   @ApiResponse({ status: 200, description: 'Master removed from favorites' })
   @ApiResponse({ status: 404, description: 'Favorite not found' })
-  async remove(@Req() req: any, @Param('masterId') masterId: string) {
+  async remove(
+    @Req() req: RequestWithUser,
+    @Param('masterId') masterId: string,
+  ) {
     return this.favoritesService.remove(req.user.id, masterId);
   }
 
   @Get('check/:masterId')
   @ApiOperation({ summary: 'Check if master is in favorites' })
   @ApiResponse({ status: 200, description: 'Check result' })
-  async check(@Req() req: any, @Param('masterId') masterId: string) {
+  async check(
+    @Req() req: RequestWithUser,
+    @Param('masterId') masterId: string,
+  ) {
     const isFavorite = await this.favoritesService.check(req.user.id, masterId);
     return { isFavorite };
   }
@@ -58,7 +70,7 @@ export class FavoritesController {
   @Get('count')
   @ApiOperation({ summary: 'Get favorites count' })
   @ApiResponse({ status: 200, description: 'Favorites count' })
-  async count(@Req() req: any) {
+  async count(@Req() req: RequestWithUser) {
     const count = await this.favoritesService.count(req.user.id);
     return { count };
   }

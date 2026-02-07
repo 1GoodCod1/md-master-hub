@@ -1,4 +1,9 @@
-import { sanitizeStrict, sanitizeBasic, sanitizeArray, sanitizeObject } from '../src/modules/shared/utils/sanitize-html.util';
+import {
+  sanitizeStrict,
+  sanitizeBasic,
+  sanitizeArray,
+  sanitizeObject,
+} from '../src/modules/shared/utils/sanitize-html.util';
 import { expect } from 'chai';
 import { describe, it } from 'mocha';
 
@@ -84,7 +89,8 @@ describe('HTML Sanitization Utilities', () => {
     });
 
     it('should escape data URIs', () => {
-      const input = '<a href="data:text/html,<script>alert(1)</script>">Click</a>';
+      const input =
+        '<a href="data:text/html,<script>alert(1)</script>">Click</a>';
       const output = sanitizeStrict(input);
       expect(output).not.toContain('<a');
       expect(output).not.toContain('data:');
@@ -244,7 +250,9 @@ describe('HTML Sanitization Utilities', () => {
         },
       };
       const output = sanitizeObject(deepObject);
-      expect(output.level1.level2.level3.level4.xss).toContain('&lt;script&gt;');
+      expect(output.level1.level2.level3.level4.xss).toContain(
+        '&lt;script&gt;',
+      );
     });
   });
 });

@@ -10,6 +10,7 @@ import {
   Req,
   BadRequestException,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import {
   ApiTags,
   ApiOperation,
@@ -25,6 +26,16 @@ import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 
+interface RequestWithUser extends Request {
+  user?: {
+    id: string;
+    role: string;
+    phone?: string | null;
+    firstName?: string | null;
+    masterProfile?: { id: string } | null;
+  };
+}
+
 @ApiTags('Bookings')
 @Controller('bookings')
 export class BookingsController {
@@ -35,16 +46,17 @@ export class BookingsController {
   @ApiOperation({ summary: 'Create booking (for clients)' })
   @ApiResponse({ status: 201, description: 'Booking created' })
   async create(
-    @Body() dto: CreateBookingDto & { clientPhone?: string; clientName?: string },
-    @Req() req: any,
+    @Body()
+    dto: CreateBookingDto & { clientPhone?: string; clientName?: string },
+    @Req() req: RequestWithUser,
   ) {
     let phone: string;
     let name: string | undefined;
 
     if (req.user) {
       if (req.user.role === 'CLIENT') {
-        phone = req.user.phone;
-        name = req.user.firstName || dto.clientName;
+        phone = req.user.phone ?? '';
+        name = req.user.firstName ?? dto.clientName;
       } else {
         throw new Error('Masters cannot create bookings');
       }
@@ -57,7 +69,13 @@ export class BookingsController {
       throw new Error('Client phone is required');
     }
 
-    const { clientPhone, clientName, ...cleanDto } = dto;
+    const {
+      clientPhone: _clientPhone,
+      clientName: _clientName,
+      ...cleanDto
+    } = dto;
+    void _clientPhone;
+    void _clientName;
     return this.bookingsService.create(cleanDto, phone, name, req.user);
   }
 
@@ -69,11 +87,11 @@ export class BookingsController {
   @ApiQuery({ name: 'status', required: false })
   async findAllForMaster(
     @Param('masterId') masterId: string,
+    @Req() req: RequestWithUser,
     @Query('status') status?: string,
-    @Req() req?: any,
   ) {
-    if (req.user.role !== 'ADMIN') {
-      const master = req.user.masterProfile;
+    if (req.user?.role !== 'ADMIN') {
+      const master = req.user?.masterProfile;
       if (!master || master.id !== masterId) {
         throw new Error('You can only view your own bookings');
       }
@@ -86,7 +104,7 @@ export class BookingsController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get my bookings (for clients)' })
-  async findAllForClient(@Req() req: any) {
+  async findAllForClient(@Req() req: RequestWithUser) {
     if (!req.user) {
       throw new BadRequestException('User not authenticated');
     }
@@ -115,9 +133,9 @@ export class BookingsController {
   async updateStatus(
     @Param('id') id: string,
     @Body() dto: UpdateBookingStatusDto,
-    @Req() req: any,
+    @Req() req: RequestWithUser,
   ) {
-    const master = req.user.masterProfile;
+    const master = req.user?.masterProfile;
     if (!master) {
       throw new Error('Master profile not found');
     }

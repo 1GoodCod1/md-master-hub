@@ -4,10 +4,15 @@ import { IntersectionType, PartialType } from '@nestjs/swagger';
 import { CreateMasterDto } from './create-master.dto';
 
 class TelegramChatIdDto {
-  @ApiProperty({ required: false, description: 'Telegram chat_id для уведомлений о заявках' })
+  @ApiProperty({
+    required: false,
+    description: 'Telegram chat_id для уведомлений о заявках',
+  })
   @IsOptional()
   @IsString()
-  @Matches(/^-?\d+$/, { message: 'telegramChatId must be a numeric string (e.g. from @userinfobot)' })
+  @Matches(/^-?\d+$/, {
+    message: 'telegramChatId must be a numeric string (e.g. from @userinfobot)',
+  })
   telegramChatId?: string;
 }
 

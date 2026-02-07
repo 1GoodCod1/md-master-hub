@@ -1,7 +1,13 @@
-import { Injectable, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+} from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateIdeaDto } from '../dto/create-idea.dto';
-import { UpdateIdeaStatusDto } from '../dto/update-idea-status.dto';
+import { UpdateIdeaStatusDto, IdeaStatus } from '../dto/update-idea-status.dto';
 
 @Injectable()
 export class IdeasActionsService {
@@ -58,20 +64,20 @@ export class IdeasActionsService {
       throw new NotFoundException('Идея не найдена');
     }
 
-    const updateData: any = {
+    const updateData: Prisma.IdeaUpdateInput = {
       status: updateDto.status,
       adminNote: updateDto.adminNote,
     };
 
     // Устанавливаем даты в зависимости от статуса
     switch (updateDto.status) {
-      case 'APPROVED':
+      case IdeaStatus.APPROVED:
         updateData.approvedAt = new Date();
         break;
-      case 'REJECTED':
+      case IdeaStatus.REJECTED:
         updateData.rejectedAt = new Date();
         break;
-      case 'IMPLEMENTED':
+      case IdeaStatus.IMPLEMENTED:
         updateData.implementedAt = new Date();
         break;
     }
@@ -102,7 +108,9 @@ export class IdeasActionsService {
 
     // Только одобренные идеи могут получать голоса
     if (idea.status !== 'APPROVED') {
-      throw new ForbiddenException('Можно голосовать только за одобренные идеи');
+      throw new ForbiddenException(
+        'Можно голосовать только за одобренные идеи',
+      );
     }
 
     // Проверяем, голосовал ли пользователь

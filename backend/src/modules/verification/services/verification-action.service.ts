@@ -1,155 +1,184 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { SubmitVerificationDto } from '../dto/submit-verification.dto';
-import { ReviewVerificationDto, VerificationDecision } from '../dto/review-verification.dto';
+import {
+  ReviewVerificationDto,
+  VerificationDecision,
+} from '../dto/review-verification.dto';
 
 @Injectable()
 export class VerificationActionService {
-    constructor(
-        private readonly prisma: PrismaService,
-        private readonly cache: CacheService,
-    ) { }
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: CacheService,
+  ) {}
 
-    /**
-     * Подать заявку на верификацию
-     */
-    async submit(userId: string, dto: SubmitVerificationDto) {
-        const user = await this.prisma.user.findUnique({
-            where: { id: userId },
-            include: { masterProfile: true },
-        });
+  /**
+   * Подать заявку на верификацию
+   */
+  async submit(userId: string, dto: SubmitVerificationDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      include: { masterProfile: true },
+    });
 
-        if (!user) throw new NotFoundException('Пользователь не найден');
-        if (user.role !== 'MASTER') throw new BadRequestException('Только мастера могут подавать заявку на верификацию');
-        if (!user.masterProfile) throw new NotFoundException('Профиль мастера не найден');
-        if (dto.phone !== user.phone) throw new BadRequestException('Номер телефона должен совпадать с номером в профиле');
+    if (!user) throw new NotFoundException('Пользователь не найден');
+    if (user.role !== 'MASTER')
+      throw new BadRequestException(
+        'Только мастера могут подавать заявку на верификацию',
+      );
+    if (!user.masterProfile)
+      throw new NotFoundException('Профиль мастера не найден');
+    if (dto.phone !== user.phone)
+      throw new BadRequestException(
+        'Номер телефона должен совпадать с номером в профиле',
+      );
 
-        // Проверяем, не подана ли уже заявка
-        const existingVerification = await this.prisma.masterVerification.findUnique({
-            where: { masterId: user.masterProfile.id },
-        });
+    // Проверяем, не подана ли уже заявка
+    const existingVerification =
+      await this.prisma.masterVerification.findUnique({
+        where: { masterId: user.masterProfile.id },
+      });
 
-        if (existingVerification && existingVerification.status === 'PENDING') {
-            throw new BadRequestException('Заявка на верификацию уже подана и ожидает рассмотрения');
-        }
-
-        // Создаем или обновляем заявку на верификацию
-        const verification = await this.prisma.masterVerification.upsert({
-            where: { masterId: user.masterProfile.id },
-            create: {
-                masterId: user.masterProfile.id,
-                documentType: dto.documentType,
-                documentNumber: dto.documentNumber,
-                documentFrontId: dto.documentFrontId,
-                documentBackId: dto.documentBackId,
-                selfieId: dto.selfieId,
-                phone: dto.phone,
-                phoneVerified: user.phoneVerified,
-                status: 'PENDING',
-            },
-            update: {
-                documentType: dto.documentType,
-                documentNumber: dto.documentNumber,
-                documentFrontId: dto.documentFrontId,
-                documentBackId: dto.documentBackId,
-                selfieId: dto.selfieId,
-                phone: dto.phone,
-                phoneVerified: user.phoneVerified,
-                status: 'PENDING',
-                submittedAt: new Date(),
-                reviewedBy: null,
-                reviewedAt: null,
-                notes: null,
-            },
-        });
-
-        // Обновляем статус мастера
-        await this.prisma.master.update({
-            where: { id: user.masterProfile.id },
-            data: {
-                pendingVerification: true,
-                verificationSubmittedAt: new Date(),
-            },
-        });
-
-        return {
-            message: 'Заявка на верификацию успешно отправлена',
-            verificationId: verification.id,
-        };
+    if (existingVerification && existingVerification.status === 'PENDING') {
+      throw new BadRequestException(
+        'Заявка на верификацию уже подана и ожидает рассмотрения',
+      );
     }
 
-    /**
-     * Проверить (одобрить/отклонить) заявку на верификацию
-     */
-    async review(verificationId: string, adminId: string, dto: ReviewVerificationDto) {
-        const verification = await this.prisma.masterVerification.findUnique({
-            where: { id: verificationId },
-            include: { master: true },
-        });
+    // Создаем или обновляем заявку на верификацию
+    const verification = await this.prisma.masterVerification.upsert({
+      where: { masterId: user.masterProfile.id },
+      create: {
+        masterId: user.masterProfile.id,
+        documentType: dto.documentType,
+        documentNumber: dto.documentNumber,
+        documentFrontId: dto.documentFrontId,
+        documentBackId: dto.documentBackId,
+        selfieId: dto.selfieId,
+        phone: dto.phone,
+        phoneVerified: user.phoneVerified,
+        status: 'PENDING',
+      },
+      update: {
+        documentType: dto.documentType,
+        documentNumber: dto.documentNumber,
+        documentFrontId: dto.documentFrontId,
+        documentBackId: dto.documentBackId,
+        selfieId: dto.selfieId,
+        phone: dto.phone,
+        phoneVerified: user.phoneVerified,
+        status: 'PENDING',
+        submittedAt: new Date(),
+        reviewedBy: null,
+        reviewedAt: null,
+        notes: null,
+      },
+    });
 
-        if (!verification) throw new NotFoundException('Заявка не найдена');
-        if (verification.status !== 'PENDING') throw new BadRequestException('Заявка уже была обработана');
+    // Обновляем статус мастера
+    await this.prisma.master.update({
+      where: { id: user.masterProfile.id },
+      data: {
+        pendingVerification: true,
+        verificationSubmittedAt: new Date(),
+      },
+    });
 
-        const status = dto.decision === VerificationDecision.APPROVE ? 'APPROVED' : 'REJECTED';
+    return {
+      message: 'Заявка на верификацию успешно отправлена',
+      verificationId: verification.id,
+    };
+  }
 
-        // Количество уже одобренных верификаций (до текущей) — для автовыдачи премиума первым 100
-        const approvedBeforeCount = await this.prisma.masterVerification.count({
-            where: { status: 'APPROVED' },
-        });
-        const isWithinFirst100 = approvedBeforeCount < 100;
+  /**
+   * Проверить (одобрить/отклонить) заявку на верификацию
+   */
+  async review(
+    verificationId: string,
+    adminId: string,
+    dto: ReviewVerificationDto,
+  ) {
+    const verification = await this.prisma.masterVerification.findUnique({
+      where: { id: verificationId },
+      include: { master: true },
+    });
 
-        // Обновляем заявку
-        await this.prisma.masterVerification.update({
-            where: { id: verificationId },
-            data: {
-                status,
-                reviewedBy: adminId,
-                reviewedAt: new Date(),
-                notes: dto.notes || null,
-            },
-        });
+    if (!verification) throw new NotFoundException('Заявка не найдена');
+    if (verification.status !== 'PENDING')
+      throw new BadRequestException('Заявка уже была обработана');
 
-        // Если одобрено — обновляем статус мастера и пользователя; первым 100 — премиум на 1 месяц
-        if (dto.decision === VerificationDecision.APPROVE) {
-            const userId = verification.master.userId;
-            const masterData: { pendingVerification: false; tariffType?: 'PREMIUM'; tariffExpiresAt?: Date; lifetimePremium?: boolean; isFeatured?: boolean } = {
-                pendingVerification: false,
-            };
-            if (isWithinFirst100) {
-                const expiresAt = new Date();
-                expiresAt.setMonth(expiresAt.getMonth() + 1);
-                masterData.tariffType = 'PREMIUM';
-                masterData.tariffExpiresAt = expiresAt;
-                masterData.lifetimePremium = false;
-                masterData.isFeatured = true;
-            }
-            await this.prisma.$transaction([
-                this.prisma.master.update({
-                    where: { id: verification.masterId },
-                    data: masterData,
-                }),
-                this.prisma.user.update({
-                    where: { id: userId },
-                    data: { isVerified: true },
-                }),
-            ]);
-            await this.invalidateCache(userId);
-        } else {
-            // Если отклонено - сбрасываем флаг ожидания
-            await this.prisma.master.update({
-                where: { id: verification.masterId },
-                data: { pendingVerification: false },
-            });
-        }
+    const status =
+      dto.decision === VerificationDecision.APPROVE ? 'APPROVED' : 'REJECTED';
 
-        return {
-            message: `Заявка ${dto.decision === VerificationDecision.APPROVE ? 'одобрена' : 'отклонена'} успешно`,
-        };
+    // Количество уже одобренных верификаций (до текущей) — для автовыдачи премиума первым 100
+    const approvedBeforeCount = await this.prisma.masterVerification.count({
+      where: { status: 'APPROVED' },
+    });
+    const isWithinFirst100 = approvedBeforeCount < 100;
+
+    // Обновляем заявку
+    await this.prisma.masterVerification.update({
+      where: { id: verificationId },
+      data: {
+        status,
+        reviewedBy: adminId,
+        reviewedAt: new Date(),
+        notes: dto.notes || null,
+      },
+    });
+
+    // Если одобрено — обновляем статус мастера и пользователя; первым 100 — премиум на 1 месяц
+    if (dto.decision === VerificationDecision.APPROVE) {
+      const userId = verification.master.userId;
+      const masterData: {
+        pendingVerification: false;
+        tariffType?: 'PREMIUM';
+        tariffExpiresAt?: Date;
+        lifetimePremium?: boolean;
+        isFeatured?: boolean;
+      } = {
+        pendingVerification: false,
+      };
+      if (isWithinFirst100) {
+        const expiresAt = new Date();
+        expiresAt.setMonth(expiresAt.getMonth() + 1);
+        masterData.tariffType = 'PREMIUM';
+        masterData.tariffExpiresAt = expiresAt;
+        masterData.lifetimePremium = false;
+        masterData.isFeatured = true;
+      }
+      await this.prisma.$transaction([
+        this.prisma.master.update({
+          where: { id: verification.masterId },
+          data: masterData,
+        }),
+        this.prisma.user.update({
+          where: { id: userId },
+          data: { isVerified: true },
+        }),
+      ]);
+      await this.invalidateCache(userId);
+    } else {
+      // Если отклонено - сбрасываем флаг ожидания
+      await this.prisma.master.update({
+        where: { id: verification.masterId },
+        data: { pendingVerification: false },
+      });
     }
 
-    private async invalidateCache(userId: string) {
-        await this.cache.del(this.cache.keys.userMasterProfile(userId));
-        await this.cache.del(this.cache.keys.userProfile(userId));
-    }
+    return {
+      message: `Заявка ${dto.decision === VerificationDecision.APPROVE ? 'одобрена' : 'отклонена'} успешно`,
+    };
+  }
+
+  private async invalidateCache(userId: string) {
+    await this.cache.del(this.cache.keys.userMasterProfile(userId));
+    await this.cache.del(this.cache.keys.userProfile(userId));
+  }
 }

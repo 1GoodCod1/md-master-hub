@@ -17,13 +17,16 @@ export class ReportsService {
     private readonly validationService: ReportsValidationService,
     private readonly actionService: ReportsActionService,
     private readonly queryService: ReportsQueryService,
-  ) { }
+  ) {}
 
   /**
    * Создать новую жалобу
    */
   async create(clientId: string, dto: CreateReportDto) {
-    const { finalLeadId } = await this.validationService.validateReportCreation(clientId, dto);
+    const { finalLeadId } = await this.validationService.validateReportCreation(
+      clientId,
+      dto,
+    );
 
     return this.prisma.report.create({
       data: {
@@ -37,7 +40,9 @@ export class ReportsService {
       },
       include: {
         client: { select: { id: true, email: true, phone: true } },
-        master: { include: { user: { select: { id: true, email: true, phone: true } } } },
+        master: {
+          include: { user: { select: { id: true, email: true, phone: true } } },
+        },
         lead: true,
       },
     });
@@ -60,8 +65,14 @@ export class ReportsService {
   /**
    * Обновление статуса жалобы и выполнение связанных действий (Админ)
    */
-  async updateStatus(reportId: string, adminId: string, dto: UpdateReportStatusDto) {
-    const report = await this.prisma.report.findUnique({ where: { id: reportId } });
+  async updateStatus(
+    reportId: string,
+    adminId: string,
+    dto: UpdateReportStatusDto,
+  ) {
+    const report = await this.prisma.report.findUnique({
+      where: { id: reportId },
+    });
     if (!report) throw new NotFoundException('Report not found');
 
     if (dto.action) {
@@ -79,7 +90,9 @@ export class ReportsService {
       },
       include: {
         client: { select: { id: true, email: true, phone: true } },
-        master: { include: { user: { select: { id: true, email: true, phone: true } } } },
+        master: {
+          include: { user: { select: { id: true, email: true, phone: true } } },
+        },
         lead: true,
       },
     });

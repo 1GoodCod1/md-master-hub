@@ -1,5 +1,10 @@
-import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { EncryptionService } from '../shared/utils/encryption.service';
 import { CacheService } from '../shared/cache/cache.service';
@@ -26,7 +31,9 @@ export class PhoneVerificationService {
   /**
    * Отправить SMS код для верификации
    */
-  async sendVerificationCode(userId: string): Promise<{ message: string; expiresAt: Date }> {
+  async sendVerificationCode(
+    userId: string,
+  ): Promise<{ message: string; expiresAt: Date }> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
     });
@@ -68,7 +75,10 @@ export class PhoneVerificationService {
     });
 
     // Отправляем SMS
-    await this.sendSMS(user.phone, `Your verification code: ${code}. Valid for 10 minutes.`);
+    await this.sendSMS(
+      user.phone,
+      `Your verification code: ${code}. Valid for 10 minutes.`,
+    );
 
     return {
       message: 'Verification code sent',
@@ -115,7 +125,9 @@ export class PhoneVerificationService {
 
     // Проверяем количество попыток
     if (verification.attempts >= 3) {
-      throw new BadRequestException('Too many attempts. Please request a new code');
+      throw new BadRequestException(
+        'Too many attempts. Please request a new code',
+      );
     }
 
     // Проверяем код
@@ -136,15 +148,11 @@ export class PhoneVerificationService {
 
     // Код верный - обновляем статус
     // Для клиентов автоматически ставим isVerified = true после верификации телефона
-    const updateData: any = {
+    const updateData: Prisma.UserUpdateInput = {
       phoneVerified: true,
       phoneVerifiedAt: new Date(),
+      ...(user.role === 'CLIENT' && { isVerified: true }),
     };
-    
-    // Если пользователь - клиент, автоматически верифицируем аккаунт
-    if (user.role === 'CLIENT') {
-      updateData.isVerified = true;
-    }
 
     await this.prisma.$transaction([
       this.prisma.phoneVerification.update({

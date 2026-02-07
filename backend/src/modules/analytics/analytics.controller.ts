@@ -1,17 +1,11 @@
-import {
-  Controller,
-  Get,
-  Param,
-  Query,
-  UseGuards,
-  Req,
-} from '@nestjs/common';
+import { Controller, Get, Param, Query, UseGuards, Req } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
+import type { Request } from 'express';
 import { AnalyticsService } from './analytics.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -20,21 +14,34 @@ import { Plans } from '../../common/decorators/plans.decorator';
 import { PlansGuard } from '../../common/guards/plans.guard';
 import { TariffType } from '@prisma/client';
 
+interface RequestWithUser extends Request {
+  user: {
+    id: string;
+    role: string;
+    masterProfile?: { id: string } | null;
+  };
+}
+
 @ApiTags('Analytics')
 @Controller('analytics')
 export class AnalyticsController {
-  constructor(private readonly analyticsService: AnalyticsService) { }
+  constructor(private readonly analyticsService: AnalyticsService) {}
 
   @Get('master/:masterId')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get analytics for master' })
-  @ApiQuery({ name: 'days', required: false, type: Number, description: 'Number of days (default: 7)' })
+  @ApiQuery({
+    name: 'days',
+    required: false,
+    type: Number,
+    description: 'Number of days (default: 7)',
+  })
   async getMasterAnalytics(
     @Param('masterId') masterId: string,
     @Query('days') days = 7,
-    @Req() req: any,
+    @Req() req: RequestWithUser,
   ) {
     return this.analyticsService.getAnalyticsForUser(req.user, masterId, days);
   }
@@ -44,7 +51,12 @@ export class AnalyticsController {
   @Roles('ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get business analytics (admin only)' })
-  @ApiQuery({ name: 'days', required: false, type: Number, description: 'Number of days (default: 30)' })
+  @ApiQuery({
+    name: 'days',
+    required: false,
+    type: Number,
+    description: 'Number of days (default: 30)',
+  })
   async getBusinessAnalytics(@Query('days') days = 30) {
     return this.analyticsService.getBusinessAnalytics(days);
   }
@@ -63,9 +75,15 @@ export class AnalyticsController {
   @Roles('MASTER')
   @Plans(TariffType.VIP, TariffType.PREMIUM)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get analytics for authenticated master (VIP: 7 days, PREMIUM: 30 days)' })
+  @ApiOperation({
+    summary:
+      'Get analytics for authenticated master (VIP: 7 days, PREMIUM: 30 days)',
+  })
   @ApiQuery({ name: 'days', required: false, type: Number })
-  async getMyAnalytics(@Query('days') days: number | undefined, @Req() req: any) {
+  async getMyAnalytics(
+    @Query('days') days: number | undefined,
+    @Req() req: RequestWithUser,
+  ) {
     return this.analyticsService.getMyAnalytics(req.user, days);
   }
 
@@ -74,9 +92,19 @@ export class AnalyticsController {
   @Roles('MASTER')
   @Plans(TariffType.PREMIUM)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get advanced analytics for PREMIUM tariff (30 days max)' })
-  @ApiQuery({ name: 'days', required: false, type: Number, description: 'Number of days (max 30)' })
-  async getMyAdvancedAnalytics(@Query('days') days = 30, @Req() req: any) {
+  @ApiOperation({
+    summary: 'Get advanced analytics for PREMIUM tariff (30 days max)',
+  })
+  @ApiQuery({
+    name: 'days',
+    required: false,
+    type: Number,
+    description: 'Number of days (max 30)',
+  })
+  async getMyAdvancedAnalytics(
+    @Query('days') days = 30,
+    @Req() req: RequestWithUser,
+  ) {
     return this.analyticsService.getMyAdvancedAnalytics(req.user, days);
   }
 }

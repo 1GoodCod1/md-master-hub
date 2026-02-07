@@ -1,5 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsOptional, IsString, IsEnum, IsNumber, Min, Max, IsBoolean } from 'class-validator';
+import {
+  IsOptional,
+  IsString,
+  IsEnum,
+  IsNumber,
+  Min,
+  Max,
+  IsBoolean,
+} from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 import { TariffType } from '@prisma/client';
 
@@ -27,10 +35,10 @@ export class SearchMastersDto {
   @ApiProperty({ required: false })
   @IsBoolean()
   @IsOptional()
-  @Transform(({ value }) => {
+  @Transform(({ value }: { value: unknown }) => {
     if (value === 'true') return true;
     if (value === 'false') return false;
-    return value;
+    return value as boolean;
   })
   isFeatured?: boolean;
 
@@ -57,7 +65,10 @@ export class SearchMastersDto {
   @IsOptional()
   limit?: number = 20;
 
-  @ApiProperty({ required: false, enum: ['rating', 'createdAt', 'views', 'leadsCount'] })
+  @ApiProperty({
+    required: false,
+    enum: ['rating', 'createdAt', 'views', 'leadsCount'],
+  })
   @IsString()
   @IsOptional()
   sortBy?: string = 'rating';

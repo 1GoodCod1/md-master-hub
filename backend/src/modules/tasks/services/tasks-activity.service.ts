@@ -1,24 +1,29 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { Master, User } from '@prisma/client';
 import { PrismaService } from '../../shared/database/prisma.service';
+
+interface MasterWithUser extends Master {
+  user: Pick<User, 'id' | 'email' | 'phone'>;
+}
 import { RedisService } from '../../shared/redis/redis.service';
 import { NotificationsService } from '../../notifications/notifications.service';
 
 /**
  * Сервис для проверки активности мастеров
  * Отслеживает неактивных мастеров и принимает меры для поддержания актуальности данных
- * 
+ *
  * ФУНКЦИОНАЛЬНОСТЬ:
  * 1. Автоматическая проверка мастеров, которые не заходили более 30 дней
  * 2. Предупреждение за 5 дней до деактивации (SMS + внутреннее уведомление)
  * 3. Снижение рейтинга на 0.5 балла при деактивации
  * 4. Скрытие профиля (isOnline = false)
  * 5. Автоматическая реактивация при входе в систему
- * 
+ *
  * КОНФИГУРАЦИЯ:
  * - INACTIVITY_THRESHOLD_DAYS: порог неактивности в днях (по умолчанию 30)
  * - WARNING_THRESHOLD_DAYS: когда отправлять предупреждение (по умолчанию 25)
  * - RATING_PENALTY: штраф к рейтингу (по умолчанию 0.5)
- * 
+ *
  * ЗАПУСК:
  * - Автоматически каждый день в полночь (через TasksService)
  * - Использует Redis для кэширования обработанных мастеров
@@ -47,10 +52,14 @@ export class TasksActivityService {
 
     try {
       const inactiveThreshold = new Date();
-      inactiveThreshold.setDate(inactiveThreshold.getDate() - this.INACTIVITY_THRESHOLD_DAYS);
+      inactiveThreshold.setDate(
+        inactiveThreshold.getDate() - this.INACTIVITY_THRESHOLD_DAYS,
+      );
 
       const warningThreshold = new Date();
-      warningThreshold.setDate(warningThreshold.getDate() - this.WARNING_THRESHOLD_DAYS);
+      warningThreshold.setDate(
+        warningThreshold.getDate() - this.WARNING_THRESHOLD_DAYS,
+      );
 
       // Находим мастеров, которые не заходили больше месяца
       const inactiveMasters = await this.prisma.master.findMany({
@@ -104,7 +113,9 @@ export class TasksActivityService {
         },
       });
 
-      this.logger.log(`Найдено ${mastersForWarning.length} мастеров для предупреждения`);
+      this.logger.log(
+        `Найдено ${mastersForWarning.length} мастеров для предупреждения`,
+      );
 
       // Отправляем предупреждения
       for (const master of mastersForWarning) {
@@ -121,12 +132,14 @@ export class TasksActivityService {
   /**
    * Деактивация неактивного мастера
    */
-  private async deactivateInactiveMaster(master: any): Promise<void> {
+  private async deactivateInactiveMaster(
+    master: MasterWithUser,
+  ): Promise<void> {
     try {
       const cacheKey = `master:inactive:${master.id}`;
-      
+
       // Проверяем, не обработали ли мы уже этого мастера недавно
-      const alreadyProcessed = await this.redis.get(cacheKey);
+      const alreadyProcessed = await this.redis.get<string>(cacheKey);
       if (alreadyProcessed) {
         return;
       }
@@ -162,24 +175,25 @@ export class TasksActivityService {
   /**
    * Отправка предупреждения о скорой деактивации
    */
-  private async sendInactivityWarning(master: any): Promise<void> {
+  private async sendInactivityWarning(master: MasterWithUser): Promise<void> {
     try {
       const cacheKey = `master:warning:${master.id}`;
-      
+
       // Проверяем, не отправляли ли мы уже предупреждение
-      const alreadyWarned = await this.redis.get(cacheKey);
+      const alreadyWarned = await this.redis.get<string>(cacheKey);
       if (alreadyWarned) {
         return;
       }
 
-      const daysRemaining = this.INACTIVITY_THRESHOLD_DAYS - this.WARNING_THRESHOLD_DAYS;
+      const daysRemaining =
+        this.INACTIVITY_THRESHOLD_DAYS - this.WARNING_THRESHOLD_DAYS;
 
       // Отправляем SMS уведомление
       await this.notifications.sendSMS(
         master.user.phone,
         `Внимание! Ваш профиль на MasterHub не обновлялся ${this.WARNING_THRESHOLD_DAYS} дней. ` +
-        `Через ${daysRemaining} дней ваш рейтинг будет снижен на ${this.RATING_PENALTY}, и профиль скрыт. ` +
-        `Зайдите в личный кабинет для сохранения активности.`,
+          `Через ${daysRemaining} дней ваш рейтинг будет снижен на ${this.RATING_PENALTY}, и профиль скрыт. ` +
+          `Зайдите в личный кабинет для сохранения активности.`,
       );
 
       // Сохраняем уведомление в БД
@@ -189,7 +203,8 @@ export class TasksActivityService {
         recipient: master.user.phone,
         status: 'sent',
         title: 'Предупреждение о неактивности профиля',
-        message: `Ваш профиль не обновлялся ${this.WARNING_THRESHOLD_DAYS} дней. ` +
+        message:
+          `Ваш профиль не обновлялся ${this.WARNING_THRESHOLD_DAYS} дней. ` +
           `Через ${daysRemaining} дней ваш профиль будет скрыт. Войдите в личный кабинет для сохранения активности.`,
         metadata: {
           type: 'inactivity_warning',
@@ -203,20 +218,25 @@ export class TasksActivityService {
 
       this.logger.log(`Предупреждение отправлено мастеру ${master.id}`);
     } catch (error) {
-      this.logger.error(`Ошибка при отправке предупреждения мастеру ${master.id}:`, error);
+      this.logger.error(
+        `Ошибка при отправке предупреждения мастеру ${master.id}:`,
+        error,
+      );
     }
   }
 
   /**
    * Отправка уведомления о деактивации
    */
-  private async sendDeactivationNotification(master: any): Promise<void> {
+  private async sendDeactivationNotification(
+    master: MasterWithUser,
+  ): Promise<void> {
     try {
       // SMS уведомление
       await this.notifications.sendSMS(
         master.user.phone,
         `Ваш профиль на MasterHub был деактивирован из-за отсутствия активности более ${this.INACTIVITY_THRESHOLD_DAYS} дней. ` +
-        `Рейтинг снижен на ${this.RATING_PENALTY}. Войдите в личный кабинет для повторной активации.`,
+          `Рейтинг снижен на ${this.RATING_PENALTY}. Войдите в личный кабинет для повторной активации.`,
       );
 
       // Сохраняем уведомление в БД
@@ -226,7 +246,8 @@ export class TasksActivityService {
         recipient: master.user.phone,
         status: 'sent',
         title: 'Ваш профиль деактивирован',
-        message: `Ваш профиль был автоматически деактивирован из-за отсутствия активности более ${this.INACTIVITY_THRESHOLD_DAYS} дней. ` +
+        message:
+          `Ваш профиль был автоматически деактивирован из-за отсутствия активности более ${this.INACTIVITY_THRESHOLD_DAYS} дней. ` +
           `Рейтинг снижен на ${this.RATING_PENALTY}. Войдите в личный кабинет для повторной активации.`,
         metadata: {
           type: 'profile_deactivated',
@@ -237,20 +258,28 @@ export class TasksActivityService {
         },
       });
 
-      this.logger.log(`Уведомление о деактивации отправлено мастеру ${master.id}`);
+      this.logger.log(
+        `Уведомление о деактивации отправлено мастеру ${master.id}`,
+      );
     } catch (error) {
-      this.logger.error(`Ошибка при отправке уведомления о деактивации мастеру ${master.id}:`, error);
+      this.logger.error(
+        `Ошибка при отправке уведомления о деактивации мастеру ${master.id}:`,
+        error,
+      );
     }
   }
 
   /**
    * Обновление счетчиков в Redis
    */
-  private async updateRedisCounters(masterId: string, action: 'deactivated'): Promise<void> {
+  private async updateRedisCounters(
+    masterId: string,
+    action: 'deactivated',
+  ): Promise<void> {
     try {
       const today = new Date().toISOString().split('T')[0];
       const counterKey = `stats:inactive:${action}:${today}`;
-      
+
       await this.redis.incr(counterKey);
       await this.redis.expire(counterKey, 60 * 60 * 24 * 90); // Храним 90 дней
     } catch (error) {
@@ -293,10 +322,17 @@ export class TasksActivityService {
   /**
    * Получение статистики по неактивным мастерам
    */
-  async getInactivityStats(): Promise<any> {
+  async getInactivityStats(): Promise<{
+    totalInactive: number;
+    totalDeactivated: number;
+    thresholdDays: number;
+    ratingPenalty: number;
+  }> {
     try {
       const inactiveThreshold = new Date();
-      inactiveThreshold.setDate(inactiveThreshold.getDate() - this.INACTIVITY_THRESHOLD_DAYS);
+      inactiveThreshold.setDate(
+        inactiveThreshold.getDate() - this.INACTIVITY_THRESHOLD_DAYS,
+      );
 
       const [totalInactive, totalDeactivated] = await Promise.all([
         this.prisma.master.count({

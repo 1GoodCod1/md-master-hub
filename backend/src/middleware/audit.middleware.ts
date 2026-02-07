@@ -1,53 +1,71 @@
 import { Injectable, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
+import type { Prisma } from '@prisma/client';
 import { AuditService } from '../modules/audit/audit.service';
+
+interface RequestWithUser extends Request {
+  user?: { id?: string };
+}
 
 @Injectable()
 export class AuditMiddleware implements NestMiddleware {
   constructor(private readonly auditService: AuditService) {}
 
-  use(req: Request, res: Response, next: NextFunction) {
-    const user = (req as any).user;
-    
+  use(req: Request, res: Response, next: NextFunction): void {
+    const user = (req as RequestWithUser).user;
+
     if (this.shouldSkip(req.path)) {
       return next();
     }
 
-    const oldWrite = res.write;
-    const oldEnd = res.end;
+    type WriteFn = (chunk: unknown, ...args: unknown[]) => boolean;
+    type EndFn = (chunk?: unknown, ...args: unknown[]) => Response;
+    const oldWrite = res.write.bind(res) as WriteFn;
+    const oldEnd = res.end.bind(res) as EndFn;
     const chunks: Buffer[] = [];
+    const auditService: AuditService = this.auditService;
+    const sanitizeBody = this.sanitizeBody.bind(this) as (
+      body: unknown,
+    ) => unknown;
+    const sanitizeResponse = this.sanitizeResponse.bind(this) as (
+      response: string,
+    ) => unknown;
 
-    res.write = function(chunk: any, ...args: any[]) {
+    res.write = function (chunk: unknown, ...args: unknown[]): boolean {
       if (chunk) {
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        chunks.push(
+          Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Buffer),
+        );
       }
-      return oldWrite.apply(res, [chunk, ...args]);
+      return oldWrite(chunk, ...args);
     };
 
-    res.end = function(chunk?: any, ...args: any[]) {
+    res.end = function (chunk?: unknown, ...args: unknown[]): Response {
       if (chunk) {
-        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        chunks.push(
+          Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Buffer),
+        );
       }
-      
+
       const responseBody = Buffer.concat(chunks).toString('utf8');
-      
+
       process.nextTick(async () => {
         try {
-          await this.auditService.log({
+          await auditService.log({
             userId: user?.id,
             action: `${req.method} ${req.path}`,
             entityType: 'HTTP_REQUEST',
             oldData: {
               method: req.method,
               path: req.path,
-              query: req.query,
+              query: req.query as Prisma.InputJsonValue,
               params: req.params,
-              body: this.sanitizeBody(req.body),
-            },
+              body: sanitizeBody(req.body) as Prisma.InputJsonValue,
+            } as Prisma.InputJsonValue,
             newData: {
               statusCode: res.statusCode,
-              response: this.sanitizeResponse(responseBody),
-            },
+              response: sanitizeResponse(responseBody) as Prisma.InputJsonValue,
+            } as Prisma.InputJsonValue,
             ipAddress: req.ip,
             userAgent: req.get('user-agent'),
           });
@@ -57,8 +75,8 @@ export class AuditMiddleware implements NestMiddleware {
         }
       });
 
-      return oldEnd.apply(res, [chunk, ...args]);
-    }.bind(this);
+      return oldEnd(chunk, ...args);
+    };
 
     next();
   }
@@ -71,29 +89,37 @@ export class AuditMiddleware implements NestMiddleware {
       '/admin',
       '/favicon.ico',
     ];
-    
-    return skippedPaths.some(skipPath => path.startsWith(skipPath));
+
+    return skippedPaths.some((skipPath) => path.startsWith(skipPath));
   }
 
-  private sanitizeBody(body: any): any {
-    if (!body) return body;
-    
-    const sanitized = { ...body };
-    
+  private sanitizeBody(body: unknown): unknown {
+    if (!body || typeof body !== 'object') return body;
+
+    const sanitized: Record<string, unknown> = {
+      ...(body as Record<string, unknown>),
+    };
+
     // Rmv sensitive data
-    const sensitiveFields = ['password', 'token', 'secret', 'creditCard', 'cvv'];
-    sensitiveFields.forEach(field => {
-      if (sanitized[field]) {
+    const sensitiveFields = [
+      'password',
+      'token',
+      'secret',
+      'creditCard',
+      'cvv',
+    ];
+    for (const field of sensitiveFields) {
+      if (field in sanitized && sanitized[field] != null) {
         sanitized[field] = '***REDACTED***';
       }
-    });
-    
+    }
+
     return sanitized;
   }
 
-  private sanitizeResponse(response: string): any {
+  private sanitizeResponse(response: string): unknown {
     try {
-      const parsed = JSON.parse(response);
+      const parsed: unknown = JSON.parse(response);
       return this.sanitizeBody(parsed);
     } catch {
       return response.substring(0, 100); // Truncate long res

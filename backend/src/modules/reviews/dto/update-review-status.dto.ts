@@ -6,7 +6,7 @@ export class UpdateReviewStatusDto {
   @ApiProperty({ enum: ReviewStatus })
   @IsEnum(ReviewStatus)
   @IsNotEmpty()
-  status: ReviewStatus; 
+  status: ReviewStatus;
 
   @ApiProperty({ required: false })
   @IsString()

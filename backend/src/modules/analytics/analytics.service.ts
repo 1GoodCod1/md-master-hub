@@ -10,6 +10,11 @@ import {
   AdvancedAnalyticsResponse,
 } from '../shared/types/analytics.types';
 
+export interface AnalyticsRequestUser {
+  role: string;
+  masterProfile?: { id: string } | null;
+}
+
 @Injectable()
 export class AnalyticsService {
   constructor(
@@ -17,12 +22,16 @@ export class AnalyticsService {
     private readonly masterAnalytics: AnalyticsMasterService,
     private readonly businessAnalytics: AnalyticsBusinessService,
     private readonly systemAnalytics: AnalyticsSystemService,
-  ) { }
+  ) {}
 
   /**
    * Получение аналитики для пользователя (мастер или админ)
    */
-  async getAnalyticsForUser(user: any, masterId: string, requestedDays: number = 7): Promise<MasterAnalyticsResponse> {
+  async getAnalyticsForUser(
+    user: AnalyticsRequestUser,
+    masterId: string,
+    requestedDays: number = 7,
+  ): Promise<MasterAnalyticsResponse> {
     if (user.role !== 'ADMIN' && user.masterProfile?.id !== masterId) {
       throw new ForbiddenException('You can only view your own analytics');
     }
@@ -34,7 +43,10 @@ export class AnalyticsService {
 
     let days = requestedDays;
     if (user.role !== 'ADMIN') {
-      const isPremium = this.isTariffActive(master.tariffType, master.tariffExpiresAt);
+      const isPremium = this.isTariffActive(
+        master.tariffType,
+        master.tariffExpiresAt,
+      );
       const maxDays = isPremium ? 30 : 7;
       days = Math.min(requestedDays, maxDays);
     }
@@ -45,7 +57,10 @@ export class AnalyticsService {
   /**
    * Получение личной аналитики мастера с учетом тарифа
    */
-  async getMyAnalytics(user: any, requestedDays?: number): Promise<MasterAnalyticsResponse | AdvancedAnalyticsResponse> {
+  async getMyAnalytics(
+    user: AnalyticsRequestUser,
+    requestedDays?: number,
+  ): Promise<MasterAnalyticsResponse | AdvancedAnalyticsResponse> {
     const masterId = user.masterProfile?.id;
     if (!masterId) {
       throw new Error('Master profile not found');
@@ -56,7 +71,10 @@ export class AnalyticsService {
       throw new Error('Master profile not found');
     }
 
-    const isPremium = this.isTariffActive(master.tariffType, master.tariffExpiresAt);
+    const isPremium = this.isTariffActive(
+      master.tariffType,
+      master.tariffExpiresAt,
+    );
     const maxDays = isPremium ? 30 : 7;
     const days = requestedDays ? Math.min(requestedDays, maxDays) : maxDays;
 
@@ -70,7 +88,10 @@ export class AnalyticsService {
   /**
    * Получение расширенной аналитики (только для PREMIUM)
    */
-  async getMyAdvancedAnalytics(user: any, requestedDays: number = 30): Promise<AdvancedAnalyticsResponse> {
+  async getMyAdvancedAnalytics(
+    user: AnalyticsRequestUser,
+    requestedDays: number = 30,
+  ): Promise<AdvancedAnalyticsResponse> {
     const masterId = user.masterProfile?.id;
     if (!masterId) {
       throw new Error('Master profile not found');
@@ -83,7 +104,9 @@ export class AnalyticsService {
   /**
    * Делегирование бизнес-аналитики
    */
-  async getBusinessAnalytics(days: number = 30): Promise<BusinessAnalyticsResponse> {
+  async getBusinessAnalytics(
+    days: number = 30,
+  ): Promise<BusinessAnalyticsResponse> {
     return this.businessAnalytics.getBusinessAnalytics(days);
   }
 

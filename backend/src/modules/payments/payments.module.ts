@@ -11,12 +11,7 @@ import { PaymentsQueryService } from './services/payments-query.service';
 import { PaymentsUpgradeService } from './services/payments-upgrade.service';
 
 @Module({
-  imports: [
-    ConfigModule,
-    PrismaModule,
-    MastersModule,
-    TariffsModule,
-  ],
+  imports: [ConfigModule, PrismaModule, MastersModule, TariffsModule],
   controllers: [PaymentsController],
   providers: [
     PaymentsService,
@@ -27,4 +22,4 @@ import { PaymentsUpgradeService } from './services/payments-upgrade.service';
   ],
   exports: [PaymentsService],
 })
-export class PaymentsModule { }
+export class PaymentsModule {}

@@ -1,11 +1,28 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MulterModule } from '@nestjs/platform-express';
-import { diskStorage } from 'multer';
+import { diskStorage, type StorageEngine } from 'multer';
 import { extname } from 'path';
 import { v4 as uuidv4 } from 'uuid';
-import * as multerS3 from 'multer-s3';
+
+/** Typed wrappers so ESLint can resolve call targets (path/uuid types may be unresolved) */
+const getExt = (p: string): string => extname(p);
+const nextUuid = (): string => (uuidv4 as () => string)();
+import type { S3 } from 'aws-sdk';
+import * as multerS3Module from 'multer-s3';
 import * as AWS from 'aws-sdk';
+
+/** multer-s3 has no/broken types; treat as factory returning StorageEngine */
+const createMulterS3 = multerS3Module as (opts: {
+  s3: S3;
+  bucket: string | undefined;
+  acl: string;
+  key: (
+    req: unknown,
+    file: Express.Multer.File,
+    cb: (err: Error | null, key: string) => void,
+  ) => void;
+}) => StorageEngine;
 import { FilesService } from './files.service';
 
 /** Validate AWS region to mitigate GHSA-j965-2qgj-vjmq (region parameter). */
@@ -22,8 +39,8 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
   imports: [
     MulterModule.registerAsync({
       imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => {
-        const nodeEnv = configService.get('nodeEnv');
+      useFactory: (configService: ConfigService) => {
+        const nodeEnv = configService.get<string>('nodeEnv');
         const maxFileSize = 10 * 1024 * 1024; // 10MB
 
         if (nodeEnv === 'production' && configService.get('aws.accessKeyId')) {
@@ -35,12 +52,12 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
           });
 
           return {
-            storage: multerS3({
+            storage: createMulterS3({
               s3,
-              bucket: configService.get('aws.s3Bucket'),
+              bucket: configService.get<string>('aws.s3Bucket'),
               acl: 'public-read',
               key: (req, file, cb) => {
-                const filename = `${uuidv4()}${extname(file.originalname)}`;
+                const filename = `${nextUuid()}${getExt(file.originalname)}`;
                 cb(null, `uploads/${filename}`);
               },
             }),
@@ -48,7 +65,7 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
             fileFilter: (req, file, cb) => {
               const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
               const isValid = allowedTypes.test(
-                extname(file.originalname).toLowerCase(),
+                getExt(file.originalname).toLowerCase(),
               );
               if (isValid) {
                 cb(null, true);
@@ -63,7 +80,7 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
             storage: diskStorage({
               destination: './uploads',
               filename: (req, file, cb) => {
-                const filename = `${uuidv4()}${extname(file.originalname)}`;
+                const filename = `${nextUuid()}${getExt(file.originalname)}`;
                 cb(null, filename);
               },
             }),
@@ -71,7 +88,7 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
             fileFilter: (req, file, cb) => {
               const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
               const isValid = allowedTypes.test(
-                extname(file.originalname).toLowerCase(),
+                getExt(file.originalname).toLowerCase(),
               );
               if (isValid) {
                 cb(null, true);
@@ -84,8 +101,8 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
       },
       inject: [ConfigService],
     }),
-     ConfigModule,
-     PrismaModule, 
+    ConfigModule,
+    PrismaModule,
   ],
   controllers: [FilesController],
   providers: [FilesService],

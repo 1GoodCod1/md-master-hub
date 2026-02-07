@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/database/prisma.service';
-import { IdeaStatusFilter, IdeaSortBy, QueryIdeasDto } from '../dto/query-ideas.dto';
+import {
+  IdeaStatusFilter,
+  IdeaSortBy,
+  QueryIdeasDto,
+} from '../dto/query-ideas.dto';
 
 @Injectable()
 export class IdeasQueryService {
@@ -11,13 +16,13 @@ export class IdeasQueryService {
     const skip = (page - 1) * limit;
 
     // Построение where условия
-    const where: any = {};
+    const where: Prisma.IdeaWhereInput = {};
     if (status && status !== IdeaStatusFilter.ALL) {
       where.status = status;
     }
 
     // Построение orderBy
-    let orderBy: any = {};
+    let orderBy: Prisma.IdeaOrderByWithRelationInput = {};
     switch (sortBy) {
       case IdeaSortBy.VOTES:
         orderBy = { votesCount: 'desc' as const };

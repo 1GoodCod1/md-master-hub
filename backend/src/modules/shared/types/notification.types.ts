@@ -1,6 +1,5 @@
 import { NotificationType } from '@prisma/client';
 
-
 export interface SMSJobData {
   to: string;
   message: string;

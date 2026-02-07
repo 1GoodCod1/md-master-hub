@@ -34,8 +34,8 @@ export class AppService {
 
   async getStatus(): Promise<AppStatus> {
     const services = await this.checkServices();
-    const allUp = services.every(s => s.status === 'up');
-    const hasDegraded = services.some(s => s.status === 'degraded');
+    const allUp = services.every((s) => s.status === 'up');
+    const hasDegraded = services.some((s) => s.status === 'degraded');
 
     let code: number;
     let success: boolean;
@@ -69,15 +69,19 @@ export class AppService {
 
   async getHealth(): Promise<{ status: string; timestamp: string }> {
     const services = await this.checkServices();
-    const allUp = services.every(s => s.status === 'up');
-    
+    const allUp = services.every((s) => s.status === 'up');
+
     return {
       status: allUp ? 'healthy' : 'unhealthy',
       timestamp: new Date().toISOString(),
     };
   }
 
-  async getVersion(): Promise<{ version: string; build: string; name: string }> {
+  getVersion(): {
+    version: string;
+    build: string;
+    name: string;
+  } {
     return {
       name: 'MoldMasters API',
       version: this.configService.get('npm_package_version') || '1.0.0',
@@ -94,79 +98,78 @@ export class AppService {
     ];
 
     const results = await Promise.allSettled(checks);
-    
+
     return results.map((result, index) => {
       if (result.status === 'fulfilled') {
         return result.value;
       } else {
         const serviceNames = ['API', 'Database', 'Redis', 'Cache'];
+        const message =
+          result.reason instanceof Error
+            ? result.reason.message
+            : String(result.reason ?? 'Check failed');
         return {
           name: serviceNames[index] || 'Unknown',
           status: 'down',
-          message: result.reason?.message || 'Check failed',
+          message,
         };
       }
     });
   }
 
-  private async checkApi(): Promise<ServiceStatus> {
+  private checkApi(): Promise<ServiceStatus> {
     const start = Date.now();
-    
+
     try {
-      return {
+      return Promise.resolve({
         name: 'API',
         status: 'up',
         responseTime: Date.now() - start,
         message: 'API server is responding',
-      };
-    } catch (error) {
-      return {
-        name: 'API',
-        status: 'down',
-        message: error.message,
-      };
+      });
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Check failed';
+      return Promise.resolve({ name: 'API', status: 'down', message });
     }
   }
 
   private async checkDatabase(): Promise<ServiceStatus> {
     const start = Date.now();
-    
+
     try {
       await this.prisma.$queryRaw`SELECT 1`;
-      
+
       const tableCount = await this.prisma.$queryRaw<{ count: bigint }[]>`
         SELECT COUNT(*) as count 
         FROM information_schema.tables 
         WHERE table_schema = 'public'
       `;
-      
+
       return {
         name: 'Database',
         status: 'up',
         responseTime: Date.now() - start,
         message: `PostgreSQL connected (${tableCount[0]?.count || 0} tables)`,
       };
-    } catch (error) {
+    } catch (error: unknown) {
       this.logger.error('Database health check failed:', error);
-      return {
-        name: 'Database',
-        status: 'down',
-        message: error.message,
-      };
+      const message = error instanceof Error ? error.message : 'Check failed';
+      return { name: 'Database', status: 'down', message };
     }
   }
 
   private async checkRedis(): Promise<ServiceStatus> {
     const start = Date.now();
-    
+
     try {
       const redis = this.redis.getClient();
       const pong = await redis.ping();
-      
+
       if (pong === 'PONG') {
         const info = await redis.info();
-        const connectedClients = info.match(/connected_clients:(\d+)/)?.[1] || '0';
-        
+        const connectedClients =
+          info.match(/connected_clients:(\d+)/)?.[1] || '0';
+
         return {
           name: 'Redis',
           status: 'up',
@@ -180,13 +183,10 @@ export class AppService {
           message: 'Redis responded with unexpected message',
         };
       }
-    } catch (error) {
+    } catch (error: unknown) {
       this.logger.error('Redis health check failed:', error);
-      return {
-        name: 'Redis',
-        status: 'down',
-        message: error.message,
-      };
+      const message = error instanceof Error ? error.message : 'Check failed';
+      return { name: 'Redis', status: 'down', message };
     }
   }
 
@@ -194,16 +194,16 @@ export class AppService {
     const start = Date.now();
     const testKey = 'health_check_' + Date.now();
     const testValue = 'test_value';
-    
+
     try {
       const redis = this.redis.getClient();
-      
+
       await redis.setex(testKey, 10, testValue);
-      
+
       const retrievedValue = await redis.get(testKey);
-      
+
       await redis.del(testKey);
-      
+
       if (retrievedValue === testValue) {
         return {
           name: 'Cache',
@@ -218,13 +218,10 @@ export class AppService {
           message: 'Cache returned unexpected value',
         };
       }
-    } catch (error) {
+    } catch (error: unknown) {
       this.logger.error('Cache health check failed:', error);
-      return {
-        name: 'Cache',
-        status: 'down',
-        message: error.message,
-      };
+      const message = error instanceof Error ? error.message : 'Check failed';
+      return { name: 'Cache', status: 'down', message };
     }
   }
 }

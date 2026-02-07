@@ -7,13 +7,17 @@ export class CreateCityDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : value,
+  )
   name: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @Transform(({ value }) => (typeof value === 'string' ? sanitizeStrict(value) : value))
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? sanitizeStrict(value) : value,
+  )
   slug: string;
 
   @ApiProperty({ required: false, default: true })

@@ -10,7 +10,7 @@ import {
   HttpStatus,
   UnauthorizedException,
 } from '@nestjs/common';
-import type { Response } from 'express';
+import type { Request, Response } from 'express';
 import {
   ApiTags,
   ApiOperation,
@@ -43,14 +43,19 @@ export class AuthController {
   @ApiResponse({ status: 201, description: 'Registration successful' })
   @ApiResponse({ status: 400, description: 'Validation error' })
   @ApiResponse({ status: 409, description: 'User already exists' })
-  async register(@Body() registerDto: RegisterDto, @Res({ passthrough: true }) res: Response) {
+  async register(
+    @Body() registerDto: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
     const result = await this.authService.register(registerDto);
     this.refreshCookie.attachIfEnabled(res, result.refreshToken ?? '');
     return this.refreshCookie.stripRefreshFromPayload(result);
   }
 
   @Get('registration-options')
-  @ApiOperation({ summary: 'Get available cities and categories for registration' })
+  @ApiOperation({
+    summary: 'Get available cities and categories for registration',
+  })
   async getRegistrationOptions() {
     return this.authService.getRegistrationOptions();
   }
@@ -69,11 +74,19 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Invalid credentials' })
   async login(
     @Body() loginDto: LoginDto,
-    @Req() req: any,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection?.remoteAddress;
-    const userAgent = req.headers['user-agent'];
+    const ipAddress =
+      req.ip ||
+      (typeof req.headers['x-forwarded-for'] === 'string'
+        ? req.headers['x-forwarded-for']
+        : undefined) ||
+      req.socket?.remoteAddress;
+    const userAgent =
+      typeof req.headers['user-agent'] === 'string'
+        ? req.headers['user-agent']
+        : undefined;
     const result = await this.authService.login(loginDto, ipAddress, userAgent);
     this.refreshCookie.attachIfEnabled(res, result.refreshToken ?? '');
     return this.refreshCookie.stripRefreshFromPayload(result);
@@ -85,10 +98,13 @@ export class AuthController {
   @ApiResponse({ status: 200, description: 'Logout successful' })
   async logout(
     @Body() refreshTokenDto: RefreshTokenDto,
-    @Req() req: any,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const token = this.refreshCookie.getToken(req, refreshTokenDto.refreshToken);
+    const token = this.refreshCookie.getToken(
+      req,
+      refreshTokenDto.refreshToken,
+    );
     if (token) await this.authService.logout(token);
     this.refreshCookie.clearIfEnabled(res);
     return { message: 'Logged out successfully' };
@@ -101,12 +117,17 @@ export class AuthController {
   @ApiResponse({ status: 401, description: 'Invalid refresh token' })
   async refresh(
     @Body() refreshTokenDto: RefreshTokenDto,
-    @Req() req: any,
+    @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const token = this.refreshCookie.getToken(req, refreshTokenDto.refreshToken);
+    const token = this.refreshCookie.getToken(
+      req,
+      refreshTokenDto.refreshToken,
+    );
     if (!token) {
-      throw new UnauthorizedException('Refresh token required (cookie or body)');
+      throw new UnauthorizedException(
+        'Refresh token required (cookie or body)',
+      );
     }
     const result = await this.authService.refreshTokens(token);
     this.refreshCookie.attachIfEnabled(res, result.refreshToken ?? '');
@@ -117,7 +138,7 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user info' })
-  async getProfile(@Req() req: any) {
+  async getProfile(@Req() req: Request & { user: { id: string } }) {
     return this.authService.getProfile(req.user.id);
   }
 
@@ -126,7 +147,7 @@ export class AuthController {
   @Roles('ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Admin endpoint' })
-  async adminEndpoint() {
+  adminEndpoint() {
     return { message: 'Admin access granted' };
   }
 
@@ -134,7 +155,10 @@ export class AuthController {
   @Throttle({ default: { limit: 3, ttl: 60000 } })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Request password reset' })
-  @ApiResponse({ status: 200, description: 'Password reset link sent (if email exists)' })
+  @ApiResponse({
+    status: 200,
+    description: 'Password reset link sent (if email exists)',
+  })
   @ApiResponse({ status: 400, description: 'Validation error' })
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
     return this.authService.forgotPassword(forgotPasswordDto);

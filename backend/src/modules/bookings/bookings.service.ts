@@ -1,4 +1,10 @@
-import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { BookingStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
@@ -7,7 +13,12 @@ import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateBookingDto, clientPhone: string, clientName?: string, authUser?: any) {
+  async create(
+    dto: CreateBookingDto,
+    clientPhone: string,
+    clientName?: string,
+    authUser?: { id?: string; role?: string; phoneVerified?: boolean } | null,
+  ) {
     const { masterId, startTime, endTime, notes } = dto;
 
     const master = await this.prisma.master.findUnique({
@@ -19,7 +30,9 @@ export class BookingsService {
     }
 
     if (authUser?.role === 'CLIENT' && !authUser.phoneVerified) {
-      throw new ForbiddenException('Phone verification required to create bookings. Please verify your phone number first.');
+      throw new ForbiddenException(
+        'Phone verification required to create bookings. Please verify your phone number first.',
+      );
     }
 
     const start = new Date(startTime);
@@ -41,22 +54,13 @@ export class BookingsService {
         },
         OR: [
           {
-            AND: [
-              { startTime: { lte: start } },
-              { endTime: { gt: start } },
-            ],
+            AND: [{ startTime: { lte: start } }, { endTime: { gt: start } }],
           },
           {
-            AND: [
-              { startTime: { lt: end } },
-              { endTime: { gte: end } },
-            ],
+            AND: [{ startTime: { lt: end } }, { endTime: { gte: end } }],
           },
           {
-            AND: [
-              { startTime: { gte: start } },
-              { endTime: { lte: end } },
-            ],
+            AND: [{ startTime: { gte: start } }, { endTime: { lte: end } }],
           },
         ],
       },
@@ -67,7 +71,8 @@ export class BookingsService {
     }
 
     // clientId — для авторизованного CLIENT (как в Lead); гости — null
-    const clientId = authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
+    const clientId =
+      authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
 
     const booking = await this.prisma.booking.create({
       data: {
@@ -99,11 +104,10 @@ export class BookingsService {
     return booking;
   }
 
-
   async findAllForMaster(masterId: string, status?: string) {
-    const where: any = { masterId };
-    if (status) {
-      where.status = status;
+    const where: Prisma.BookingWhereInput = { masterId };
+    if (status && status in BookingStatus) {
+      where.status = status as BookingStatus;
     }
 
     const bookings = await this.prisma.booking.findMany({
@@ -133,11 +137,8 @@ export class BookingsService {
    * По clientId (авторизованный) или clientPhone (обратная совместимость, смена телефона).
    */
   async findAllForClient(userId: string, clientPhone: string) {
-    const where: any = {
-      OR: [
-        { clientId: userId },
-        { clientPhone },
-      ],
+    const where: Prisma.BookingWhereInput = {
+      OR: [{ clientId: userId }, { clientPhone }],
     };
     const bookings = await this.prisma.booking.findMany({
       where,
@@ -161,7 +162,11 @@ export class BookingsService {
     return bookings;
   }
 
-  async updateStatus(bookingId: string, masterId: string, dto: UpdateBookingStatusDto) {
+  async updateStatus(
+    bookingId: string,
+    masterId: string,
+    dto: UpdateBookingStatusDto,
+  ) {
     const booking = await this.prisma.booking.findUnique({
       where: { id: bookingId },
     });
@@ -197,7 +202,6 @@ export class BookingsService {
 
     return updated;
   }
-
 
   async getAvailableSlots(masterId: string, date: string) {
     const targetDate = new Date(date);

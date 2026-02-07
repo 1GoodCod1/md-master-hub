@@ -29,13 +29,14 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
+import { GetUser } from '../../common/decorators/get-user.decorator';
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
+import type { RequestWithOptionalUser } from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Masters')
 @Controller('masters')
 export class MastersController {
-  constructor(
-    private readonly mastersService: MastersService,
-  ) { }
+  constructor(private readonly mastersService: MastersService) {}
 
   @Get()
   @ApiOperation({ summary: 'Search masters with filters' })
@@ -52,7 +53,9 @@ export class MastersController {
   @Get('popular')
   @ApiOperation({ summary: 'Get popular masters' })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  async getPopularMasters(@Query('limit', new ParseIntPipe({ optional: true })) limit = 10) {
+  async getPopularMasters(
+    @Query('limit', new ParseIntPipe({ optional: true })) limit = 10,
+  ) {
     return this.mastersService.getPopularMasters(limit);
   }
 
@@ -69,7 +72,9 @@ export class MastersController {
   @Get('new')
   @ApiOperation({ summary: 'Get new masters' })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  async getNewMasters(@Query('limit', new ParseIntPipe({ optional: true })) limit = 10) {
+  async getNewMasters(
+    @Query('limit', new ParseIntPipe({ optional: true })) limit = 10,
+  ) {
     return this.mastersService.getNewMasters(limit);
   }
 
@@ -84,8 +89,8 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get master profile (authenticated)' })
-  async getProfile(@Req() req: any) {
-    return this.mastersService.getProfile(req.user.id);
+  async getProfile(@GetUser() user: JwtUser) {
+    return this.mastersService.getProfile(user.id);
   }
 
   @Put('profile/me')
@@ -94,18 +99,18 @@ export class MastersController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update master profile' })
   async updateProfile(
-    @Req() req: any,
+    @GetUser() user: JwtUser,
     @Body() updateDto: UpdateMasterDto,
   ) {
-    return this.mastersService.updateProfile(req.user.id, updateDto);
+    return this.mastersService.updateProfile(user.id, updateDto);
   }
 
   @Patch('avatar/me')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Set current user master avatar by fileId' })
-  async setAvatar(@Body() dto: SetMasterAvatarDto, @Req() req: any) {
-    return this.mastersService.setMyAvatar(req.user.id, dto.fileId);
+  async setAvatar(@Body() dto: SetMasterAvatarDto, @GetUser() user: JwtUser) {
+    return this.mastersService.setMyAvatar(user.id, dto.fileId);
   }
 
   @Get('photos/me')
@@ -113,8 +118,8 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get my photos' })
-  async getMyPhotos(@Req() req: any) {
-    return this.mastersService.getMyPhotos(req.user.id);
+  async getMyPhotos(@GetUser() user: JwtUser) {
+    return this.mastersService.getMyPhotos(user.id);
   }
 
   @Delete('photos/:fileId')
@@ -122,8 +127,11 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get by my photo by id' })
-  async removeMyPhoto(@Param('fileId') fileId: string, @Req() req: any) {
-    return this.mastersService.removeMyPhoto(req.user.id, fileId);
+  async removeMyPhoto(
+    @Param('fileId') fileId: string,
+    @GetUser() user: JwtUser,
+  ) {
+    return this.mastersService.removeMyPhoto(user.id, fileId);
   }
 
   @Get('tariff/me')
@@ -131,8 +139,8 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current tariff info' })
-  async getTariff(@Req() req: any) {
-    return this.mastersService.getTariff(req.user.id);
+  async getTariff(@GetUser() user: JwtUser) {
+    return this.mastersService.getTariff(user.id);
   }
 
   @Get('stats/me')
@@ -140,8 +148,8 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get master statistics' })
-  async getStats(@Req() req: any) {
-    return this.mastersService.getStats(req.user.id);
+  async getStats(@GetUser() user: JwtUser) {
+    return this.mastersService.getStats(user.id);
   }
 
   @Patch('online-status/me')
@@ -149,8 +157,11 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update master online status' })
-  async updateOnlineStatus(@Req() req: any, @Body() dto: UpdateOnlineStatusDto) {
-    return this.mastersService.updateOnlineStatus(req.user.id, dto.isOnline);
+  async updateOnlineStatus(
+    @GetUser() user: JwtUser,
+    @Body() dto: UpdateOnlineStatusDto,
+  ) {
+    return this.mastersService.updateOnlineStatus(user.id, dto.isOnline);
   }
 
   @Patch('availability-status/me')
@@ -158,8 +169,11 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update master availability status and max leads' })
-  async updateAvailabilityStatus(@Req() req: any, @Body() dto: UpdateAvailabilityStatusDto) {
-    return this.mastersService.updateAvailabilityStatus(req.user.id, dto);
+  async updateAvailabilityStatus(
+    @GetUser() user: JwtUser,
+    @Body() dto: UpdateAvailabilityStatusDto,
+  ) {
+    return this.mastersService.updateAvailabilityStatus(user.id, dto);
   }
 
   @Get('availability-status/me')
@@ -167,14 +181,17 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get master availability status' })
-  async getAvailabilityStatus(@Req() req: any) {
-    return this.mastersService.getAvailabilityStatus(req.user.id);
+  async getAvailabilityStatus(@GetUser() user: JwtUser) {
+    return this.mastersService.getAvailabilityStatus(user.id);
   }
 
   @Get(':slug')
   @UseGuards(OptionalJwtAuthGuard)
   @ApiOperation({ summary: 'Get master by slug or ID' })
-  async findOne(@Param('slug') slugOrId: string, @Req() req: any) {
+  async findOne(
+    @Param('slug') slugOrId: string,
+    @Req() req: RequestWithOptionalUser,
+  ): Promise<unknown> {
     return this.mastersService.findOne(slugOrId, req, true);
   }
 
@@ -184,8 +201,8 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get my active pins' })
-  async getMyPins(@Req() req: any) {
-    return this.mastersService.getMyPins(req.user.id);
+  async getMyPins(@GetUser() user: JwtUser) {
+    return this.mastersService.getMyPins(user.id);
   }
 
   @Get('pins/me/stats')
@@ -193,8 +210,8 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get pin statistics' })
-  async getPinStats(@Req() req: any) {
-    return this.mastersService.getPinStats(req.user.id);
+  async getPinStats(@GetUser() user: JwtUser) {
+    return this.mastersService.getPinStats(user.id);
   }
 
   @Post('pins')
@@ -202,8 +219,11 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a pin (after payment)' })
-  async createPin(@Req() req: any, @Body() createPinDto: CreatePinDto) {
-    return this.mastersService.createPin(req.user.id, createPinDto);
+  async createPin(
+    @GetUser() user: JwtUser,
+    @Body() createPinDto: CreatePinDto,
+  ) {
+    return this.mastersService.createPin(user.id, createPinDto);
   }
 
   @Delete('pins/:id')
@@ -211,7 +231,7 @@ export class MastersController {
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete a pin' })
-  async deletePin(@Req() req: any, @Param('id') pinId: string) {
-    return this.mastersService.deletePin(req.user.id, pinId);
+  async deletePin(@GetUser() user: JwtUser, @Param('id') pinId: string) {
+    return this.mastersService.deletePin(user.id, pinId);
   }
 }

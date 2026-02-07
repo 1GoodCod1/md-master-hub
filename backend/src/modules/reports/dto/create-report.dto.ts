@@ -22,10 +22,10 @@ export class CreateReportDto {
   @IsNotEmpty()
   description: string;
 
-  @ApiProperty({ 
-    required: false, 
+  @ApiProperty({
+    required: false,
     description: 'Evidence (file IDs, screenshots, etc.)',
-    type: [String]
+    type: [String],
   })
   @IsArray()
   @IsOptional()

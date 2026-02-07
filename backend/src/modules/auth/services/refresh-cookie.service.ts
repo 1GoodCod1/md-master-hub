@@ -15,7 +15,8 @@ export class RefreshCookieService {
   }
 
   private get maxAgeSec(): number {
-    const days = this.configService.get<number>('auth.refreshCookieMaxAgeDays') ?? 7;
+    const days =
+      this.configService.get<number>('auth.refreshCookieMaxAgeDays') ?? 7;
     return Math.max(86400, days * 24 * 60 * 60);
   }
 
@@ -26,7 +27,8 @@ export class RefreshCookieService {
     const fromBody = bodyToken?.trim();
     if (fromBody) return fromBody;
     if (this.isEnabled && req.cookies?.[this.cookieName]) {
-      return req.cookies[this.cookieName];
+      const value = req.cookies[this.cookieName] as string | undefined;
+      return typeof value === 'string' ? value : undefined;
     }
     return undefined;
   }
@@ -59,9 +61,12 @@ export class RefreshCookieService {
   /**
    * Убирает refreshToken из тела ответа и возвращает остальное (для httpOnly, чтобы не слать токен в JSON).
    */
-  stripRefreshFromPayload<T extends { refreshToken?: string }>(payload: T): Omit<T, 'refreshToken'> {
+  stripRefreshFromPayload<T extends { refreshToken?: string }>(
+    payload: T,
+  ): Omit<T, 'refreshToken'> {
     if (!this.isEnabled || !payload.refreshToken) return payload;
     const { refreshToken: _rt, ...rest } = payload;
+    void _rt;
     return rest;
   }
 }

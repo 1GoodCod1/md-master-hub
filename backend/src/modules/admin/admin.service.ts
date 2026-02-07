@@ -6,7 +6,10 @@ import { AdminReviewsService } from './services/admin-reviews.service';
 import { AdminPaymentsService } from './services/admin-payments.service';
 import { AdminAuditService } from './services/admin-audit.service';
 import { AdminAnalyticsService } from './services/admin-analytics.service';
-import { AdminSystemService, SystemStats } from './services/admin-system.service';
+import {
+  AdminSystemService,
+  SystemStats,
+} from './services/admin-system.service';
 import { TasksActivityService } from '../tasks/services/tasks-activity.service';
 
 /**
@@ -27,7 +30,7 @@ export class AdminService {
     private readonly analyticsService: AdminAnalyticsService,
     private readonly systemService: AdminSystemService,
     private readonly activityService: TasksActivityService,
-  ) { }
+  ) {}
 
   // ==================== DASHBOARD ====================
 
@@ -82,11 +85,14 @@ export class AdminService {
     return this.usersService.getUsers(filters);
   }
 
-  async updateUser(userId: string, data: {
-    isVerified?: boolean;
-    isBanned?: boolean;
-    role?: string;
-  }) {
+  async updateUser(
+    userId: string,
+    data: {
+      isVerified?: boolean;
+      isBanned?: boolean;
+      role?: string;
+    },
+  ) {
     return this.usersService.updateUser(userId, data);
   }
 
@@ -102,10 +108,13 @@ export class AdminService {
     return this.mastersService.getMasters(filters);
   }
 
-  async updateMaster(masterId: string, data: {
-    isFeatured?: boolean;
-    tariffType?: string;
-  }) {
+  async updateMaster(
+    masterId: string,
+    data: {
+      isFeatured?: boolean;
+      tariffType?: string;
+    },
+  ) {
     return this.mastersService.updateMaster(masterId, data);
   }
 
@@ -163,7 +172,12 @@ export class AdminService {
 
   // ==================== СТАТИСТИКА АКТИВНОСТИ МАСТЕРОВ ====================
 
-  async getInactivityStats() {
+  async getInactivityStats(): Promise<{
+    totalInactive: number;
+    totalDeactivated: number;
+    thresholdDays: number;
+    ratingPenalty: number;
+  }> {
     return this.activityService.getInactivityStats();
   }
 }

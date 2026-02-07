@@ -18,4 +18,4 @@ import { AnalyticsSystemService } from './services/analytics-system.service';
   ],
   exports: [AnalyticsService],
 })
-export class AnalyticsModule { }
+export class AnalyticsModule {}

@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { ReviewsActionService } from './services/reviews-action.service';
 import { ReviewsQueryService } from './services/reviews-query.service';
 import { CreateReviewDto } from './dto/create-review.dto';
@@ -13,7 +14,7 @@ export class ReviewsService {
   constructor(
     private readonly actionService: ReviewsActionService,
     private readonly queryService: ReviewsQueryService,
-  ) { }
+  ) {}
 
   /**
    * Оставить новый отзыв о мастере
@@ -21,7 +22,11 @@ export class ReviewsService {
    * @param clientId ID клиента
    * @param authUser Данные авторизованного пользователя
    */
-  async create(createReviewDto: CreateReviewDto, clientId: string, authUser: any) {
+  async create(
+    createReviewDto: CreateReviewDto,
+    clientId: string,
+    authUser?: JwtUser | null,
+  ) {
     return this.actionService.create(createReviewDto, clientId, authUser);
   }
 
@@ -40,7 +45,11 @@ export class ReviewsService {
    * @param status Новый статус (ReviewStatus)
    * @param moderatedBy ID администратора
    */
-  async updateReviewStatus(id: string, status: ReviewStatus, moderatedBy?: string) {
+  async updateReviewStatus(
+    id: string,
+    status: ReviewStatus,
+    moderatedBy?: string,
+  ) {
     return this.actionService.updateStatus(id, status, moderatedBy);
   }
 

@@ -229,14 +229,22 @@ export function AppShell() {
                 {isAuthed && <NotificationMenu />}
                 {!isAuthed && (
                   <>
-                    <Button variant="ghost" className={navLinkClass} asChild>
+                    <Button
+                      variant="ghost"
+                      className={cn(
+                        navLinkBaseClass,
+                        'border-b-[3px] border-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
+                        'dark:text-amber-400 dark:hover:text-amber-300 dark:font-semibold'
+                      )}
+                      asChild
+                    >
                       <RouterLink to="/login">
                         <LogIn className="shrink-0" strokeWidth={2} />
                         {t('nav.login')}
                       </RouterLink>
                     </Button>
                     <Button
-                      className="rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all gap-2 bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90"
+                      className="rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all gap-2 bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90 dark:shadow-[0_0_20px_rgba(251,191,36,0.25)]"
                       asChild
                     >
                       <RouterLink to="/register">
@@ -393,13 +401,20 @@ export function AppShell() {
             )}
             {!isAuthed && (
               <>
-                <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+                <Button
+                  variant="ghost"
+                  className="justify-start rounded-lg py-6 gap-3 dark:text-amber-400 dark:font-semibold dark:hover:text-amber-300"
+                  asChild
+                >
                   <RouterLink to="/login" onClick={closeMobileNav}>
                     <LogIn className="h-5 w-5 shrink-0" strokeWidth={2} />
                     {t('nav.login')}
                   </RouterLink>
                 </Button>
-                <Button className="mt-2 rounded-xl gap-3" asChild>
+                <Button
+                  className="mt-2 rounded-xl gap-3 bg-cta text-cta-foreground hover:bg-cta/90 dark:shadow-[0_0_20px_rgba(251,191,36,0.25)]"
+                  asChild
+                >
                   <RouterLink to="/register" onClick={closeMobileNav}>
                     <UserPlus className="h-5 w-5 shrink-0" strokeWidth={2} />
                     {t('nav.register')}

@@ -46,7 +46,7 @@ export const MasterDetailsReviews = ({
   } = reviewSubmission;
 
   return (
-    <Card className="border border-amber-200/50 dark:border-white/[0.08] shadow-lg shadow-amber-900/5 dark:shadow-none">
+    <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
       <CardHeader>
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
@@ -62,7 +62,7 @@ export const MasterDetailsReviews = ({
         {isClient && canCreateReview && (
           <>
             {canCreateReview.canCreate && (
-              <div className="rounded-xl border border-amber-200/60 dark:border-amber-500/25 bg-amber-50/80 dark:bg-amber-900/15 p-4 space-y-4">
+              <div className="rounded-xl border border-amber-300 dark:border-amber-500/25 bg-amber-100/70 dark:bg-amber-900/15 p-4 space-y-4">
                 <p className="font-bold text-sm">{t('reviews.leaveReview')}</p>
                 <div className="flex gap-0.5 items-center">
                   {[1, 2, 3, 4, 5].map((v) => (

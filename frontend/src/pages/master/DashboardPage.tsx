@@ -143,7 +143,7 @@ export default function DashboardPage() {
       <Card
         className={cn(
           'mb-6 overflow-hidden border-2 transition-all duration-300',
-          isOnline ? 'border-green-500 shadow-lg dark:shadow-green-500/20' : 'border-border',
+          isOnline ? 'border-green-500 shadow-lg dark:shadow-green-500/20' : 'border-border dark:border-transparent dark:shadow-lg dark:shadow-black/30',
         )}
       >
         <CardContent
@@ -189,7 +189,7 @@ export default function DashboardPage() {
             onUpdate={handleUpdateAvailability}
           />
         ) : (
-          <Card className="border-border">
+          <Card className="border-border dark:border-transparent dark:shadow-lg dark:shadow-black/30">
             <CardContent className="flex flex-wrap items-center justify-between gap-4 p-4">
               <div className="flex items-center gap-3">
                 <Lock className="size-6 text-muted-foreground" />
@@ -211,7 +211,7 @@ export default function DashboardPage() {
         )}
       </div>
       
-      <Card className="mb-6 border-border">
+      <Card className="mb-6 border-border dark:border-transparent dark:shadow-lg dark:shadow-black/30">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 px-4 py-4">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground">
@@ -250,7 +250,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
       
-      <Card className="mb-6 overflow-hidden border-border shadow-sm">
+      <Card className="mb-6 overflow-hidden border-border shadow-sm dark:border-transparent dark:shadow-lg dark:shadow-black/30">
         <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-bold text-foreground">{t('dashboard.keyMetrics')}</h2>
         </div>
@@ -262,7 +262,7 @@ export default function DashboardPage() {
         </CardContent>
       </Card>
 
-      <Card className="mb-6 overflow-hidden border-border shadow-sm">
+      <Card className="mb-6 overflow-hidden border-border shadow-sm dark:border-transparent dark:shadow-lg dark:shadow-black/30">
         <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-bold text-foreground">{t('dashboard.leadsByStatus')}</h2>
         </div>
@@ -275,7 +275,7 @@ export default function DashboardPage() {
       </Card>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card className="overflow-hidden border-border bg-card">
+        <Card className="overflow-hidden border-border bg-card dark:border-transparent dark:shadow-lg dark:shadow-black/30">
           <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-3 sm:px-6">
             <h3 className="font-bold text-foreground">{t('dashboard.leadsTrend')}</h3>
           </div>
@@ -296,7 +296,7 @@ export default function DashboardPage() {
             )}
           </div>
         </Card>
-        <Card className="overflow-hidden border-border bg-card">
+        <Card className="overflow-hidden border-border bg-card dark:border-transparent dark:shadow-lg dark:shadow-black/30">
           <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-3 sm:px-6">
             <h3 className="font-bold text-foreground">{t('dashboard.viewsTrend')}</h3>
           </div>

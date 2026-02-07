@@ -29,9 +29,8 @@ export default function HomePage() {
         <HeroSection isAuthed={isAuthed} />
       </section>
 
-      <section
-        className="relative px-4 pb-8 md:px-6 md:pb-12 lg:px-8 bg-background/95 dark:bg-background"
-      >
+      <section className="relative bg-background">
+        <div className="container max-w-7xl mx-auto px-4 pt-6 pb-6 md:pt-8 md:pb-12">
         <MastersGridSection
           title={t('home.popularMasters')}
           subtitle={t('home.popularSubtitle')}
@@ -59,6 +58,7 @@ export default function HomePage() {
         />
 
         <QuickFiltersSection />
+        </div>
       </section>
     </motion.main>
   );

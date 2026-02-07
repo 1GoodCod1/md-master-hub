@@ -1,10 +1,9 @@
-import { useState, FormEvent, useMemo } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { useMemo } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Search, MapPin, Flame, ClipboardList, ArrowRight } from 'lucide-react';
+import { Flame, ClipboardList, Users } from 'lucide-react';
 import { useMastersLandingStatsQuery } from '@/features/masters/mastersApi';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 interface HeroSectionProps {
@@ -13,9 +12,6 @@ interface HeroSectionProps {
 
 export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [locationQuery, setLocationQuery] = useState('');
   const { data: landingStats } = useMastersLandingStatsQuery();
 
   const stats = useMemo(() => {
@@ -54,16 +50,6 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       }),
     };
   }, [landingStats, t]);
-
-  const handleSearch = (e?: FormEvent) => {
-    e?.preventDefault();
-    const q = [searchQuery.trim(), locationQuery.trim()].filter(Boolean).join(' ');
-    if (q) {
-      navigate(`/masters?q=${encodeURIComponent(q)}`);
-    } else {
-      navigate('/masters');
-    }
-  };
 
   return (
     <div className="relative overflow-hidden py-12 sm:py-14 md:py-16 px-4 sm:px-6 text-center">
@@ -104,43 +90,6 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
         {t('home.subtitle')}
       </p>
 
-      {/* Search bar - glass style */}
-      <form
-        onSubmit={handleSearch}
-        className={cn(
-          'relative z-10 flex flex-col sm:flex-row items-stretch max-w-[680px] mx-auto mb-6 rounded-2xl overflow-hidden',
-          'border border-border bg-card/90 dark:bg-card/80 backdrop-blur-xl',
-          'shadow-lg dark:shadow-black/30'
-        )}
-      >
-        <div className="flex flex-1 items-center border-b sm:border-b-0 sm:border-r border-border">
-          <Search className="ml-3 h-5 w-5 text-primary/70 shrink-0" strokeWidth={2} />
-          <Input
-            placeholder={t('home.searchPlaceholder')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="border-0 rounded-none focus-visible:ring-0 bg-transparent h-12"
-          />
-        </div>
-        <div className="flex flex-1 items-center border-b sm:border-b-0 sm:border-r border-border">
-          <MapPin className="ml-3 h-5 w-5 text-primary/70 shrink-0" strokeWidth={2} />
-          <Input
-            placeholder={t('home.locationPlaceholder')}
-            value={locationQuery}
-            onChange={(e) => setLocationQuery(e.target.value)}
-            className="border-0 rounded-none focus-visible:ring-0 bg-transparent h-12"
-          />
-        </div>
-        <Button
-          type="submit"
-          size="lg"
-          className="rounded-none min-h-12 min-w-full sm:min-w-[140px] text-base font-semibold tracking-wide gap-2 shadow-md hover:shadow-lg transition-all bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90"
-        >
-          {t('home.searchButton')}
-          <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.5} />
-        </Button>
-      </form>
-
       {/* CTA buttons */}
       <div className="relative z-10 flex flex-col sm:flex-row gap-3 justify-center mb-10">
         <Button
@@ -149,7 +98,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
           className="px-6 py-6 text-base font-semibold tracking-wide shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all gap-2 bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90"
         >
           <RouterLink to="/masters">
-            <Search className="h-5 w-5 shrink-0" strokeWidth={2} />
+            <Users className="h-5 w-5 shrink-0" strokeWidth={2} />
             {t('home.findMasters')}
           </RouterLink>
         </Button>
@@ -179,8 +128,8 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
           <div
             key={labelKey}
             className={cn(
-              'px-6 py-4 min-w-[130px] max-w-[180px] rounded-xl border border-border/80',
-              'bg-card/80 dark:bg-card/60 backdrop-blur-sm',
+              'px-6 py-4 min-w-[130px] max-w-[180px] rounded-xl border border-amber-200/50 dark:border-white/[0.08]',
+              'bg-card shadow-md shadow-amber-900/5 dark:shadow-black/20',
               'transition-all duration-250 hover:border-primary/30 hover:-translate-y-0.5'
             )}
           >

@@ -62,64 +62,6 @@ const config: Config = {
             },
         },
     },
-    plugins: [require('daisyui')],
-    // @ts-expect-error - daisyui config is valid but not in TS types
-    daisyui: {
-        themes: [
-            {
-                light: {
-                    'primary': '#0D9488',           // Teal
-                    'primary-content': '#ffffff',
-                    'secondary': '#14B8A6',         // Emerald
-                    'secondary-content': '#ffffff',
-                    'accent': '#0EA5E9',            // Sky blue
-                    'accent-content': '#ffffff',
-                    'neutral': '#1E293B',
-                    'neutral-content': '#F1F5F9',
-                    'base-100': '#FFFFFF',          // White background
-                    'base-200': '#F8F7F4',          // Light warm gray
-                    'base-300': '#E2E8F0',
-                    'base-content': '#1E293B',      // Dark slate text
-                    'info': '#0EA5E9',
-                    'info-content': '#ffffff',
-                    'success': '#10B981',
-                    'success-content': '#ffffff',
-                    'warning': '#F59E0B',
-                    'warning-content': '#ffffff',
-                    'error': '#EF4444',
-                    'error-content': '#ffffff',
-                },
-                dark: {
-                    'primary': '#14B8A6',           // Emerald (brighter for dark)
-                    'primary-content': '#ffffff',
-                    'secondary': '#2DD4BF',
-                    'secondary-content': '#ffffff',
-                    'accent': '#38BDF8',
-                    'accent-content': '#ffffff',
-                    'neutral': '#1E293B',
-                    'neutral-content': '#F1F5F9',
-                    'base-100': '#0F172A',          // Dark slate background
-                    'base-200': '#1E293B',          // Lighter dark slate
-                    'base-300': '#334155',
-                    'base-content': '#F1F5F9',      // Light text
-                    'info': '#38BDF8',
-                    'info-content': '#ffffff',
-                    'success': '#34D399',
-                    'success-content': '#ffffff',
-                    'warning': '#FBBF24',
-                    'warning-content': '#ffffff',
-                    'error': '#F87171',
-                    'error-content': '#ffffff',
-                },
-            },
-        ],
-        darkTheme: 'dark',
-        base: true,
-        styled: true,
-        utils: true,
-        logs: false,
-        rtl: false,
-    },
 };
 
 export default config;

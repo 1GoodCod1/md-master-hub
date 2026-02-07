@@ -1,25 +1,26 @@
 @import "tailwindcss";
 
-/* ========== Design system: shadcn + warm palette ========== */
+/* ========== Design system: shadcn + professional light / warm dark ========== */
 :root {
-  --background: 40 25% 97%;
-  --foreground: 40 15% 12%;
+  /* Light: neutral cool gray (professional SaaS-style) */
+  --background: 220 14% 97%;
+  --foreground: 220 18% 14%;
   --card: 0 0% 100%;
-  --card-foreground: 40 15% 12%;
+  --card-foreground: 220 18% 14%;
   --popover: 0 0% 100%;
-  --popover-foreground: 40 15% 12%;
+  --popover-foreground: 220 18% 14%;
   --primary: 174 58% 39%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 40 15% 94%;
-  --secondary-foreground: 40 15% 12%;
-  --muted: 40 15% 94%;
-  --muted-foreground: 40 10% 45%;
-  --accent: 40 15% 94%;
-  --accent-foreground: 40 15% 12%;
+  --secondary: 220 14% 93%;
+  --secondary-foreground: 220 18% 14%;
+  --muted: 220 14% 93%;
+  --muted-foreground: 220 10% 42%;
+  --accent: 220 14% 93%;
+  --accent-foreground: 220 18% 14%;
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
-  --border: 40 12% 88%;
-  --input: 40 12% 88%;
+  --border: 220 12% 90%;
+  --input: 220 12% 90%;
   --ring: 174 58% 39%;
   --cta: 25 95% 53%;
   --cta-foreground: 0 0% 100%;

@@ -128,6 +128,9 @@ export const MasterCard = React.memo(function MasterCard({
     premium: 'bg-pink-600 text-white dark:bg-pink-500',
   };
 
+  const badgeTooltipClass =
+    'rounded-md px-2 py-1 text-xs bg-[hsl(var(--popover))] text-popover-foreground border-0 shadow-sm dark:shadow-black/40';
+
   const cornerIconBox = (
     icon: React.ReactNode,
     bgClass: string,
@@ -145,7 +148,9 @@ export const MasterCard = React.memo(function MasterCard({
             {icon}
           </span>
         </TooltipTrigger>
-        <TooltipContent side="left">{title}</TooltipContent>
+        <TooltipContent side="left" className={badgeTooltipClass}>
+          {title}
+        </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );
@@ -198,39 +203,37 @@ export const MasterCard = React.memo(function MasterCard({
             )}
         </div>
 
-        {/* Avatar */}
+        {/* Avatar with online ring */}
         <div className="relative z-[1] mb-2 flex justify-center">
-          <div
-            className={cn(
-              'h-20 w-20 overflow-hidden rounded-full border-[3px] border-white shadow-md dark:border-white/20 dark:shadow-black/50'
-            )}
+          <OnlineStatusBadge
+            isOnline={master?.isOnline}
+            lastActivityAt={master?.lastActivityAt}
+            variant="ring"
           >
-            {avatarSrc ? (
-              <LazyImage
-                src={avatarSrc}
-                alt={firstName}
-                objectFit="cover"
-                skeletonHeight={80}
-                skeletonWidth={80}
-                style={{ borderRadius: '50%' }}
-              />
-            ) : (
-              <AvatarPlaceholder
-                id={master?.id}
-                name={firstName}
-                height={80}
-                variant={placeholderVariant}
-              />
-            )}
-          </div>
-          <div className="absolute bottom-0 right-0 z-[2]">
-            <OnlineStatusBadge
-              isOnline={master?.isOnline}
-              lastActivityAt={master?.lastActivityAt}
-              variant="dot"
-              size="small"
-            />
-          </div>
+            <div
+              className={cn(
+                'h-20 w-20 overflow-hidden rounded-full border-[3px] border-white shadow-md dark:border-white/20 dark:shadow-black/50'
+              )}
+            >
+              {avatarSrc ? (
+                <LazyImage
+                  src={avatarSrc}
+                  alt={firstName}
+                  objectFit="cover"
+                  skeletonHeight={80}
+                  skeletonWidth={80}
+                  style={{ borderRadius: '50%' }}
+                />
+              ) : (
+                <AvatarPlaceholder
+                  id={master?.id}
+                  name={firstName}
+                  height={80}
+                  variant={placeholderVariant}
+                />
+              )}
+            </div>
+          </OnlineStatusBadge>
         </div>
 
         {onlyAvatar ? null : (

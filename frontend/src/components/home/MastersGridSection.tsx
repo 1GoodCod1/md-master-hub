@@ -21,7 +21,7 @@ interface MastersGridSectionProps {
 
 function CardSkeleton() {
   return (
-    <div className="flex shrink-0 w-[280px] max-w-[280px] rounded-xl border border-border p-4 space-y-3">
+    <div className="rounded-xl border border-border p-4 space-y-3">
       <Skeleton className="h-14 w-14 rounded-full" />
       <Skeleton className="h-6 w-[70%]" />
       <Skeleton className="h-5 w-[50%]" />
@@ -45,7 +45,6 @@ export const MastersGridSection = ({
   icon: Icon,
   iconBgColor,
   horizontalScroll = false,
-  sectionBg = false,
   sectionBadge,
 }: MastersGridSectionProps) => {
   const { t } = useTranslation();
@@ -55,8 +54,8 @@ export const MastersGridSection = ({
   const list = masters.slice(0, horizontalScroll ? 12 : 4);
 
   if (horizontalScroll) {
-    const content = (
-      <>
+    return (
+      <div className="mb-6 md:mb-8">
         <div className="mb-4">
           <div className="flex flex-row items-start gap-3">
             <div
@@ -74,40 +73,28 @@ export const MastersGridSection = ({
           </div>
         </div>
         {isLoading ? (
-          <div className="flex gap-2 overflow-x-auto pb-2 mx-1 px-1 scrollbar-thin">
-            {[1, 2, 3, 4].map((i) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {[1, 2, 3, 4, 5, 6].map((i) => (
               <CardSkeleton key={i} />
             ))}
           </div>
         ) : isError ? (
           <ErrorState error={error as any} onRetry={onRetry} />
         ) : (
-          <div className="flex gap-2 overflow-x-auto overflow-y-hidden pb-2 mx-1 px-1 scrollbar-thin">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {list.map((m: any) => (
-              <div key={m.id} className="flex shrink-0 w-[280px] max-w-[280px]">
-                <MasterCard
-                  master={{
-                    ...m,
-                    displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
-                  }}
-                  compact
-                  sectionBadge={sectionBadge}
-                />
-              </div>
+              <MasterCard
+                key={m.id}
+                master={{
+                  ...m,
+                  displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
+                }}
+                compact
+                sectionBadge={sectionBadge}
+              />
             ))}
           </div>
         )}
-      </>
-    );
-
-    return (
-      <div
-        className={cn(
-          'mb-6 md:mb-8',
-          sectionBg && 'rounded-2xl py-4 md:py-5 px-4 sm:px-6 md:px-8'
-        )}
-      >
-        {content}
       </div>
     );
   }

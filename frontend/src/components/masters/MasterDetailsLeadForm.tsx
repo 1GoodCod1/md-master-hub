@@ -124,7 +124,7 @@ export const MasterDetailsLeadForm = ({
 
   if (activeLead && !submittedLeadId) {
     return (
-      <Card className="border border-amber-200/50 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/5 dark:shadow-none">
+      <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
         <CardContent className="p-6 text-center">
           <div className="w-16 h-16 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
@@ -154,7 +154,7 @@ export const MasterDetailsLeadForm = ({
 
   if (submittedLeadId) {
     return (
-      <Card className="border border-amber-200/50 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/5 dark:shadow-none">
+      <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 to-green-600 dark:from-green-600 dark:to-green-500/80" />
         <CardContent className="p-6 text-center">
           <div className="w-16 h-16 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 flex items-center justify-center mx-auto mb-4">
@@ -188,7 +188,7 @@ export const MasterDetailsLeadForm = ({
 
   if (!isAuthed || role !== 'CLIENT') {
     return (
-      <Card className="border border-amber-200/50 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/5 dark:shadow-none">
+      <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
         <CardContent className="p-6 text-center">
           <div className="w-16 h-16 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
@@ -206,7 +206,7 @@ export const MasterDetailsLeadForm = ({
   }
 
   return (
-    <Card className="border border-amber-200/50 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/5 dark:shadow-none">
+    <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
       <CardContent className="p-5 space-y-4">
         <div>

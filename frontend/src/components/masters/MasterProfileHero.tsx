@@ -82,7 +82,7 @@ export const MasterProfileHero = ({
 
   return (
     <TooltipProvider>
-      <Card className="relative overflow-hidden border border-amber-200/50 dark:border-white/[0.08] mb-6 shadow-xl shadow-amber-900/5 dark:shadow-black/20">
+      <Card className="relative overflow-hidden bg-card border-2 border-amber-300 dark:border-white/[0.08] mb-6 shadow-xl shadow-amber-900/20 dark:shadow-black/20">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80 rounded-t-lg" />
 
         <div className="absolute top-3 right-4 md:right-6 z-10 flex flex-col items-end gap-1">

@@ -10,8 +10,8 @@ export const QuickFiltersSection = () => {
   return (
     <div
       className={cn(
-        'rounded-2xl p-6 md:p-8 border border-border bg-card',
-        'shadow-sm dark:shadow-black/20'
+        'rounded-2xl p-6 md:p-8 border border-amber-200/50 dark:border-white/[0.08] bg-card',
+        'shadow-lg shadow-amber-900/5 dark:shadow-black/20'
       )}
     >
       <div className="flex items-center gap-3 mb-2">

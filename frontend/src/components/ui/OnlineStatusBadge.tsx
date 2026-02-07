@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Circle } from 'lucide-react';
 import {
@@ -11,9 +12,10 @@ import { cn } from '@/lib/utils';
 interface OnlineStatusBadgeProps {
   isOnline?: boolean;
   lastActivityAt?: string | Date | null;
-  variant?: 'chip' | 'dot' | 'text';
+  variant?: 'chip' | 'dot' | 'text' | 'ring';
   size?: 'small' | 'medium';
   showLabel?: boolean;
+  children?: ReactNode;
 }
 
 export function OnlineStatusBadge({
@@ -22,6 +24,7 @@ export function OnlineStatusBadge({
   variant = 'chip',
   size = 'small',
   showLabel = true,
+  children,
 }: OnlineStatusBadgeProps) {
   const { t } = useTranslation();
 
@@ -66,14 +69,39 @@ export function OnlineStatusBadge({
     />
   );
 
+  const tooltipClass =
+    'rounded-md px-2 py-1 text-xs bg-[hsl(var(--popover))] text-popover-foreground border-0 shadow-sm dark:shadow-black/40';
+
   const wrapTooltip = (children: React.ReactNode) => (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>{children}</TooltipTrigger>
-        <TooltipContent side="top">{getTooltipText()}</TooltipContent>
+        <TooltipContent side="top" className={tooltipClass}>
+          {getTooltipText()}
+        </TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );
+
+  const ringClasses = effectiveOnline
+    ? 'ring-2 ring-green-500 ring-offset-2 ring-offset-background dark:ring-green-400'
+    : isRecentlyActive
+      ? 'ring-2 ring-amber-500 ring-offset-2 ring-offset-background dark:ring-amber-400'
+      : 'ring-2 ring-gray-400 ring-offset-2 ring-offset-background dark:ring-gray-500';
+
+  if (variant === 'ring' && children !== undefined) {
+    return wrapTooltip(
+      <span
+        className={cn(
+          'inline-flex rounded-full',
+          ringClasses,
+          effectiveOnline && 'animate-pulse'
+        )}
+      >
+        {children}
+      </span>
+    );
+  }
 
   if (variant === 'dot') {
     return wrapTooltip(

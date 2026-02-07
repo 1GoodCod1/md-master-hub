@@ -41,7 +41,7 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({
               key={index}
               className="col-span-12 sm:col-span-6 md:col-span-3"
             >
-              <Card className="border border-amber-200/50 dark:border-white/[0.08]">
+              <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
                 <Skeleton className="h-[150px] rounded-t-lg" />
                 <CardContent className="space-y-2">
                   <Skeleton className="h-4 w-full" />

@@ -66,9 +66,8 @@ export class LeadsQueryService {
             master: {
               select: {
                 id: true,
-                firstName: true,
-                lastName: true,
                 slug: true,
+                user: { select: { firstName: true, lastName: true } },
                 category: { select: { id: true, name: true } },
                 city: { select: { id: true, name: true } },
               },
@@ -104,12 +103,17 @@ export class LeadsQueryService {
         master: {
           select: {
             id: true,
-            firstName: true,
-            lastName: true,
             slug: true,
+            user: {
+              select: {
+                firstName: true,
+                lastName: true,
+                phone: true,
+                email: true,
+              },
+            },
             category: { select: { id: true, name: true } },
             city: { select: { id: true, name: true } },
-            user: { select: { phone: true, email: true } },
           },
         },
       },

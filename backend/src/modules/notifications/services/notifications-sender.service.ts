@@ -186,19 +186,19 @@ export class NotificationsSenderService {
       this.logger.log(`SMS job ${job.id} sent to ${to}`);
 
       await this.actionService.saveNotification({
-        type: NotificationType.sms,
+        type: NotificationType.SMS,
         recipient: to,
         message,
-        status: NotificationStatus.sent,
+        status: NotificationStatus.SENT,
       });
     } catch (error) {
       const errMsg = error instanceof Error ? error.message : String(error);
       this.logger.error(`Failed to execute SMS job ${job.id}:`, error);
       await this.actionService.saveNotification({
-        type: NotificationType.sms,
+        type: NotificationType.SMS,
         recipient: job.data.to,
         message: job.data.message,
-        status: NotificationStatus.failed,
+        status: NotificationStatus.FAILED,
         metadata: { error: errMsg },
       });
       throw error;
@@ -229,19 +229,19 @@ export class NotificationsSenderService {
       this.logger.log(`Telegram job ${job.id} sent`);
 
       await this.actionService.saveNotification({
-        type: NotificationType.telegram,
+        type: NotificationType.TELEGRAM,
         recipient: chatId,
         message,
-        status: NotificationStatus.sent,
+        status: NotificationStatus.SENT,
       });
     } catch (error) {
       const errMsg = error instanceof Error ? error.message : String(error);
       this.logger.error(`Failed to execute Telegram job ${job.id}:`, error);
       await this.actionService.saveNotification({
-        type: NotificationType.telegram,
+        type: NotificationType.TELEGRAM,
         recipient: 'admin',
         message: job.data.message,
-        status: NotificationStatus.failed,
+        status: NotificationStatus.FAILED,
         metadata: { error: errMsg },
       });
       throw error;

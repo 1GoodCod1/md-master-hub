@@ -69,8 +69,8 @@ export default function ProfilePage() {
   }));
 
   const initial = {
-    firstName: profileData?.firstName || '',
-    lastName: profileData?.lastName || '',
+    firstName: profileData?.user?.firstName || '',
+    lastName: profileData?.user?.lastName || '',
     cityId: profileData?.cityId || '',
     categoryId: profileData?.categoryId || '',
     experienceYears: profileData?.experienceYears || '',

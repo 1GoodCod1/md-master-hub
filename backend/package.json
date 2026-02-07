@@ -39,7 +39,8 @@
     "docker:migrate": "docker exec moldmasters-api-dev npx prisma migrate deploy",
     "docker:generate": "docker exec moldmasters-api-dev npx prisma generate",
     "docker:migrate:reset": "docker exec moldmasters-api-dev npx prisma migrate reset --force",
-    "docker:migrate:dev": "docker exec moldmasters-api-dev npx prisma migrate dev --name init",
+    "docker:migrate:dev": "docker exec moldmasters-api-dev npx prisma migrate deploy",
+    "docker:migrate:create": "docker exec -it moldmasters-api-dev npx prisma migrate dev",
     "docker:migrate:prod": "docker exec moldmasters-api-prod npx prisma migrate deploy",
     "redis:commander": "docker-compose -f ../docker-compose.dev.yml up -d redis-commander",
     "docker:studio": "docker-compose -f ../docker-compose.dev.yml up -d prisma-studio",
@@ -110,7 +111,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.3",
-    "@eslint/js": "^9.39.9",
+    "@eslint/js": "^9.39.2",
     "@nestjs/cli": "^11.0.16",
     "@nestjs/schematics": "^11.0.9",
     "@nestjs/testing": "^11.1.13",
@@ -146,7 +147,6 @@
     "typescript-eslint": "^8.54.0"
   },
   "overrides": {
-    "axios": "^1.7.0",
     "diff": "^8.0.3",
     "lodash": "^4.17.23"
   },

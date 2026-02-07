@@ -51,8 +51,7 @@ export class IdeasQueryService {
               role: true,
               masterProfile: {
                 select: {
-                  firstName: true,
-                  lastName: true,
+                  id: true,
                 },
               },
             },
@@ -89,8 +88,7 @@ export class IdeasQueryService {
             role: true,
             masterProfile: {
               select: {
-                firstName: true,
-                lastName: true,
+                id: true,
               },
             },
           },

@@ -94,7 +94,7 @@ export default function BookingPage() {
           {t('bookings.title')}
         </h1>
         <p className="text-muted-foreground mt-1">
-          {t('bookings.subtitle', { name: `${m?.firstName} ${m?.lastName}`.trim() })}
+          {t('bookings.subtitle', { name: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() })}
         </p>
       </div>
 

@@ -50,10 +50,10 @@ export interface VerificationDetail {
   nextSlotNumber?: number;
   master: {
     id: string;
-    firstName: string;
-    lastName: string;
     user: {
       id: string;
+      firstName: string;
+      lastName: string;
       email: string;
       phone: string;
       phoneVerified: boolean;

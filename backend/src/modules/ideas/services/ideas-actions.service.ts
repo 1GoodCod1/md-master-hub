@@ -45,8 +45,7 @@ export class IdeasActionsService {
             role: true,
             masterProfile: {
               select: {
-                firstName: true,
-                lastName: true,
+                id: true,
               },
             },
           },

@@ -133,7 +133,7 @@ export function useAdminReviews() {
     const rows = allReviews.map((review: any) => [
       review.id,
       review.clientName || '-',
-      review.master ? `${review.master.firstName || ''} ${review.master.lastName || ''}`.trim() : '-',
+      review.master ? `${review.master.user?.firstName || ''} ${review.master.user?.lastName || ''}`.trim() : '-',
       review.rating || '0',
       review.status,
       review.comment || '-',

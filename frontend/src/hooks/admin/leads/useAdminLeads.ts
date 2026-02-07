@@ -69,7 +69,7 @@ export function useAdminLeads() {
       lead.status,
       lead.clientName || lead.name || '-',
       lead.clientPhone || lead.phone || '-',
-      lead.master ? `${lead.master.firstName || ''} ${lead.master.lastName || ''}`.trim() : '-',
+      lead.master ? `${lead.master.user?.firstName || ''} ${lead.master.user?.lastName || ''}`.trim() : '-',
       lead.message || '-',
       lead.isPremium ? 'Yes' : 'No',
       formatDateTimeString(lead.createdAt),

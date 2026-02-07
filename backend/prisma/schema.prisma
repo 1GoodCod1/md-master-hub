@@ -29,18 +29,18 @@ enum FileType {
 }
 
 enum NotificationType {
-  sms
-  telegram
-  email
-  push
+  SMS
+  TELEGRAM
+  EMAIL
+  PUSH
 }
 
 enum NotificationStatus {
-  pending
-  sent
-  failed
-  delivered
-  read
+  PENDING
+  SENT
+  FAILED
+  DELIVERED
+  READ
 }
 
 enum ReviewStatus {
@@ -91,6 +91,12 @@ enum IdeaStatus {
   APPROVED
   REJECTED
   IMPLEMENTED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  BUSY
+  OFFLINE
 }
 
 model User {
@@ -145,16 +151,12 @@ model User {
   @@index([suspiciousScore])
   @@index([ipAddress])
   @@index([role, isBanned, isVerified])
-  @@index([isBanned, isVerified])
-  @@index([role, isBanned])
   @@map("users")
 }
 
 model Master {
   id             String      @id @default(uuid())
   userId         String      @unique
-  firstName      String
-  lastName       String
   slug           String?     @unique
   description    String?
   avatarFileId   String?
@@ -180,10 +182,10 @@ model Master {
   maxLeadsPerDay Int         @default(10)
   leadsReceivedToday Int     @default(0)
   leadsResetAt   DateTime?
-  availabilityStatus String  @default("AVAILABLE") // AVAILABLE, BUSY, OFFLINE
+  availabilityStatus AvailabilityStatus @default(AVAILABLE)
   maxActiveLeads Int         @default(5)
   currentActiveLeads Int     @default(0)
-  telegramChatId String?    // Telegram chat_id для уведомлений о заявках
+  telegramChatId String?    
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
@@ -385,7 +387,6 @@ model Lead {
   @@index([status])
   @@index([createdAt])
   @@index([masterId, status, createdAt])
-  @@index([masterId, status])
   @@index([clientId, status, createdAt])
   @@map("leads")
 }
@@ -432,7 +433,6 @@ model Review {
   @@index([status])
   @@index([createdAt])
   @@index([masterId, status, createdAt])
-  @@index([masterId, status])
   @@index([masterId, rating, status])
   @@map("reviews")
 }
@@ -489,8 +489,6 @@ model Payment {
   @@index([createdAt])
   @@index([masterId, status, createdAt])
   @@index([userId, status, createdAt])
-  @@index([masterId, status])
-  @@index([userId, status])
   @@map("payments")
 }
 
@@ -539,7 +537,7 @@ model Notification {
   type        NotificationType
   title       String?
   message     String
-  status      NotificationStatus @default(pending)
+  status      NotificationStatus @default(PENDING)
   sentAt      DateTime?
   readAt      DateTime?
   metadata    Json?
@@ -550,7 +548,6 @@ model Notification {
   @@index([status])
   @@index([createdAt])
   @@index([userId, status, createdAt])
-  @@index([userId, status])
   @@index([userId, type, createdAt])
   @@map("notifications")
 }

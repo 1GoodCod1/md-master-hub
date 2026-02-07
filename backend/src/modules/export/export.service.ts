@@ -243,9 +243,14 @@ export class ExportService {
     // Header
     doc.fontSize(20).text('Analytics Report', { align: 'center' });
     doc.moveDown();
-    doc.fontSize(12).text(`Master: ${master.firstName} ${master.lastName}`, {
-      align: 'center',
-    });
+    doc
+      .fontSize(12)
+      .text(
+        `Master: ${master.user.firstName ?? ''} ${master.user.lastName ?? ''}`.trim(),
+        {
+          align: 'center',
+        },
+      );
     doc.text(`Generated: ${new Date().toLocaleString()}`, { align: 'center' });
     doc.moveDown(2);
 

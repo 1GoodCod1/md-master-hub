@@ -71,8 +71,6 @@ export class AdminUsersService {
           masterProfile: {
             select: {
               id: true,
-              firstName: true,
-              lastName: true,
               avatarFile: {
                 select: {
                   id: true,

@@ -11,8 +11,8 @@ export default function MasterCell({ master }: MasterCellProps) {
 
   const avatarPath = master.avatarFile?.path || master.user?.avatarFile?.path;
   const avatarUrl = avatarPath ? mediaUrl(avatarPath) : master.avatarUrl;
-  const firstName = master.firstName ?? '';
-  const lastName = master.lastName ?? '';
+  const firstName = master.user?.firstName ?? '';
+  const lastName = master.user?.lastName ?? '';
   const fullName = `${firstName} ${lastName}`.trim() || master.fullName || '—';
 
   return (

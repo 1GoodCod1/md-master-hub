@@ -29,8 +29,7 @@ export default function ClientReportsPage() {
   const [openSelectMasterDialog, setOpenSelectMasterDialog] = useState(false);
   const [selectedMaster, setSelectedMaster] = useState<{
     id: string;
-    firstName?: string;
-    lastName?: string;
+    user?: { firstName?: string; lastName?: string };
   } | null>(null);
   const [reason, setReason] = useState('');
   const [description, setDescription] = useState('');
@@ -50,7 +49,7 @@ export default function ClientReportsPage() {
     setOpenSelectMasterDialog(true);
   };
 
-  const handleOpenDialog = (master: { id: string; firstName?: string; lastName?: string }) => {
+  const handleOpenDialog = (master: { id: string; user?: { firstName?: string; lastName?: string } }) => {
     const hasLead = leadsList.some((lead: { masterId?: string }) => lead.masterId === master.id);
     if (!hasLead) {
       toast.error(t('reports.noLeadError'));
@@ -88,7 +87,7 @@ export default function ClientReportsPage() {
   };
 
   const mastersFromLeads = leadsList
-    .map((lead: { master?: { id: string; firstName?: string; lastName?: string; category?: { name: string } } }) => lead.master)
+    .map((lead: { master?: { id: string; user?: { firstName?: string; lastName?: string }; category?: { name: string } } }) => lead.master)
     .filter(
       (master: unknown, index: number, self: unknown[]) =>
         master && typeof master === 'object' && 'id' in master &&
@@ -125,7 +124,7 @@ export default function ClientReportsPage() {
             description: string;
             notes?: string;
             createdAt: string;
-            master?: { firstName?: string; lastName?: string };
+            master?: { user?: { firstName?: string; lastName?: string } };
           }>).map((report) => (
             <Card key={report.id} className="border-border">
               <CardContent className="p-6">
@@ -134,7 +133,7 @@ export default function ClientReportsPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <AlertTriangle className="size-5 text-destructive" />
                       <span className="text-lg font-bold">
-                        {report.master?.firstName} {report.master?.lastName}
+                        {report.master?.user?.firstName} {report.master?.user?.lastName}
                       </span>
                       <span
                         className="rounded-md px-2 py-0.5 text-xs font-medium text-white"
@@ -172,7 +171,7 @@ export default function ClientReportsPage() {
             <p className="py-4 text-sm text-muted-foreground">{t('reports.noLeads')}</p>
           ) : (
             <ul className="divide-y divide-border">
-              {(mastersFromLeads as Array<{ id: string; firstName?: string; lastName?: string; category?: { name: string } }>).map((master, index) => (
+              {(mastersFromLeads as Array<{ id: string; user?: { firstName?: string; lastName?: string }; category?: { name: string } }>).map((master, index) => (
                 <li key={master?.id ?? index}>
                   <button
                     type="button"
@@ -180,7 +179,7 @@ export default function ClientReportsPage() {
                     onClick={() => master && handleOpenDialog(master)}
                   >
                     <span className="font-medium">
-                      {[master?.firstName, master?.lastName].filter(Boolean).join(' ') || t('reports.unknownMaster')}
+                      {[master?.user?.firstName, master?.user?.lastName].filter(Boolean).join(' ') || t('reports.unknownMaster')}
                     </span>
                     {master?.category?.name && (
                       <span className="ml-2 text-muted-foreground">— {master.category.name}</span>
@@ -206,7 +205,7 @@ export default function ClientReportsPage() {
           {selectedMaster && (
             <p className="mb-4 text-sm text-muted-foreground">
               {t('reports.reportingMaster')}:{' '}
-              <strong>{selectedMaster.firstName} {selectedMaster.lastName}</strong>
+              <strong>{selectedMaster.user?.firstName} {selectedMaster.user?.lastName}</strong>
             </p>
           )}
           <div className="flex flex-col gap-4 py-2">

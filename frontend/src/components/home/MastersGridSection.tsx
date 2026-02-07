@@ -65,7 +65,7 @@ export const MastersGridSection = ({
                 effectiveIconBg
               )}
             >
-              <Icon className="h-5 w-5 shrink-0" strokeWidth={2} />
+              <Icon className="h-5 w-5 shrink-0" />
             </div>
             <div>
               <h3 className="text-xl md:text-2xl font-normal text-foreground">{title}</h3>
@@ -88,7 +88,7 @@ export const MastersGridSection = ({
                 <MasterCard
                   master={{
                     ...m,
-                    displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
+                    displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
                   }}
                   compact
                   sectionBadge={sectionBadge}
@@ -145,7 +145,7 @@ export const MastersGridSection = ({
               key={m.id}
               master={{
                 ...m,
-                displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
+                displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
               }}
               compact
               sectionBadge={sectionBadge}

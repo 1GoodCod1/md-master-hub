@@ -52,11 +52,11 @@ export default function MasterDetailsDialog({
           >
             <Avatar className="size-20 rounded-lg border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-2xl font-semibold shadow-md">
               <AvatarImage src={avatarUrl} className="object-cover" />
-              <AvatarFallback>{master.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
+              <AvatarFallback>{master.user?.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0 space-y-1">
               <p className="text-lg font-semibold text-foreground truncate">
-                {`${master.firstName || ''} ${master.lastName || ''}`.trim() || master.fullName || '—'}
+                {`${master.user?.firstName || ''} ${master.user?.lastName || ''}`.trim() || master.fullName || '—'}
               </p>
               <p className="text-sm text-muted-foreground truncate">
                 {master.user?.email || master.email || '—'}

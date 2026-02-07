@@ -16,7 +16,7 @@ export default function UserCell({ user }: UserCellProps) {
   const fallbackBg =
     hasAvatar ? 'transparent' : (getRoleGradient(user.role, isDark) || getRoleColor(user.role, isDark));
   const initial =
-    user.email?.[0]?.toUpperCase() || user.masterProfile?.firstName?.[0]?.toUpperCase() || 'U';
+    user.email?.[0]?.toUpperCase() || user.firstName?.[0]?.toUpperCase() || 'U';
 
   return (
     <div className="flex items-center gap-4 w-full h-full min-w-0">
@@ -35,8 +35,8 @@ export default function UserCell({ user }: UserCellProps) {
       </Avatar>
       <div className="min-w-0 flex-1 flex flex-col gap-0.5">
         <p className="text-[0.95rem] font-semibold text-foreground truncate leading-tight">
-          {user.masterProfile?.firstName && user.masterProfile?.lastName
-            ? `${user.masterProfile.firstName} ${user.masterProfile.lastName}`
+          {user.firstName && user.lastName
+            ? `${user.firstName} ${user.lastName}`
             : user.email || '—'}
         </p>
         <p className="text-xs text-muted-foreground truncate leading-tight">

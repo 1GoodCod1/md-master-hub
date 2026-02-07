@@ -33,10 +33,10 @@ export class AdminLeadsService {
         include: {
           master: {
             select: {
-              firstName: true,
-              lastName: true,
               user: {
                 select: {
+                  firstName: true,
+                  lastName: true,
                   phone: true,
                 },
               },
@@ -66,8 +66,7 @@ export class AdminLeadsService {
       include: {
         master: {
           select: {
-            firstName: true,
-            lastName: true,
+            user: { select: { firstName: true, lastName: true } },
           },
         },
       },

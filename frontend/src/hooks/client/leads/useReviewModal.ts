@@ -4,7 +4,7 @@ import toast from 'react-hot-toast';
 import { useReviewsCreateMutation } from '@/features/reviews/reviewsApi';
 import { useFilesUploadManyMutation } from '@/features/files/filesApi';
 
-type ReviewModalMaster = { id: string; firstName?: string; lastName?: string } | null;
+type ReviewModalMaster = { id: string; user?: { firstName?: string; lastName?: string } } | null;
 
 export function useReviewModal() {
   const { t } = useTranslation();
@@ -19,14 +19,14 @@ export function useReviewModal() {
   const [uploadMany] = useFilesUploadManyMutation();
 
   const masterName = master
-    ? [master.firstName, master.lastName].filter(Boolean).join(' ').trim() || 'Master'
+    ? [master.user?.firstName, master.user?.lastName].filter(Boolean).join(' ').trim() || 'Master'
     : '';
 
   const openModal = (masterData: ReviewModalMaster | any) => {
     // Support both direct master object and lead object with master property
     const master = masterData?.master || masterData;
     if (!master?.id) return;
-    setMaster({ id: master.id, firstName: master.firstName, lastName: master.lastName });
+    setMaster({ id: master.id, user: { firstName: master.user?.firstName, lastName: master.user?.lastName } });
     setRating(5);
     setComment('');
     setPhotos([]);

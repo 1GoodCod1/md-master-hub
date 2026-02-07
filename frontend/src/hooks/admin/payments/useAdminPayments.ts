@@ -43,7 +43,7 @@ export function useAdminPayments() {
     const rows = allPayments.map((payment: any) => [
       payment.id,
       payment.status,
-      payment.master ? `${payment.master.firstName || ''} ${payment.master.lastName || ''}`.trim() : '-',
+      payment.master ? `${payment.master.user?.firstName || ''} ${payment.master.user?.lastName || ''}`.trim() : '-',
       payment.tariffType || payment.plan || payment.type || '-',
       payment.amount || '0',
       payment.currency || 'MDL',

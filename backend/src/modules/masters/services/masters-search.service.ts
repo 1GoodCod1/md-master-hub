@@ -98,8 +98,16 @@ export class MastersSearchService {
         if (search && search.trim()) {
           const searchTerm = search.trim();
           where.OR = [
-            { firstName: { contains: searchTerm, mode: 'insensitive' } },
-            { lastName: { contains: searchTerm, mode: 'insensitive' } },
+            {
+              user: {
+                firstName: { contains: searchTerm, mode: 'insensitive' },
+              },
+            },
+            {
+              user: {
+                lastName: { contains: searchTerm, mode: 'insensitive' },
+              },
+            },
             { description: { contains: searchTerm, mode: 'insensitive' } },
             { slug: { contains: searchTerm, mode: 'insensitive' } },
           ];
@@ -144,7 +152,15 @@ export class MastersSearchService {
             avatarFile: true,
             category: true,
             city: true,
-            user: { select: { email: true, phone: true, isVerified: true } },
+            user: {
+              select: {
+                firstName: true,
+                lastName: true,
+                email: true,
+                phone: true,
+                isVerified: true,
+              },
+            },
             _count: { select: { reviews: { where: { status: 'VISIBLE' } } } },
           },
         });
@@ -279,7 +295,9 @@ export class MastersSearchService {
               isFeatured: true,
             },
             include: {
-              user: { select: { isVerified: true } },
+              user: {
+                select: { firstName: true, lastName: true, isVerified: true },
+              },
               avatarFile: true,
               category: true,
               city: true,
@@ -324,7 +342,9 @@ export class MastersSearchService {
               },
             },
             include: {
-              user: { select: { isVerified: true } },
+              user: {
+                select: { firstName: true, lastName: true, isVerified: true },
+              },
               avatarFile: true,
               category: true,
               city: true,

@@ -11,22 +11,6 @@ import { Transform } from 'class-transformer';
 import { sanitizeStrict } from '../../shared/utils/sanitize-html.util';
 
 export class CreateMasterDto {
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? sanitizeStrict(value) : (value as string),
-  )
-  firstName: string;
-
-  @ApiProperty()
-  @IsString()
-  @IsNotEmpty()
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? sanitizeStrict(value) : (value as string),
-  )
-  lastName: string;
-
   @ApiProperty({ required: false })
   @IsString()
   @IsOptional()

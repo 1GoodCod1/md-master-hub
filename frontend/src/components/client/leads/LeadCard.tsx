@@ -35,7 +35,7 @@ const LeadCard = React.memo(function LeadCard({
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Mail className="size-5 shrink-0 text-primary" />
                 <span className="text-lg font-semibold">
-                  {lead.master?.firstName} {lead.master?.lastName}
+                  {lead.master?.user?.firstName} {lead.master?.user?.lastName}
                 </span>
                 <span
                   className={cn('rounded-md border px-2 py-0.5 text-xs font-semibold')}

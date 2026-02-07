@@ -131,7 +131,7 @@ export class LeadsActionsService {
         await this.prisma.notification.create({
           data: {
             userId: subscription.clientId,
-            type: 'push',
+            type: 'PUSH',
             title: 'Master is now available',
             message: `The master you're interested in is now available to accept leads!`,
             metadata: {

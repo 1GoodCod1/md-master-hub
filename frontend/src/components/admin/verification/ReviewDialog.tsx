@@ -75,7 +75,7 @@ export default function ReviewDialog({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-muted-foreground">{t('verification.name')}</p>
-                  <p className="text-sm font-medium">{detail.master?.firstName} {detail.master?.lastName}</p>
+                  <p className="text-sm font-medium">{detail.master?.user?.firstName} {detail.master?.user?.lastName}</p>
                 </div>
                 <div>
                   <p className="text-xs text-muted-foreground">{t('verification.email')}</p>

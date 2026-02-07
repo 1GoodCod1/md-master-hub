@@ -26,8 +26,7 @@ export class AdminReviewsService {
         include: {
           master: {
             select: {
-              firstName: true,
-              lastName: true,
+              user: { select: { firstName: true, lastName: true } },
             },
           },
           reviewFiles: {

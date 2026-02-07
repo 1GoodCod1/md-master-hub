@@ -75,7 +75,7 @@ export default function MasterDetailsPage() {
   if (isLoadingWithoutCache) return <DetailSkeleton />;
   if (!m) return <ErrorState error={{ message: t('masterDetails.notFound') } as any} onRetry={masterQuery.refetch} />;
 
-  const fullName = [m?.firstName, m?.lastName].filter(Boolean).join(' ').trim();
+  const fullName = [m?.user?.firstName, m?.user?.lastName].filter(Boolean).join(' ').trim();
   const title = fullName || m?.displayName || m?.name || t('masterDetails.masterLabel');
   const photos = Array.isArray(galleryQuery.data?.items) ? galleryQuery.data.items.slice(0, 15) : [];
 

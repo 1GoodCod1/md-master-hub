@@ -85,11 +85,11 @@ export default function PaymentDetailsDialog({
               <div className="flex items-center gap-3">
                 <Avatar className="size-14 rounded-lg border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-lg font-semibold">
                   <AvatarImage src={avatarUrl} className="object-cover" />
-                  <AvatarFallback>{payment.master.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
+                  <AvatarFallback>{payment.master.user?.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-foreground truncate">
-                    {`${payment.master.firstName || ''} ${payment.master.lastName || ''}`.trim() || '—'}
+                    {`${payment.master.user?.firstName || ''} ${payment.master.user?.lastName || ''}`.trim() || '—'}
                   </p>
                   {payment.master.user?.email && (
                     <p className="text-sm text-muted-foreground truncate">{payment.master.user.email}</p>

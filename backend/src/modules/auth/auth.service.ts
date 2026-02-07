@@ -98,8 +98,6 @@ export class AuthService {
             masterProfile: {
               select: {
                 id: true,
-                firstName: true,
-                lastName: true,
                 tariffType: true,
                 tariffExpiresAt: true,
                 lifetimePremium: true,

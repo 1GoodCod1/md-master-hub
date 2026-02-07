@@ -15,6 +15,7 @@ import { MastersStatsService } from './services/masters-stats.service';
 import { MastersTariffService } from './services/masters-tariff.service';
 import { MastersPinsService } from './services/masters-pins.service';
 import { decodeId } from '../shared/utils/id-encoder';
+import { UpdateAvailabilityStatusDto } from './dto/update-availability-status.dto';
 
 /**
  * Главный сервис мастеров - координатор для специализированных сервисов.
@@ -221,7 +222,7 @@ export class MastersService {
 
   async updateAvailabilityStatus(
     userId: string,
-    dto: { availabilityStatus: string; maxActiveLeads?: number },
+    dto: UpdateAvailabilityStatusDto,
   ) {
     const master = await this.profileService.getProfile(userId);
     const isPremium =
@@ -233,7 +234,7 @@ export class MastersService {
     }
 
     const updateData: {
-      availabilityStatus: string;
+      availabilityStatus: UpdateAvailabilityStatusDto['availabilityStatus'];
       lastActivityAt: Date;
       maxActiveLeads?: number;
     } = {

@@ -72,7 +72,7 @@ export default function AdminDashboardPage() {
         {recent.masters && (recent.masters as unknown[]).length > 0 && (
           <SectionCard title={t('admin.dashboard.recentMasters')}>
             <div className="space-y-3">
-              {(recent.masters as { id: string; slug?: string; firstName?: string; lastName?: string; category?: { name: string }; city?: { name: string }; tariffType?: string }[]).slice(0, 5).map((master) => (
+              {(recent.masters as { id: string; slug?: string; user?: { firstName?: string; lastName?: string }; category?: { name: string }; city?: { name: string }; tariffType?: string }[]).slice(0, 5).map((master) => (
                 <RouterLink
                   key={master.id}
                   to={`/masters/${master.slug || master.id}`}
@@ -85,7 +85,7 @@ export default function AdminDashboardPage() {
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold">{master.firstName} {master.lastName}</p>
+                      <p className="truncate text-sm font-semibold">{master.user?.firstName} {master.user?.lastName}</p>
                       <p className="text-xs text-muted-foreground">{master.category?.name} • {master.city?.name}</p>
                     </div>
                   </div>

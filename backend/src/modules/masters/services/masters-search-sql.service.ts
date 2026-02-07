@@ -51,8 +51,8 @@ export class MastersSearchSqlService {
     if (search && search.trim()) {
       const searchPattern = `%${search.trim()}%`;
       whereClauses.push(Prisma.sql`(
-        m."firstName" ILIKE ${searchPattern} OR
-        m."lastName" ILIKE ${searchPattern} OR
+        u."firstName" ILIKE ${searchPattern} OR
+        u."lastName" ILIKE ${searchPattern} OR
         m."description" ILIKE ${searchPattern} OR
         m."slug" ILIKE ${searchPattern}
       )`);

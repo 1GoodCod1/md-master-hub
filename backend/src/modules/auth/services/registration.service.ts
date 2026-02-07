@@ -54,6 +54,8 @@ export class RegistrationService {
             password: hashedPassword,
             role: 'MASTER',
             isVerified: false,
+            firstName: registerDto.firstName!,
+            lastName: registerDto.lastName!,
           },
         });
 
@@ -67,8 +69,6 @@ export class RegistrationService {
         const newMaster = await tx.master.create({
           data: {
             userId: newUser.id,
-            firstName: registerDto.firstName!,
-            lastName: registerDto.lastName!,
             slug,
             cityId,
             categoryId,
@@ -237,8 +237,8 @@ export class RegistrationService {
           isVerified: user.isVerified,
           masterProfile: {
             id: master.id,
-            firstName: master.firstName,
-            lastName: master.lastName,
+            firstName: user.firstName,
+            lastName: user.lastName,
             city,
             category,
           },

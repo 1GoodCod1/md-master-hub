@@ -37,7 +37,7 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
 
   const slugOrId = (m: any) => m?.slug || m?.id;
   const displayName = (m: any) =>
-    `${m?.firstName || ''} ${m?.lastName || ''}`.trim() ||
+    `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() ||
     t('common.masterCard.masterNameFallback');
   const tooltipText = (m: any) =>
     [displayName(m), m?.category?.name].filter(Boolean).join(' · ') ||
@@ -66,7 +66,7 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
           {masters.slice(0, limit).map((m: any) => {
             const src = mediaUrl(m?.avatarUrl || m?.avatarFile?.path || null);
             const firstName =
-              m?.firstName || displayName(m).split(' ')[0] || '?';
+              m?.user?.firstName || displayName(m).split(' ')[0] || '?';
             return (
               <TooltipProvider key={m.id} delayDuration={400}>
                 <Tooltip>

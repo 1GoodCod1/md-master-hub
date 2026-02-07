@@ -40,10 +40,10 @@ export class AdminContentService {
         include: {
           master: {
             select: {
-              firstName: true,
-              lastName: true,
               user: {
                 select: {
+                  firstName: true,
+                  lastName: true,
                   phone: true,
                 },
               },
@@ -73,8 +73,7 @@ export class AdminContentService {
       include: {
         master: {
           select: {
-            firstName: true,
-            lastName: true,
+            user: { select: { firstName: true, lastName: true } },
           },
         },
       },
@@ -102,8 +101,7 @@ export class AdminContentService {
         include: {
           master: {
             select: {
-              firstName: true,
-              lastName: true,
+              user: { select: { firstName: true, lastName: true } },
             },
           },
           reviewFiles: {
@@ -176,8 +174,7 @@ export class AdminContentService {
         include: {
           master: {
             select: {
-              firstName: true,
-              lastName: true,
+              user: { select: { firstName: true, lastName: true } },
             },
           },
           user: {
@@ -210,8 +207,7 @@ export class AdminContentService {
       include: {
         master: {
           select: {
-            firstName: true,
-            lastName: true,
+            user: { select: { firstName: true, lastName: true } },
           },
         },
         user: {

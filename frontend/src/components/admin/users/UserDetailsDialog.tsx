@@ -41,10 +41,10 @@ export default function UserDetailsDialog({
   const avatarUrl = avatarPath ? mediaUrl(avatarPath) : user.avatarUrl;
   const fallbackBg = getRoleGradient(user.role, isDark) || getRoleColor(user.role, isDark);
   const initial =
-    user.email?.[0]?.toUpperCase() || user.masterProfile?.firstName?.[0]?.toUpperCase() || 'U';
+    user.email?.[0]?.toUpperCase() || user.firstName?.[0]?.toUpperCase() || 'U';
   const displayName =
-    user.masterProfile?.firstName && user.masterProfile?.lastName
-      ? `${user.masterProfile.firstName} ${user.masterProfile.lastName}`
+    user.firstName && user.lastName
+      ? `${user.firstName} ${user.lastName}`
       : user.email || '—';
 
   const tariff =

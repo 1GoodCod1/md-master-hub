@@ -122,8 +122,8 @@ export default function IdeasAdminPage() {
   };
 
   const getAuthorName = (idea: any) => {
-    if (idea.author?.masterProfile) {
-      return `${idea.author.masterProfile.firstName} ${idea.author.masterProfile.lastName}`;
+    if (idea.author?.firstName || idea.author?.lastName) {
+      return `${idea.author.firstName || ''} ${idea.author.lastName || ''}`.trim();
     }
     return idea.author?.email ?? '—';
   };

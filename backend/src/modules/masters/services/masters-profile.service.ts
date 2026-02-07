@@ -88,6 +88,8 @@ export class MastersProfileService {
         },
         user: {
           select: {
+            firstName: true,
+            lastName: true,
             email: true,
             phone: true,
             isVerified: true,
@@ -135,6 +137,8 @@ export class MastersProfileService {
           },
           user: {
             select: {
+              firstName: true,
+              lastName: true,
               email: true,
               phone: true,
               isVerified: true,
@@ -205,6 +209,7 @@ export class MastersProfileService {
     const master = await this.prisma.master.findUnique({
       where: { userId },
       include: {
+        user: { select: { firstName: true, lastName: true } },
         category: true,
         city: true,
         payments: {
@@ -225,22 +230,38 @@ export class MastersProfileService {
     return master;
   }
 
-  async updateProfile(userId: string, updateDto: UpdateMasterDto) {
-    const master = await this.prisma.master.findUnique({ where: { userId } });
+  async updateProfile(
+    userId: string,
+    updateDto: UpdateMasterDto & { firstName?: string; lastName?: string },
+  ) {
+    const master = await this.prisma.master.findUnique({
+      where: { userId },
+      include: { user: { select: { firstName: true, lastName: true } } },
+    });
     if (!master) throw new NotFoundException('Master not found');
 
     const oldSlug = master.slug;
-    const data: UpdateMasterDto & {
+    const { firstName, lastName, ...masterFields } = updateDto;
+    const data: typeof masterFields & {
       slug?: string;
       profileLastEditedAt?: Date;
-    } = { ...updateDto, profileLastEditedAt: new Date() };
+    } = { ...masterFields, profileLastEditedAt: new Date() };
 
-    // Если обновляется имя, генерируем новый slug
-    if (updateDto.firstName || updateDto.lastName) {
+    // Если обновляется имя, обновляем User и генерируем новый slug
+    if (firstName || lastName) {
+      const userUpdateData: { firstName?: string; lastName?: string } = {};
+      if (firstName) userUpdateData.firstName = firstName;
+      if (lastName) userUpdateData.lastName = lastName;
+
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: userUpdateData,
+      });
+
       const { generateUniqueSlugWithDb } =
         await import('../../shared/utils/slug.js');
-      const newFirstName = updateDto.firstName ?? master.firstName;
-      const newLastName = updateDto.lastName ?? master.lastName;
+      const newFirstName = firstName ?? master.user.firstName ?? '';
+      const newLastName = lastName ?? master.user.lastName ?? '';
       const fullName = `${newFirstName} ${newLastName}`.trim();
 
       data.slug = await generateUniqueSlugWithDb(fullName, async (prefix) => {

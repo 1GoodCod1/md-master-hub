@@ -93,7 +93,7 @@ export const MasterCard = React.memo(function MasterCard({
   };
 
   const firstName =
-    master?.firstName ||
+    master?.user?.firstName ||
     master?.displayName?.split(' ')[0] ||
     master?.name?.split(' ')[0] ||
     t('common.masterCard.masterNameFallback');

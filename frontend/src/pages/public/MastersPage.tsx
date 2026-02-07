@@ -288,7 +288,7 @@ export default function MastersPage() {
                 key={m.id ?? m.userId ?? m.slug ?? idx}
                 master={{
                   ...m,
-                  displayName: `${m?.firstName || ''} ${m?.lastName || ''}`.trim() || 'Master',
+                  displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || 'Master',
                 }}
                 compact
               />

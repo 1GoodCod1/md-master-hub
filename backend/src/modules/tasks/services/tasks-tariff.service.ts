@@ -168,7 +168,7 @@ export class TasksTariffService {
       const recentNotifications = await this.prisma.notification.findMany({
         where: {
           userId: master.userId,
-          type: 'sms',
+          type: 'SMS',
           message: { contains: 'истекает' },
           createdAt: { gte: oneDayAgo },
         },

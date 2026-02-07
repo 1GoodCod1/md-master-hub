@@ -31,7 +31,7 @@ export function useAdminReports() {
       report.status,
       report.reason,
       report.client?.email || '-',
-      report.master ? `${report.master.firstName || ''} ${report.master.lastName || ''}`.trim() : '-',
+      report.master ? `${report.master.user?.firstName || ''} ${report.master.user?.lastName || ''}`.trim() : '-',
       report.description || '-',
       formatDateTimeString(report.createdAt),
     ]);

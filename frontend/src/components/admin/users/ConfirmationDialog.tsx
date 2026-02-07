@@ -115,8 +115,8 @@ export default function ConfirmationDialog({
             </Avatar>
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-foreground truncate">
-                {user?.masterProfile?.firstName && user?.masterProfile?.lastName
-                  ? `${user.masterProfile.firstName} ${user.masterProfile.lastName}`
+                {user?.firstName && user?.lastName
+                  ? `${user.firstName} ${user.lastName}`
                   : user?.email || '—'}
               </p>
               <p className="text-xs text-muted-foreground truncate">{user?.email}</p>

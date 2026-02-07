@@ -12,7 +12,7 @@ interface BookingCardProps {
     startTime: string;
     endTime: string;
     status: string;
-    master?: { firstName?: string; lastName?: string };
+    master?: { user?: { firstName?: string; lastName?: string } };
     notes?: string;
   };
 }
@@ -61,7 +61,7 @@ export default function BookingCard({ booking }: BookingCardProps) {
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <User className="size-4 shrink-0" />
               <strong className="text-foreground">{t('clientDashboard.master')}:</strong>{' '}
-              {booking.master?.firstName} {booking.master?.lastName || '—'}
+              {booking.master?.user?.firstName} {booking.master?.user?.lastName || '—'}
             </div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Clock className="size-4 shrink-0" />

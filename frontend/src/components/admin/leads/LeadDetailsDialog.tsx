@@ -79,11 +79,11 @@ export default function LeadDetailsDialog({ open, lead, onClose }: LeadDetailsDi
               <div className="flex items-center gap-3">
                 <Avatar className="size-14 rounded-lg border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-lg font-semibold">
                   <AvatarImage src={avatarUrl} className="object-cover" />
-                  <AvatarFallback>{lead.master.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
+                  <AvatarFallback>{lead.master.user?.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-foreground truncate">
-                    {`${lead.master.firstName || ''} ${lead.master.lastName || ''}`.trim() || '—'}
+                    {`${lead.master.user?.firstName || ''} ${lead.master.user?.lastName || ''}`.trim() || '—'}
                   </p>
                   {lead.master.category && (
                     <p className="text-sm text-muted-foreground truncate">{lead.master.category.name}</p>

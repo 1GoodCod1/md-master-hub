@@ -210,8 +210,7 @@ export class AdminSystemService {
       masters: await this.prisma.master.findMany({
         select: {
           id: true,
-          firstName: true,
-          lastName: true,
+          user: { select: { firstName: true, lastName: true } },
           rating: true,
           tariffType: true,
           isFeatured: true,

@@ -210,7 +210,7 @@ export class LeadsService {
     if (clientId) {
       try {
         const masterName =
-          [master.firstName, master.lastName]
+          [master.user.firstName, master.user.lastName]
             .filter(Boolean)
             .join(' ')
             .trim() || 'мастеру';
@@ -227,11 +227,11 @@ export class LeadsService {
     try {
       await this.notificationsService.saveNotification({
         userId: master.userId,
-        type: 'push',
+        type: 'PUSH',
         recipient: master.user.phone,
         title: 'Новая заявка',
         message: `Новая заявка от ${clientName || 'клиента'}`,
-        status: NotificationStatus.sent,
+        status: NotificationStatus.SENT,
         metadata: { leadId: lead.id },
       });
     } catch (err) {

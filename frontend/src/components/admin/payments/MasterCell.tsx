@@ -10,13 +10,13 @@ export default function MasterCell({ master }: MasterCellProps) {
 
   const avatarPath = master.avatarFile?.path;
   const avatarUrl = avatarPath ? mediaUrl(avatarPath) : master.avatarUrl;
-  const fullName = `${master.firstName || ''} ${master.lastName || ''}`.trim() || '—';
+  const fullName = `${master.user?.firstName || ''} ${master.user?.lastName || ''}`.trim() || '—';
 
   return (
     <div className="flex items-center gap-3 w-full min-w-0">
       <Avatar className="size-12 rounded-lg shrink-0 border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-base font-semibold shadow-sm">
         <AvatarImage src={avatarUrl} className="object-cover" />
-        <AvatarFallback>{master.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
+        <AvatarFallback>{master.user?.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1 flex flex-col gap-0.5">
         <span className="text-sm font-semibold text-foreground truncate">{fullName}</span>

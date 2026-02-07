@@ -24,7 +24,7 @@ export default function ClientBookingsPage() {
         <BookingsEmptyState />
       ) : (
         <div className="flex flex-col gap-6">
-          {bookingsList.map((booking: { id: string; startTime: string; endTime: string; status: string; master?: { firstName?: string; lastName?: string }; notes?: string }) => (
+          {bookingsList.map((booking: { id: string; startTime: string; endTime: string; status: string; master?: { user?: { firstName?: string; lastName?: string } }; notes?: string }) => (
             <BookingCard key={booking.id} booking={booking} />
           ))}
         </div>

@@ -81,12 +81,12 @@ export default function ReviewDetailsDialog({
                     <AvatarImage src={mediaUrl(review.master.avatarFile.path)} className="object-cover" />
                   )}
                   <AvatarFallback className="rounded-lg text-lg font-semibold text-white bg-transparent">
-                    {review.master.firstName?.[0]?.toUpperCase() ?? 'M'}
+                    {review.master.user?.firstName?.[0]?.toUpperCase() ?? 'M'}
                   </AvatarFallback>
                 </Avatar>
                 <div>
                   <p className="text-sm font-semibold text-foreground">
-                    {`${review.master.firstName ?? ''} ${review.master.lastName ?? ''}`.trim() || '—'}
+                    {`${review.master.user?.firstName ?? ''} ${review.master.user?.lastName ?? ''}`.trim() || '—'}
                   </p>
                   {review.master.category && (
                     <p className="text-xs text-muted-foreground">{review.master.category.name}</p>

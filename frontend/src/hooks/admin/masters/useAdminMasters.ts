@@ -46,7 +46,7 @@ export function useAdminMasters() {
     const headers = ['ID', 'Name', 'Email', 'Phone', 'Category', 'City', 'Tariff', 'Rating', 'Views', 'Verified', 'Created At'];
     const rows = allMasters.map((master: any) => [
       master.id,
-      `${master.firstName || ''} ${master.lastName || ''}`.trim() || master.fullName || '-',
+      `${master.user?.firstName || ''} ${master.user?.lastName || ''}`.trim() || master.fullName || '-',
       master.user?.email || master.email || '-',
       master.phone || '-',
       master.category?.name || '-',

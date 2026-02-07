@@ -88,10 +88,11 @@ function getStatusIcon(status: IdeaStatus) {
 }
 
 function getAuthorName(idea: Idea & { author: IdeaAuthor }): string {
-  if (idea.author?.masterProfile) {
-    return `${idea.author.masterProfile.firstName} ${idea.author.masterProfile.lastName}`;
+  const author = idea.author as IdeaAuthor & { firstName?: string; lastName?: string };
+  if (author?.firstName || author?.lastName) {
+    return `${author.firstName || ''} ${author.lastName || ''}`.trim();
   }
-  return (idea.author as { email?: string })?.email ?? '';
+  return (author as { email?: string })?.email ?? '';
 }
 
 export default function IdeasPage() {

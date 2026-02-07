@@ -199,9 +199,9 @@ export class TasksActivityService {
       // Сохраняем уведомление в БД
       await this.notifications.saveNotification({
         userId: master.user.id,
-        type: 'sms',
+        type: 'SMS',
         recipient: master.user.phone,
-        status: 'sent',
+        status: 'SENT',
         title: 'Предупреждение о неактивности профиля',
         message:
           `Ваш профиль не обновлялся ${this.WARNING_THRESHOLD_DAYS} дней. ` +
@@ -242,9 +242,9 @@ export class TasksActivityService {
       // Сохраняем уведомление в БД
       await this.notifications.saveNotification({
         userId: master.user.id,
-        type: 'sms',
+        type: 'SMS',
         recipient: master.user.phone,
-        status: 'sent',
+        status: 'SENT',
         title: 'Ваш профиль деактивирован',
         message:
           `Ваш профиль был автоматически деактивирован из-за отсутствия активности более ${this.INACTIVITY_THRESHOLD_DAYS} дней. ` +

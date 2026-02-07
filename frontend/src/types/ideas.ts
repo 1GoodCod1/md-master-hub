@@ -24,8 +24,7 @@ export interface IdeaAuthor {
   email: string;
   role: string;
   masterProfile?: {
-    firstName: string;
-    lastName: string;
+    id: string;
   };
 }
 

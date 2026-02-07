@@ -77,7 +77,7 @@ export function getOtherPartyFromConversation(
     };
   }
   return {
-    name: `${conversation.master.firstName} ${conversation.master.lastName}`,
+    name: `${conversation.master.user.firstName} ${conversation.master.user.lastName}`,
     avatar: conversation.master.avatarFile?.path,
     isOnline: conversation.master.isOnline,
     lastActivityAt: conversation.master.lastActivityAt,

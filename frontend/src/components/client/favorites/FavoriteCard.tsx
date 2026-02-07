@@ -15,7 +15,7 @@ export default function FavoriteCard({ favorite, onRemove }: FavoriteCardProps) 
   const { t } = useTranslation();
   const master = favorite.master;
   const avatarUrl = master?.avatarFile ? mediaUrl(master.avatarFile.path) : null;
-  const fullName = [master?.firstName, master?.lastName].filter(Boolean).join(' ').trim() || master?.displayName || 'Master';
+  const fullName = [master?.user?.firstName, master?.user?.lastName].filter(Boolean).join(' ').trim() || master?.displayName || 'Master';
 
   return (
     <Card className="flex h-full flex-col overflow-hidden border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-red-500/50">

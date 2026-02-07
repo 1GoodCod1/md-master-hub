@@ -36,8 +36,7 @@ export interface LeadInfo {
 
 export interface MasterInfo {
   id: string;
-  firstName: string;
-  lastName: string;
+  user: { firstName: string; lastName: string };
   isOnline?: boolean;
   lastActivityAt?: string | null;
   avatarFile: { path: string } | null;

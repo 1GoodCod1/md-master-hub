@@ -63,8 +63,7 @@ export class ChatService {
         master: {
           select: {
             id: true,
-            firstName: true,
-            lastName: true,
+            user: { select: { firstName: true, lastName: true } },
             isOnline: true,
             lastActivityAt: true,
             avatarFile: {
@@ -145,8 +144,7 @@ export class ChatService {
           select: {
             id: true,
             userId: true,
-            firstName: true,
-            lastName: true,
+            user: { select: { firstName: true, lastName: true } },
             isOnline: true,
             lastActivityAt: true,
             avatarFile: {
@@ -287,8 +285,7 @@ export class ChatService {
         master: {
           select: {
             id: true,
-            firstName: true,
-            lastName: true,
+            user: { select: { firstName: true, lastName: true } },
             avatarFile: {
               select: { path: true },
             },
@@ -454,8 +451,7 @@ export class ChatService {
           select: {
             id: true,
             userId: true,
-            firstName: true,
-            lastName: true,
+            user: { select: { firstName: true, lastName: true } },
             isOnline: true,
             lastActivityAt: true,
             avatarFile: {

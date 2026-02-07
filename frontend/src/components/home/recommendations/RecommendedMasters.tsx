@@ -57,7 +57,7 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
                 master={{
                   ...m,
                   displayName:
-                    `${m?.firstName || ''} ${m?.lastName || ''}`.trim() ||
+                    `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() ||
                     t('common.masterCard.masterNameFallback'),
                 }}
                 compact

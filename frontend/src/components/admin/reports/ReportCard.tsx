@@ -114,7 +114,7 @@ export default function ReportCard({ report, onOpenDialog }: ReportCardProps) {
             </div>
             <div className="space-y-1 ml-7">
               <span className="text-sm font-semibold">
-                {report.master?.firstName} {report.master?.lastName}
+                {report.master?.user?.firstName} {report.master?.user?.lastName}
               </span>
               {report.master?.user?.email && (
                 <div className="flex items-center gap-2">

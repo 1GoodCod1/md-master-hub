@@ -54,7 +54,6 @@ export default function CitiesAdminPage() {
 
   const columns = React.useMemo<GridColDef<Row>[]>(() => {
     const base: GridColDef<Row>[] = [
-      { field: 'id', headerName: t('admin.users.id'), minWidth: 220, flex: 1 },
       { field: 'name', headerName: t('admin.cities.name'), minWidth: 200, flex: 1 },
       { field: 'slug', headerName: t('admin.cities.slug'), minWidth: 200, flex: 1 },
       {
@@ -97,7 +96,7 @@ export default function CitiesAdminPage() {
     <div className="animate-in fade-in duration-200">
       <PageHeader title={t('admin.cities.title')} subtitle={t('admin.cities.subtitle')} />
       <SectionCard title={t('admin.cities.citiesList')} subtitle={t('admin.cities.citiesSubtitle')}>
-        <Card className="border">
+        <Card className="border border-border dark:border-white/[0.08] overflow-hidden">
           <CardContent className="p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="font-medium text-foreground">{t('admin.cities.list')}</p>

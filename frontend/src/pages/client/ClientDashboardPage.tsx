@@ -24,7 +24,7 @@ export default function ClientDashboardPage() {
   const amberHoverShadow = isDark ? '0 12px 32px rgba(255, 183, 77, 0.25)' : '0 12px 32px rgba(255, 167, 38, 0.2)';
 
   return (
-    <div className="mx-auto max-w-6xl py-6 md:py-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
       <PageHeader
         title={t('clientDashboard.title')}
         subtitle={t('clientDashboard.subtitle')}

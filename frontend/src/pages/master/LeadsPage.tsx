@@ -98,10 +98,10 @@ export default function LeadsPage() {
     <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
       <PageHeader title={t('leads.title')} subtitle={t('leads.subtitle')} />
 
-      <Card className="overflow-hidden border-border shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+      <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border dark:border-white/[0.08] bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2">
-            <Filter className="size-5 text-primary opacity-80" />
+            <Filter className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
             <h2 className="text-lg font-bold text-foreground">{t('leads.myLeads')}</h2>
           </div>
 
@@ -126,7 +126,6 @@ export default function LeadsPage() {
             {isPremium && masterId && (
               <>
                 <Button
-                  variant="outline"
                   size="sm"
                   onClick={async () => {
                     try {
@@ -136,12 +135,12 @@ export default function LeadsPage() {
                       toast.error(err instanceof Error ? err.message : t('export.exportFailed'));
                     }
                   }}
+                  className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
                 >
                   <Download className="mr-2 size-4" />
                   {t('export.exportCSV')}
                 </Button>
                 <Button
-                  variant="outline"
                   size="sm"
                   onClick={async () => {
                     try {
@@ -151,6 +150,7 @@ export default function LeadsPage() {
                       toast.error(err instanceof Error ? err.message : t('export.exportFailed'));
                     }
                   }}
+                  className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
                 >
                   <Download className="mr-2 size-4" />
                   {t('export.exportExcel')}
@@ -169,8 +169,8 @@ export default function LeadsPage() {
                 <Card
                   key={lead.id}
                   className={cn(
-                    'cursor-default border-border transition-all duration-200 hover:border-primary hover:shadow-md',
-                    isRecent(String(lead.id)) && 'bg-primary/5',
+                    'cursor-default border-border dark:border-white/[0.08] transition-all duration-200 hover:border-amber-500/50 hover:shadow-md',
+                    isRecent(String(lead.id)) && 'bg-amber-500/5',
                   )}
                   onMouseEnter={() => {
                     if (lead?.id) {
@@ -234,13 +234,12 @@ export default function LeadsPage() {
                     {lead?.id && (
                       <div className="flex flex-wrap gap-2 pt-2">
                         <Button
-                          variant="outline"
                           size="sm"
                           onClick={() => {
                             navigator.clipboard.writeText(String(lead.id));
                             toast.success(t('common.copied'));
                           }}
-                          className="font-semibold"
+                          className="border-0 font-semibold bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40"
                         >
                           <Copy className="mr-2 size-4" />
                           {t('leads.copyId')}
@@ -248,7 +247,7 @@ export default function LeadsPage() {
                         <Button
                           size="sm"
                           onClick={() => nav(`/dashboard/leads/${encodeId(String(lead.id))}`)}
-                          className="font-semibold"
+                          className="border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
                         >
                           {t('leads.open')}
                           <ExternalLink className="ml-2 size-4" />

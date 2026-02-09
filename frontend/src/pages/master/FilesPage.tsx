@@ -80,16 +80,16 @@ export default function FilesPage() {
     <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
       <PageHeader title={t('files.title')} subtitle={t('files.subtitle', { limit })} />
 
-      <Card className="mb-6 overflow-hidden border-border shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+      <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
           <div>
             <div className="flex items-center gap-2">
-              <CloudUpload className="size-5 text-primary opacity-80" />
+              <CloudUpload className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
               <h2 className="text-lg font-bold">{t('files.upload')}</h2>
             </div>
             <p className="mt-1 text-sm text-muted-foreground">{t('files.uploadSubtitle')}</p>
           </div>
-          <Button asChild variant="default" disabled={up.isLoading || reached || !isVerified} className="font-semibold">
+          <Button asChild disabled={up.isLoading || reached || !isVerified} className="border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
             <label className="flex cursor-pointer items-center gap-2">
               <CloudUpload className="size-4" />
               {!isVerified
@@ -120,9 +120,9 @@ export default function FilesPage() {
         </CardContent>
       </Card>
 
-      <Card className="overflow-hidden border-border shadow-sm">
-        <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
-          <ImageIcon className="size-5 text-primary opacity-80" />
+      <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
+          <ImageIcon className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
           <div>
             <h2 className="text-lg font-bold">{t('files.myGallery')}</h2>
             <p className="text-sm text-muted-foreground">{t('files.myGallerySubtitle')}</p>

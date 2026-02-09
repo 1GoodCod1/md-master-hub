@@ -200,7 +200,7 @@ export default function DashboardPage() {
                   </p>
                 </div>
               </div>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild size="sm" className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
                 <Link to="/plans" className="flex items-center gap-2">
                   <Rocket className="size-4" />
                   {t('dashboard.viewPlans')}
@@ -235,7 +235,7 @@ export default function DashboardPage() {
             </div>
           </div>
           {!masterData?.lifetimePremium && masterData?.tariffType !== 'PREMIUM' && (
-            <Button asChild variant="outline" size="sm">
+            <Button asChild size="sm" className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
               <Link to="/plans" className="flex items-center gap-2">
                 <Rocket className="size-4" />
                 {t('dashboard.viewPlans')}
@@ -251,7 +251,7 @@ export default function DashboardPage() {
       </Card>
       
       <Card className="mb-6 overflow-hidden border-border shadow-sm dark:border-transparent dark:shadow-lg dark:shadow-black/30">
-        <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+        <div className="border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-bold text-foreground">{t('dashboard.keyMetrics')}</h2>
         </div>
         <CardContent className="grid grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-2 sm:px-6 md:grid-cols-4">
@@ -263,7 +263,7 @@ export default function DashboardPage() {
       </Card>
 
       <Card className="mb-6 overflow-hidden border-border shadow-sm dark:border-transparent dark:shadow-lg dark:shadow-black/30">
-        <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+        <div className="border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-bold text-foreground">{t('dashboard.leadsByStatus')}</h2>
         </div>
         <CardContent className="grid grid-cols-1 gap-4 px-4 py-6 sm:grid-cols-2 sm:px-6 md:grid-cols-4">
@@ -276,7 +276,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card className="overflow-hidden border-border bg-card dark:border-transparent dark:shadow-lg dark:shadow-black/30">
-          <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-3 sm:px-6">
+          <div className="border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-3 sm:px-6">
             <h3 className="font-bold text-foreground">{t('dashboard.leadsTrend')}</h3>
           </div>
           <div className="h-80 p-4">
@@ -297,7 +297,7 @@ export default function DashboardPage() {
           </div>
         </Card>
         <Card className="overflow-hidden border-border bg-card dark:border-transparent dark:shadow-lg dark:shadow-black/30">
-          <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-3 sm:px-6">
+          <div className="border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-3 sm:px-6">
             <h3 className="font-bold text-foreground">{t('dashboard.viewsTrend')}</h3>
           </div>
           <div className="h-80 p-4">

@@ -69,12 +69,12 @@ export class NotificationsService {
   }
 
   /**
-   * Уведомление о новом лиде (SMS на to, Telegram — в чат мастера и/или в админ-чат)
+   * Уведомление о новом лиде (SMS на to, Telegram и WhatsApp — по привязанным каналам premium)
    */
   async sendLeadNotification(
     to: string,
     leadData: any,
-    options?: { telegramChatId?: string },
+    options?: { telegramChatId?: string; whatsappPhone?: string },
   ) {
     return this.senderService.sendLeadNotification(to, leadData, options);
   }

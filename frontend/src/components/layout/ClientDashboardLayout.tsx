@@ -63,15 +63,19 @@ export function ClientDashboardLayout() {
       <span className="text-xs font-medium uppercase tracking-widest opacity-70 text-muted-foreground">CLIENT</span>
       <nav className="mt-2 flex flex-col gap-0.5" aria-label={t('nav.clientDashboard')}>
         {items.map((it) => {
-          const selected = location.pathname === it.to;
+          const exactMatch = location.pathname === it.to;
+          const nestedMatch = it.to !== '/client-dashboard' && location.pathname.startsWith(it.to + '/');
+          const selected = exactMatch || nestedMatch;
           const badge = badgeFor(it.key);
           return (
             <Button
               key={it.to}
               variant="ghost"
               className={cn(
-                'h-auto justify-start gap-3 rounded-lg px-3 py-2.5 font-normal',
-                selected && 'bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary'
+                'h-auto justify-start gap-3 rounded-xl px-3 py-2.5 font-normal',
+                selected
+                  ? 'bg-amber-500/15 !text-gray-900 [&_svg]:!text-gray-900 hover:bg-amber-500/20 dark:bg-amber-500/25 dark:!text-amber-200 dark:[&_svg]:!text-amber-200 dark:hover:bg-amber-500/30'
+                  : 'hover:bg-muted'
               )}
               onClick={() => {
                 navigate(it.to);
@@ -123,7 +127,7 @@ export function ClientDashboardLayout() {
       )}
 
       <aside className="hidden w-[268px] shrink-0 md:block" aria-label={t('nav.clientDashboard')}>
-        <div className="sticky top-0 rounded-xl border border-border bg-card">
+        <div className="sticky top-0 rounded-xl border border-border dark:border-transparent bg-card dark:shadow-xl dark:shadow-black/40">
           {navContent}
         </div>
       </aside>

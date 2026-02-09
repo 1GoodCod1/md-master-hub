@@ -18,7 +18,7 @@ export default function FavoriteCard({ favorite, onRemove }: FavoriteCardProps) 
   const fullName = [master?.user?.firstName, master?.user?.lastName].filter(Boolean).join(' ').trim() || master?.displayName || 'Master';
 
   return (
-    <Card className="flex h-full flex-col overflow-hidden border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-red-500/50">
+    <Card className="flex h-full flex-col overflow-hidden border-border dark:border-white/[0.08] bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-amber-500/50">
       {avatarUrl ? (
         <div className="relative h-48 w-full overflow-hidden bg-muted">
           <img
@@ -57,7 +57,7 @@ export default function FavoriteCard({ favorite, onRemove }: FavoriteCardProps) 
           </div>
         </div>
         <div className="mt-4 flex gap-2">
-          <Button asChild className="flex-1 font-semibold" size="default">
+          <Button asChild className="flex-1 border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600" size="default">
             <RouterLink to={`/masters/${master?.slug ?? master?.id}`}>
               {t('common.view')}
             </RouterLink>

@@ -85,6 +85,7 @@ export type DataGridExtraProps = {
   onExport?: () => void;
   exportDisabled?: boolean;
   onRowDoubleClick?: (row: any) => void;
+  onRowClick?: (row: any) => void;
   rowHeight?: number;
   getRowClassName?: (row: any, index: number) => string;
   checkboxSelection?: boolean;
@@ -198,7 +199,7 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
   }
 
   return (
-    <div className="w-full rounded-xl border border-border overflow-hidden bg-card" style={{ height }}>
+    <div className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] overflow-hidden bg-card shadow-sm" style={{ height }}>
       <DataGridToolbar
         onRefresh={dataGridProps?.onRefresh}
         onExport={dataGridProps?.onExport}
@@ -211,13 +212,13 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
       <div className="relative overflow-auto" style={{ height: height - 52 }}>
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/60">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />
           </div>
         )}
 
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50 border-b-2 border-primary/30">
+            <TableRow className="bg-muted/50 dark:bg-white/[0.03] hover:bg-muted/50 dark:hover:bg-muted/50 border-b-2 border-amber-500/30 dark:border-amber-500/20">
               {hasSelection && (
                 <TableHead className="w-10 px-2">
                   <Checkbox
@@ -251,9 +252,10 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
                   key={String(rowId)}
                   className={cn(
                     'cursor-default',
-                    dataGridProps?.onRowDoubleClick && 'cursor-pointer',
+                    (dataGridProps?.onRowDoubleClick || dataGridProps?.onRowClick) && 'cursor-pointer',
                     rowClassName,
                   )}
+                  onClick={() => dataGridProps?.onRowClick?.(row)}
                   onDoubleClick={() => dataGridProps?.onRowDoubleClick?.(row)}
                   style={
                     dataGridProps?.rowHeight
@@ -310,7 +312,7 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2 border-t border-border bg-muted/30 rounded-b-lg">
+      <div className="flex flex-wrap items-center justify-between gap-2 p-2 border-t border-slate-200 dark:border-white/[0.08] bg-muted/30 dark:bg-white/[0.03] rounded-b-lg">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <span>
             {total === 0 ? 0 : (currentPage - 1) * limit + 1}–{Math.min(currentPage * limit, total)} of {total}
@@ -335,7 +337,7 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-1 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1 rounded-md border-0 bg-amber-50 text-amber-700 px-3 py-1.5 text-sm font-medium transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40 disabled:pointer-events-none disabled:opacity-50"
             disabled={currentPage <= 1}
             onClick={() => onPageChange(currentPage - 1, limit)}
           >
@@ -346,7 +348,7 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
           </span>
           <button
             type="button"
-            className="inline-flex items-center justify-center gap-1 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium hover:bg-accent disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1 rounded-md border-0 bg-amber-50 text-amber-700 px-3 py-1.5 text-sm font-medium transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40 disabled:pointer-events-none disabled:opacity-50"
             disabled={currentPage >= totalPages}
             onClick={() => onPageChange(currentPage + 1, limit)}
           >

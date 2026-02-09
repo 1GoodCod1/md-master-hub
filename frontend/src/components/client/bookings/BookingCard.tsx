@@ -32,12 +32,12 @@ export default function BookingCard({ booking }: BookingCardProps) {
       : 0;
 
   return (
-    <Card className="border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/50">
+    <Card className="border-border dark:border-white/[0.08] bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-amber-500/50">
       <CardContent className="p-6">
         <div className="flex flex-col gap-4">
           <div className="flex flex-row flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Calendar className="size-5 shrink-0 text-primary" />
+              <Calendar className="size-5 shrink-0 text-amber-600 dark:text-amber-500" />
               <span className="text-lg font-semibold">
                 {formatDateShort(startTime, locale)} {formatTimeOnly(startTime, locale)} —{' '}
                 {formatTimeOnly(endTime, locale)}

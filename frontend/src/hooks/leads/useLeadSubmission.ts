@@ -23,7 +23,10 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
         try {
             let fileIds: string[] = [];
             if (attach.length) {
-                const up = await uploadMany({ files: attach }).unwrap();
+                const up = await uploadMany({
+                    files: attach,
+                    forLead: true,
+                }).unwrap();
                 const items = up?.data?.items ?? up?.items ?? [];
                 fileIds = items.map((x: any) => x.id).filter(Boolean);
             }

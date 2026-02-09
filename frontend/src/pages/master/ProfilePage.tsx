@@ -81,8 +81,8 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
       <PageHeader title={t('profile.title')} subtitle={t('profile.subtitle')} />
 
-      <Card className="overflow-hidden border-border shadow-sm">
-        <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+      <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <div className="border-b border-border dark:border-white/[0.08] bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
           <h2 className="text-lg font-bold text-foreground">{t('profile.profileDetails')}</h2>
         </div>
         <CardContent className="px-4 py-6 sm:px-6">
@@ -118,7 +118,7 @@ export default function ProfilePage() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                   <div>
                     <div className="mb-3 flex items-center gap-2">
-                      <User className="size-5 text-primary opacity-80" />
+                      <User className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
                       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t('profile.personalInfo')}
                       </span>
@@ -133,7 +133,7 @@ export default function ProfilePage() {
 
                   <div>
                     <div className="mb-3 flex items-center gap-2">
-                      <MapPin className="size-5 text-primary opacity-80" />
+                      <MapPin className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
                       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t('profile.locationCategory')}
                       </span>
@@ -160,7 +160,7 @@ export default function ProfilePage() {
 
                   <div>
                     <div className="mb-3 flex items-center gap-2">
-                      <Briefcase className="size-5 text-primary opacity-80" />
+                      <Briefcase className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
                       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t('profile.experience')}
                       </span>
@@ -178,7 +178,7 @@ export default function ProfilePage() {
 
                   <div>
                     <div className="mb-3 flex items-center gap-2">
-                      <FileText className="size-5 text-primary opacity-80" />
+                      <FileText className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
                       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                         {t('profile.description')}
                       </span>
@@ -187,7 +187,11 @@ export default function ProfilePage() {
                   </div>
 
                   <div className="flex justify-center pt-2">
-                    <Button type="submit" disabled={upd.isLoading} className="min-w-[140px] font-semibold">
+                    <Button
+                      type="submit"
+                      disabled={upd.isLoading}
+                      className="min-w-[140px] border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:text-white dark:hover:bg-amber-600"
+                    >
                       <Save className="mr-2 size-4" />
                       {upd.isLoading ? t('common.saving') : t('common.save')}
                     </Button>

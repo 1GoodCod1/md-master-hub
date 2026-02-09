@@ -125,7 +125,7 @@ export const MasterCard = React.memo(function MasterCard({
     popular: 'bg-amber-600 text-white dark:bg-amber-500',
     new: 'bg-primary text-primary-foreground',
     vip: 'bg-violet-600 text-white dark:bg-violet-500',
-    premium: 'bg-pink-600 text-white dark:bg-pink-500',
+    premium: 'bg-amber-500 text-amber-950 dark:bg-amber-400 dark:text-amber-950',
   };
 
   const badgeTooltipClass =
@@ -158,7 +158,7 @@ export const MasterCard = React.memo(function MasterCard({
   return (
     <Card
       className={cn(
-        'h-full overflow-hidden border-2 border-amber-200 dark:border-white/[0.08] bg-card shadow-lg shadow-amber-900/10 dark:shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-amber-400/60 dark:hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-900/15 dark:hover:shadow-black/25 cursor-pointer',
+        'h-full overflow-hidden border-2 border-[#f5f4eb] dark:border-white/[0.08] bg-card shadow-lg shadow-amber-900/10 dark:shadow-none transition-all duration-300 hover:-translate-y-1 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:shadow-xl hover:shadow-amber-900/15 dark:hover:shadow-black/25 cursor-pointer',
         compact && 'min-h-[239px]'
       )}
     >
@@ -261,7 +261,7 @@ export const MasterCard = React.memo(function MasterCard({
               </div>
 
               {categoryName && (
-                <p className="text-sm font-normal text-muted-foreground">
+                <p className="text-sm font-normal text-violet-600 dark:text-violet-400">
                   {categoryName}
                 </p>
               )}
@@ -276,7 +276,7 @@ export const MasterCard = React.memo(function MasterCard({
               )}
 
               {city && (
-                <div className="mt-1 flex items-center gap-1.5 text-muted-foreground">
+                <div className="mt-1 flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
                   <MapPin className="h-4 w-4 shrink-0" />
                   <span className="text-sm">{city}</span>
                 </div>

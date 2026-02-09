@@ -98,12 +98,12 @@ export default function ClientReportsPage() {
   if (reports.isError) return <ErrorState error={reports.error as Error} onRetry={reports.refetch} />;
 
   return (
-    <div className="mx-auto max-w-6xl py-6 md:py-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
       <PageHeader
         title={t('clientDashboard.reports')}
         subtitle={t('clientDashboard.reportsSubtitle')}
         actions={
-          <Button onClick={handleOpenSelectMasterDialog} className="gap-2">
+          <Button onClick={handleOpenSelectMasterDialog} className="gap-2 border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
             <Plus className="size-4" />
             {t('reports.createReport')}
           </Button>
@@ -111,7 +111,7 @@ export default function ClientReportsPage() {
       />
 
       {reportsList.length === 0 ? (
-        <Card className="border-border p-8 text-center">
+        <Card className="border-border dark:border-white/[0.08] p-8 text-center">
           <p className="mb-2 text-lg font-semibold text-muted-foreground">{t('reports.noReports')}</p>
           <p className="text-sm text-muted-foreground">{t('reports.noReportsDescription')}</p>
         </Card>
@@ -126,7 +126,7 @@ export default function ClientReportsPage() {
             createdAt: string;
             master?: { user?: { firstName?: string; lastName?: string } };
           }>).map((report) => (
-            <Card key={report.id} className="border-border">
+            <Card key={report.id} className="border-border dark:border-white/[0.08]">
               <CardContent className="p-6">
                 <div className="flex flex-col gap-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -190,7 +190,7 @@ export default function ClientReportsPage() {
             </ul>
           )}
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpenSelectMasterDialog(false)}>
+            <Button onClick={() => setOpenSelectMasterDialog(false)} className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40">
               {t('common.cancel')}
             </Button>
           </DialogFooter>
@@ -230,12 +230,13 @@ export default function ClientReportsPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpenDialog(false)}>
+            <Button onClick={() => setOpenDialog(false)} className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40">
               {t('common.cancel')}
             </Button>
             <Button
               onClick={handleCreateReport}
               disabled={createState.isLoading || !reason || !description}
+              className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
             >
               {createState.isLoading ? t('common.loading') : t('reports.submit')}
             </Button>

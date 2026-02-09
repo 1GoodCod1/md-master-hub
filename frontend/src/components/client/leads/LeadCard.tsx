@@ -27,7 +27,7 @@ const LeadCard = React.memo(function LeadCard({
   const statusBgColor = getLeadStatusBgColor(lead.status, isDark);
 
   return (
-    <Card className="overflow-hidden border-border bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-primary/50">
+    <Card className="overflow-hidden border-border dark:border-white/[0.08] bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-amber-500/50">
       <CardContent className="p-6">
         <div className="flex flex-col gap-4">
           <div className="flex flex-row flex-wrap items-start justify-between gap-2">
@@ -97,7 +97,7 @@ const LeadCard = React.memo(function LeadCard({
                 onOpenModal={onOpenReviewModal}
                 reviewsSubmittedMasterIds={reviewsSubmittedMasterIds}
               />
-              <Button variant="outline" size="sm" asChild>
+              <Button size="sm" asChild className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
                 <RouterLink
                   to={`/masters/${lead.master.slug || encodeId(lead.master.id)}${lead.status === 'CLOSED' ? '?review=1' : ''}`}
                 >

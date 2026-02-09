@@ -25,7 +25,10 @@ import { SetMasterAvatarDto } from './dto/set-avatar.dto';
 import { CreatePinDto } from './dto/create-pin.dto';
 import { UpdateOnlineStatusDto } from './dto/update-online-status.dto';
 import { UpdateAvailabilityStatusDto } from './dto/update-availability-status.dto';
+import { UpdateNotificationSettingsDto } from './dto/update-notification-settings.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
+import { PlansGuard } from '../../common/guards/plans.guard';
+import { Plans } from '../../common/decorators/plans.decorator';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -183,6 +186,30 @@ export class MastersController {
   @ApiOperation({ summary: 'Get master availability status' })
   async getAvailabilityStatus(@GetUser() user: JwtUser) {
     return this.mastersService.getAvailabilityStatus(user.id);
+  }
+
+  @Get('notifications-settings/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get notification settings (Telegram, WhatsApp)' })
+  async getNotificationSettings(@GetUser() user: JwtUser) {
+    return await this.mastersService.getNotificationSettings(user.id);
+  }
+
+  @Patch('notifications-settings/me')
+  @UseGuards(JwtAuthGuard, RolesGuard, PlansGuard)
+  @Plans('VIP', 'PREMIUM')
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Update notification settings (Telegram, WhatsApp). Premium only.',
+  })
+  async updateNotificationSettings(
+    @GetUser() user: JwtUser,
+    @Body() dto: UpdateNotificationSettingsDto,
+  ) {
+    return await this.mastersService.updateNotificationSettings(user.id, dto);
   }
 
   @Get(':slug')

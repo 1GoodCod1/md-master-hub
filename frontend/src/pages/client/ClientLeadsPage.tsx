@@ -32,7 +32,7 @@ export default function ClientLeadsPage() {
   if (isError) return <ErrorState error={error as Error} onRetry={refetch} />;
 
   return (
-    <div className="mx-auto max-w-6xl py-6 md:py-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
       <PageHeader
         title={t('clientDashboard.myLeads')}
         subtitle={t('clientDashboard.leadsSubtitle')}

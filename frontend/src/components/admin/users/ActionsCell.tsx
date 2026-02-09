@@ -24,8 +24,8 @@ export default function ActionsCell({ user, onVerify, onBan }: ActionsCellProps)
               size="icon"
               className={
                 user.isVerified
-                  ? 'text-emerald-600 border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20'
-                  : 'text-muted-foreground'
+                  ? 'border-0 text-emerald-600 bg-emerald-500/15 hover:bg-emerald-500/25 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30'
+                  : 'border-0 text-amber-600 dark:text-amber-400 bg-amber-500/15 hover:bg-amber-500/25 dark:bg-amber-500/20 dark:hover:bg-amber-500/30'
               }
               onClick={(e) => {
                 e.stopPropagation();
@@ -44,8 +44,8 @@ export default function ActionsCell({ user, onVerify, onBan }: ActionsCellProps)
               size="icon"
               className={
                 user.isBanned
-                  ? 'text-destructive border-destructive/30 bg-destructive/10 hover:bg-destructive/20'
-                  : 'text-muted-foreground'
+                  ? 'border-0 text-destructive bg-destructive/15 hover:bg-destructive/25'
+                  : 'border-0 text-amber-600 dark:text-amber-400 bg-amber-500/15 hover:bg-amber-500/25 dark:bg-amber-500/20 dark:hover:bg-amber-500/30'
               }
               onClick={(e) => {
                 e.stopPropagation();

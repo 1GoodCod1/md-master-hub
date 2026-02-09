@@ -24,7 +24,7 @@ export default function UserCell({ user }: UserCellProps) {
         className={`
           size-14 shrink-0 rounded-lg
           ${user.role?.toUpperCase() === 'ADMIN' ? 'shadow-[0_3px_10px_rgba(220,20,60,0.4)]' : 'shadow-md'}
-          ${hasAvatar ? 'border-2 border-border' : ''}
+          ${hasAvatar ? 'border-2 border-slate-200 dark:border-white/[0.08]' : ''}
         `}
         style={hasAvatar ? undefined : { background: fallbackBg }}
       >
@@ -44,7 +44,7 @@ export default function UserCell({ user }: UserCellProps) {
         </p>
         {user.phone && (
           <p className="text-xs text-muted-foreground flex items-center gap-1 truncate">
-            <Phone className="size-3 shrink-0" />
+            <Phone className="size-3 shrink-0 text-amber-600 dark:text-amber-400" />
             {user.phone}
           </p>
         )}

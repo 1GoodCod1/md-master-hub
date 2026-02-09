@@ -44,6 +44,18 @@ export type UpdateMasterDto = {
   cityId?: string;
   categoryId?: string;
   experienceYears?: number;
+  telegramChatId?: string;
+  whatsappPhone?: string;
+};
+
+export type UpdateNotificationSettingsDto = {
+  telegramChatId?: string | null;
+  whatsappPhone?: string | null;
+};
+
+export type NotificationSettings = {
+  telegramChatId: string | null;
+  whatsappPhone: string | null;
 };
 
 export type CreateCategoryDto = {

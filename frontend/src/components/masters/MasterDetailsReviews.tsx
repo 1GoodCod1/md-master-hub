@@ -46,7 +46,7 @@ export const MasterDetailsReviews = ({
   } = reviewSubmission;
 
   return (
-    <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
+    <Card className="bg-card border-2 border-[#f5f4eb] dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
       <CardHeader>
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400">
@@ -62,7 +62,7 @@ export const MasterDetailsReviews = ({
         {isClient && canCreateReview && (
           <>
             {canCreateReview.canCreate && (
-              <div className="rounded-xl border border-amber-300 dark:border-amber-500/25 bg-amber-100/70 dark:bg-amber-900/15 p-4 space-y-4">
+              <div className="rounded-xl border border-[#f5f4eb] dark:border-amber-500/25 bg-amber-100/70 dark:bg-amber-900/15 p-4 space-y-4">
                 <p className="font-bold text-sm">{t('reviews.leaveReview')}</p>
                 <div className="flex gap-0.5 items-center">
                   {[1, 2, 3, 4, 5].map((v) => (
@@ -89,7 +89,7 @@ export const MasterDetailsReviews = ({
                   className="resize-none rounded-xl"
                 />
                 <div>
-                  <Button variant="outline" size="sm" className="gap-2 border-amber-200/60 dark:border-white/10 hover:border-amber-400" asChild>
+                  <Button variant="outline" size="sm" className="gap-2 border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40" asChild>
                     <label>
                       <Paperclip className="h-4 w-4" />
                       {t('reviews.addPhotos')} ({reviewPhotos.length}/5)
@@ -138,12 +138,12 @@ export const MasterDetailsReviews = ({
               </div>
             )}
             {canCreateReview.alreadyReviewed && (
-              <Alert className="border-amber-200/60 dark:border-amber-500/25 bg-amber-50/80 dark:bg-amber-900/10">
+              <Alert className="border-[#f5f4eb] dark:border-amber-500/25 bg-amber-50/80 dark:bg-amber-900/10">
                 <AlertDescription>{t('reviews.alreadyReviewed')}</AlertDescription>
               </Alert>
             )}
             {canCreateReview.noClosedLead && (
-              <Alert className="border-amber-200/60 dark:border-amber-500/25 bg-amber-50/80 dark:bg-amber-900/10">
+              <Alert className="border-[#f5f4eb] dark:border-amber-500/25 bg-amber-50/80 dark:bg-amber-900/10">
                 <AlertDescription>{t('reviews.needClosedLead')}</AlertDescription>
               </Alert>
             )}
@@ -161,7 +161,7 @@ export const MasterDetailsReviews = ({
             {reviews.map((review: any) => (
               <Card
                 key={review.id}
-                className="border border-amber-200/50 dark:border-white/[0.08] transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 hover:border-amber-400/60 dark:hover:border-amber-500/40 cursor-pointer"
+                className="border border-[#f5f4eb] dark:border-white/[0.08] transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 cursor-pointer"
               >
                 <CardContent className="p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -209,7 +209,7 @@ export const MasterDetailsReviews = ({
                           <button
                             key={rf.id}
                             type="button"
-                            className="rounded-lg overflow-hidden border border-amber-200/50 dark:border-white/10 hover:border-amber-400/60 dark:hover:border-amber-500/40 transition-colors text-left cursor-pointer"
+                            className="rounded-lg overflow-hidden border border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 transition-colors text-left cursor-pointer"
                             onClick={() => window.open(src, '_blank')}
                           >
                             <img

@@ -16,7 +16,20 @@ class TelegramChatIdDto {
   telegramChatId?: string;
 }
 
+class WhatsappPhoneDto {
+  @ApiProperty({
+    required: false,
+    description: 'WhatsApp номер в международном формате (e.g. +37369123456)',
+  })
+  @IsOptional()
+  @IsString()
+  @Matches(/^\+?[0-9]{10,15}$/, {
+    message: 'whatsappPhone must be international format (e.g. +37369123456)',
+  })
+  whatsappPhone?: string;
+}
+
 export class UpdateMasterDto extends IntersectionType(
-  PartialType(CreateMasterDto),
-  TelegramChatIdDto,
+  IntersectionType(PartialType(CreateMasterDto), TelegramChatIdDto),
+  WhatsappPhoneDto,
 ) {}

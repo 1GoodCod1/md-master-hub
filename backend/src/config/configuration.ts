@@ -60,6 +60,14 @@ export default () => ({
     chatId: process.env.TELEGRAM_CHAT_ID || '',
   },
 
+  whatsapp: {
+    enabled: process.env.WHATSAPP_ENABLED !== 'false',
+    senderId:
+      process.env.TWILIO_WHATSAPP_SENDER_ID ||
+      process.env.TWILIO_WHATSAPP_FROM ||
+      'whatsapp:+14155238886',
+  },
+
   aws: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',

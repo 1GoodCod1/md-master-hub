@@ -49,7 +49,7 @@ export const PlansAlerts = ({
       )}
 
       {pendingUpgrade && (
-        <Alert className="rounded-lg border-amber-500/50 bg-amber-500/10 text-foreground">
+        <Alert className="rounded-lg border-[#f5f4eb] dark:border-amber-500/40 bg-amber-50/80 dark:bg-amber-900/20 text-foreground dark:text-slate-100">
           <AlertDescription className="flex flex-col gap-3">
             <span className="text-sm">
               <strong>{t('plans.pendingUpgradeTitle')}:</strong>{' '}
@@ -85,7 +85,7 @@ export const PlansAlerts = ({
         !isExpired &&
         !pendingUpgrade &&
         !lifetimePremium && (
-          <Alert className="rounded-lg border-primary/30 bg-primary/5">
+          <Alert className="rounded-lg border-[#f5f4eb] dark:border-primary/40 bg-primary/5 dark:bg-primary/10 text-foreground dark:text-slate-100">
             <AlertDescription className="text-sm">
               <strong>{t('plans.currentPlan')}:</strong>{' '}
               {t(`plans.${effectivePlan.toLowerCase()}.name`)}

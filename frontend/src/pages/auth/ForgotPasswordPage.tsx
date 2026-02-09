@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Card className="border-border dark:border-white/[0.08] shadow-sm overflow-hidden">
+          <Card className="border-border dark:border-border shadow-sm overflow-hidden">
             <CardContent className="p-6 md:p-8">
               <ForgotPasswordHeader />
 

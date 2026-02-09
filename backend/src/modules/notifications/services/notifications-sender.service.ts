@@ -125,12 +125,49 @@ export class NotificationsSenderService {
   }
 
   /**
-   * Уведомление о новом лиде: SMS на телефон мастера, Telegram — в чат мастера (если telegramChatId) и копия в админ-чат (если настроен).
+   * Отправить WhatsApp уведомление (Twilio WhatsApp API)
+   */
+  async sendWhatsApp(to: string, message: string) {
+    const enabled = this.configService.get<boolean>('whatsapp.enabled');
+    if (!enabled) {
+      this.logger.log(
+        `[WHATSAPP DISABLED] Would send to ${to}: ${message.substring(0, 50)}...`,
+      );
+      return;
+    }
+
+    const senderId = this.configService.get<string>('whatsapp.senderId');
+    if (!this.twilioClient || !senderId) {
+      this.logger.warn('Twilio client or WhatsApp sender ID not configured');
+      return;
+    }
+
+    const normalizedTo = to.startsWith('whatsapp:')
+      ? to
+      : `whatsapp:${to.replace(/\s+/g, '')}`;
+    try {
+      await this.twilioClient.messages.create({
+        body: message,
+        to: normalizedTo,
+        from: senderId,
+      });
+      this.logger.log('WhatsApp message sent successfully');
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      this.logger.error(`Failed to send WhatsApp message: ${msg}`);
+      if (this.configService.get('nodeEnv') === 'development') {
+        this.logger.log(`[DEV] WhatsApp message would be: ${message}`);
+      }
+    }
+  }
+
+  /**
+   * Уведомление о новом лиде: SMS на телефон мастера, Telegram и WhatsApp — по привязанным каналам (premium).
    */
   async sendLeadNotification(
     to: string,
     leadData: LeadNotificationData,
-    options?: { telegramChatId?: string },
+    options?: { telegramChatId?: string; whatsappPhone?: string },
   ) {
     const msg = (leadData.message ?? '').toString();
     const text = `Новая заявка! Клиент: ${leadData.clientName || 'Без имени'}, Телефон: ${leadData.clientPhone}. Сообщение: ${msg.substring(0, 100)}${msg.length > 100 ? '...' : ''}`;
@@ -146,6 +183,10 @@ export class NotificationsSenderService {
       await this.sendTelegram(fullMessage, { chatId: globalChatId });
     } else if (!options?.telegramChatId && globalChatId) {
       await this.sendTelegram(fullMessage);
+    }
+
+    if (options?.whatsappPhone) {
+      await this.sendWhatsApp(options.whatsappPhone, fullMessage);
     }
   }
 

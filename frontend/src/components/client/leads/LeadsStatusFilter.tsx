@@ -28,7 +28,7 @@ export default function LeadsStatusFilter({ status, onChange }: LeadsStatusFilte
       <Label htmlFor="status-filter" className="sr-only">
         {t('clientDashboard.filterByStatus')}
       </Label>
-      <Filter className="size-4 shrink-0 text-muted-foreground" />
+      <Filter className="size-4 shrink-0 text-amber-600 dark:text-amber-500" />
       <Select value={status} onValueChange={(v) => onChange(v as FilterStatus)}>
         <SelectTrigger id="status-filter" className="min-w-[200px]">
           <SelectValue placeholder={t('clientDashboard.filterByStatus')} />

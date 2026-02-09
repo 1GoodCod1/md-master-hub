@@ -60,10 +60,10 @@ export default function ReviewsPage() {
     <div className="max-w-4xl mx-auto py-6 md:py-8 px-4">
       <PageHeader title={t('reviews.title')} subtitle={t('reviews.subtitle')} />
 
-      <div className="rounded-2xl border bg-card overflow-hidden shadow-sm animate-in fade-in duration-200">
-        <div className="px-4 sm:px-6 py-6 bg-gradient-to-br from-primary/5 to-primary/10 border-b flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl border border-border dark:border-white/[0.08] bg-card overflow-hidden shadow-sm animate-in fade-in duration-200">
+        <div className="px-4 sm:px-6 py-6 border-b border-border dark:border-white/[0.08] bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Filter className="size-5 text-primary opacity-80" />
+            <Filter className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
             <h2 className="text-lg font-bold text-foreground">{t('reviews.myReviews')}</h2>
           </div>
           <div className="flex flex-wrap items-center gap-3">

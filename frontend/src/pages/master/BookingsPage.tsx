@@ -85,7 +85,7 @@ export default function BookingsPage() {
     <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
       <PageHeader title={t('bookings.myBookings')} subtitle={t('bookings.manageBookings')} />
 
-      <Card className="mb-6 border-border p-4">
+      <Card className="mb-6 border-border dark:border-white/[0.08] p-4">
         <div className="flex items-center gap-3">
           <Label htmlFor="booking-status-filter">{t('bookings.filterByStatus')}</Label>
           <Select value={statusFilter || 'all'} onValueChange={(v) => setStatusFilter(v === 'all' ? '' : v)}>
@@ -109,7 +109,7 @@ export default function BookingsPage() {
       ) : bookings.isError ? (
         <ErrorState error={bookings.error as Error} onRetry={bookings.refetch} />
       ) : list.length === 0 ? (
-        <Card className="border-border p-8 text-center">
+        <Card className="border-border dark:border-white/[0.08] p-8 text-center">
           <CardContent className="p-0">
             <p className="text-lg font-semibold text-muted-foreground">{t('bookings.noBookings')}</p>
           </CardContent>
@@ -123,12 +123,12 @@ export default function BookingsPage() {
             const badgeProps = bookingBadgeVariant(chipColor);
 
             return (
-              <Card key={booking.id} className="border-border">
+              <Card key={booking.id} className="border-border dark:border-white/[0.08]">
                 <CardContent className="p-4 sm:p-6">
                   <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex-1 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <CalendarDays className="size-5 text-primary" />
+                        <CalendarDays className="size-5 text-amber-600 dark:text-amber-500" />
                         <span className="text-lg font-bold">
                           {formatDateShort(startTime, locale)} {formatTimeOnly(startTime, locale)} — {formatTimeOnly(endTime, locale)}
                         </span>

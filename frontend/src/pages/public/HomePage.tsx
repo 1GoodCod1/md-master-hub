@@ -31,9 +31,10 @@ export default function HomePage() {
 
       <section className="relative bg-transparent">
         <div className="container max-w-7xl mx-auto px-4 pt-6 pb-6 md:pt-8 md:pb-12">
+        <div className="border-b border-slate-200 dark:border-white/[0.08] mb-6 md:mb-8" />
+
         <MastersGridSection
           title={t('home.popularMasters')}
-          subtitle={t('home.popularSubtitle')}
           masters={popularList}
           isLoading={popular.isLoading}
           isError={popular.isError}
@@ -44,9 +45,10 @@ export default function HomePage() {
           sectionBadge="popular"
         />
 
+        <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
+
         <MastersGridSection
           title={t('home.newMasters')}
-          subtitle={t('home.newSubtitle')}
           masters={newestList}
           isLoading={newest.isLoading}
           isError={newest.isError}
@@ -56,6 +58,8 @@ export default function HomePage() {
           horizontalScroll
           sectionBadge="new"
         />
+
+        <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
 
         <QuickFiltersSection />
         </div>

@@ -111,6 +111,43 @@ export class MastersService {
     return this.profileService.updateProfile(userId, updateDto);
   }
 
+  async getNotificationSettings(userId: string) {
+    const master = await this.prisma.master.findUnique({
+      where: { userId },
+      select: {
+        telegramChatId: true,
+        whatsappPhone: true,
+      },
+    });
+    if (!master) throw new NotFoundException('Master profile not found');
+    return master;
+  }
+
+  async updateNotificationSettings(
+    userId: string,
+    dto: import('./dto/update-notification-settings.dto').UpdateNotificationSettingsDto,
+  ) {
+    const master = await this.prisma.master.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!master) throw new NotFoundException('Master profile not found');
+
+    const data: {
+      telegramChatId?: string | null;
+      whatsappPhone?: string | null;
+    } = {};
+
+    if (dto.telegramChatId !== undefined)
+      data.telegramChatId = dto.telegramChatId;
+    if (dto.whatsappPhone !== undefined) data.whatsappPhone = dto.whatsappPhone;
+
+    return this.prisma.master.update({
+      where: { userId },
+      data,
+    });
+  }
+
   // ==================== ФОТОГРАФИИ ====================
 
   async getMasterPhotos(masterIdOrSlug: string, limit = 15) {

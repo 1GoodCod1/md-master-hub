@@ -25,7 +25,7 @@ export default function AdminDashboardPage() {
   const recent = (data?.recent as Record<string, unknown[]>) ?? {};
   const formatDate = (date: string | Date) => formatDateTimeString(date, locale);
 
-  const cardBase = 'rounded-lg border border-border bg-card p-4 transition-colors hover:bg-muted/30';
+  const cardBase = 'rounded-lg border border-border dark:border-white/[0.08] bg-card p-4 transition-colors hover:bg-muted/30 hover:border-amber-500/30';
 
   return (
     <>
@@ -76,7 +76,7 @@ export default function AdminDashboardPage() {
                 <RouterLink
                   key={master.id}
                   to={`/masters/${master.slug || master.id}`}
-                  className={`${cardBase} flex items-center justify-between gap-3 no-underline text-foreground hover:border-primary/50`}
+                  className={`${cardBase} flex items-center justify-between gap-3 no-underline text-foreground hover:border-amber-500/50`}
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-3">
                     <Avatar className="size-10 shrink-0 bg-primary/80">
@@ -106,7 +106,7 @@ export default function AdminDashboardPage() {
               {(recent.leads as { id: string; clientName?: string; clientPhone?: string; message?: string; status?: string; createdAt?: string }[]).slice(0, 5).map((lead) => (
                 <div key={lead.id} className={cardBase}>
                   <div className="flex gap-3">
-                    <ClipboardList className="mt-0.5 size-5 shrink-0 text-primary" />
+                    <ClipboardList className="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-500" />
                     <div className="min-w-0 flex-1">
                       <p className="mb-1 text-sm font-semibold">{lead.clientName || lead.clientPhone}</p>
                       <p className="mb-2 line-clamp-2 text-xs text-muted-foreground">{lead.message?.substring(0, 60)}...</p>

@@ -14,13 +14,20 @@ export const filesApi = api.injectEndpoints({
       },
       invalidatesTags: ['Files', 'Me'],
     }),
-    filesUploadMany: build.mutation<any, { files: File[] }>({
-      query: ({ files }) => {
+    filesUploadMany: build.mutation<
+      any,
+      { files: File[]; forLead?: boolean }
+    >({
+      query: ({ files, forLead }) => {
         const fd = new FormData();
         files.forEach((f) => fd.append('files', f));
-        return { 
-          url: '/files/upload-many', 
-          method: 'POST', 
+        const url =
+          forLead === true
+            ? '/files/upload-many?forLead=true'
+            : '/files/upload-many';
+        return {
+          url,
+          method: 'POST',
           data: fd,
         };
       },

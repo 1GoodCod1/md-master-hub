@@ -102,7 +102,7 @@ export default function PinsPage() {
   const totalPrice = Math.ceil((price * days) / 30);
 
   const sectionHeader = (icon: React.ReactNode, title: string, subtitle: string) => (
-    <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+    <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
       {icon}
       <div>
         <h2 className="text-base font-bold">{title}</h2>
@@ -117,7 +117,7 @@ export default function PinsPage() {
         title={t('pins.title', 'Закрепление в топ-3')}
         subtitle={t('pins.subtitle', 'Закрепите свой профиль в топ-3 результатов поиска')}
         actions={
-          <Button onClick={() => setOpenDialog(true)} className="gap-2 font-semibold">
+          <Button onClick={() => setOpenDialog(true)} className="gap-2 border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
             <Plus className="size-4" />
             {t('pins.create', 'Создать закрепление')}
           </Button>
@@ -125,9 +125,9 @@ export default function PinsPage() {
       />
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="overflow-hidden border-border shadow-sm">
+        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
-            <BarChart3 className="size-5 text-primary opacity-80" />,
+            <BarChart3 className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
             t('pins.stats', 'Статистика'),
             t('pins.statsSubtitle', 'Общая информация')
           )}
@@ -147,14 +147,14 @@ export default function PinsPage() {
             <StatCard
               title={t('pins.total', 'Всего')}
               value={stats?.total ?? 0}
-              icon={<BarChart3 className="size-5 text-primary opacity-70" />}
+              icon={<BarChart3 className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />}
             />
           </CardContent>
         </Card>
 
         <Card className="overflow-hidden border-border shadow-sm md:col-span-2">
           {sectionHeader(
-            <Pin className="size-5 text-primary opacity-80" />,
+            <Pin className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
             t('pins.activePins', 'Активные закрепления'),
             t('pins.activePinsSubtitle', 'Ваши текущие закрепления')
           )}
@@ -166,13 +166,13 @@ export default function PinsPage() {
             ) : (
               <div className="space-y-4">
                 {activePins.map((pin) => (
-                  <Card key={pin.id} className="border-border transition-all hover:border-primary hover:shadow-md">
+                  <Card key={pin.id} className="border-border dark:border-white/[0.08] transition-all hover:border-amber-500/50 hover:shadow-md">
                     <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           {pin.category ? (
                             <>
-                              <FolderOpen className="size-5 text-primary opacity-70" />
+                              <FolderOpen className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />
                               <span className="text-base font-bold">{pin.category.name}</span>
                               <Badge variant="secondary" className="font-semibold">
                                 {t('pins.category', 'Категория')}
@@ -180,7 +180,7 @@ export default function PinsPage() {
                             </>
                           ) : (
                             <>
-                              <MapPin className="size-5 text-primary opacity-70" />
+                              <MapPin className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />
                               <span className="text-base font-bold">{pin.city?.name}</span>
                               <Badge variant="secondary" className="font-semibold">
                                 {t('pins.city', 'Город')}
@@ -304,7 +304,7 @@ export default function PinsPage() {
             </Alert>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpenDialog(false)}>
+            <Button onClick={() => setOpenDialog(false)} className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40">
               {t('common.cancel', 'Отмена')}
             </Button>
             <Button

@@ -13,6 +13,7 @@ import {
   Calendar,
   Shield,
   BadgeCheck,
+  Bell,
   MessageCircle,
   Menu,
 } from 'lucide-react';
@@ -49,6 +50,7 @@ function getItems(t: ReturnType<typeof useTranslation>['t']): NavItem[] {
     { key: 'bookings', label: t('dashboard.bookings'), to: '/dashboard/bookings', icon: <Calendar className="size-5" />, minPlan: 'BASIC' },
     { key: 'files', label: t('dashboard.files'), to: '/dashboard/files', icon: <Paperclip className="size-5" />, minPlan: 'BASIC' },
     { key: 'security', label: t('dashboard.security'), to: '/dashboard/security', icon: <Shield className="size-5" />, minPlan: 'BASIC' },
+    { key: 'notifications', label: t('dashboard.notifications'), to: '/dashboard/notifications', icon: <Bell className="size-5" />, minPlan: 'BASIC' },
     { key: 'verification', label: t('dashboard.verification'), to: '/dashboard/verification', icon: <BadgeCheck className="size-5" />, minPlan: 'BASIC' },
   ];
 }

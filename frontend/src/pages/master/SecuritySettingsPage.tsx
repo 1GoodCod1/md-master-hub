@@ -15,7 +15,7 @@ export default function SecuritySettingsPage() {
       />
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card className="border-border">
+        <Card className="border-border dark:border-white/[0.08]">
           <CardContent className="pt-6">
             <h2 className="mb-1 text-lg font-semibold">{t('security.changePassword')}</h2>
             <p className="mb-6 text-sm text-muted-foreground">
@@ -25,7 +25,7 @@ export default function SecuritySettingsPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-border">
+        <Card className="border-border dark:border-white/[0.08]">
           <CardContent className="pt-6">
             <h2 className="mb-1 text-lg font-semibold">{t('security.loginHistory')}</h2>
             <p className="mb-6 text-sm text-muted-foreground">

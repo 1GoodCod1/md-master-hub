@@ -75,7 +75,7 @@ export default function LeadDetailsPage() {
     (typeof lead?.clientName === 'string' && lead.clientName.trim()) || fromClient || String(t('leads.client'));
 
   const sectionHeader = (icon: React.ReactNode, title: string, subtitle: string) => (
-    <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+    <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
       {icon}
       <div>
         <h2 className="text-base font-bold">{title}</h2>
@@ -96,7 +96,7 @@ export default function LeadDetailsPage() {
         ]}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={handleOpenChat} disabled={isCreatingChat} className="gap-2 font-semibold shadow-md">
+            <Button onClick={handleOpenChat} disabled={isCreatingChat} className="gap-2 border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
               {isCreatingChat ? (
                 <Loader2 className="size-4 animate-spin" />
               ) : (
@@ -104,7 +104,7 @@ export default function LeadDetailsPage() {
               )}
               {existingConversation ? t('leads.openChat') : t('leads.startChat')}
             </Button>
-            <Button variant="outline" asChild className="gap-2 font-semibold">
+            <Button asChild className="gap-2 border-0 font-semibold bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40">
               <RouterLink to="/dashboard/leads">
                 <ArrowLeft className="size-4" />
                 {t('common.back')}
@@ -115,9 +115,9 @@ export default function LeadDetailsPage() {
       />
 
       <div className="grid gap-6 md:grid-cols-1">
-        <Card className="overflow-hidden border-border shadow-sm">
+        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
-            <User className="size-5 text-primary opacity-80" />,
+            <User className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
             t('leads.client'),
             t('leads.contactDetails')
           )}
@@ -140,9 +140,9 @@ export default function LeadDetailsPage() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-border shadow-sm">
+        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
-            <MessageSquare className="size-5 text-primary opacity-80" />,
+            <MessageSquare className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
             t('leads.message'),
             t('leads.clientRequest')
           )}
@@ -155,9 +155,9 @@ export default function LeadDetailsPage() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-border shadow-sm">
+        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
-            <Paperclip className="size-5 text-primary opacity-80" />,
+            <Paperclip className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
             t('leads.files'),
             t('leads.attachmentsCount', { current: files.length, limit: 10 })
           )}
@@ -177,7 +177,7 @@ export default function LeadDetailsPage() {
                       : /\.(png|jpe?g|webp|gif)$/i.test(String(file?.path));
 
                   return (
-                    <Card key={file?.id ?? item?.id} className="overflow-hidden border-border transition-all hover:shadow-md">
+                    <Card key={file?.id ?? item?.id} className="overflow-hidden border-border dark:border-white/[0.08] transition-all hover:border-amber-500/50 hover:shadow-md">
                       {isImage ? (
                         <button
                           type="button"
@@ -214,8 +214,7 @@ export default function LeadDetailsPage() {
                         <div className="flex gap-2">
                           <Button
                             size="sm"
-                            variant="outline"
-                            className="gap-1 font-semibold"
+                            className="gap-1 border-0 font-semibold bg-amber-600 text-white shadow-sm transition-all hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600"
                             onClick={() => window.open(url, '_blank')}
                           >
                             <ExternalLink className="size-3.5" />

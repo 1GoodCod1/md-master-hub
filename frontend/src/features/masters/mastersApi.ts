@@ -1,5 +1,5 @@
 import { api } from '@/services/api';
-import type { UpdateMasterDto } from '@/types';
+import type { UpdateMasterDto, UpdateNotificationSettingsDto, NotificationSettings } from '@/types';
 
 export type MastersQuery = {
   categoryId?: string;
@@ -71,6 +71,16 @@ export const mastersApi = api.injectEndpoints({
       query: () => ({ url: '/masters/availability-status/me', method: 'GET' }),
       providesTags: ['Master'],
     }),
+
+    mastersGetNotificationSettings: build.query<NotificationSettings, void>({
+      query: () => ({ url: '/masters/notifications-settings/me', method: 'GET' }),
+      providesTags: ['Master'],
+    }),
+
+    mastersUpdateNotificationSettings: build.mutation<NotificationSettings, UpdateNotificationSettingsDto>({
+      query: (body) => ({ url: '/masters/notifications-settings/me', method: 'PATCH', data: body }),
+      invalidatesTags: ['Master', 'Masters'],
+    }),
   }),
 });
 
@@ -88,5 +98,7 @@ export const {
   useMastersUpdateOnlineStatusMutation,
   useMastersUpdateAvailabilityStatusMutation,
   useMastersGetAvailabilityStatusQuery,
+  useMastersGetNotificationSettingsQuery,
+  useMastersUpdateNotificationSettingsMutation,
   useSearchSimpleQuery,
 } = mastersApi;

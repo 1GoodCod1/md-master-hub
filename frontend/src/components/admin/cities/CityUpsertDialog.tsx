@@ -69,10 +69,18 @@ export default function CityUpsertDialog({
               </div>
             </div>
             <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
+              <Button
+                onClick={onClose}
+                disabled={isSubmitting}
+                className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40"
+              >
                 Cancel
               </Button>
-              <Button onClick={submitForm} disabled={isSubmitting}>
+              <Button
+                onClick={submitForm}
+                disabled={isSubmitting}
+                className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
+              >
                 {mode === 'create' ? 'Create' : 'Save'}
               </Button>
             </DialogFooter>

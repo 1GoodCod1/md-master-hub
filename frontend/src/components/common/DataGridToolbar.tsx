@@ -20,7 +20,7 @@ export function DataGridToolbar({
   quickFilterPlaceholder = 'Search…',
 }: DataGridToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 p-2 border-b border-border bg-muted/30 rounded-t-lg">
+    <div className="flex flex-wrap items-center justify-between gap-2 p-2 border-b border-slate-200 dark:border-white/[0.08] bg-muted/30 dark:bg-white/[0.03] rounded-t-lg">
       <div className="flex items-center gap-2 flex-1 min-w-0">
         {onQuickFilterChange && (
           <Input
@@ -35,18 +35,17 @@ export function DataGridToolbar({
         {onExport != null && (
           <Button
             type="button"
-            variant="outline"
             size="sm"
             onClick={onExport}
             disabled={exportDisabled}
-            className="gap-1.5"
+            className="gap-1.5 border-0 bg-amber-600 text-white shadow-sm transition-all hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600"
           >
             <Download className="size-4" />
             Export
           </Button>
         )}
         {onRefresh && (
-          <Button type="button" variant="outline" size="sm" onClick={onRefresh} className="gap-1.5">
+          <Button type="button" size="sm" onClick={onRefresh} className="gap-1.5 border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40">
             <RefreshCw className="size-4" />
             Refresh
           </Button>

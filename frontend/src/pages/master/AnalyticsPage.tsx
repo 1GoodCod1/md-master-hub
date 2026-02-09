@@ -83,7 +83,7 @@ export default function AnalyticsPage() {
     : [];
 
   const sectionHeader = (title: string, subtitle: string) => (
-    <div className="border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+    <div className="border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
       <h2 className="text-lg font-bold text-foreground">{title}</h2>
       <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
     </div>
@@ -108,9 +108,8 @@ export default function AnalyticsPage() {
             )}
             {isPremium && masterId && (
               <Button
-                variant="outline"
                 size="sm"
-                className="gap-1.5"
+                className="gap-1.5 border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
                 onClick={async () => {
                   try {
                     await exportService.exportAnalyticsPDF(masterId, accessToken ?? undefined);
@@ -130,7 +129,7 @@ export default function AnalyticsPage() {
       />
 
       {/* Summary */}
-      <Card className="mb-6 overflow-hidden border-border shadow-sm">
+      <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
         {sectionHeader(
           t('analyticsPage.summary', 'Основные показатели'),
           t('analyticsPage.summarySubtitle', 'За последние {{days}} дней', { days: defaultDays })
@@ -142,7 +141,7 @@ export default function AnalyticsPage() {
               value={Number(summary.totalLeads) || 0}
               trend={trends?.leadsTrend as 'up' | 'down' | 'stable' | undefined}
               changePercent={trends?.leadsChangePercent as number | undefined}
-              icon={<TrendingUp className="size-5 text-primary opacity-70" />}
+              icon={<TrendingUp className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />}
             />
             <StatCard
               title={t('analyticsPage.totalViews', 'Просмотры')}
@@ -169,7 +168,7 @@ export default function AnalyticsPage() {
 
       {/* Conversion (Premium) */}
       {isPremium && conversion && (
-        <Card className="mb-6 overflow-hidden border-border shadow-sm">
+        <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
             t('analyticsPage.conversion', 'Конверсия'),
             t('analyticsPage.conversionSubtitle', 'Эффективность конверсии')
@@ -198,14 +197,14 @@ export default function AnalyticsPage() {
 
       {/* Comparison (Premium) */}
       {isPremium && comparison && (
-        <Card className="mb-6 overflow-hidden border-border shadow-sm">
+        <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
             t('analyticsPage.comparison', 'Сравнение с конкурентами'),
             t('analyticsPage.comparisonSubtitle', 'Ваша позиция в категории и городе')
           )}
           <CardContent className="px-4 py-6 sm:px-6">
             <div className="grid gap-4 md:grid-cols-2">
-              <Card className="border-border transition-shadow hover:shadow-md">
+              <Card className="border-border dark:border-white/[0.08] transition-shadow hover:border-amber-500/50 hover:shadow-md">
                 <CardContent className="pt-6">
                   <h3 className="mb-4 text-base font-bold">
                     {t('analyticsPage.categoryAverage', 'Средние показатели в категории')}
@@ -221,12 +220,12 @@ export default function AnalyticsPage() {
                     </div>
                     <div>
                       <p className="mb-0.5 text-sm text-muted-foreground">{t('analyticsPage.yourPosition', 'Ваша позиция')}</p>
-                      <p className="text-xl font-bold text-primary">#{String((comparison.position as { inCategory?: string })?.inCategory ?? 'N/A')}</p>
+                      <p className="text-xl font-bold text-amber-600 dark:text-amber-500">#{String((comparison.position as { inCategory?: string })?.inCategory ?? 'N/A')}</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
-              <Card className="border-border transition-shadow hover:shadow-md">
+              <Card className="border-border dark:border-white/[0.08] transition-shadow hover:border-amber-500/50 hover:shadow-md">
                 <CardContent className="pt-6">
                   <h3 className="mb-4 text-base font-bold">
                     {t('analyticsPage.cityAverage', 'Средние показатели в городе')}
@@ -242,7 +241,7 @@ export default function AnalyticsPage() {
                     </div>
                     <div>
                       <p className="mb-0.5 text-sm text-muted-foreground">{t('analyticsPage.yourPosition', 'Ваша позиция')}</p>
-                      <p className="text-xl font-bold text-primary">#{String((comparison.position as { inCity?: string })?.inCity ?? 'N/A')}</p>
+                      <p className="text-xl font-bold text-amber-600 dark:text-amber-500">#{String((comparison.position as { inCity?: string })?.inCity ?? 'N/A')}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -254,7 +253,7 @@ export default function AnalyticsPage() {
 
       {/* Forecast (Premium) */}
       {isPremium && forecast && (
-        <Card className="mb-6 overflow-hidden border-border shadow-sm">
+        <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
             t('analyticsPage.forecast', 'Прогноз на следующую неделю'),
             t('analyticsPage.forecastSubtitle', 'Прогнозируемые показатели')
@@ -280,7 +279,7 @@ export default function AnalyticsPage() {
       )}
 
       {/* Charts */}
-      <Card className="mb-6 overflow-hidden border-border shadow-sm">
+      <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
         {sectionHeader(
           t('analyticsPage.charts', 'Графики'),
           t('analyticsPage.chartsSubtitle', 'Визуализация данных')

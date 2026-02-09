@@ -21,8 +21,8 @@ export default function StatisticsCards({
       <AdminStatCard staggerIndex={0} value={totalLeads}
         label="Total"
         icon={<Target className="size-6" />}
-        iconBgClassName="bg-primary"
-        cardClassName="border-primary/20 bg-primary/5"
+        iconBgClassName="bg-slate-600 dark:bg-slate-500"
+        cardClassName="border-slate-200 dark:border-white/[0.08] border-amber-500/20 bg-amber-500/5 dark:bg-amber-500/10"
       />
       <AdminStatCard staggerIndex={1} value={newLeads}
         label="New"
@@ -39,14 +39,14 @@ export default function StatisticsCards({
       <AdminStatCard staggerIndex={3} value={closedLeads}
         label="Closed"
         icon={<CheckCircle className="size-6" />}
-        iconBgClassName="bg-muted-foreground"
-        cardClassName="border-border bg-muted/30"
+        iconBgClassName="bg-slate-600 dark:bg-slate-500"
+        cardClassName="border-slate-200 dark:border-white/[0.08] bg-muted/30 dark:bg-white/[0.03]"
       />
       <AdminStatCard staggerIndex={4} value={premiumLeads}
         label="Premium"
         icon={<Star className="size-6" />}
-        iconBgClassName="bg-primary"
-        cardClassName="border-primary/20 bg-primary/5"
+        iconBgClassName="bg-amber-600 dark:bg-amber-500"
+        cardClassName="border-slate-200 dark:border-white/[0.08] border-amber-500/20 bg-amber-500/5 dark:bg-amber-500/10"
       />
     </div>
   );

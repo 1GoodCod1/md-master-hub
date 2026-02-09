@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { env } from '@/services/env';
 import type { RootState } from '@/app/store';
 import { clearAuth, setTokens } from '@/features/auth/authSlice';
-import { persistRefreshToken } from '@/features/auth/persist';
+import { persistRefreshToken, setLogoutFlag } from '@/features/auth/persist';
 import { getSessionId } from '@/utils/sessionId';
 
 const isNetworkOr5xx = (status: number | undefined) =>
@@ -100,6 +100,16 @@ export const baseQueryWithReauth =
     let result = await baseQuery(args, api, extraOptions);
 
     if (result.error?.status === 401) {
+      const url = args.url ?? '';
+      const isRefresh = url.endsWith('/auth/refresh') || url === '/auth/refresh';
+      const isLogout = url.endsWith('/auth/logout') || url === '/auth/logout';
+      if (isRefresh || isLogout) {
+        api.dispatch(clearAuth());
+        persistRefreshToken(null);
+        setLogoutFlag();
+        return result;
+      }
+
       const state = api.getState() as RootState;
       const refreshToken = state.auth.tokens?.refreshToken;
       const useHttpOnly = env.useHttpOnly;
@@ -107,6 +117,7 @@ export const baseQueryWithReauth =
       if (!useHttpOnly && !refreshToken) {
         api.dispatch(clearAuth());
         persistRefreshToken(null);
+        setLogoutFlag();
         return result;
       }
 
@@ -121,6 +132,7 @@ export const baseQueryWithReauth =
       if (refreshResult.error) {
         api.dispatch(clearAuth());
         persistRefreshToken(null);
+        setLogoutFlag();
         return result;
       }
 
@@ -141,10 +153,12 @@ export const baseQueryWithReauth =
         } else {
           api.dispatch(clearAuth());
           persistRefreshToken(null);
+          setLogoutFlag();
         }
       } else {
         api.dispatch(clearAuth());
         persistRefreshToken(null);
+        setLogoutFlag();
       }
     }
 

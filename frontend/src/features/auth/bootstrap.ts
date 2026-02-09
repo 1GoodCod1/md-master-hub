@@ -1,41 +1,36 @@
 import type { Store } from '@reduxjs/toolkit';
 import { env } from '@/services/env';
-import { loadPersistedRefreshToken, persistRefreshToken } from './persist';
+import { loadPersistedRefreshToken, persistRefreshToken, takeLogoutFlag } from './persist';
 import { setTokens, clearAuth, setRestoring } from './authSlice';
 import { authApi } from './authApi';
 
 export async function bootstrapAuth(store: Store) {
   const useHttpOnly = env.useHttpOnly;
   const rt = loadPersistedRefreshToken();
+  const justLoggedOut = takeLogoutFlag();
 
+  // После явного разлогина не дергаем /auth/refresh при следующем F5 (нет 401 в консоли)
+  if (justLoggedOut && !rt) {
+    store.dispatch(setRestoring(false));
+    return;
+  }
+
+  // Без refresh-токена и без httpOnly не дергаем /auth/refresh
   if (!useHttpOnly && !rt) {
     store.dispatch(setRestoring(false));
     return;
   }
 
-  if (useHttpOnly && !rt) {
-    store.dispatch(setRestoring(true));
-    try {
-      const result = await store.dispatch(
-        authApi.endpoints.authRefresh.initiate({} as any) as any
-      );
-      if (result.error && (result.error as any)?.status === 401) {
-        store.dispatch(clearAuth());
-      }
-    } catch {
-      store.dispatch(clearAuth());
-    } finally {
-      store.dispatch(setRestoring(false));
-    }
-    return;
-  }
-
   store.dispatch(setRestoring(true));
-  store.dispatch(setTokens({ accessToken: '', refreshToken: rt! } as any));
+  if (rt) {
+    store.dispatch(setTokens({ accessToken: '', refreshToken: rt } as any));
+  }
 
   try {
     const result = await store.dispatch(
-      authApi.endpoints.authRefresh.initiate({ refreshToken: rt! }) as any
+      authApi.endpoints.authRefresh.initiate(
+        useHttpOnly ? ({} as any) : { refreshToken: rt ?? '' }
+      ) as any
     );
 
     if (result.error) {

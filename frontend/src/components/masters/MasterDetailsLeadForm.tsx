@@ -124,7 +124,7 @@ export const MasterDetailsLeadForm = ({
 
   if (activeLead && !submittedLeadId) {
     return (
-      <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
+      <Card className="bg-card border-2 border-[#f5f4eb] dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
         <CardContent className="p-6 text-center">
           <div className="w-16 h-16 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
@@ -143,7 +143,7 @@ export const MasterDetailsLeadForm = ({
               )}
               Перейти в чат с мастером
             </Button>
-            <Button variant="outline" size="lg" className="w-full font-semibold border-amber-200/60 dark:border-white/10 hover:border-amber-400 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={() => navigate('/client-dashboard/leads')}>
+            <Button variant="outline" size="lg" className="w-full font-semibold border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={() => navigate('/client-dashboard/leads')}>
               Мои заявки
             </Button>
           </div>
@@ -154,7 +154,7 @@ export const MasterDetailsLeadForm = ({
 
   if (submittedLeadId) {
     return (
-      <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
+      <Card className="bg-card border-2 border-[#f5f4eb] dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-500 to-green-600 dark:from-green-600 dark:to-green-500/80" />
         <CardContent className="p-6 text-center">
           <div className="w-16 h-16 rounded-full bg-green-500/10 text-green-600 dark:text-green-400 flex items-center justify-center mx-auto mb-4">
@@ -175,7 +175,7 @@ export const MasterDetailsLeadForm = ({
               )}
               {t('masterDetails.openChat', 'Открыть чат с мастером')}
             </Button>
-            <Button variant="outline" size="lg" className="w-full font-semibold border-amber-200/60 dark:border-white/10 hover:border-amber-400 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={handleSendAnother}>
+            <Button variant="outline" size="lg" className="w-full font-semibold border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={handleSendAnother}>
               {t('masterDetails.sendAnother', 'Отправить ещё заявку')}
             </Button>
           </div>
@@ -188,7 +188,7 @@ export const MasterDetailsLeadForm = ({
 
   if (!isAuthed || role !== 'CLIENT') {
     return (
-      <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
+      <Card className="bg-card border-2 border-[#f5f4eb] dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
         <CardContent className="p-6 text-center">
           <div className="w-16 h-16 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
@@ -206,7 +206,7 @@ export const MasterDetailsLeadForm = ({
   }
 
   return (
-    <Card className="bg-card border-2 border-amber-300 dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
+    <Card className="bg-card border-2 border-[#f5f4eb] dark:border-white/[0.08] relative overflow-hidden shadow-xl shadow-amber-900/20 dark:shadow-none">
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80" />
       <CardContent className="p-5 space-y-4">
         <div>
@@ -274,7 +274,7 @@ export const MasterDetailsLeadForm = ({
           />
         </div>
 
-        <Button variant="outline" size="sm" className="w-full gap-2 border-amber-200/60 dark:border-white/10 hover:border-amber-400" disabled={!isMasterAvailable} asChild>
+        <Button variant="outline" size="sm" className="w-full gap-2 border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40" disabled={!isMasterAvailable} asChild>
           <label>
             <Paperclip className="h-4 w-4" />
             Attach files (max 10)
@@ -300,13 +300,13 @@ export const MasterDetailsLeadForm = ({
         </Button>
 
         {attach.length > 0 && (
-          <div className="rounded-xl border border-amber-200/50 dark:border-amber-500/20 bg-amber-50/80 dark:bg-amber-900/15 p-3 space-y-2">
+          <div className="rounded-xl border border-[#f5f4eb] dark:border-amber-500/20 bg-amber-50/80 dark:bg-amber-900/15 p-3 space-y-2">
             <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">{attach.length} file(s) selected</p>
             <ul className="space-y-1">
               {attach.map((file: any, index: number) => (
                 <li
                   key={index}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-amber-200/50 dark:border-white/10 bg-card px-3 py-2"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-[#f5f4eb] dark:border-white/10 bg-card px-3 py-2"
                 >
                   <span className="text-sm font-medium truncate">{file.name}</span>
                   <span className="text-xs text-muted-foreground shrink-0">{(file.size / 1024).toFixed(1)} KB</span>

@@ -17,7 +17,7 @@ export function StatCard({ title, value, trend, changePercent, subtitle, icon }:
   const TrendIcon = trend === 'up' ? TrendingUp : trend === 'down' ? TrendingDown : Minus;
 
   return (
-    <Card className="border-border">
+    <Card>
       <CardContent className="pt-6">
         <div className="flex flex-col gap-2">
           <div className="flex flex-row items-center justify-between gap-2">

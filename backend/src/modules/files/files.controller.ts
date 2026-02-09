@@ -1,6 +1,7 @@
 import {
   Controller,
   Post,
+  Query,
   UseInterceptors,
   UploadedFile,
   UseGuards,
@@ -49,9 +50,13 @@ export class FilesController {
   async uploadMany(
     @UploadedFiles() files: Express.Multer.File[],
     @Req() req: RequestWithOptionalUser,
+    @Query('forLead') forLead?: string,
   ) {
-    // req.user может быть undefined (гость)
     const userId = req.user?.id ?? null;
-    return this.filesService.uploadMany(files, userId);
+    const skipClientGallery =
+      forLead === 'true' || forLead === '1';
+    return this.filesService.uploadMany(files, userId, {
+      skipClientGallery,
+    });
   }
 }

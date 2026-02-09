@@ -100,7 +100,7 @@ export default function ConfirmationDialog({
           </div>
         </DialogHeader>
 
-        <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">
+        <div className="rounded-lg border border-slate-200 dark:border-white/[0.08] bg-muted/30 dark:bg-white/[0.03] p-4 space-y-4">
           <div className="flex items-center gap-4">
             <Avatar
               className="size-12 rounded-lg shrink-0"
@@ -143,7 +143,10 @@ export default function ConfirmationDialog({
         </div>
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" onClick={onClose}>
+          <Button
+            onClick={onClose}
+            className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40"
+          >
             Cancel
           </Button>
           <Button variant={confirmVariant} className={confirmClassName} onClick={onConfirm}>

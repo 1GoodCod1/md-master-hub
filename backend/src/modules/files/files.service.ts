@@ -108,7 +108,11 @@ export class FilesService {
     return user;
   }
 
-  async uploadFile(file: Express.Multer.File, userId?: string) {
+  async uploadFile(
+    file: Express.Multer.File,
+    userId?: string,
+    options?: { skipClientGallery?: boolean },
+  ) {
     if (!file) throw new BadRequestException('No file uploaded');
 
     // Проверка по magic bytes (только при локальном file.path; для S3 — только по расширению в fileFilter)
@@ -157,11 +161,11 @@ export class FilesService {
           });
         }
 
-        // Для клиентов
-        const client = await this.addToClientGalleryIfPossible(
-          userId,
-          fileRecord.id,
-        );
+        // Для клиентов (не добавляем в галерею, если загрузка для лида/вложений)
+        const client =
+          options?.skipClientGallery !== true
+            ? await this.addToClientGalleryIfPossible(userId, fileRecord.id)
+            : null;
         if (client && !client.avatarFileId) {
           await this.prisma.user.update({
             where: { id: client.id },
@@ -187,7 +191,11 @@ export class FilesService {
     };
   }
 
-  async uploadMany(files: Express.Multer.File[], userId: string | null) {
+  async uploadMany(
+    files: Express.Multer.File[],
+    userId: string | null,
+    options?: { skipClientGallery?: boolean },
+  ) {
     if (!Array.isArray(files) || files.length === 0)
       return { items: [] as UploadedDto[] };
     if (files.length > 10)
@@ -196,7 +204,7 @@ export class FilesService {
     const items: UploadedDto[] = [];
 
     for (const f of files) {
-      const saved = await this.uploadFile(f, userId ?? undefined);
+      const saved = await this.uploadFile(f, userId ?? undefined, options);
       const item: UploadedDto =
         typeof saved === 'object' && saved !== null && 'data' in saved
           ? (saved as { data: UploadedDto }).data

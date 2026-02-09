@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 interface MastersGridSectionProps {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   masters: any[];
   isLoading: boolean;
   isError: boolean;
@@ -60,7 +60,10 @@ export const MastersGridSection = ({
           <div className="flex flex-row items-start gap-3">
             <div
               className={cn(
-                'flex items-center justify-center w-10 h-10 rounded-full text-primary-foreground shrink-0 shadow-sm',
+                'flex items-center justify-center w-10 h-10 rounded-full shrink-0 shadow-sm',
+                sectionBadge === 'new'
+                  ? 'bg-primary text-teal-200 dark:text-teal-300'
+                  : 'text-primary-foreground',
                 effectiveIconBg
               )}
             >
@@ -68,7 +71,9 @@ export const MastersGridSection = ({
             </div>
             <div>
               <h3 className="text-xl md:text-2xl font-normal text-foreground">{title}</h3>
-              <p className="text-muted-foreground text-[0.9375rem] mt-0.5">{subtitle}</p>
+              {subtitle ? (
+                <p className="text-muted-foreground text-[0.9375rem] mt-0.5">{subtitle}</p>
+              ) : null}
             </div>
           </div>
         </div>
@@ -105,7 +110,10 @@ export const MastersGridSection = ({
         <div className="flex flex-row items-start gap-3">
           <div
             className={cn(
-              'flex items-center justify-center w-10 h-10 rounded-full text-primary-foreground shrink-0 shadow-sm',
+              'flex items-center justify-center w-10 h-10 rounded-full shrink-0 shadow-sm',
+              sectionBadge === 'new'
+                ? 'bg-primary text-teal-200 dark:text-teal-300'
+                : 'text-primary-foreground',
               iconBgColor ?? effectiveIconBg
             )}
           >
@@ -113,7 +121,9 @@ export const MastersGridSection = ({
           </div>
           <div>
             <h3 className="text-xl md:text-2xl font-normal text-foreground">{title}</h3>
-            <p className="text-muted-foreground text-[0.9375rem] mt-0.5">{subtitle}</p>
+            {subtitle ? (
+              <p className="text-muted-foreground text-[0.9375rem] mt-0.5">{subtitle}</p>
+            ) : null}
           </div>
         </div>
       </div>

@@ -56,11 +56,34 @@ export const PlanCard = ({
         ? plan.features
         : [];
 
+  const isPopular = plan.highlight && !isAuthed && !isCurrentPlan;
+  const planName = plan.name?.toUpperCase() || '';
   const cardClassName = cn(
     'relative h-full rounded-2xl border-2 p-6 transition-all',
-    isCurrentPlan && 'border-primary shadow-lg',
-    plan.highlight && !isAuthed && !isCurrentPlan && 'border-amber-500 shadow-lg',
-    !isCurrentPlan && !(plan.highlight && !isAuthed) && 'border-border'
+    isCurrentPlan && 'border-primary shadow-lg dark:shadow-primary/20',
+    isPopular && 'border-rose-400 dark:border-rose-500 shadow-lg dark:shadow-rose-500/20',
+    !isCurrentPlan && !isPopular && 'border-[#f5f4eb] dark:border-white/[0.08]'
+  );
+  const titleClass = cn(
+    'text-lg font-extrabold',
+    planName === 'BASIC' && 'text-slate-700 dark:text-slate-200',
+    planName === 'VIP' && (isPopular ? 'text-rose-700 dark:text-rose-300' : 'text-slate-700 dark:text-slate-200'),
+    planName === 'PREMIUM' && 'text-violet-700 dark:text-violet-300',
+    !['BASIC', 'VIP', 'PREMIUM'].includes(planName) && 'text-foreground dark:text-slate-100'
+  );
+  const priceClass = cn(
+    'text-2xl font-black',
+    planName === 'BASIC' && 'text-slate-800 dark:text-slate-100',
+    planName === 'VIP' && (isPopular ? 'text-rose-800 dark:text-rose-100' : 'text-slate-800 dark:text-slate-100'),
+    planName === 'PREMIUM' && 'text-violet-800 dark:text-violet-100',
+    !['BASIC', 'VIP', 'PREMIUM'].includes(planName) && 'text-foreground dark:text-slate-100'
+  );
+  const descClass = cn(
+    'text-muted-foreground',
+    planName === 'BASIC' && 'dark:text-slate-400',
+    planName === 'VIP' && (isPopular ? 'text-rose-600/90 dark:text-rose-400/90' : 'dark:text-slate-400'),
+    planName === 'PREMIUM' && 'dark:text-violet-400',
+    !['BASIC', 'VIP', 'PREMIUM'].includes(planName) && 'dark:text-slate-400'
   );
 
   return (
@@ -73,9 +96,9 @@ export const PlanCard = ({
           {t('plans.current')}
         </Badge>
       )}
-      {plan.highlight && !isAuthed && !isCurrentPlan && (
+      {isPopular && (
         <Badge
-          className="absolute right-4 top-4 border-amber-500 bg-amber-500 text-white hover:bg-amber-600"
+          className="absolute right-4 top-4 border-rose-500 bg-rose-500 text-white hover:bg-rose-600 dark:border-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500"
         >
           {t('plans.mostPopular')}
         </Badge>
@@ -84,13 +107,13 @@ export const PlanCard = ({
       <CardContent className="flex flex-col gap-4 p-0">
         <div className="flex flex-row items-center gap-2">
           {plan.icon ?? null}
-          <h3 className="text-lg font-extrabold">
+          <h3 className={titleClass}>
             {t(`plans.${plan.name.toLowerCase()}.name`)}
           </h3>
         </div>
 
-        <p className="text-2xl font-black">{priceText}</p>
-        <p className="text-muted-foreground">{descriptionText}</p>
+        <p className={priceClass}>{priceText}</p>
+        <p className={descClass}>{descriptionText}</p>
 
         <Separator />
 
@@ -98,7 +121,7 @@ export const PlanCard = ({
           {features.map((f: string, idx: number) => (
             <li key={idx} className="flex flex-row items-center gap-2">
               <CheckCircle className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" />
-              <span className="text-sm">{f}</span>
+              <span className={cn('text-sm', planName === 'BASIC' && 'text-slate-600 dark:text-slate-300', planName === 'VIP' && (isPopular ? 'text-rose-700/90 dark:text-rose-200/90' : 'text-slate-600 dark:text-slate-300'), planName === 'PREMIUM' && 'text-violet-700/90 dark:text-violet-200/90')}>{f}</span>
             </li>
           ))}
         </ul>
@@ -127,7 +150,7 @@ export const PlanCard = ({
                 'w-full font-semibold transition-all hover:-translate-y-0.5',
                 plan.highlight &&
                   'shadow-[0_2px_12px_rgba(13,148,136,0.35)] hover:shadow-[0_4px_16px_rgba(13,148,136,0.45)]',
-                plan.highlight && 'bg-amber-600 hover:bg-amber-700'
+                plan.highlight && 'bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 text-white'
               )}
               disabled={checkoutLoading}
               onClick={() => plan.tariffType && onBuy(plan.tariffType)}
@@ -143,7 +166,7 @@ export const PlanCard = ({
                 'w-full font-semibold transition-all hover:-translate-y-0.5',
                 plan.highlight &&
                   'shadow-[0_2px_12px_rgba(13,148,136,0.35)] hover:shadow-[0_4px_16px_rgba(13,148,136,0.45)]',
-                plan.highlight && 'bg-amber-600 hover:bg-amber-700'
+                plan.highlight && 'bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 text-white'
               )}
             >
               <RouterLink to="/register">{t('plans.registerToBuy')}</RouterLink>

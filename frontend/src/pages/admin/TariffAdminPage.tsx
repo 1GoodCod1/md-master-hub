@@ -51,7 +51,6 @@ export default function TariffAdminPage() {
 
   const columns = React.useMemo<GridColDef<Row>[]>(() => {
     const base: GridColDef<Row>[] = [
-      { field: 'id', headerName: t('admin.tariffs.id'), minWidth: 220, flex: 1 },
       { field: 'name', headerName: t('admin.tariffs.name'), minWidth: 160, flex: 1 },
       {
         field: 'type',

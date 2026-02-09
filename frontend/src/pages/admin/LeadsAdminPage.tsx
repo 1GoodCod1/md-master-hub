@@ -149,7 +149,8 @@ export default function LeadsAdminPage() {
             }}
             columns={columns}
             dataGridProps={{
-              onRowDoubleClick: (p: any) => setSelectedLead(p.row),
+              onRowClick: (row: any) => setSelectedLead(row),
+              onRowDoubleClick: (row: any) => setSelectedLead(row),
               rowHeight: 80,
               disableRowSelectionOnClick: false,
               getRowClassName: (params: any) => {
@@ -241,7 +242,12 @@ export default function LeadsAdminPage() {
           />
         </SectionCard>
 
-        <LeadDetailsDialog open={Boolean(selectedLead)} lead={selectedLead} onClose={() => setSelectedLead(null)} />
+        <LeadDetailsDialog
+          open={Boolean(selectedLead)}
+          lead={selectedLead}
+          onClose={() => setSelectedLead(null)}
+          onStatusUpdated={refetch}
+        />
     </div>
   );
 }

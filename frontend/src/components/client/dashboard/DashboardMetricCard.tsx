@@ -31,7 +31,7 @@ export default function DashboardMetricCard({
     <RouterLink
       to={to}
       className={cn(
-        'block h-full rounded-xl border border-border bg-card p-6 text-card-foreground shadow no-underline transition-all duration-200 hover:-translate-y-1 hover:shadow-lg',
+        'block h-full rounded-xl border border-border dark:border-white/[0.08] bg-card p-6 text-card-foreground shadow no-underline transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-amber-500/50',
         hoverBorderColor && 'hover:border-[var(--hover-border)]',
         hoverBoxShadow && 'hover:shadow-[var(--hover-shadow)]'
       )}

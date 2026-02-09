@@ -175,7 +175,16 @@ export class LeadsService {
       );
     }
 
-    // 9. Уведомление мастера (SMS на телефон; Telegram — в чат мастера и/или админ-чат)
+    // 9. Уведомление мастера (SMS; Telegram и WhatsApp — по привязанным каналам premium)
+    const tg = master.telegramChatId as string | null | undefined;
+    const wa = master.whatsappPhone as string | null | undefined;
+    const notificationOptions: {
+      telegramChatId?: string;
+      whatsappPhone?: string;
+    } = {
+      ...(tg ? { telegramChatId: tg } : {}),
+      ...(wa ? { whatsappPhone: wa } : {}),
+    };
     await this.notificationsService.sendLeadNotification(
       master.user.phone,
       {
@@ -185,7 +194,7 @@ export class LeadsService {
         message,
         isPremium,
       },
-      { telegramChatId: master.telegramChatId ?? undefined },
+      notificationOptions,
     );
 
     // 10. Real-time уведомление мастеру в приложении (WebSocket; комната user:${master.userId})

@@ -40,7 +40,7 @@ function ClientProfilePage() {
   if (isError) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <div className="mx-auto max-w-6xl py-6 md:py-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8">
       <PageHeader
         title={t('clientProfile.title')}
         subtitle={t('clientProfile.subtitle')}

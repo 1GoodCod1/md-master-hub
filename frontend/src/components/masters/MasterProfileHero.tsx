@@ -82,7 +82,7 @@ export const MasterProfileHero = ({
 
   return (
     <TooltipProvider>
-      <Card className="relative overflow-hidden bg-card border-2 border-amber-300 dark:border-white/[0.08] mb-6 shadow-xl shadow-amber-900/20 dark:shadow-black/20">
+      <Card className="relative overflow-hidden bg-card border-2 border-[#f5f4eb] dark:border-white/[0.08] mb-6 shadow-xl shadow-amber-900/20 dark:shadow-black/20">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-500 to-amber-600 dark:from-amber-600 dark:to-amber-500/80 rounded-t-lg" />
 
         <div className="absolute top-3 right-4 md:right-6 z-10 flex flex-col items-end gap-1">
@@ -198,7 +198,7 @@ export const MasterProfileHero = ({
                       'h-11 w-11 shrink-0 transition-all',
                       isFavorite
                         ? 'border-red-500/50 bg-red-500/10 text-red-600 hover:bg-red-500/20 hover:border-red-500'
-                        : 'border-amber-200/60 dark:border-white/10 hover:border-amber-500 hover:bg-amber-100/80 dark:hover:bg-amber-500/10'
+                        : 'border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] hover:bg-amber-100/80 dark:hover:bg-amber-500/10 dark:hover:border-amber-500/40'
                     )}
                     onClick={onToggleFavorite}
                     disabled={favoriteLoading}
@@ -215,7 +215,7 @@ export const MasterProfileHero = ({
                     {t('masterDetails.bookAppointment')}
                   </RouterLink>
                 </Button>
-                <Button asChild variant="outline" size="lg" className="border-amber-200/60 dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-amber-400">
+                <Button asChild variant="outline" size="lg" className="border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40">
                   <RouterLink to="/masters">{t('common.back')}</RouterLink>
                 </Button>
               </div>

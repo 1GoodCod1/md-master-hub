@@ -57,7 +57,6 @@ export default function CategoriesAdminPage() {
 
   const columns = React.useMemo<GridColDef<Row>[]>(() => {
     const base: GridColDef<Row>[] = [
-      { field: 'id', headerName: t('admin.users.id'), minWidth: 220, flex: 1 },
       { field: 'name', headerName: t('admin.categories.name'), minWidth: 160, flex: 1 },
       { field: 'slug', headerName: t('admin.categories.slug'), minWidth: 180, flex: 1 },
       {
@@ -101,7 +100,7 @@ export default function CategoriesAdminPage() {
     <div className="animate-in fade-in duration-200">
       <PageHeader title={t('admin.categories.title')} subtitle={t('admin.categories.subtitle')} />
       <SectionCard title={t('admin.categories.categoriesList')} subtitle={t('admin.categories.categoriesSubtitle')}>
-        <Card className="border">
+        <Card className="border border-border dark:border-white/[0.08] overflow-hidden">
           <CardContent className="p-4">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <p className="font-medium text-foreground">{t('admin.categories.list')}</p>

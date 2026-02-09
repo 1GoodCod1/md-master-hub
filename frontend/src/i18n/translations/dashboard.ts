@@ -34,6 +34,7 @@ export const dashboard = {
       pins: 'Pins',
       files: 'Files',
       security: 'Security',
+      notifications: 'Notifications',
       verification: 'Verification',
       statusUpdated: 'Status updated successfully',
       onlineTip:
@@ -109,6 +110,7 @@ export const dashboard = {
       pins: 'Закрепления',
       files: 'Файлы',
       security: 'Безопасность',
+      notifications: 'Уведомления',
       verification: 'Верификация',
       statusUpdated: 'Статус успешно обновлён',
       onlineTip:
@@ -184,6 +186,7 @@ export const dashboard = {
       pins: 'Fixări',
       files: 'Fișiere',
       security: 'Securitate',
+      notifications: 'Notificări',
       verification: 'Verificare',
       statusUpdated: 'Status actualizat cu succes',
       onlineTip:

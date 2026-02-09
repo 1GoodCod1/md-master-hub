@@ -71,6 +71,12 @@ export class AdminUsersService {
           masterProfile: {
             select: {
               id: true,
+              tariffType: true,
+              tariffExpiresAt: true,
+              lifetimePremium: true,
+              views: true,
+              rating: true,
+              experienceYears: true,
               avatarFile: {
                 select: {
                   id: true,
@@ -78,6 +84,8 @@ export class AdminUsersService {
                   filename: true,
                 },
               },
+              category: { select: { name: true } },
+              city: { select: { name: true } },
             },
           },
         },

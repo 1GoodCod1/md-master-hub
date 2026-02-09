@@ -38,6 +38,7 @@ import { security } from './security';
 import { unsaved } from './unsaved';
 import { master } from './master';
 import { ideas } from './ideas';
+import { notificationSettings } from './notificationSettings';
 
 const modules = [
   app,
@@ -79,6 +80,7 @@ const modules = [
   unsaved,
   master,
   ideas,
+  notificationSettings,
 ];
 
 export const resources = {

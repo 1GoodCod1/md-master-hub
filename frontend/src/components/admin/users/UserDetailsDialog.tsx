@@ -47,9 +47,19 @@ export default function UserDetailsDialog({
       ? `${user.firstName} ${user.lastName}`
       : user.email || '—';
 
-  const tariff =
-    user.masterProfile?.tariffType || user.masterProfile?.tariff || 'BASIC';
-  const tariffUpper = String(tariff).toUpperCase();
+  const mp = user.masterProfile;
+  const rawTariff = (mp?.effectiveTariffType ?? mp?.tariffType ?? mp?.tariff ?? 'BASIC') as string;
+  const expRaw = mp?.tariffExpiresAt ?? mp?.planExpiresAt ?? null;
+  const expMs = expRaw ? new Date(expRaw).getTime() : 0;
+  const isActivePaid = rawTariff !== 'BASIC' && !!expMs && expMs > Date.now();
+  const effectiveTariff = mp?.lifetimePremium
+    ? 'PREMIUM'
+    : rawTariff === 'BASIC'
+      ? 'BASIC'
+      : isActivePaid
+        ? rawTariff
+        : 'BASIC';
+  const tariffUpper = String(effectiveTariff).toUpperCase();
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
@@ -59,9 +69,9 @@ export default function UserDetailsDialog({
         </DialogHeader>
 
         <div className="space-y-6">
-          <div className="flex items-center gap-4 pb-4 border-b border-border">
+          <div className="flex items-center gap-4 pb-4 border-b border-slate-200 dark:border-white/[0.08]">
             <Avatar
-              className="size-20 rounded-lg shrink-0 border-[3px] border-border shadow-md"
+              className="size-20 rounded-lg shrink-0 border-[3px] border-slate-200 dark:border-white/[0.08] shadow-md"
               style={!avatarUrl ? { background: fallbackBg } : undefined}
             >
               {avatarUrl && <AvatarImage src={avatarUrl} className="object-cover" />}
@@ -102,7 +112,7 @@ export default function UserDetailsDialog({
           </div>
 
           {user.role === 'MASTER' && user.masterProfile && (
-            <div className="p-4 rounded-lg border border-purple-500/20 bg-purple-500/10">
+            <div className="p-4 rounded-lg border border-slate-200 dark:border-white/[0.08] border-amber-500/20 bg-amber-500/5 dark:bg-amber-500/10">
               <p className="text-sm font-bold text-foreground mb-4">Master Profile</p>
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -136,8 +146,8 @@ export default function UserDetailsDialog({
                 <div>
                   <p className="text-xs text-muted-foreground mb-0.5">Rating</p>
                   <p className="text-sm font-medium">
-                    {user.masterProfile.avgRating
-                      ? `⭐ ${user.masterProfile.avgRating.toFixed(1)}`
+                    {(user.masterProfile.rating ?? user.masterProfile.avgRating)
+                      ? `⭐ ${Number(user.masterProfile.rating ?? user.masterProfile.avgRating).toFixed(1)}`
                       : 'No reviews'}
                   </p>
                 </div>
@@ -155,18 +165,18 @@ export default function UserDetailsDialog({
           )}
 
           <div className="space-y-4">
-            <div className="p-4 rounded-lg border border-primary/20 bg-primary/10">
+            <div className="p-4 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-amber-500/5 dark:bg-amber-500/10">
               <div className="flex items-center gap-2 mb-2">
-                <Mail className="size-5 text-primary" />
+                <Mail className="size-5 text-amber-600 dark:text-amber-400" />
                 <span className="text-sm font-semibold text-foreground">Email</span>
               </div>
               <p className="text-sm text-muted-foreground ml-7">{user.email || '—'}</p>
             </div>
 
             {user.phone && (
-              <div className="p-4 rounded-lg border border-primary/20 bg-primary/10">
+              <div className="p-4 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-amber-500/5 dark:bg-amber-500/10">
                 <div className="flex items-center gap-2 mb-2">
-                  <Phone className="size-5 text-primary" />
+                  <Phone className="size-5 text-amber-600 dark:text-amber-400" />
                   <span className="text-sm font-semibold text-foreground">Phone</span>
                 </div>
                 <p className="text-sm text-muted-foreground ml-7">{user.phone}</p>
@@ -174,7 +184,7 @@ export default function UserDetailsDialog({
             )}
 
             {user.createdAt && (
-              <div className="p-4 rounded-lg border border-primary/20 bg-primary/10">
+              <div className="p-4 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-amber-500/5 dark:bg-amber-500/10">
                 <p className="text-sm font-semibold text-foreground mb-1">Account Created</p>
                 <p className="text-sm text-muted-foreground">
                   {formatDateTimeLong(user.createdAt, locale)}
@@ -183,7 +193,7 @@ export default function UserDetailsDialog({
             )}
 
             {user.lastLoginAt && (
-              <div className="p-4 rounded-lg border border-primary/20 bg-primary/10">
+              <div className="p-4 rounded-lg border border-slate-200 dark:border-white/[0.08] bg-amber-500/5 dark:bg-amber-500/10">
                 <p className="text-sm font-semibold text-foreground mb-1">Last Login</p>
                 <p className="text-sm text-muted-foreground">
                   {formatDateTimeLong(user.lastLoginAt, locale)}
@@ -196,10 +206,16 @@ export default function UserDetailsDialog({
         <Separator />
 
         <DialogFooter className="gap-2 sm:gap-0">
-          <Button variant="outline" onClick={onClose}>
+          <Button
+            onClick={onClose}
+            className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40"
+          >
             Close
           </Button>
-          <Button variant="default" onClick={onVerify}>
+          <Button
+            onClick={onVerify}
+            className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
+          >
             {user?.isVerified ? 'Unverify' : 'Verify'}
           </Button>
           {user?.isBanned ? (

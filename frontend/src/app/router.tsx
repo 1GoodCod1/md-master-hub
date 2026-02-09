@@ -39,6 +39,7 @@ const PaymentsPage = lazy(() => import('@/pages/master/PaymentsPage'));
 const AnalyticsPage = lazy(() => import('@/pages/master/AnalyticsPage'));
 const FilesPage = lazy(() => import('@/pages/master/FilesPage'));
 const MasterSecuritySettingsPage = lazy(() => import('@/pages/master/SecuritySettingsPage'));
+const NotificationsSettingsPage = lazy(() => import('@/pages/master/NotificationsSettingsPage'));
 const VerificationPage = lazy(() => import('@/pages/master/VerificationPage'));
 const PinsPage = lazy(() => import('@/pages/master/PinsPage'));
 const BookingsPage = lazy(() => import('@/pages/master/BookingsPage'));
@@ -126,6 +127,7 @@ export const router = createBrowserRouter([
               { path: 'bookings', element: <LazyPage><BookingsPage /></LazyPage> },
               { path: 'files', element: <LazyPage><FilesPage /></LazyPage> },
               { path: 'security', element: <LazyPage><MasterSecuritySettingsPage /></LazyPage> },
+              { path: 'notifications', element: <LazyPage><NotificationsSettingsPage /></LazyPage> },
               { path: 'verification', element: <LazyPage><VerificationPage /></LazyPage> },
               { path: 'chat', element: <LazyPage><MasterChatPage /></LazyPage> },
               { path: 'chat/:conversationId', element: <LazyPage><MasterChatPage /></LazyPage> },

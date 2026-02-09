@@ -68,10 +68,10 @@ export default function PaymentsPage() {
     <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
       <PageHeader title={t('payments.title')} subtitle={t('payments.subtitle')} />
 
-      <Card className="overflow-hidden border-border shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-br from-primary/10 to-purple-500/10 px-4 py-4 sm:px-6">
+      <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border dark:border-white/[0.08] bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-2">
-            <Filter className="size-5 text-primary opacity-80" />
+            <Filter className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
             <h2 className="text-lg font-bold text-foreground">{t('payments.myPayments')}</h2>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -114,13 +114,13 @@ export default function PaymentsPage() {
               {filteredAndSortedItems.map((payment: { id: string; tariffType?: string; amount?: string | number; currency?: string; status?: string; paidAt?: string; expiresAt?: string; createdAt?: string }) => (
                 <Card
                   key={payment.id}
-                  className="border-border transition-all duration-200 hover:border-primary hover:shadow-md"
+                  className="border-border dark:border-white/[0.08] transition-all duration-200 hover:border-amber-500/50 hover:shadow-md"
                 >
                   <CardContent className="space-y-4 p-4 sm:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <CreditCard className="size-5 text-primary opacity-70" />
+                          <CreditCard className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />
                           <span className="text-lg font-bold">
                             {getTariffTypeLabel(payment?.tariffType ?? 'BASIC')}
                           </span>

@@ -42,7 +42,7 @@ export default function PlansPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Card className="border-border text-center overflow-hidden">
+          <Card className="border-2 border-[#f5f4eb] dark:border-white/[0.08] text-center overflow-hidden">
             <CardContent className="p-8 md:p-10">
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-xl bg-primary text-primary-foreground mb-6">
                 <CreditCard className="h-10 w-10" />
@@ -71,7 +71,7 @@ export default function PlansPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Card className="border-border text-center overflow-hidden">
+          <Card className="border-2 border-[#f5f4eb] dark:border-white/[0.08] text-center overflow-hidden">
             <CardContent className="p-8 md:p-10">
               <div className="inline-flex items-center justify-center w-20 h-20 rounded-xl bg-primary text-primary-foreground mb-6">
                 <CreditCard className="h-10 w-10" />
@@ -113,10 +113,10 @@ export default function PlansPage() {
     >
       <div className="space-y-6">
         <div className="text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-foreground">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-foreground dark:text-slate-100">
             {isMaster ? t('plans.myPlan') : t('plans.title')}
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground dark:text-slate-400 mt-1">
             {isMaster ? t('plans.myPlanSubtitle') : t('plans.subtitle')}
           </p>
         </div>

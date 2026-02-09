@@ -49,11 +49,10 @@ export default function UsersFilters({
           <TooltipTrigger asChild>
             <span className="inline-block">
               <Button
-                variant="outline"
                 size="sm"
                 onClick={onExport}
                 disabled={!allUsersLength}
-                className="gap-2"
+                className="gap-2 border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
               >
                 <Download className="size-4" />
                 Export
@@ -65,7 +64,7 @@ export default function UsersFilters({
       </TooltipProvider>
 
       <div className="relative min-w-[200px]">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-amber-600 dark:text-amber-400" />
         <Input
           placeholder="Search"
           value={qText}

@@ -24,9 +24,9 @@ export function Footer() {
     'text-sm text-muted-foreground transition-colors hover:text-cta dark:text-muted-foreground dark:hover:text-cta underline-offset-2 hover:underline';
 
   return (
-    <footer className="mt-auto w-full border-t border-border bg-card">
+    <footer className="mt-auto w-full border-t border-border dark:border-white/[0.08] bg-card">
       {/* Newsletter */}
-      <div className="border-b border-border bg-primary/5 px-4 py-6 dark:bg-primary/10">
+      <div className="border-b border-border dark:border-white/[0.08] bg-primary/5 px-4 py-6 dark:bg-primary/10">
         <div className="mx-auto max-w-6xl">
           <form
             onSubmit={handleNewsletterSubmit}
@@ -115,7 +115,7 @@ export function Footer() {
             </div>
           </div>
 
-          <div className="mt-10 border-t border-border pt-6 text-center md:text-left">
+          <div className="mt-10 border-t border-border dark:border-white/[0.08] pt-6 text-center md:text-left">
             <p className="text-sm text-muted-foreground">
               © {new Date().getFullYear()} {t('appName')}. {t('footer.copyright')}
             </p>

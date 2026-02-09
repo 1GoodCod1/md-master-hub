@@ -2,7 +2,7 @@ import { api } from '@/services/api';
 import { env } from '@/services/env';
 import type { LoginDto, RegisterDto, RefreshTokenDto, MeResponse } from '@/types';
 import { setMe, setTokens, clearAuth } from './authSlice';
-import { persistRefreshToken } from './persist';
+import { persistRefreshToken, setLogoutFlag } from './persist';
 
 function extractTokens(resp: any): { accessToken?: string; refreshToken?: string } {
   const d= resp?.data ?? resp;
@@ -112,6 +112,7 @@ export const authApi = api.injectEndpoints({
         dispatch(api.util.resetApiState());
         dispatch(clearAuth());
         persistRefreshToken(null);
+        setLogoutFlag();
         try {
           await queryFulfilled;
         } catch {

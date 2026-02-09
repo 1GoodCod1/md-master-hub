@@ -39,8 +39,8 @@ export default function StatisticsCards({
       <AdminStatCard staggerIndex={3} value={avgRating}
         label={t('admin.masters.avgRating')}
         icon={<Users className="size-7" />}
-        iconBgClassName="bg-primary"
-        cardClassName="border-primary/20 bg-primary/5"
+        iconBgClassName="bg-slate-600 dark:bg-slate-500"
+        cardClassName="border-slate-200 dark:border-white/[0.08] border-slate-500/20 bg-slate-500/10"
       />
     </div>
   );

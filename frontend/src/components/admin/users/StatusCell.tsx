@@ -29,7 +29,7 @@ export default function StatusCell({ isVerified, isBanned }: StatusCellProps) {
   }
   return (
     <Badge
-      className="gap-1.5 font-semibold text-sm h-8 px-3 rounded-lg text-white border-0 bg-amber-500 shadow-[0_3px_8px_rgba(243,156,18,0.35)]"
+      className="gap-1.5 font-semibold text-sm h-8 px-3 rounded-lg text-white border-0 bg-amber-600 dark:bg-amber-500 shadow-[0_3px_8px_rgba(245,158,11,0.35)]"
     >
       <Clock className="size-4" />
       Pending

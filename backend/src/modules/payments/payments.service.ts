@@ -10,6 +10,7 @@ import { CreatePinPaymentDto } from './dto/create-pin-payment.dto';
 import { CreateExtraPhotosPaymentDto } from './dto/create-extra-photos-payment.dto';
 import { CreatePremiumLeadPaymentDto } from './dto/create-premium-lead-payment.dto';
 import { PaymentsStripeService } from './services/payments-stripe.service';
+import { PaymentsMiaService } from './services/payments-mia.service';
 import { PaymentsWebhookService } from './services/payments-webhook.service';
 import { PaymentsQueryService } from './services/payments-query.service';
 import { PaymentsUpgradeService } from './services/payments-upgrade.service';
@@ -23,6 +24,7 @@ import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 export class PaymentsService {
   constructor(
     private readonly stripeService: PaymentsStripeService,
+    private readonly miaService: PaymentsMiaService,
     private readonly webhookService: PaymentsWebhookService,
     private readonly queryService: PaymentsQueryService,
     private readonly upgradeService: PaymentsUpgradeService,
@@ -51,6 +53,19 @@ export class PaymentsService {
     userId?: string,
   ) {
     return this.stripeService.createPremiumLeadCheckout(dto, userId);
+  }
+
+  async createMiaCheckout(dto: CreatePaymentDto, userId: string) {
+    return this.miaService.createTariffQrPayment(dto, userId);
+  }
+
+  async handleMiaCallback(orderId: string) {
+    await this.webhookService.completeMiaTariffPayment(orderId);
+    return { received: true };
+  }
+
+  async simulateMiaSandboxPayment(paymentId: string, userId: string) {
+    return this.miaService.simulateSandboxPayment(paymentId, userId);
   }
 
   // ==================== ВЕБХУКИ ====================

@@ -14,6 +14,8 @@ const HomePage = lazy(() => import('@/pages/public/HomePage'));
 const MastersPage = lazy(() => import('@/pages/public/MastersPage'));
 const MasterDetailsPage = lazy(() => import('@/pages/public/MasterDetailsPage'));
 const PlansPage = lazy(() => import('@/pages/public/PlansPage'));
+const PaymentOptionsPage = lazy(() => import('@/pages/public/PaymentOptionsPage'));
+const PaymentSuccessPage = lazy(() => import('@/pages/public/PaymentSuccessPage'));
 const FAQPage = lazy(() => import('@/pages/public/FAQPage'));
 const HowItWorksPage = lazy(() => import('@/pages/public/HowItWorksPage'));
 const BookingPage = lazy(() => import('@/pages/public/BookingPage'));
@@ -91,6 +93,8 @@ export const router = createBrowserRouter([
       { path: 'masters/:slug', element: <Suspense fallback={null}><MasterDetailsPage /></Suspense> },
       { path: 'masters/:slug/book', element: <LazyPage><BookingPage /></LazyPage> },
       { path: 'plans', element: <LazyPage><PlansPage /></LazyPage> },
+      { path: 'plans/checkout', element: <LazyPage><PaymentOptionsPage /></LazyPage> },
+      { path: 'plans/checkout/success', element: <LazyPage><PaymentSuccessPage /></LazyPage> },
       { path: 'faq', element: <LazyPage><FAQPage /></LazyPage> },
       { path: 'how-it-works', element: <LazyPage><HowItWorksPage /></LazyPage> },
       { path: 'contact', element: <LazyPage><ContactsPage /></LazyPage> },

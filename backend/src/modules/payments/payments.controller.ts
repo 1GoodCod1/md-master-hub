@@ -51,6 +51,45 @@ export class PaymentsController {
     );
   }
 
+  @Post('create-mia-checkout')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create MIA QR payment for tariff' })
+  async createMiaCheckout(
+    @Body() createPaymentDto: CreatePaymentDto,
+    @GetUser() user: JwtUser,
+  ) {
+    return this.paymentsService.createMiaCheckout(createPaymentDto, user.id);
+  }
+
+  @Post('mia-callback')
+  @ApiOperation({ summary: 'MIA payment callback (webhook)' })
+  async miaCallback(@Body() body: { orderId?: string }) {
+    const orderId = body?.orderId;
+    if (!orderId) throw new BadRequestException('orderId required');
+    return this.paymentsService.handleMiaCallback(orderId);
+  }
+
+  @Post('mia-sandbox-simulate')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Sandbox: simulate MIA payment (only when MIA_SANDBOX=true). Call after create-mia-checkout.',
+  })
+  async miaSandboxSimulate(
+    @Body() body: { paymentId: string },
+    @GetUser() user: JwtUser,
+  ) {
+    if (!body?.paymentId) throw new BadRequestException('paymentId required');
+    return this.paymentsService.simulateMiaSandboxPayment(
+      body.paymentId,
+      user.id,
+    );
+  }
+
   @Post('create-pin-checkout')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER')

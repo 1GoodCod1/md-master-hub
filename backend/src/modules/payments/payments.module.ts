@@ -6,6 +6,7 @@ import { PrismaModule } from '../shared/database/prisma.module';
 import { MastersModule } from '../masters/masters.module';
 import { TariffsModule } from '../tariffs/tariffs.module';
 import { PaymentsStripeService } from './services/payments-stripe.service';
+import { PaymentsMiaService } from './services/payments-mia.service';
 import { PaymentsWebhookService } from './services/payments-webhook.service';
 import { PaymentsQueryService } from './services/payments-query.service';
 import { PaymentsUpgradeService } from './services/payments-upgrade.service';
@@ -16,6 +17,7 @@ import { PaymentsUpgradeService } from './services/payments-upgrade.service';
   providers: [
     PaymentsService,
     PaymentsStripeService,
+    PaymentsMiaService,
     PaymentsWebhookService,
     PaymentsQueryService,
     PaymentsUpgradeService,

@@ -39,6 +39,7 @@ import { unsaved } from './unsaved';
 import { master } from './master';
 import { ideas } from './ideas';
 import { notificationSettings } from './notificationSettings';
+import { paymentOptions } from './paymentOptions';
 
 const modules = [
   app,
@@ -81,6 +82,7 @@ const modules = [
   master,
   ideas,
   notificationSettings,
+  paymentOptions,
 ];
 
 export const resources = {

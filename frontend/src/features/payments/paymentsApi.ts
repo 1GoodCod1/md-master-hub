@@ -7,6 +7,17 @@ export const paymentsApi = api.injectEndpoints({
       query: (body) => ({ url: '/payments/create-checkout', method: 'POST', data: body }),
       invalidatesTags: ['Payments'],
     }),
+    paymentsCreateMiaCheckout: build.mutation<
+      { qrUrl: string; qrId: string; orderId: string; paymentId: string },
+      CreatePaymentDto
+    >({
+      query: (body) => ({ url: '/payments/create-mia-checkout', method: 'POST', data: body }),
+      invalidatesTags: ['Payments'],
+    }),
+    paymentsSimulateMiaSandbox: build.mutation<{ ok: boolean; orderId: string }, { paymentId: string }>({
+      query: (body) => ({ url: '/payments/mia-sandbox-simulate', method: 'POST', data: body }),
+      invalidatesTags: ['Payments', 'Master'],
+    }),
     paymentsForMaster: build.query<any, { masterId: string }>({
       query: ({ masterId }) => ({ url: `/payments/master/${masterId}`, method: 'GET' }),
       providesTags: (_r,_e,a)=>[{type:'Payments', id:a.masterId}],
@@ -46,6 +57,8 @@ export const paymentsApi = api.injectEndpoints({
 
 export const {
   usePaymentsCreateCheckoutMutation,
+  usePaymentsCreateMiaCheckoutMutation,
+  usePaymentsSimulateMiaSandboxMutation,
   usePaymentsForMasterQuery,
   usePaymentsStatsQuery,
   usePaymentsMyQuery,

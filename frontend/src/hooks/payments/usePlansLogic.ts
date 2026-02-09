@@ -3,11 +3,7 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMastersMyProfileQuery, useMastersMyTariffQuery } from '@/features/masters/mastersApi';
-import {
-    usePaymentsCreateCheckoutMutation,
-    usePaymentsConfirmPendingUpgradeMutation,
-    usePaymentsCancelPendingUpgradeMutation,
-} from '@/features/payments/paymentsApi';
+import { usePaymentsCancelPendingUpgradeMutation } from '@/features/payments/paymentsApi';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed, selectRole } from '@/features/auth/selectors';
 import { PaidTariff, TariffPlan, effectivePlanFromMasterProfile } from '@/features/auth/plan';
@@ -20,8 +16,6 @@ export function usePlansLogic() {
     const isAuthed = useAppSelector(selectIsAuthed);
     const role = useAppSelector(selectRole);
 
-    const [createCheckout, checkoutState] = usePaymentsCreateCheckoutMutation();
-    const [confirmPendingUpgrade, confirmState] = usePaymentsConfirmPendingUpgradeMutation();
     const [cancelPendingUpgrade, cancelState] = usePaymentsCancelPendingUpgradeMutation();
 
     const isClient = isAuthed && role === 'CLIENT';
@@ -52,7 +46,7 @@ export function usePlansLogic() {
         (tariffExpiresAt.getTime() - Date.now()) <= 2 * 24 * 60 * 60 * 1000
     );
 
-    const onBuy = async (tariffType: PaidTariff) => {
+    const onBuy = (tariffType: PaidTariff) => {
         if (!isAuthed) {
             nav('/register');
             return;
@@ -61,36 +55,12 @@ export function usePlansLogic() {
             toast.error(t('plans.profileNotLoaded'));
             return;
         }
-        try {
-            const res = await createCheckout({ masterId: myMasterId, tariffType }).unwrap();
-            if ((res as any)?.pendingUpgrade) {
-                toast.success(t('plans.pendingUpgradeCreated'));
-                myTariff.refetch();
-                return;
-            }
-            const url = (res as any)?.data?.checkoutUrl ?? (res as any)?.checkoutUrl ?? (res as any)?.url;
-            if (url) {
-                window.location.href = url;
-                return;
-            }
-            toast.error(t('plans.noCheckoutUrl'));
-        } catch (e: any) {
-            toast.error(e?.data?.message || e?.message || t('plans.checkoutFailed'));
-        }
+        nav(`/plans/checkout?plan=${tariffType}`);
     };
 
-    const onConfirmPendingUpgrade = async () => {
-        try {
-            const res = await confirmPendingUpgrade().unwrap();
-            const url = (res as any)?.data?.checkoutUrl ?? (res as any)?.checkoutUrl ?? (res as any)?.url;
-            if (url) {
-                window.location.href = url;
-            } else {
-                toast.error(t('plans.noCheckoutUrl'));
-            }
-        } catch (e: any) {
-            toast.error(e?.data?.message || e?.message || t('plans.confirmFailed'));
-        }
+    const onConfirmPendingUpgrade = () => {
+        const plan = pendingUpgrade?.to ? `&plan=${encodeURIComponent(pendingUpgrade.to)}` : '';
+        nav(`/plans/checkout?pending=1${plan}`);
     };
 
     const onCancelPendingUpgrade = async () => {
@@ -160,8 +130,8 @@ export function usePlansLogic() {
         lifetimePremium,
         plansToShow,
         isLoading: (isMaster && myProfile.isLoading) || tariffsLoading,
-        checkoutLoading: checkoutState.isLoading,
-        confirmLoading: confirmState.isLoading,
+        checkoutLoading: false,
+        confirmLoading: false,
         cancelLoading: cancelState.isLoading,
         onBuy,
         onConfirmPendingUpgrade,

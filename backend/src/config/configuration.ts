@@ -49,6 +49,18 @@ export default () => ({
     pricePremium: process.env.STRIPE_PRICE_PREMIUM || '',
   },
 
+  /** MIA / MAIB QR payments (clientId + clientSecret → Bearer token; then create QR) */
+  mia: {
+    clientId: process.env.MIA_CLIENT_ID || '',
+    clientSecret: process.env.MIA_CLIENT_SECRET || '',
+    baseUrl: process.env.MIA_BASE_URL || 'https://api.maib.md',
+    authPath: process.env.MIA_AUTH_PATH || '/v1/auth',
+    createQrPath: process.env.MIA_CREATE_QR_PATH || '/v1/qr/create',
+    terminalId: process.env.MIA_TERMINAL_ID || '',
+    sandbox: process.env.MIA_SANDBOX === 'true',
+    testPayPath: process.env.MIA_TEST_PAY_PATH || '/v2/mia/test-pay',
+  },
+
   twilio: {
     accountSid: process.env.TWILIO_ACCOUNT_SID || '',
     authToken: process.env.TWILIO_AUTH_TOKEN || '',

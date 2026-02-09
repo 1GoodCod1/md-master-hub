@@ -125,6 +125,31 @@ export class PaymentsWebhookService {
   }
 
   /**
+   * Завершение оплаты по MIA callback (orderId = payment.id)
+   */
+  async completeMiaTariffPayment(orderId: string) {
+    const payment = await this.prisma.payment.findUnique({
+      where: { id: orderId },
+    });
+    if (!payment || payment.status !== 'PENDING') return;
+    const meta =
+      (payment.metadata as { provider?: string; days?: number }) || {};
+    if (meta.provider !== 'MIA') return;
+
+    await this.prisma.payment.update({
+      where: { id: orderId },
+      data: { status: 'SUCCESS', paidAt: new Date() },
+    });
+
+    const days = meta.days ?? 30;
+    await this.updateMasterTariff(
+      payment.masterId,
+      String(payment.tariffType),
+      days,
+    );
+  }
+
+  /**
    * Обновление лимита фото
    */
   private async handleExtraPhotosUpdate(

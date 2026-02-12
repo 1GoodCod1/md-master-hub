@@ -2,7 +2,10 @@ import { Processor, Process } from '@nestjs/bull';
 import type { Job } from 'bull';
 import { Logger } from '@nestjs/common';
 import { NotificationsService } from '../notifications.service';
-import { TelegramJobData } from '../../shared/types/notification.types';
+import {
+  TelegramJobData,
+  type TelegramBroadcastJobData,
+} from '../../shared/types/notification.types';
 
 @Processor('telegram')
 export class TelegramProcessor {
@@ -24,7 +27,7 @@ export class TelegramProcessor {
   }
 
   @Process('send-broadcast')
-  async handleBroadcast(job: Job<{ message: string; options?: any }>) {
+  async handleBroadcast(job: Job<TelegramBroadcastJobData>) {
     this.logger.debug(`Processing broadcast job ${job.id}`);
 
     const { message, options } = job.data;

@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Patch,
+  Delete,
   Param,
   Query,
   UseGuards,
@@ -17,6 +18,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { GetUser } from '../../common/decorators/get-user.decorator';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
+import type { NotificationCategory, NotificationType } from '@prisma/client';
 
 @ApiTags('Notifications')
 @Controller('notifications')
@@ -30,16 +32,32 @@ export class NotificationsController {
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'unreadOnly', required: false, type: Boolean })
+  @ApiQuery({
+    name: 'category',
+    required: false,
+    type: String,
+    description: 'Filter by notification category',
+  })
+  @ApiQuery({
+    name: 'type',
+    required: false,
+    type: String,
+    description: 'Filter by notification type (e.g. IN_APP)',
+  })
   async getNotifications(
     @GetUser() user: JwtUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
     @Query('unreadOnly') unreadOnly?: string,
+    @Query('category') category?: string,
+    @Query('type') type?: string,
   ) {
     return this.notificationsService.getUserNotifications(user.id, {
       page: page ? Number(page) : 1,
       limit: limit ? Number(limit) : 50,
       unreadOnly: unreadOnly === 'true',
+      category: category as NotificationCategory | undefined,
+      type: type as NotificationType | undefined,
     });
   }
 
@@ -59,5 +77,17 @@ export class NotificationsController {
   @ApiOperation({ summary: 'Отметить все уведомления как прочитанные' })
   async markAllAsRead(@GetUser() user: JwtUser) {
     return this.notificationsService.markAllAsRead(user.id);
+  }
+
+  @Delete(':id')
+  @ApiOperation({ summary: 'Удалить уведомление' })
+  async deleteNotification(@GetUser() user: JwtUser, @Param('id') id: string) {
+    return this.notificationsService.deleteNotification(user.id, id);
+  }
+
+  @Delete()
+  @ApiOperation({ summary: 'Удалить все уведомления пользователя' })
+  async deleteAllNotifications(@GetUser() user: JwtUser) {
+    return this.notificationsService.deleteAllNotifications(user.id);
   }
 }

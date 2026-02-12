@@ -1,8 +1,8 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
-import { NotificationStatus } from '@prisma/client';
 import { PrismaService } from '../shared/database/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { InAppNotificationService } from '../notifications/services/in-app-notification.service';
 import { WebsocketService } from '../websocket/websocket.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadStatusDto } from './dto/update-lead-status.dto';
@@ -17,13 +17,14 @@ export class LeadsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
+    private readonly inAppNotifications: InAppNotificationService,
     private readonly websocketService: WebsocketService,
     private readonly validationService: LeadsValidationService,
     private readonly spamService: LeadsSpamService,
     private readonly analyticsService: LeadsAnalyticsService,
     private readonly queryService: LeadsQueryService,
     private readonly actionsService: LeadsActionsService,
-  ) {}
+  ) { }
 
   /**
    * Главный метод создания лида (Координатор)
@@ -110,11 +111,11 @@ export class LeadsService {
         isPremium,
         files: fileIds?.length
           ? {
-              createMany: {
-                data: fileIds.map((id) => ({ fileId: id })),
-                skipDuplicates: true,
-              },
-            }
+            createMany: {
+              data: fileIds.map((id) => ({ fileId: id })),
+              skipDuplicates: true,
+            },
+          }
           : undefined,
       },
       include: {
@@ -227,24 +228,30 @@ export class LeadsService {
           leadId: lead.id,
           masterName,
         });
+
+        // In-app уведомление клиенту
+        await this.inAppNotifications.notifyLeadSentToClient(
+          clientId,
+          { leadId: lead.id, masterName },
+        ).catch(() => { });
       } catch (err) {
         console.error('Failed to send WebSocket lead-sent to client:', err);
       }
     }
 
-    // 11. Push-уведомление в БД (колокольчик в приложении)
+    // 11. In-app уведомление мастеру (сохраняется в БД + отправляется через WebSocket)
     try {
-      await this.notificationsService.saveNotification({
-        userId: master.userId,
-        type: 'PUSH',
-        recipient: master.user.phone,
-        title: 'Новая заявка',
-        message: `Новая заявка от ${clientName || 'клиента'}`,
-        status: NotificationStatus.SENT,
-        metadata: { leadId: lead.id },
-      });
+      await this.inAppNotifications.notifyNewLead(
+        master.userId,
+        {
+          leadId: lead.id,
+          clientName: clientName || undefined,
+          clientPhone,
+          masterId,
+        },
+      );
     } catch (err) {
-      console.error('Failed to save push notification for lead:', err);
+      console.error('Failed to save in-app notification for lead:', err);
     }
 
     return lead;

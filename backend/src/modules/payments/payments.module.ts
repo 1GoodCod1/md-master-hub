@@ -10,9 +10,10 @@ import { PaymentsMiaService } from './services/payments-mia.service';
 import { PaymentsWebhookService } from './services/payments-webhook.service';
 import { PaymentsQueryService } from './services/payments-query.service';
 import { PaymentsUpgradeService } from './services/payments-upgrade.service';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-  imports: [ConfigModule, PrismaModule, MastersModule, TariffsModule],
+  imports: [ConfigModule, PrismaModule, MastersModule, TariffsModule, NotificationsModule],
   controllers: [PaymentsController],
   providers: [
     PaymentsService,
@@ -24,4 +25,4 @@ import { PaymentsUpgradeService } from './services/payments-upgrade.service';
   ],
   exports: [PaymentsService],
 })
-export class PaymentsModule {}
+export class PaymentsModule { }

@@ -92,4 +92,40 @@ export class NotificationsActionService {
       throw error;
     }
   }
+
+  /**
+   * Удалить конкретное уведомление
+   * @param userId ID пользователя
+   * @param notificationId ID уведомления
+   */
+  async deleteNotification(userId: string, notificationId: string) {
+    const notification = await this.prisma.notification.findFirst({
+      where: {
+        id: notificationId,
+        userId,
+      },
+    });
+
+    if (!notification) {
+      throw new NotFoundException('Уведомление не найдено');
+    }
+
+    await this.prisma.notification.delete({
+      where: { id: notificationId },
+    });
+
+    return { deleted: true };
+  }
+
+  /**
+   * Удалить все уведомления пользователя
+   * @param userId ID пользователя
+   */
+  async deleteAllNotifications(userId: string) {
+    const result = await this.prisma.notification.deleteMany({
+      where: { userId },
+    });
+
+    return { deleted: result.count };
+  }
 }

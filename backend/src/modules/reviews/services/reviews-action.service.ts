@@ -3,20 +3,25 @@ import {
   NotFoundException,
   BadRequestException,
   ForbiddenException,
+  Logger,
 } from '@nestjs/common';
 import type { JwtUser } from '../../../common/interfaces/jwt-user.interface';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
+import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 import { CreateReviewDto } from '../dto/create-review.dto';
 import type { ReviewCriteriaDto } from '../dto/review-criteria.dto';
 import { ReviewStatus } from '@prisma/client';
 
 @Injectable()
 export class ReviewsActionService {
+  private readonly logger = new Logger(ReviewsActionService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) {}
+    private readonly inAppNotifications: InAppNotificationService,
+  ) { }
 
   /**
    * Создать новый отзыв
@@ -96,13 +101,13 @@ export class ReviewsActionService {
         reviewCriteria:
           criteria && criteria.length > 0
             ? {
-                createMany: {
-                  data: criteria.map((c) => ({
-                    criteria: c.criteria,
-                    rating: c.rating,
-                  })),
-                },
-              }
+              createMany: {
+                data: criteria.map((c) => ({
+                  criteria: c.criteria,
+                  rating: c.rating,
+                })),
+              },
+            }
             : undefined,
         reviewFiles:
           safeFileIds.length > 0
@@ -123,6 +128,21 @@ export class ReviewsActionService {
 
     await this.updateMasterRating(masterId);
     await this.invalidateMasterCache(masterId);
+
+    // In-app уведомление мастеру о новом отзыве
+    await this.inAppNotifications.notifyNewReview(
+      master.userId,
+      {
+        reviewId: review.id,
+        rating,
+        authorName: displayName || undefined,
+        masterId,
+      },
+    ).catch((e: unknown) => {
+      const msg = e instanceof Error ? e.message : String(e);
+      this.logger.warn(`Failed to send in-app review notification: ${msg}`);
+    });
+
     return review;
   }
 

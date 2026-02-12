@@ -2,9 +2,11 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
+  Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
+import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 import { SubmitVerificationDto } from '../dto/submit-verification.dto';
 import {
   ReviewVerificationDto,
@@ -13,10 +15,13 @@ import {
 
 @Injectable()
 export class VerificationActionService {
+  private readonly logger = new Logger(VerificationActionService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) {}
+    private readonly inAppNotifications: InAppNotificationService,
+  ) { }
 
   /**
    * Подать заявку на верификацию
@@ -88,6 +93,17 @@ export class VerificationActionService {
         pendingVerification: true,
         verificationSubmittedAt: new Date(),
       },
+    });
+
+    // In-app уведомление админам о новой заявке на верификацию
+    const masterName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || user.phone;
+    await this.inAppNotifications.notifyNewVerificationRequest({
+      verificationId: verification.id,
+      masterId: user.masterProfile.id,
+      masterName,
+    }).catch((e: unknown) => {
+      const msg = e instanceof Error ? e.message : String(e);
+      this.logger.warn(`Failed to send in-app new verification notification: ${msg}`);
     });
 
     return {
@@ -164,11 +180,30 @@ export class VerificationActionService {
         }),
       ]);
       await this.invalidateCache(userId);
+
+      // In-app уведомление мастеру: верификация одобрена
+      await this.inAppNotifications.notifyVerificationApproved(
+        userId,
+        { verificationId, masterId: verification.masterId, isFirst100: isWithinFirst100 },
+      ).catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(`Failed to send in-app verification approved: ${msg}`);
+      });
     } else {
       // Если отклонено - сбрасываем флаг ожидания
       await this.prisma.master.update({
         where: { id: verification.masterId },
         data: { pendingVerification: false },
+      });
+
+      // In-app уведомление мастеру: верификация отклонена
+      const userId = verification.master.userId;
+      await this.inAppNotifications.notifyVerificationRejected(
+        userId,
+        { verificationId, masterId: verification.masterId, reason: dto.notes || undefined },
+      ).catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(`Failed to send in-app verification rejected: ${msg}`);
       });
     }
 

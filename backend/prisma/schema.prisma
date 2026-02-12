@@ -34,6 +34,41 @@ enum NotificationType {
   WHATSAPP
   EMAIL
   PUSH
+  IN_APP
+}
+
+enum NotificationCategory {
+  // Master notifications
+  NEW_LEAD
+  LEAD_STATUS_UPDATED
+  NEW_REVIEW
+  NEW_CHAT_MESSAGE
+  SUBSCRIPTION_EXPIRING
+  SUBSCRIPTION_EXPIRED
+  PAYMENT_SUCCESS
+  PAYMENT_FAILED
+  VERIFICATION_APPROVED
+  VERIFICATION_REJECTED
+
+  // Admin notifications
+  ADMIN_NEW_VERIFICATION
+  ADMIN_NEW_REPORT
+  ADMIN_NEW_USER
+  ADMIN_NEW_MASTER
+  ADMIN_SYSTEM_ALERT
+  ADMIN_NEW_LEAD
+  ADMIN_NEW_REVIEW
+  ADMIN_NEW_PAYMENT
+
+  // Client notifications
+  LEAD_SENT
+  MASTER_RESPONDED
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+
+  // System
+  SYSTEM_MAINTENANCE
+  SYSTEM_UPDATE
 }
 
 enum NotificationStatus {
@@ -533,24 +568,27 @@ model AuditLog {
 }
 
 model Notification {
-  id          String            @id @default(uuid())
+  id          String                @id @default(uuid())
   userId      String?
-  user        User?             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user        User?                 @relation(fields: [userId], references: [id], onDelete: Cascade)
   type        NotificationType
+  category    NotificationCategory?
   title       String?
   message     String
-  status      NotificationStatus @default(PENDING)
+  status      NotificationStatus    @default(PENDING)
   sentAt      DateTime?
   readAt      DateTime?
   metadata    Json?
-  createdAt   DateTime          @default(now())
+  createdAt   DateTime              @default(now())
 
   @@index([userId])
   @@index([type])
+  @@index([category])
   @@index([status])
   @@index([createdAt])
   @@index([userId, status, createdAt])
   @@index([userId, type, createdAt])
+  @@index([userId, category, createdAt])
   @@map("notifications")
 }
 

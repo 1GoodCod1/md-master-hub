@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { NotificationsService } from '../../notifications/notifications.service';
+import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 
 @Injectable()
 export class TasksTariffService {
@@ -9,7 +10,8 @@ export class TasksTariffService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly notifications: NotificationsService,
-  ) {}
+    private readonly inAppNotifications: InAppNotificationService,
+  ) { }
 
   /**
    * Auto-boost система для PREMIUM тарифа
@@ -88,6 +90,15 @@ export class TasksTariffService {
         `Ваш тариф истек. Текущий тариф: BASIC. Для продления посетите личный кабинет.`,
         { userId: master.userId },
       );
+
+      // In-app уведомление о истечении подписки
+      await this.inAppNotifications.notifySubscriptionExpired(
+        master.userId,
+        { tariffType: master.tariffType, masterId: master.id },
+      ).catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(`Failed to send in-app subscription expired: ${msg}`);
+      });
     }
 
     this.logger.log(`Checked ${expiredMasters.length} expired tariffs`);
@@ -136,6 +147,15 @@ export class TasksTariffService {
       await this.notifications.sendSMS(master.user.phone, message, {
         userId: master.userId,
       });
+
+      // In-app уведомление о таймауте апгрейда
+      await this.inAppNotifications.notifySubscriptionExpired(
+        master.userId,
+        { tariffType: master.tariffType, masterId: master.id },
+      ).catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(`Failed to send in-app upgrade timeout: ${msg}`);
+      });
     }
 
     if (expiredPendingUpgrades.length > 0) {
@@ -179,7 +199,7 @@ export class TasksTariffService {
 
       const daysUntilExpiry = Math.ceil(
         (master.tariffExpiresAt!.getTime() - now.getTime()) /
-          (24 * 60 * 60 * 1000),
+        (24 * 60 * 60 * 1000),
       );
 
       const message = `Ваш тариф ${master.tariffType} истекает через ${daysUntilExpiry} ${daysUntilExpiry === 1 ? 'день' : 'дня'}. Обновите тариф в личном кабинете.`;
@@ -192,6 +212,20 @@ export class TasksTariffService {
           expiresAt: master.tariffExpiresAt,
           daysUntilExpiry,
         },
+      });
+
+      // In-app уведомление о скором истечении подписки
+      await this.inAppNotifications.notifySubscriptionExpiring(
+        master.userId,
+        {
+          daysLeft: daysUntilExpiry,
+          tariffType: master.tariffType,
+          expiresAt: master.tariffExpiresAt!,
+          masterId: master.id,
+        },
+      ).catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(`Failed to send in-app expiring: ${msg}`);
       });
     }
 

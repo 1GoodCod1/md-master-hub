@@ -41,35 +41,78 @@ export function connectSocket(store: Store) {
     store.dispatch(setConnected(false));
   });
 
-  type MappedType = 'new_lead' | 'new_review' | 'lead_status_updated' | 'lead_sent' | 'new_chat_message';
+  type MappedType = import('@/features/socket/socketSlice').SocketEventType;
   const backendTypeMap: Record<string, MappedType> = {
+    // Existing
     NEW_LEAD: 'new_lead',
     NEW_REVIEW: 'new_review',
     LEAD_STATUS_UPDATED: 'lead_status_updated',
     LEAD_SENT: 'lead_sent',
     NEW_CHAT_MESSAGE: 'new_chat_message',
+    // Subscription & payments
+    SUBSCRIPTION_EXPIRING: 'subscription_expiring',
+    SUBSCRIPTION_EXPIRED: 'subscription_expired',
+    PAYMENT_SUCCESS: 'payment_success',
+    PAYMENT_FAILED: 'payment_failed',
+    // Verification
+    VERIFICATION_APPROVED: 'verification_approved',
+    VERIFICATION_REJECTED: 'verification_rejected',
+    // Admin
+    ADMIN_NEW_VERIFICATION: 'admin_new_verification',
+    ADMIN_NEW_REPORT: 'admin_new_report',
+    ADMIN_NEW_USER: 'admin_new_user',
+    ADMIN_NEW_MASTER: 'admin_new_master',
+    ADMIN_SYSTEM_ALERT: 'admin_system_alert',
+    ADMIN_NEW_LEAD: 'admin_new_lead',
+    ADMIN_NEW_REVIEW: 'admin_new_review',
+    ADMIN_NEW_PAYMENT: 'admin_new_payment',
+    // Client
+    MASTER_RESPONDED: 'master_responded',
+    BOOKING_CONFIRMED: 'booking_confirmed',
+    BOOKING_CANCELLED: 'booking_cancelled',
+    // System
+    SYSTEM_MAINTENANCE: 'system_maintenance',
+    SYSTEM_UPDATE: 'system_update',
   };
 
   const handleNotification = (p: any) => {
     const rawType = p?.type ?? p?.data?.type;
-    const mapped = rawType ? backendTypeMap[String(rawType).toUpperCase()] : undefined;
+    // Map backend type or use as-is if already lowercase (from in-app notification service)
+    const mapped = rawType
+      ? backendTypeMap[String(rawType).toUpperCase()] ?? (rawType as MappedType)
+      : undefined;
     if (!mapped) return;
     const payload = p?.data ?? p;
     store.dispatch(pushEvent({ type: mapped, payload }));
-    if (mapped === 'new_lead' || mapped === 'lead_status_updated') {
+
+    // Cache invalidation by event type
+    if (mapped === 'new_lead' || mapped === 'lead_status_updated' || mapped === 'admin_new_lead') {
       store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
-      toast(mapped === 'new_lead' ? 'New lead received' : 'Lead status updated');
+      if (mapped === 'new_lead') toast('Новая заявка получена');
+      else if (mapped === 'lead_status_updated') toast('Статус заявки обновлён');
     } else if (mapped === 'lead_sent') {
       store.dispatch(api.util.invalidateTags(['Leads']));
     } else if (mapped === 'new_chat_message') {
       store.dispatch(api.util.invalidateTags(['Chat', 'ChatMessages']));
-    } else if (mapped === 'new_review') {
+    } else if (mapped === 'new_review' || mapped === 'admin_new_review') {
       store.dispatch(api.util.invalidateTags(['Reviews', 'Analytics']));
-      toast.success('New review received');
+      toast.success('Новый отзыв получен');
+    } else if (mapped === 'payment_success' || mapped === 'payment_failed' || mapped === 'admin_new_payment') {
+      store.dispatch(api.util.invalidateTags(['Payments']));
+    } else if (mapped === 'subscription_expiring' || mapped === 'subscription_expired') {
+      store.dispatch(api.util.invalidateTags(['Me', 'Tariffs']));
+    } else if (mapped === 'verification_approved' || mapped === 'verification_rejected') {
+      store.dispatch(api.util.invalidateTags(['Me', 'Verification']));
+    } else if (mapped === 'admin_new_verification') {
+      store.dispatch(api.util.invalidateTags(['Verification']));
+    } else if (mapped === 'admin_new_report') {
+      store.dispatch(api.util.invalidateTags(['Reports']));
+    } else if (mapped === 'admin_new_user' || mapped === 'admin_new_master') {
+      store.dispatch(api.util.invalidateTags(['Users']));
     }
   };
 
-  // Backend sends 'notification' to masters, 'admin:notification' to admins
+  // Backend sends 'notification' to masters/clients, 'admin:notification' to admins
   socket.on('notification', handleNotification);
   socket.on('admin:notification', handleNotification);
 
@@ -77,17 +120,17 @@ export function connectSocket(store: Store) {
   socket.on('new_lead', (payload: any) => {
     store.dispatch(pushEvent({ type: 'new_lead', payload: payload?.data ?? payload }));
     store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
-    toast.success('New lead received');
+    toast.success('Новая заявка получена');
   });
   socket.on('new_review', (payload: any) => {
     store.dispatch(pushEvent({ type: 'new_review', payload: payload?.data ?? payload }));
     store.dispatch(api.util.invalidateTags(['Reviews', 'Analytics']));
-    toast.success('New review received');
+    toast.success('Новый отзыв получен');
   });
   socket.on('lead_status_updated', (payload: any) => {
     store.dispatch(pushEvent({ type: 'lead_status_updated', payload: payload?.data ?? payload }));
     store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
-    toast('Lead status updated');
+    toast('Статус заявки обновлён');
   });
 
   return socket;

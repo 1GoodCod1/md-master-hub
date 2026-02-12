@@ -10,6 +10,7 @@ import {
   SMSJobData,
   TelegramJobData,
 } from '../shared/types/notification.types';
+import type { NotificationCategory, NotificationType } from '@prisma/client';
 
 /**
  * NotificationsService — координатор модуля уведомлений.
@@ -28,7 +29,13 @@ export class NotificationsService {
    */
   async getUserNotifications(
     userId: string,
-    options: { page: number; limit: number; unreadOnly?: boolean },
+    options: {
+      page: number;
+      limit: number;
+      unreadOnly?: boolean;
+      category?: NotificationCategory;
+      type?: NotificationType;
+    },
   ) {
     return this.queryService.getUserNotifications(userId, options);
   }
@@ -52,6 +59,20 @@ export class NotificationsService {
    */
   async markAllAsRead(userId: string) {
     return this.actionService.markAllAsRead(userId);
+  }
+
+  /**
+   * Удалить конкретное уведомление
+   */
+  async deleteNotification(userId: string, notificationId: string) {
+    return this.actionService.deleteNotification(userId, notificationId);
+  }
+
+  /**
+   * Удалить все уведомления пользователя
+   */
+  async deleteAllNotifications(userId: string) {
+    return this.actionService.deleteAllNotifications(userId);
   }
 
   /**

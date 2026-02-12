@@ -1,7 +1,36 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { clearNotificationsStorage, loadNotifications, loadPersistFlag, loadNotificationSettings, saveNotificationSettings, savePersistFlag } from './persist';
 
-export type SocketEventType = 'new_lead' | 'new_review' | 'lead_status_updated' | 'lead_sent' | 'new_chat_message';
+export type SocketEventType =
+  | 'new_lead'
+  | 'new_review'
+  | 'lead_status_updated'
+  | 'lead_sent'
+  | 'new_chat_message'
+  // Subscription & payments
+  | 'subscription_expiring'
+  | 'subscription_expired'
+  | 'payment_success'
+  | 'payment_failed'
+  // Verification
+  | 'verification_approved'
+  | 'verification_rejected'
+  // Admin
+  | 'admin_new_verification'
+  | 'admin_new_report'
+  | 'admin_new_user'
+  | 'admin_new_master'
+  | 'admin_system_alert'
+  | 'admin_new_lead'
+  | 'admin_new_review'
+  | 'admin_new_payment'
+  // Client
+  | 'master_responded'
+  | 'booking_confirmed'
+  | 'booking_cancelled'
+  // System
+  | 'system_maintenance'
+  | 'system_update';
 
 export type SocketEvent = { type: SocketEventType; payload: any };
 
@@ -54,17 +83,55 @@ function pickId(payload: any): string | undefined {
 function makeTitle(type: SocketEventType): string {
   switch (type) {
     case 'new_lead':
-      return 'New lead';
+      return 'Новая заявка';
     case 'new_review':
-      return 'New review';
+      return 'Новый отзыв';
     case 'lead_status_updated':
-      return 'Lead status updated';
+      return 'Статус заявки обновлён';
     case 'lead_sent':
-      return 'Lead sent';
+      return 'Заявка отправлена';
     case 'new_chat_message':
-      return 'New message';
+      return 'Новое сообщение';
+    case 'subscription_expiring':
+      return 'Подписка истекает';
+    case 'subscription_expired':
+      return 'Подписка истекла';
+    case 'payment_success':
+      return 'Оплата успешна';
+    case 'payment_failed':
+      return 'Ошибка оплаты';
+    case 'verification_approved':
+      return 'Верификация одобрена';
+    case 'verification_rejected':
+      return 'Верификация отклонена';
+    case 'admin_new_verification':
+      return 'Запрос на верификацию';
+    case 'admin_new_report':
+      return 'Новая жалоба';
+    case 'admin_new_user':
+      return 'Новый пользователь';
+    case 'admin_new_master':
+      return 'Новый мастер';
+    case 'admin_system_alert':
+      return 'Системное уведомление';
+    case 'admin_new_lead':
+      return 'Новая заявка (админ)';
+    case 'admin_new_review':
+      return 'Новый отзыв (админ)';
+    case 'admin_new_payment':
+      return 'Новый платёж';
+    case 'master_responded':
+      return 'Мастер ответил';
+    case 'booking_confirmed':
+      return 'Бронирование подтверждено';
+    case 'booking_cancelled':
+      return 'Бронирование отменено';
+    case 'system_maintenance':
+      return 'Техобслуживание';
+    case 'system_update':
+      return 'Системное обновление';
     default:
-      return 'Notification';
+      return 'Уведомление';
   }
 }
 
@@ -87,17 +154,22 @@ function shouldAutoPin(
       const st = String(payload?.status || payload?.review?.status || '').toUpperCase();
       return st === 'REPORTED';
     }
-  } catch {}
+  } catch { }
   return false;
 }
 
 function makeMessage(type: SocketEventType, payload: any): string | undefined {
-  if (type === 'new_lead') {
+  // Use message from backend if present (in-app notification service already sets it)
+  if (payload?.message && typeof payload.message === 'string') {
+    return payload.message;
+  }
+
+  if (type === 'new_lead' || type === 'admin_new_lead') {
     const name = payload?.name ?? payload?.clientName;
     const phone = payload?.phone ?? payload?.clientPhone ?? payload?.contact;
     return [name, phone].filter(Boolean).join(' · ') || undefined;
   }
-  if (type === 'new_review') {
+  if (type === 'new_review' || type === 'admin_new_review') {
     const rating = payload?.rating;
     const author = payload?.authorName ?? payload?.name;
     return [author, rating ? `★ ${rating}` : null].filter(Boolean).join(' · ') || undefined;
@@ -105,7 +177,7 @@ function makeMessage(type: SocketEventType, payload: any): string | undefined {
   if (type === 'lead_status_updated') {
     const st = payload?.status ?? payload?.newStatus;
     const id = payload?.id ?? payload?.leadId;
-    return [id ? `#${id}` : null, st].filter(Boolean).join(' · ') || undefined;
+    return [id ? `#${String(id).slice(0, 8)}` : null, st].filter(Boolean).join(' · ') || undefined;
   }
   if (type === 'lead_sent') {
     const masterName = payload?.masterName;
@@ -113,6 +185,28 @@ function makeMessage(type: SocketEventType, payload: any): string | undefined {
   }
   if (type === 'new_chat_message') {
     return payload?.conversationId ? 'Открыть чат' : undefined;
+  }
+  if (type === 'subscription_expiring') {
+    const days = payload?.daysLeft ?? payload?.data?.daysLeft;
+    const tariff = payload?.tariffType ?? payload?.data?.tariffType;
+    if (days && tariff) return `${tariff} истекает через ${days} дн.`;
+    return undefined;
+  }
+  if (type === 'subscription_expired') {
+    return payload?.tariffType ? `Тариф ${payload.tariffType} истёк` : 'Подписка истекла';
+  }
+  if (type === 'payment_success') {
+    return payload?.tariffType ? `Тариф ${payload.tariffType} оплачен` : 'Оплата прошла успешно';
+  }
+  if (type === 'payment_failed') {
+    return payload?.tariffType ? `Ошибка оплаты ${payload.tariffType}` : 'Ошибка оплаты';
+  }
+  if (type === 'verification_approved') return 'Ваш профиль верифицирован ✅';
+  if (type === 'verification_rejected') return payload?.reason ?? 'Верификация отклонена';
+  if (type === 'admin_new_verification') return payload?.masterName ?? 'Новый запрос на верификацию';
+  if (type === 'admin_new_report') return payload?.reason ?? 'Новая жалоба';
+  if (type === 'admin_new_payment') {
+    return payload?.amount ? `${payload.amount} MDL` : 'Новый платёж';
   }
   return undefined;
 }
@@ -238,11 +332,11 @@ const slice = createSlice({
 
 
 
-togglePin(state, action: PayloadAction<string>) {
-  const id = action.payload;
-  const n = state.notifications.find((x) => x.id === id);
-  if (n) n.pinned = !n.pinned;
-},
+    togglePin(state, action: PayloadAction<string>) {
+      const id = action.payload;
+      const n = state.notifications.find((x) => x.id === id);
+      if (n) n.pinned = !n.pinned;
+    },
 
     clearNotifications(state) {
       state.notifications = [];

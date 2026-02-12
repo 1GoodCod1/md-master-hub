@@ -28,7 +28,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 
-type TabKey = 'all' | 'leads' | 'reviews';
+type TabKey = 'all' | 'leads' | 'reviews' | 'system' | 'payments';
 
 function routeFor(
   type: string,
@@ -54,7 +54,30 @@ function routeFor(
   if (type === 'new_review') {
     return role === 'ADMIN' ? '/admin/reviews' : '/dashboard/reviews';
   }
-  return role === 'ADMIN' ? '/admin' : '/dashboard';
+  // Subscription & tariff
+  if (type === 'subscription_expiring' || type === 'subscription_expired') {
+    return role === 'ADMIN' ? '/admin' : '/dashboard/tariff';
+  }
+  // Payments
+  if (type === 'payment_success' || type === 'payment_failed') {
+    return role === 'ADMIN' ? '/admin/payments' : '/dashboard/tariff';
+  }
+  // Verification
+  if (type === 'verification_approved' || type === 'verification_rejected') {
+    return '/dashboard/verification';
+  }
+  // Admin-specific
+  if (type === 'admin_new_verification') return '/admin/verifications';
+  if (type === 'admin_new_report') return '/admin/reports';
+  if (type === 'admin_new_lead') return '/admin/leads';
+  if (type === 'admin_new_review') return '/admin/reviews';
+  if (type === 'admin_new_payment') return '/admin/payments';
+  if (type === 'admin_new_user' || type === 'admin_new_master') return '/admin/users';
+  // Bookings
+  if (type === 'booking_confirmed' || type === 'booking_cancelled') {
+    return role === 'CLIENT' ? '/client-dashboard/bookings' : '/dashboard/bookings';
+  }
+  return role === 'ADMIN' ? '/admin' : role === 'CLIENT' ? '/client-dashboard' : '/dashboard';
 }
 
 function filterByTab(type: string, tab: TabKey) {
@@ -64,9 +87,34 @@ function filterByTab(type: string, tab: TabKey) {
       type === 'new_lead' ||
       type === 'lead_status_updated' ||
       type === 'lead_sent' ||
-      type === 'new_chat_message'
+      type === 'new_chat_message' ||
+      type === 'admin_new_lead' ||
+      type === 'master_responded'
     );
-  if (tab === 'reviews') return type === 'new_review';
+  if (tab === 'reviews')
+    return type === 'new_review' || type === 'admin_new_review';
+  if (tab === 'payments')
+    return (
+      type === 'payment_success' ||
+      type === 'payment_failed' ||
+      type === 'subscription_expiring' ||
+      type === 'subscription_expired' ||
+      type === 'admin_new_payment'
+    );
+  if (tab === 'system')
+    return (
+      type === 'admin_system_alert' ||
+      type === 'admin_new_verification' ||
+      type === 'admin_new_report' ||
+      type === 'admin_new_user' ||
+      type === 'admin_new_master' ||
+      type === 'verification_approved' ||
+      type === 'verification_rejected' ||
+      type === 'booking_confirmed' ||
+      type === 'booking_cancelled' ||
+      type === 'system_maintenance' ||
+      type === 'system_update'
+    );
   return true;
 }
 
@@ -303,9 +351,25 @@ export function NotificationMenu() {
                 {tabWithBadge(t('notifications.reviews'), unreadReviews)}
               </TabsTrigger>
             )}
+            {(role === 'ADMIN' || role === 'MASTER') && (
+              <TabsTrigger
+                value="payments"
+                className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:shadow-none"
+              >
+                {t('notifications.payments')}
+              </TabsTrigger>
+            )}
+            {role === 'ADMIN' && (
+              <TabsTrigger
+                value="system"
+                className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:shadow-none"
+              >
+                {t('notifications.system')}
+              </TabsTrigger>
+            )}
           </TabsList>
 
-          {(['all', 'leads', 'reviews'] as const).map((tabValue) => (
+          {(['all', 'leads', 'reviews', 'payments', 'system'] as const).map((tabValue) => (
             <TabsContent
               key={tabValue}
               value={tabValue}

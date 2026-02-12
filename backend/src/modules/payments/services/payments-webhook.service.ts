@@ -1,15 +1,19 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import Stripe from 'stripe';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { MastersPinsService } from '../../masters/services/masters-pins.service';
+import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 import { TariffType } from '@prisma/client';
 
 @Injectable()
 export class PaymentsWebhookService {
+  private readonly logger = new Logger(PaymentsWebhookService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly pinsService: MastersPinsService,
-  ) {}
+    private readonly inAppNotifications: InAppNotificationService,
+  ) { }
 
   /**
    * Обработка успешного завершения сессии (checkout.session.completed)
@@ -64,6 +68,28 @@ export class PaymentsWebhookService {
         parseInt(days || '30'),
       );
     }
+
+    // In-app уведомление мастеру об успешной оплате
+    try {
+      const master = await this.prisma.master.findUnique({
+        where: { id: masterId },
+        select: { userId: true },
+      });
+      if (master) {
+        await this.inAppNotifications.notify({
+          userId: master.userId,
+          category: 'PAYMENT_SUCCESS' as any,
+          title: 'Оплата прошла успешно',
+          message: tariffType
+            ? `Тариф ${tariffType} активирован`
+            : 'Оплата подтверждена',
+          metadata: { masterId, tariffType, sessionId: session.id },
+        });
+      }
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      this.logger.warn(`Failed to send in-app payment notification: ${msg}`);
+    }
   }
 
   /**
@@ -83,11 +109,35 @@ export class PaymentsWebhookService {
    */
   async handlePaymentFailed(paymentIntent: Stripe.PaymentIntent) {
     const sessionId = paymentIntent.metadata?.session_id;
+    const masterId = paymentIntent.metadata?.masterId;
     if (sessionId) {
       await this.prisma.payment.updateMany({
         where: { stripeSession: sessionId },
         data: { status: 'FAILED' },
       });
+    }
+
+    // In-app уведомление мастеру о неудачном платеже
+    if (masterId) {
+      try {
+        const master = await this.prisma.master.findUnique({
+          where: { id: masterId },
+          select: { userId: true },
+        });
+        if (master) {
+          await this.inAppNotifications.notify({
+            userId: master.userId,
+            category: 'PAYMENT_FAILED' as any,
+            title: 'Ошибка оплаты',
+            message: 'Платёж не прошёл. Пожалуйста, попробуйте ещё раз.',
+            metadata: { masterId, sessionId },
+            priority: 'high',
+          });
+        }
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(`Failed to send in-app payment failed notification: ${msg}`);
+      }
     }
   }
 

@@ -20,6 +20,11 @@ export interface TelegramJobData {
   };
 }
 
+export interface TelegramBroadcastJobData {
+  message: string;
+  options?: { chatId?: string; silent?: boolean };
+}
+
 export interface NotificationData {
   type: NotificationType;
   title?: string;

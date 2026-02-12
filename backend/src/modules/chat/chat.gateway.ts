@@ -15,6 +15,7 @@ import { UserRole } from '@prisma/client';
 import { ChatService } from './chat.service';
 import { SendMessageWsDto, TypingDto } from './dto';
 import { WebsocketService } from '../websocket/websocket.service';
+import { InAppNotificationService } from '../notifications/services/in-app-notification.service';
 
 /** Shape of client.data set by WsJwtGuard */
 interface SocketAuthData {
@@ -51,8 +52,7 @@ function parseUserRole(value: string): UserRole | undefined {
   allowEIO3: true,
 })
 export class ChatGateway
-  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
-{
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
 
@@ -63,7 +63,9 @@ export class ChatGateway
     private readonly chatService: ChatService,
     @Inject(forwardRef(() => WebsocketService))
     private readonly websocketService: WebsocketService,
-  ) {}
+    @Inject(forwardRef(() => InAppNotificationService))
+    private readonly inAppNotifications: InAppNotificationService,
+  ) { }
 
   afterInit(_server: Server) {
     this.logger.log('Chat Gateway initialized');
@@ -313,6 +315,19 @@ export class ChatGateway
             priority: 'normal',
           },
         );
+
+        // Сохраняем in-app уведомление о новом сообщении в БД
+        await this.inAppNotifications.notifyNewChatMessage(
+          recipientUserId,
+          {
+            conversationId,
+            messageId: message.id,
+            senderType: message.senderType,
+          },
+        ).catch((e: unknown) => {
+          const msg = e instanceof Error ? e.message : String(e);
+          this.logger.warn(`Failed to save in-app chat notification: ${msg}`);
+        });
       }
     } catch (error) {
       const errMessage = error instanceof Error ? error.message : String(error);

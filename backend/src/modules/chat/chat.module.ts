@@ -7,6 +7,7 @@ import { ChatGateway } from './chat.gateway';
 import { PrismaModule } from '../shared/database/prisma.module';
 import { RedisModule } from '../shared/redis/redis.module';
 import { WebSocketModule } from '../websocket/websocket.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -20,9 +21,10 @@ import { WebSocketModule } from '../websocket/websocket.module';
       inject: [ConfigService],
     }),
     forwardRef(() => WebSocketModule),
+    forwardRef(() => NotificationsModule),
   ],
   controllers: [ChatController],
   providers: [ChatService, ChatGateway],
   exports: [ChatService, ChatGateway],
 })
-export class ChatModule {}
+export class ChatModule { }

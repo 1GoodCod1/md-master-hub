@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { BullModule } from '@nestjs/bull';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { NotificationsService } from './notifications.service';
@@ -10,6 +10,8 @@ import { RedisModule } from '../shared/redis/redis.module';
 import { NotificationsQueryService } from './services/notifications-query.service';
 import { NotificationsActionService } from './services/notifications-action.service';
 import { NotificationsSenderService } from './services/notifications-sender.service';
+import { InAppNotificationService } from './services/in-app-notification.service';
+import { WebSocketModule } from '../websocket/websocket.module';
 
 @Module({
   imports: [
@@ -54,6 +56,7 @@ import { NotificationsSenderService } from './services/notifications-sender.serv
     ConfigModule,
     PrismaModule,
     RedisModule,
+    forwardRef(() => WebSocketModule),
   ],
   controllers: [NotificationsController],
   providers: [
@@ -61,9 +64,10 @@ import { NotificationsSenderService } from './services/notifications-sender.serv
     NotificationsQueryService,
     NotificationsActionService,
     NotificationsSenderService,
+    InAppNotificationService,
     SmsProcessor,
     TelegramProcessor,
   ],
-  exports: [NotificationsService],
+  exports: [NotificationsService, InAppNotificationService],
 })
 export class NotificationsModule {}

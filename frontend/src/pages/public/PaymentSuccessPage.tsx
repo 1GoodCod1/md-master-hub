@@ -1,11 +1,44 @@
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import { CheckCircle } from 'lucide-react';
+import { useAppSelector } from '@/app/hooks';
+import { selectIsAuthed, selectRole } from '@/features/auth/selectors';
+import { usePaymentsSimulateMiaSandboxMutation } from '@/features/payments/paymentsApi';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { LoadingState } from '@/components/common/States';
 
 export default function PaymentSuccessPage() {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
+  const orderId = searchParams.get('orderId');
+  const isAuthed = useAppSelector(selectIsAuthed);
+  const isMaster = isAuthed && useAppSelector(selectRole) === 'MASTER';
+  const [simulateMia] = usePaymentsSimulateMiaSandboxMutation();
+  const simulateDoneRef = useRef(false);
+  const [simulateSettled, setSimulateSettled] = useState(false);
+
+  const shouldSimulate = Boolean(orderId && isMaster);
+
+  useEffect(() => {
+    if (!shouldSimulate || simulateDoneRef.current) return;
+    simulateDoneRef.current = true;
+    simulateMia({ paymentId: orderId! })
+      .unwrap()
+      .catch(() => {
+        // Not MIA sandbox or already paid — ignore, still show success
+      })
+      .finally(() => setSimulateSettled(true));
+  }, [shouldSimulate, orderId, simulateMia]);
+
+  if (shouldSimulate && !simulateSettled) {
+    return (
+      <div className="container max-w-md mx-auto py-12 px-4">
+        <LoadingState label={t('paymentOptions.loading')} />
+      </div>
+    );
+  }
 
   return (
     <div className="container max-w-md mx-auto py-12 px-4">

@@ -55,6 +55,7 @@ export const mastersApi = api.injectEndpoints({
     }),
     mastersMyTariff: build.query<any, void>({
       query: () => ({ url: '/masters/tariff/me', method: 'GET' }),
+      providesTags: ['Master'],
     }),
     mastersMyStats: build.query<any, void>({
       query: () => ({ url: '/masters/stats/me', method: 'GET' }),

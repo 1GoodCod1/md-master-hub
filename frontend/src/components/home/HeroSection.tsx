@@ -53,18 +53,6 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
 
   return (
     <div className="relative overflow-hidden py-12 sm:py-14 md:py-16 px-4 sm:px-6 text-center">
-      {/* Gradient mesh background */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background: `
-            radial-gradient(ellipse 80% 50% at 50% -20%, hsl(var(--primary) / 0.12) 0%, transparent 50%),
-            radial-gradient(ellipse 60% 40% at 90% 50%, hsl(var(--primary) / 0.08) 0%, transparent 50%),
-            radial-gradient(ellipse 50% 30% at 10% 80%, hsl(var(--primary) / 0.06) 0%, transparent 50%)
-          `,
-        }}
-      />
-
       {/* Status pill */}
       <span
         className={cn(

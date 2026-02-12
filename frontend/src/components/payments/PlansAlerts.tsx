@@ -16,6 +16,9 @@ interface PlansAlertsProps {
   onConfirmUpgrade: () => void;
   onCancelUpgrade: () => void;
   lifetimePremium?: boolean;
+  cancelAtPeriodEnd?: boolean;
+  cancelAtPeriodEndLoading?: boolean;
+  onCancelTariffAtPeriodEnd?: () => void;
 }
 
 export const PlansAlerts = ({
@@ -29,6 +32,9 @@ export const PlansAlerts = ({
   onConfirmUpgrade,
   onCancelUpgrade,
   lifetimePremium = false,
+  cancelAtPeriodEnd = false,
+  cancelAtPeriodEndLoading = false,
+  onCancelTariffAtPeriodEnd,
 }: PlansAlertsProps) => {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
@@ -86,12 +92,35 @@ export const PlansAlerts = ({
         !pendingUpgrade &&
         !lifetimePremium && (
           <Alert className="rounded-lg border-[#f5f4eb] dark:border-primary/40 bg-primary/5 dark:bg-primary/10 text-foreground dark:text-slate-100">
-            <AlertDescription className="text-sm">
-              <strong>{t('plans.currentPlan')}:</strong>{' '}
-              {t(`plans.${effectivePlan.toLowerCase()}.name`)}
-              <br />
-              <strong>{t('plans.expiresAt')}:</strong>{' '}
-              {formatDateShort(tariffExpiresAt, locale)}
+            <AlertDescription className="text-sm flex flex-col gap-3">
+              <span>
+                <strong>{t('plans.currentPlan')}:</strong>{' '}
+                {t(`plans.${effectivePlan.toLowerCase()}.name`)}
+                <br />
+                <strong>{t('plans.expiresAt')}:</strong>{' '}
+                {formatDateShort(tariffExpiresAt, locale)}
+                {cancelAtPeriodEnd && (
+                  <>
+                    <br />
+                    <strong className="text-amber-600 dark:text-amber-400">
+                      {t('plans.cancelAtPeriodEndActive')}
+                    </strong>
+                  </>
+                )}
+              </span>
+              {!cancelAtPeriodEnd && onCancelTariffAtPeriodEnd && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="self-start"
+                  disabled={cancelAtPeriodEndLoading}
+                  onClick={onCancelTariffAtPeriodEnd}
+                >
+                  {cancelAtPeriodEndLoading
+                    ? t('common.loading', 'Загрузка...')
+                    : t('plans.cancelAtPeriodEndButton')}
+                </Button>
+              )}
             </AlertDescription>
           </Alert>
         )}

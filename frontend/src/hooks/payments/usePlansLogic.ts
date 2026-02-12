@@ -3,7 +3,10 @@ import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMastersMyProfileQuery, useMastersMyTariffQuery } from '@/features/masters/mastersApi';
-import { usePaymentsCancelPendingUpgradeMutation } from '@/features/payments/paymentsApi';
+import {
+  usePaymentsCancelPendingUpgradeMutation,
+  usePaymentsCancelTariffAtPeriodEndMutation,
+} from '@/features/payments/paymentsApi';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed, selectRole } from '@/features/auth/selectors';
 import { PaidTariff, TariffPlan, effectivePlanFromMasterProfile } from '@/features/auth/plan';
@@ -17,6 +20,8 @@ export function usePlansLogic() {
     const role = useAppSelector(selectRole);
 
     const [cancelPendingUpgrade, cancelState] = usePaymentsCancelPendingUpgradeMutation();
+    const [cancelTariffAtPeriodEnd, cancelAtPeriodEndState] =
+      usePaymentsCancelTariffAtPeriodEndMutation();
 
     const isClient = isAuthed && role === 'CLIENT';
     const isMaster = isAuthed && role === 'MASTER';
@@ -31,10 +36,12 @@ export function usePlansLogic() {
         (myProfile.data as any)?.master?.id ?? null;
 
     const tariffData = myTariff.data as any;
-    const tariffExpiresAt = tariffData?.tariffExpiresAt ? new Date(tariffData.tariffExpiresAt) : null;
-    const isExpired = tariffData?.isExpired ?? (tariffExpiresAt ? tariffExpiresAt.getTime() <= Date.now() : false);
-    const pendingUpgrade = tariffData?.pendingUpgrade;
-    const lifetimePremium = tariffData?.lifetimePremium ?? false;
+    const rawTariff = tariffData?.data ?? tariffData;
+    const tariffExpiresAt = rawTariff?.tariffExpiresAt ? new Date(rawTariff.tariffExpiresAt) : null;
+    const isExpired = rawTariff?.isExpired ?? (tariffExpiresAt ? tariffExpiresAt.getTime() <= Date.now() : false);
+    const pendingUpgrade = rawTariff?.pendingUpgrade;
+    const lifetimePremium = rawTariff?.lifetimePremium ?? false;
+    const cancelAtPeriodEnd = rawTariff?.tariffCancelAtPeriodEnd ?? false;
 
     const effectivePlan: TariffPlan = isAuthed && myProfile.data
         ? effectivePlanFromMasterProfile((myProfile.data as any)?.data ?? (myProfile.data as any)?.master ?? myProfile.data)
@@ -67,6 +74,16 @@ export function usePlansLogic() {
         try {
             await cancelPendingUpgrade().unwrap();
             toast.success(t('plans.upgradeCancelled'));
+            myTariff.refetch();
+        } catch (e: any) {
+            toast.error(e?.data?.message || e?.message || t('plans.cancelFailed'));
+        }
+    };
+
+    const onCancelTariffAtPeriodEnd = async () => {
+        try {
+            await cancelTariffAtPeriodEnd().unwrap();
+            toast.success(t('plans.cancelAtPeriodEndSuccess'));
             myTariff.refetch();
         } catch (e: any) {
             toast.error(e?.data?.message || e?.message || t('plans.cancelFailed'));
@@ -133,6 +150,9 @@ export function usePlansLogic() {
         checkoutLoading: false,
         confirmLoading: false,
         cancelLoading: cancelState.isLoading,
+        cancelAtPeriodEnd,
+        cancelAtPeriodEndLoading: cancelAtPeriodEndState.isLoading,
+        onCancelTariffAtPeriodEnd,
         onBuy,
         onConfirmPendingUpgrade,
         onCancelPendingUpgrade,

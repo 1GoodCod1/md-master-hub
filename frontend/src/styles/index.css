@@ -28,9 +28,8 @@
   --cta: 25 95% 53%;
   --cta-foreground: 0 0% 100%;
   --radius: 0.75rem;
-  /* Home page gradient (light): subtle cool top → neutral */
-  --home-gradient-from: 215 20% 98%;
-  --home-gradient-to: 220 14% 96%;
+  /* Home page: solid modern background (light) */
+  --home-bg: 220 18% 98%;
   /* Overlay backdrop */
   --select-backdrop: hsla(40, 15%, 20%, 0.12);
 }
@@ -59,22 +58,15 @@ html[data-theme="dark"],
   --ring: 174 72% 45%;
   --cta: 38 92% 50%;
   --cta-foreground: 0 0% 100%;
-  /* Home page gradient (dark): deep warm top → darker bottom */
-  --home-gradient-from: 47 26% 9%;
-  --home-gradient-to: 47 29% 5%;
+  /* Home page: solid modern background (dark) */
+  --home-bg: 220 14% 7%;
   /* Overlay backdrop */
   --select-backdrop: rgba(0, 0, 0, 0.5);
 }
 
-/* Home page — professional gradient background */
+/* Home page — solid modern background (no gradient) */
 .bg-home-gradient {
-  background: linear-gradient(
-    180deg,
-    hsl(var(--home-gradient-from)) 0%,
-    hsl(var(--home-gradient-to)) 50%,
-    hsl(var(--background)) 100%
-  );
-  background-attachment: scroll;
+  background-color: hsl(var(--home-bg));
 }
 
 * {
@@ -155,6 +147,11 @@ body {
 [role="dialog"] {
   background-color: hsl(var(--card)) !important;
   color: hsl(var(--foreground));
+}
+
+/* Select dropdown — opaque background, no transparency */
+.select-dropdown-content {
+  background-color: hsl(var(--popover)) !important;
 }
 
 /* Select dropdown backdrop — hide content behind when open */

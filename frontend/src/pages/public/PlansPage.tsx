@@ -29,6 +29,9 @@ export default function PlansPage() {
     checkoutLoading,
     confirmLoading,
     cancelLoading,
+    cancelAtPeriodEnd,
+    cancelAtPeriodEndLoading,
+    onCancelTariffAtPeriodEnd,
     onBuy,
     onConfirmPendingUpgrade,
     onCancelPendingUpgrade,
@@ -130,6 +133,9 @@ export default function PlansPage() {
           lifetimePremium={lifetimePremium}
           confirmLoading={confirmLoading}
           cancelLoading={cancelLoading}
+          cancelAtPeriodEnd={cancelAtPeriodEnd}
+          cancelAtPeriodEndLoading={cancelAtPeriodEndLoading}
+          onCancelTariffAtPeriodEnd={onCancelTariffAtPeriodEnd}
           onConfirmUpgrade={onConfirmPendingUpgrade}
           onCancelUpgrade={onCancelPendingUpgrade}
         />

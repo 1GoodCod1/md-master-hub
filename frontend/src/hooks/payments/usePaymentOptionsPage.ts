@@ -70,7 +70,11 @@ export function usePaymentOptionsPage() {
     if (isPendingUpgrade) {
       try {
         const res = await confirmPendingUpgrade().unwrap();
-        const url = (res as any)?.data?.checkoutUrl ?? (res as any)?.checkoutUrl ?? (res as any)?.url;
+        const url =
+          (res as any)?.data?.checkoutUrl ??
+          (res as any)?.data?.url ??
+          (res as any)?.checkoutUrl ??
+          (res as any)?.url;
         if (url) {
           window.location.href = url;
           return;
@@ -88,13 +92,17 @@ export function usePaymentOptionsPage() {
     }
     try {
       const res = await createCheckout({ masterId: myMasterId, tariffType: planKey }).unwrap();
-      if ((res as any)?.pendingUpgrade) {
+      if ((res as any)?.data?.pendingUpgrade ?? (res as any)?.pendingUpgrade) {
         toast.success(t('plans.pendingUpgradeCreated'));
         myProfile.refetch();
         navigate('/plans', { replace: true });
         return;
       }
-      const url = (res as any)?.data?.checkoutUrl ?? (res as any)?.checkoutUrl ?? (res as any)?.url;
+      const url =
+        (res as any)?.data?.checkoutUrl ??
+        (res as any)?.data?.url ??
+        (res as any)?.checkoutUrl ??
+        (res as any)?.url;
       if (url) {
         window.location.href = url;
         return;
@@ -116,8 +124,9 @@ export function usePaymentOptionsPage() {
         masterId: myMasterId,
         tariffType: planKey,
       }).unwrap();
-      const qrUrl = (res as any)?.qrUrl;
-      const paymentId = (res as any)?.paymentId ?? (res as any)?.orderId;
+      const raw = (res as any)?.data ?? res;
+      const qrUrl = raw?.qrUrl;
+      const paymentId = raw?.paymentId ?? raw?.orderId;
       if (qrUrl) return { qrUrl, paymentId: paymentId ?? '' };
       toast.error(t('plans.noCheckoutUrl'));
       return null;

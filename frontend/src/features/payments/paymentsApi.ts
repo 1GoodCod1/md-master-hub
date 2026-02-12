@@ -37,6 +37,13 @@ export const paymentsApi = api.injectEndpoints({
       query: () => ({ url: '/payments/cancel-pending-upgrade', method: 'POST' }),
       invalidatesTags: ['Payments', 'Master'],
     }),
+    paymentsCancelTariffAtPeriodEnd: build.mutation<
+      { message?: string; tariffExpiresAt?: string } | any,
+      void
+    >({
+      query: () => ({ url: '/payments/cancel-tariff-at-period-end', method: 'POST' }),
+      invalidatesTags: ['Payments', 'Master'],
+    }),
     paymentsCreatePremiumLeadCheckout: build.mutation<any, { masterId: string; amount: number }>({
       query: (body) => ({ url: '/payments/create-premium-lead-checkout', method: 'POST', data: body }),
       invalidatesTags: ['Payments'],
@@ -64,6 +71,7 @@ export const {
   usePaymentsMyQuery,
   usePaymentsConfirmPendingUpgradeMutation,
   usePaymentsCancelPendingUpgradeMutation,
+  usePaymentsCancelTariffAtPeriodEndMutation,
   usePaymentsCreatePremiumLeadCheckoutMutation,
   usePaymentsCheckPremiumLeadPaymentQuery,
   usePaymentsExtraPhotosCheckoutMutation,

@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { MastersPinsService } from '../../masters/services/masters-pins.service';
 import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
-import { TariffType } from '@prisma/client';
+import { NotificationCategory, TariffType } from '@prisma/client';
 
 @Injectable()
 export class PaymentsWebhookService {
@@ -13,7 +13,7 @@ export class PaymentsWebhookService {
     private readonly prisma: PrismaService,
     private readonly pinsService: MastersPinsService,
     private readonly inAppNotifications: InAppNotificationService,
-  ) { }
+  ) {}
 
   /**
    * Обработка успешного завершения сессии (checkout.session.completed)
@@ -78,7 +78,7 @@ export class PaymentsWebhookService {
       if (master) {
         await this.inAppNotifications.notify({
           userId: master.userId,
-          category: 'PAYMENT_SUCCESS' as any,
+          category: NotificationCategory.PAYMENT_SUCCESS,
           title: 'Оплата прошла успешно',
           message: tariffType
             ? `Тариф ${tariffType} активирован`
@@ -127,7 +127,7 @@ export class PaymentsWebhookService {
         if (master) {
           await this.inAppNotifications.notify({
             userId: master.userId,
-            category: 'PAYMENT_FAILED' as any,
+            category: NotificationCategory.PAYMENT_FAILED,
             title: 'Ошибка оплаты',
             message: 'Платёж не прошёл. Пожалуйста, попробуйте ещё раз.',
             metadata: { masterId, sessionId },
@@ -136,7 +136,9 @@ export class PaymentsWebhookService {
         }
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        this.logger.warn(`Failed to send in-app payment failed notification: ${msg}`);
+        this.logger.warn(
+          `Failed to send in-app payment failed notification: ${msg}`,
+        );
       }
     }
   }
@@ -170,6 +172,7 @@ export class PaymentsWebhookService {
         tariffType,
         tariffExpiresAt: expiresAt,
         isFeatured: tariffType !== TariffType.BASIC,
+        tariffCancelAtPeriodEnd: false,
       },
     });
   }

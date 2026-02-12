@@ -72,6 +72,40 @@ export class PaymentsUpgradeService {
     return { message: 'Pending upgrade cancelled' };
   }
 
+  /**
+   * Отмена подписки в конце периода: тариф остаётся активным до tariffExpiresAt, затем не продлевается.
+   */
+  async cancelTariffAtPeriodEnd(userId: string) {
+    const master = await this.prisma.master.findUnique({
+      where: { userId },
+      select: {
+        id: true,
+        tariffType: true,
+        tariffExpiresAt: true,
+        lifetimePremium: true,
+      },
+    });
+    if (!master) throw new NotFoundException('Master not found');
+    if (master.lifetimePremium) {
+      throw new BadRequestException('Lifetime premium cannot be cancelled.');
+    }
+    if (master.tariffType === 'BASIC' || !master.tariffExpiresAt) {
+      throw new BadRequestException('No active paid tariff to cancel.');
+    }
+    if (master.tariffExpiresAt.getTime() <= Date.now()) {
+      throw new BadRequestException('Tariff already expired.');
+    }
+
+    await this.prisma.master.update({
+      where: { id: master.id },
+      data: { tariffCancelAtPeriodEnd: true },
+    });
+    return {
+      message: 'Subscription will cancel at period end.',
+      tariffExpiresAt: master.tariffExpiresAt,
+    };
+  }
+
   private async resetPendingUpgrade(masterId: string) {
     await this.prisma.master.update({
       where: { id: masterId },

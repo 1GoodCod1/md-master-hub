@@ -60,7 +60,8 @@ export class UsersManageService {
 
   /**
    * Переключить состояние верификации пользователя.
-   * При установке verified для мастера — автоматически выдать Premium на 1 месяц.
+   * Сейчас при верификации только isVerified + pendingVerification.
+   * ПОЗЖЕ ВАЖНО! Ниже закомментирована автовыдача Premium на 1 месяц — раскомментировать при включении.
    */
   async toggleVerify(id: string) {
     const user = await this.prisma.user.findUnique({
@@ -79,18 +80,23 @@ export class UsersManageService {
     });
 
     if (newVerified && user.role === 'MASTER' && user.masterProfile) {
-      const expiresAt = new Date();
-      expiresAt.setMonth(expiresAt.getMonth() + 1);
       await this.prisma.master.update({
         where: { id: user.masterProfile.id },
-        data: {
-          tariffType: 'PREMIUM',
-          tariffExpiresAt: expiresAt,
-          lifetimePremium: false,
-          isFeatured: true,
-          pendingVerification: false,
-        },
+        data: { pendingVerification: false },
       });
+      // ПОЗЖЕ ВАЖНО! Автовыдача Premium при верификации — раскомментировать при включении:
+      // const expiresAt = new Date();
+      // expiresAt.setMonth(expiresAt.getMonth() + 1);
+      // await this.prisma.master.update({
+      //   where: { id: user.masterProfile.id },
+      //   data: {
+      //     tariffType: 'PREMIUM',
+      //     tariffExpiresAt: expiresAt,
+      //     lifetimePremium: false,
+      //     isFeatured: true,
+      //     pendingVerification: false,
+      //   },
+      // });
     }
 
     await this.invalidateCache(id);

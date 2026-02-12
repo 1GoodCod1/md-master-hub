@@ -135,6 +135,10 @@ export class PaymentsService {
     return this.upgradeService.cancelPendingUpgrade(userId);
   }
 
+  async cancelTariffAtPeriodEnd(userId: string) {
+    return this.upgradeService.cancelTariffAtPeriodEnd(userId);
+  }
+
   // ==================== ВСПОМОГАТЕЛЬНЫЕ ====================
 
   /**

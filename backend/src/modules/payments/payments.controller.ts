@@ -169,6 +169,18 @@ export class PaymentsController {
     return this.paymentsService.cancelPendingUpgrade(user.id);
   }
 
+  @Post('cancel-tariff-at-period-end')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Cancel subscription at period end (stays active until tariffExpiresAt)',
+  })
+  async cancelTariffAtPeriodEnd(@GetUser() user: JwtUser) {
+    return this.paymentsService.cancelTariffAtPeriodEnd(user.id);
+  }
+
   @Post('create-extra-photos-checkout')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER')

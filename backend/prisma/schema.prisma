@@ -202,6 +202,7 @@ model Master {
   cityId         String
   categoryId     String
   tariffExpiresAt DateTime?
+  tariffCancelAtPeriodEnd Boolean @default(false)
   pendingUpgradeTo TariffType?
   pendingUpgradeCreatedAt DateTime?
   isFeatured     Boolean     @default(false)

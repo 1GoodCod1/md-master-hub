@@ -82,6 +82,11 @@ export class PaymentsStripeService {
     }
 
     const priceId = await this.getPriceId(tariffType);
+    if (!priceId?.trim()) {
+      throw new BadRequestException(
+        `Stripe price not configured for tariff ${tariffType}. Set stripe.priceVip / stripe.pricePremium in config or add stripePriceId to tariff.`,
+      );
+    }
     const amount = await this.getAmount(tariffType);
     const days = await this.getDays(tariffType);
 
@@ -93,6 +98,12 @@ export class PaymentsStripeService {
       cancel_url: `${this.configService.get('frontendUrl')}/cancel`,
       metadata: { masterId, tariffType, days: days.toString() },
     });
+
+    if (!session.url) {
+      throw new BadRequestException(
+        'Stripe did not return checkout URL. Check Stripe dashboard and price configuration.',
+      );
+    }
 
     await this.prisma.payment.create({
       data: {

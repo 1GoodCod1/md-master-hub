@@ -21,7 +21,7 @@ export class VerificationActionService {
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
     private readonly inAppNotifications: InAppNotificationService,
-  ) { }
+  ) {}
 
   /**
    * Подать заявку на верификацию
@@ -96,15 +96,21 @@ export class VerificationActionService {
     });
 
     // In-app уведомление админам о новой заявке на верификацию
-    const masterName = [user.firstName, user.lastName].filter(Boolean).join(' ').trim() || user.phone;
-    await this.inAppNotifications.notifyNewVerificationRequest({
-      verificationId: verification.id,
-      masterId: user.masterProfile.id,
-      masterName,
-    }).catch((e: unknown) => {
-      const msg = e instanceof Error ? e.message : String(e);
-      this.logger.warn(`Failed to send in-app new verification notification: ${msg}`);
-    });
+    const masterName =
+      [user.firstName, user.lastName].filter(Boolean).join(' ').trim() ||
+      user.phone;
+    await this.inAppNotifications
+      .notifyNewVerificationRequest({
+        verificationId: verification.id,
+        masterId: user.masterProfile.id,
+        masterName,
+      })
+      .catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(
+          `Failed to send in-app new verification notification: ${msg}`,
+        );
+      });
 
     return {
       message: 'Заявка на верификацию успешно отправлена',
@@ -149,7 +155,8 @@ export class VerificationActionService {
       },
     });
 
-    // Если одобрено — обновляем статус мастера и пользователя; первым 100 — премиум на 1 месяц
+    // Если одобрено — обновляем статус мастера и пользователя.
+    // ПОЗЖЕ ВАЖНО! Автовыдача премиума первым 100 — закомментирована ниже, раскомментировать при включении.
     if (dto.decision === VerificationDecision.APPROVE) {
       const userId = verification.master.userId;
       const masterData: {
@@ -161,14 +168,15 @@ export class VerificationActionService {
       } = {
         pendingVerification: false,
       };
-      if (isWithinFirst100) {
-        const expiresAt = new Date();
-        expiresAt.setMonth(expiresAt.getMonth() + 1);
-        masterData.tariffType = 'PREMIUM';
-        masterData.tariffExpiresAt = expiresAt;
-        masterData.lifetimePremium = false;
-        masterData.isFeatured = true;
-      }
+      // ПОЗЖЕ ВАЖНО! Раскомментировать для выдачи Premium первым 100 на 1 месяц:
+      // if (isWithinFirst100) {
+      //   const expiresAt = new Date();
+      //   expiresAt.setMonth(expiresAt.getMonth() + 1);
+      //   masterData.tariffType = 'PREMIUM';
+      //   masterData.tariffExpiresAt = expiresAt;
+      //   masterData.lifetimePremium = false;
+      //   masterData.isFeatured = true;
+      // }
       await this.prisma.$transaction([
         this.prisma.master.update({
           where: { id: verification.masterId },
@@ -182,13 +190,18 @@ export class VerificationActionService {
       await this.invalidateCache(userId);
 
       // In-app уведомление мастеру: верификация одобрена
-      await this.inAppNotifications.notifyVerificationApproved(
-        userId,
-        { verificationId, masterId: verification.masterId, isFirst100: isWithinFirst100 },
-      ).catch((e: unknown) => {
-        const msg = e instanceof Error ? e.message : String(e);
-        this.logger.warn(`Failed to send in-app verification approved: ${msg}`);
-      });
+      await this.inAppNotifications
+        .notifyVerificationApproved(userId, {
+          verificationId,
+          masterId: verification.masterId,
+          isFirst100: isWithinFirst100,
+        })
+        .catch((e: unknown) => {
+          const msg = e instanceof Error ? e.message : String(e);
+          this.logger.warn(
+            `Failed to send in-app verification approved: ${msg}`,
+          );
+        });
     } else {
       // Если отклонено - сбрасываем флаг ожидания
       await this.prisma.master.update({
@@ -198,13 +211,18 @@ export class VerificationActionService {
 
       // In-app уведомление мастеру: верификация отклонена
       const userId = verification.master.userId;
-      await this.inAppNotifications.notifyVerificationRejected(
-        userId,
-        { verificationId, masterId: verification.masterId, reason: dto.notes || undefined },
-      ).catch((e: unknown) => {
-        const msg = e instanceof Error ? e.message : String(e);
-        this.logger.warn(`Failed to send in-app verification rejected: ${msg}`);
-      });
+      await this.inAppNotifications
+        .notifyVerificationRejected(userId, {
+          verificationId,
+          masterId: verification.masterId,
+          reason: dto.notes || undefined,
+        })
+        .catch((e: unknown) => {
+          const msg = e instanceof Error ? e.message : String(e);
+          this.logger.warn(
+            `Failed to send in-app verification rejected: ${msg}`,
+          );
+        });
     }
 
     return {

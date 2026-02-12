@@ -1,17 +1,33 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { TariffType } from '@prisma/client';
+import { Payment, TariffType } from '@prisma/client';
 import { PrismaService } from '../../shared/database/prisma.service';
+
+export type GetTariffResult = {
+  tariffType: TariffType;
+  tariffExpiresAt: Date | null;
+  tariffCancelAtPeriodEnd: boolean;
+  lifetimePremium: boolean;
+  isExpired: boolean;
+  pendingUpgrade: {
+    to: TariffType;
+    createdAt: Date;
+    expiresAt: Date;
+    hoursRemaining: number;
+  } | null;
+  lastPayment: Payment | null;
+};
 
 @Injectable()
 export class MastersTariffService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getTariff(userId: string) {
+  async getTariff(userId: string): Promise<GetTariffResult> {
     const master = await this.prisma.master.findUnique({
       where: { userId },
       select: {
         tariffType: true,
         tariffExpiresAt: true,
+        tariffCancelAtPeriodEnd: true,
         lifetimePremium: true,
         pendingUpgradeTo: true,
         pendingUpgradeCreatedAt: true,
@@ -31,12 +47,7 @@ export class MastersTariffService {
       master.tariffExpiresAt && master.tariffExpiresAt < new Date();
 
     // Проверяем таймаут pending upgrade (12 часов)
-    let pendingUpgrade: {
-      to: NonNullable<typeof master.pendingUpgradeTo>;
-      createdAt: Date;
-      expiresAt: Date;
-      hoursRemaining: number;
-    } | null = null;
+    let pendingUpgrade: GetTariffResult['pendingUpgrade'] = null;
     if (master.pendingUpgradeTo && master.pendingUpgradeCreatedAt) {
       const hoursSinceCreation =
         (Date.now() - master.pendingUpgradeCreatedAt.getTime()) /
@@ -53,13 +64,24 @@ export class MastersTariffService {
       }
     }
 
+    const tariffCancelAtPeriodEnd: boolean = Boolean(
+      master.tariffCancelAtPeriodEnd,
+    );
+    const isExpiredResult: boolean = master.lifetimePremium
+      ? false
+      : Boolean(isExpired);
+    // Prisma select with relation returns Payment[]; type is not narrowed by ESLint
+    const payments = master.payments as Payment[];
+    const lastPayment: Payment | null = payments.at(0) ?? null;
+
     return {
       tariffType: master.tariffType,
       tariffExpiresAt: master.tariffExpiresAt,
+      tariffCancelAtPeriodEnd,
       lifetimePremium: master.lifetimePremium,
-      isExpired: master.lifetimePremium ? false : isExpired,
+      isExpired: isExpiredResult,
       pendingUpgrade,
-      lastPayment: master.payments[0] || null,
+      lastPayment,
     };
   }
 

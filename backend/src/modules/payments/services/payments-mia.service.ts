@@ -85,7 +85,7 @@ export class PaymentsMiaService {
     private readonly webhookService: PaymentsWebhookService,
   ) {}
 
-  /** MIA API доступен (для реальных платежей и test-pay) */
+  /** MIA API доступен (для реальных платежей и test-pay). В sandbox terminalId необязателен. */
   private isMiaApiConfigured(): boolean {
     const clientId = this.configService.get<string>('mia.clientId')?.trim();
     const clientSecret = this.configService
@@ -93,7 +93,9 @@ export class PaymentsMiaService {
       ?.trim();
     const baseUrl = this.configService.get<string>('mia.baseUrl')?.trim();
     const terminalId = this.configService.get<string>('mia.terminalId')?.trim();
-    return !!(clientId && clientSecret && baseUrl && terminalId);
+    const sandbox = this.configService.get<boolean>('mia.sandbox');
+    const hasRequired = !!(clientId && clientSecret && baseUrl);
+    return sandbox ? hasRequired : !!(hasRequired && terminalId);
   }
 
   /**
@@ -207,7 +209,10 @@ export class PaymentsMiaService {
       };
     }
 
-    const terminalId = this.configService.get<string>('mia.terminalId')?.trim();
+    const terminalIdRaw = this.configService
+      .get<string>('mia.terminalId')
+      ?.trim();
+    const terminalId = terminalIdRaw || (sandbox ? 'P011111' : undefined);
     const apiUrl = this.configService.get<string>('apiUrl')?.replace(/\/$/, '');
     const missing: string[] = [];
     if (!terminalId) missing.push('MIA_TERMINAL_ID');

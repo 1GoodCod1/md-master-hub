@@ -16,10 +16,26 @@ export class BookingsService {
   async create(
     dto: CreateBookingDto,
     clientPhone: string,
-    clientName?: string,
-    authUser?: { id?: string; role?: string; phoneVerified?: boolean } | null,
+    clientName: string | undefined,
+    authUser: {
+      id: string;
+      role: string;
+      phoneVerified?: boolean;
+      masterProfile?: { id: string } | null;
+    },
   ) {
-    const { masterId, startTime, endTime, notes } = dto;
+    if (!authUser) {
+      throw new ForbiddenException(
+        'Only authorized users can create bookings. Please log in.',
+      );
+    }
+    if (authUser.role !== 'CLIENT' && authUser.role !== 'MASTER') {
+      throw new ForbiddenException(
+        'Only clients or masters can create bookings.',
+      );
+    }
+
+    const { masterId, startTime, endTime, notes, leadId } = dto;
 
     const master = await this.prisma.master.findUnique({
       where: { id: masterId },
@@ -29,10 +45,65 @@ export class BookingsService {
       throw new NotFoundException('Master not found');
     }
 
-    if (authUser?.role === 'CLIENT' && !authUser.phoneVerified) {
-      throw new ForbiddenException(
-        'Phone verification required to create bookings. Please verify your phone number first.',
-      );
+    let resolvedPhone = clientPhone;
+    let resolvedName = clientName;
+    let resolvedClientId: string | null = null;
+    const resolvedLeadId: string | null = leadId ?? null;
+
+    if (authUser.role === 'MASTER') {
+      if (!leadId) {
+        throw new BadRequestException(
+          'Master can only create bookings from a lead (leadId required).',
+        );
+      }
+      const masterProfileId = authUser.masterProfile?.id;
+      if (!masterProfileId || masterProfileId !== masterId) {
+        throw new ForbiddenException(
+          'You can only create bookings for your own profile.',
+        );
+      }
+      const lead = await this.prisma.lead.findUnique({
+        where: { id: leadId },
+        select: {
+          id: true,
+          masterId: true,
+          clientPhone: true,
+          clientName: true,
+          clientId: true,
+        },
+      });
+      if (!lead || lead.masterId !== masterId) {
+        throw new BadRequestException(
+          'Lead not found or does not belong to this master.',
+        );
+      }
+      resolvedPhone = lead.clientPhone;
+      resolvedName = lead.clientName ?? undefined;
+      resolvedClientId = lead.clientId;
+    } else {
+      // CLIENT
+      if (authUser.phoneVerified === false) {
+        throw new ForbiddenException(
+          'Phone verification required to create bookings. Please verify your phone number first.',
+        );
+      }
+      resolvedClientId = authUser.id;
+      if (leadId) {
+        const lead = await this.prisma.lead.findUnique({
+          where: { id: leadId },
+          select: { id: true, masterId: true, clientId: true },
+        });
+        if (!lead || lead.masterId !== masterId) {
+          throw new BadRequestException(
+            'Lead not found or does not belong to this master.',
+          );
+        }
+        if (lead.clientId !== authUser.id) {
+          throw new ForbiddenException(
+            'You can only create a booking for your own lead.',
+          );
+        }
+      }
     }
 
     const start = new Date(startTime);
@@ -70,16 +141,13 @@ export class BookingsService {
       throw new BadRequestException('This time slot is already booked');
     }
 
-    // clientId — для авторизованного CLIENT (как в Lead); гости — null
-    const clientId =
-      authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
-
     const booking = await this.prisma.booking.create({
       data: {
         masterId,
-        clientPhone,
-        clientName,
-        clientId,
+        leadId: resolvedLeadId,
+        clientPhone: resolvedPhone,
+        clientName: resolvedName,
+        clientId: resolvedClientId,
         startTime: start,
         endTime: end,
         notes,
@@ -98,6 +166,7 @@ export class BookingsService {
             category: true,
           },
         },
+        lead: true,
       },
     });
 
@@ -126,6 +195,7 @@ export class BookingsService {
             category: true,
           },
         },
+        lead: true,
       },
     });
 
@@ -254,5 +324,53 @@ export class BookingsService {
       slots: availableSlots,
       bookings,
     };
+  }
+
+  /**
+   * Calendar view for master: bookings + leads without any booking (for "Лиды без записи" column).
+   */
+  async getCalendar(masterId: string, status?: string) {
+    const where: Prisma.BookingWhereInput = { masterId };
+    if (status && status in BookingStatus) {
+      where.status = status as BookingStatus;
+    }
+
+    const [bookings, leadsWithoutBooking] = await Promise.all([
+      this.prisma.booking.findMany({
+        where,
+        orderBy: { startTime: 'asc' },
+        include: {
+          master: {
+            include: {
+              user: { select: { id: true, isVerified: true } },
+              city: true,
+              category: true,
+            },
+          },
+          lead: true,
+        },
+      }),
+      this.prisma.lead.findMany({
+        where: {
+          masterId,
+          status: { in: ['NEW', 'IN_PROGRESS'] },
+          bookings: { none: {} },
+        },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          master: {
+            select: {
+              id: true,
+              slug: true,
+              user: { select: { firstName: true, lastName: true } },
+              category: { select: { id: true, name: true } },
+              city: { select: { id: true, name: true } },
+            },
+          },
+        },
+      }),
+    ]);
+
+    return { bookings, leadsWithoutBooking };
   }
 }

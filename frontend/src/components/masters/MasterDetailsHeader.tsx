@@ -69,10 +69,10 @@ export const MasterDetailsHeader = ({
             </Button>
           )}
           <Button asChild className="font-semibold shadow-[0_2px_12px_rgba(13,148,136,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(13,148,136,0.45)]">
-            <RouterLink to={`/masters/${slug}/book`}>
+            <a href="#lead-form" data-master-slug={slug}>
               <CalendarDays className="h-4 w-4" />
-              {t('masterDetails.bookAppointment')}
-            </RouterLink>
+              {t('masterDetails.leaveRequest', 'Leave request')}
+            </a>
           </Button>
           <Button asChild variant="outline" className="border-border hover:border-primary hover:bg-primary/5">
             <RouterLink to="/masters">{t('common.back')}</RouterLink>

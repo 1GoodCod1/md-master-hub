@@ -9,6 +9,7 @@ import {
   MessageCircle,
   CheckCircle,
   Clock,
+  CalendarDays,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useNavigate } from 'react-router-dom';
@@ -167,7 +168,11 @@ export const MasterDetailsLeadForm = ({
             {t('masterDetails.leadSentDesc', 'Мастер получил вашу заявку. Вы можете начать чат для обсуждения деталей.')}
           </p>
           <div className="space-y-3">
-            <Button size="lg" className="w-full gap-2 font-semibold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500" onClick={handleOpenChat} disabled={isCreatingChat}>
+            <Button size="lg" className="w-full gap-2 font-semibold bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500" onClick={() => navigate(`/client-dashboard/leads/${submittedLeadId}/book`)}>
+              <CalendarDays className="h-4 w-4" />
+              {t('masterDetails.chooseTime', 'Выбрать время')}
+            </Button>
+            <Button size="lg" variant="outline" className="w-full gap-2 font-semibold border-[#f5f4eb] dark:border-white/10 hover:border-amber-500/40 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={handleOpenChat} disabled={isCreatingChat}>
               {isCreatingChat ? (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
               ) : (

@@ -144,7 +144,7 @@ export default function MasterDetailsPage() {
             </div>
           </div>
 
-          <div className="md:col-span-5">
+          <div id="lead-form" className="md:col-span-5">
             <div className="md:sticky md:top-24">
               <MasterDetailsLeadForm
                 isAuthed={isAuthed}

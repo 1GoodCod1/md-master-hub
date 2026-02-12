@@ -24,7 +24,6 @@ import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
-import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 
 interface RequestWithUser extends Request {
   user?: {
@@ -32,6 +31,7 @@ interface RequestWithUser extends Request {
     role: string;
     phone?: string | null;
     firstName?: string | null;
+    phoneVerified?: boolean;
     masterProfile?: { id: string } | null;
   };
 }
@@ -42,31 +42,36 @@ export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
   @Post()
-  @UseGuards(OptionalJwtAuthGuard)
-  @ApiOperation({ summary: 'Create booking (for clients)' })
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CLIENT', 'MASTER')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary:
+      'Create booking (CLIENT: for self, optionally from lead; MASTER: from lead only)',
+  })
   @ApiResponse({ status: 201, description: 'Booking created' })
   async create(
     @Body()
     dto: CreateBookingDto & { clientPhone?: string; clientName?: string },
     @Req() req: RequestWithUser,
   ) {
+    if (!req.user) {
+      throw new BadRequestException('User not authenticated');
+    }
+
     let phone: string;
     let name: string | undefined;
 
-    if (req.user) {
-      if (req.user.role === 'CLIENT') {
-        phone = req.user.phone ?? '';
-        name = req.user.firstName ?? dto.clientName;
-      } else {
-        throw new Error('Masters cannot create bookings');
+    if (req.user.role === 'CLIENT') {
+      phone = req.user.phone ?? '';
+      name = req.user.firstName ?? dto.clientName;
+      if (!phone) {
+        throw new BadRequestException('Client phone is required');
       }
     } else {
-      phone = dto.clientPhone || '';
-      name = dto.clientName;
-    }
-
-    if (!phone) {
-      throw new Error('Client phone is required');
+      // MASTER: service will resolve phone/name from lead
+      phone = '';
+      name = undefined;
     }
 
     const {
@@ -98,6 +103,28 @@ export class BookingsController {
     }
 
     return this.bookingsService.findAllForMaster(masterId, status);
+  }
+
+  @Get('master/:masterId/calendar')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get calendar data: bookings + leads without booking',
+  })
+  @ApiQuery({ name: 'status', required: false })
+  async getCalendar(
+    @Param('masterId') masterId: string,
+    @Req() req: RequestWithUser,
+    @Query('status') status?: string,
+  ) {
+    if (req.user?.role !== 'ADMIN') {
+      const master = req.user?.masterProfile;
+      if (!master || master.id !== masterId) {
+        throw new BadRequestException('You can only view your own calendar');
+      }
+    }
+    return this.bookingsService.getCalendar(masterId, status);
   }
 
   @Get('my-bookings')

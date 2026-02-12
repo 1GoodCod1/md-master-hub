@@ -36,4 +36,13 @@ export class CreateBookingDto {
   @IsString()
   @IsOptional()
   clientName?: string;
+
+  @ApiProperty({
+    required: false,
+    description:
+      'Link booking to a lead (client: own lead; master: any lead of this master)',
+  })
+  @IsString()
+  @IsOptional()
+  leadId?: string;
 }

@@ -121,16 +121,13 @@ export class LeadsQueryService {
   }
 
   /**
-   * Получение одного лида
+   * Получение одного лида (MASTER/ADMIN: свой/любой; CLIENT: только свой по clientId)
    */
   async findOne(idOrEncoded: string, authUser: JwtUser) {
     const decodedId = decodeId(idOrEncoded);
     const leadId = decodedId || idOrEncoded;
 
     const masterId = authUser.masterProfile?.id;
-    if (!masterId && authUser.role !== 'ADMIN') {
-      throw new BadRequestException('Master profile not found');
-    }
 
     const lead = await this.prisma.lead.findUnique({
       where: { id: leadId },
@@ -143,16 +140,38 @@ export class LeadsQueryService {
           },
         },
         client: { select: { firstName: true, lastName: true } },
+        master: {
+          select: {
+            id: true,
+            slug: true,
+            user: { select: { firstName: true, lastName: true } },
+            category: { select: { id: true, name: true } },
+            city: { select: { id: true, name: true } },
+          },
+        },
       },
     });
 
     if (!lead) throw new NotFoundException('Lead not found');
 
-    if (authUser.role !== 'ADMIN' && lead.masterId !== masterId) {
-      throw new ForbiddenException('Access denied');
+    if (authUser.role === 'ADMIN') return lead;
+    if (authUser.role === 'CLIENT') {
+      if (lead.clientId !== authUser.id) {
+        throw new ForbiddenException('Access denied');
+      }
+      return lead;
+    }
+    if (authUser.role === 'MASTER') {
+      if (!masterId) {
+        throw new BadRequestException('Master profile not found');
+      }
+      if (lead.masterId !== masterId) {
+        throw new ForbiddenException('Access denied');
+      }
+      return lead;
     }
 
-    return lead;
+    throw new ForbiddenException('Access denied');
   }
 
   /**

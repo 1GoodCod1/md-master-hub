@@ -18,7 +18,6 @@ const PaymentOptionsPage = lazy(() => import('@/pages/public/PaymentOptionsPage'
 const PaymentSuccessPage = lazy(() => import('@/pages/public/PaymentSuccessPage'));
 const FAQPage = lazy(() => import('@/pages/public/FAQPage'));
 const HowItWorksPage = lazy(() => import('@/pages/public/HowItWorksPage'));
-const BookingPage = lazy(() => import('@/pages/public/BookingPage'));
 const ContactsPage = lazy(() => import('@/pages/public/ContactsPage'));
 const PrivacyPolicyPage = lazy(() => import('@/pages/public/PrivacyPolicyPage'));
 const TermsOfUsePage = lazy(() => import('@/pages/public/TermsOfUsePage'));
@@ -68,6 +67,7 @@ const IdeasAdminPage = lazy(() => import('@/pages/admin/IdeasAdminPage'));
 // Client pages
 const ClientDashboardPage = lazy(() => import('@/pages/client/ClientDashboardPage'));
 const ClientBookingsPage = lazy(() => import('@/pages/client/ClientBookingsPage'));
+const ClientLeadBookPage = lazy(() => import('@/pages/client/ClientLeadBookPage'));
 const ClientLeadsPage = lazy(() => import('@/pages/client/ClientLeadsPage'));
 const ClientFavoritesPage = lazy(() => import('@/pages/client/ClientFavoritesPage'));
 const ClientReportsPage = lazy(() => import('@/pages/client/ClientReportsPage'));
@@ -91,7 +91,6 @@ export const router = createBrowserRouter([
       { index: true, element: <LazyPage><HomePage /></LazyPage> },
       { path: 'masters', element: <LazyPage><MastersPage /></LazyPage> },
       { path: 'masters/:slug', element: <Suspense fallback={null}><MasterDetailsPage /></Suspense> },
-      { path: 'masters/:slug/book', element: <LazyPage><BookingPage /></LazyPage> },
       { path: 'plans', element: <LazyPage><PlansPage /></LazyPage> },
       { path: 'plans/checkout', element: <LazyPage><PaymentOptionsPage /></LazyPage> },
       { path: 'plans/checkout/success', element: <LazyPage><PaymentSuccessPage /></LazyPage> },
@@ -149,6 +148,7 @@ export const router = createBrowserRouter([
             children: [
               { index: true, element: <LazyPage><ClientDashboardPage /></LazyPage> },
               { path: 'bookings', element: <LazyPage><ClientBookingsPage /></LazyPage> },
+              { path: 'leads/:leadId/book', element: <LazyPage><ClientLeadBookPage /></LazyPage> },
               { path: 'leads', element: <LazyPage><ClientLeadsPage /></LazyPage> },
               { path: 'favorites', element: <LazyPage><ClientFavoritesPage /></LazyPage> },
               { path: 'reports', element: <LazyPage><ClientReportsPage /></LazyPage> },

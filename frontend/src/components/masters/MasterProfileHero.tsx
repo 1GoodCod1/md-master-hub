@@ -2,7 +2,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft,
-  CalendarDays,
+  Send,
   MapPin,
   Briefcase,
   Star,
@@ -210,10 +210,10 @@ export const MasterProfileHero = ({
                   </Button>
                 )}
                 <Button asChild size="lg" className="gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500">
-                  <RouterLink to={`/masters/${slug}/book`}>
-                    <CalendarDays className="h-4 w-4" />
-                    {t('masterDetails.bookAppointment')}
-                  </RouterLink>
+                  <a href="#lead-form">
+                    <Send className="h-4 w-4" />
+                    {t('masterDetails.leaveRequest', 'Leave request')}
+                  </a>
                 </Button>
                 <Button asChild variant="outline" size="lg" className="border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40">
                   <RouterLink to="/masters">{t('common.back')}</RouterLink>

@@ -2,18 +2,27 @@ import { api } from '@/services/api';
 
 export const bookingsApi = api.injectEndpoints({
   endpoints: (build) => ({
-    bookingsCreate: build.mutation<any, { masterId: string; startTime: string; endTime: string; notes?: string; clientPhone?: string; clientName?: string }>({
+    bookingsCreate: build.mutation<any, { masterId: string; startTime: string; endTime: string; notes?: string; clientPhone?: string; clientName?: string; leadId?: string }>({
       query: (body) => ({ url: '/bookings', method: 'POST', data: body }),
-      invalidatesTags: ['Bookings'],
+      invalidatesTags: ['Bookings', 'Leads'],
     }),
 
     bookingsForMaster: build.query<any, { masterId: string; status?: string }>({
-      query: ({ masterId, status }) => ({ 
-        url: `/bookings/master/${masterId}`, 
-        method: 'GET', 
-        params: status ? { status } : {} 
+      query: ({ masterId, status }) => ({
+        url: `/bookings/master/${masterId}`,
+        method: 'GET',
+        params: status ? { status } : {},
       }),
       providesTags: ['Bookings'],
+    }),
+
+    bookingsCalendar: build.query<any, { masterId: string; status?: string }>({
+      query: ({ masterId, status }) => ({
+        url: `/bookings/master/${masterId}/calendar`,
+        method: 'GET',
+        params: status ? { status } : {},
+      }),
+      providesTags: ['Bookings', 'Leads'],
     }),
 
     bookingsMyBookings: build.query<any, void>({
@@ -39,6 +48,7 @@ export const bookingsApi = api.injectEndpoints({
 export const {
   useBookingsCreateMutation,
   useBookingsForMasterQuery,
+  useBookingsCalendarQuery,
   useBookingsMyBookingsQuery,
   useBookingsAvailableSlotsQuery,
   useBookingsUpdateStatusMutation,

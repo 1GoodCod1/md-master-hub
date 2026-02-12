@@ -93,8 +93,11 @@ export class LeadsController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('MASTER', 'ADMIN')
+  @Roles('MASTER', 'ADMIN', 'CLIENT')
   @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get one lead (master: own; client: own by clientId)',
+  })
   async findOne(@Param('id') idOrEncoded: string, @GetUser() user: JwtUser) {
     return this.leadsService.findOne(idOrEncoded, user);
   }

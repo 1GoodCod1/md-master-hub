@@ -82,7 +82,9 @@ export function connectSocket(store: Store) {
       ? backendTypeMap[String(rawType).toUpperCase()] ?? (rawType as MappedType)
       : undefined;
     if (!mapped) return;
-    const payload = p?.data ?? p;
+    // Keep full payload when backend sends title/message (in-app and admin notifications)
+    const payload =
+      p?.title != null || p?.message != null ? p : (p?.data ?? p);
     store.dispatch(pushEvent({ type: mapped, payload }));
 
     // Cache invalidation by event type
@@ -90,6 +92,7 @@ export function connectSocket(store: Store) {
       store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
       if (mapped === 'new_lead') toast('Новая заявка получена');
       else if (mapped === 'lead_status_updated') toast('Статус заявки обновлён');
+      else if (mapped === 'admin_new_lead') toast('Новая заявка (админ)');
     } else if (mapped === 'lead_sent') {
       store.dispatch(api.util.invalidateTags(['Leads']));
     } else if (mapped === 'new_chat_message') {
@@ -99,6 +102,7 @@ export function connectSocket(store: Store) {
       toast.success('Новый отзыв получен');
     } else if (mapped === 'payment_success' || mapped === 'payment_failed' || mapped === 'admin_new_payment') {
       store.dispatch(api.util.invalidateTags(['Payments']));
+      if (mapped === 'admin_new_payment') toast('Новый платёж');
     } else if (mapped === 'subscription_expiring' || mapped === 'subscription_expired') {
       store.dispatch(api.util.invalidateTags(['Me', 'Tariffs']));
     } else if (mapped === 'verification_approved' || mapped === 'verification_rejected') {

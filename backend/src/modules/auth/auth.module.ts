@@ -11,6 +11,7 @@ import { PrismaModule } from '../shared/database/prisma.module';
 import { AuditModule } from '../audit/audit.module';
 import { CacheModule } from '../shared/cache/cache.module';
 import { EmailModule } from '../email/email.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { TokenService } from './services/token.service';
 import { RegistrationService } from './services/registration.service';
 import { PasswordResetService } from './services/password-reset.service';
@@ -36,6 +37,7 @@ import { RefreshCookieService } from './services/refresh-cookie.service';
     AuditModule,
     CacheModule,
     EmailModule,
+    NotificationsModule,
   ],
   controllers: [AuthController],
   providers: [

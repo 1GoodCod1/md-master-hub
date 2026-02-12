@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../shared/database/prisma.service';
+import { InAppNotificationService } from '../notifications/services/in-app-notification.service';
 import { CreateReportDto } from './dto/create-report.dto';
 import { UpdateReportStatusDto } from './dto/update-report-status.dto';
 import { ReportsValidationService } from './services/reports-validation.service';
@@ -17,6 +18,7 @@ export class ReportsService {
     private readonly validationService: ReportsValidationService,
     private readonly actionService: ReportsActionService,
     private readonly queryService: ReportsQueryService,
+    private readonly inAppNotifications: InAppNotificationService,
   ) {}
 
   /**
@@ -28,7 +30,7 @@ export class ReportsService {
       dto,
     );
 
-    return this.prisma.report.create({
+    const report = await this.prisma.report.create({
       data: {
         clientId,
         masterId: dto.masterId,
@@ -46,6 +48,19 @@ export class ReportsService {
         lead: true,
       },
     });
+
+    try {
+      await this.inAppNotifications.notifyNewReport({
+        reportId: report.id,
+        reason: report.reason,
+        clientId: report.clientId,
+        masterId: report.masterId,
+      });
+    } catch (err) {
+      console.error('Failed to send new report notification:', err);
+    }
+
+    return report;
   }
 
   /**

@@ -69,20 +69,28 @@ export class PaymentsWebhookService {
       );
     }
 
-    // In-app уведомление мастеру об успешной оплате
+    // In-app уведомление мастеру и админам об успешной оплате
     try {
       const master = await this.prisma.master.findUnique({
         where: { id: masterId },
         select: { userId: true },
       });
-      if (master) {
+      if (master && tariffType) {
+        const amount =
+          typeof session.amount_total === 'number'
+            ? (session.amount_total / 100).toString()
+            : '0';
+        await this.inAppNotifications.notifyPaymentSuccess(master.userId, {
+          paymentId: session.id,
+          tariffType,
+          amount,
+        });
+      } else if (master) {
         await this.inAppNotifications.notify({
           userId: master.userId,
           category: NotificationCategory.PAYMENT_SUCCESS,
           title: 'Оплата прошла успешно',
-          message: tariffType
-            ? `Тариф ${tariffType} активирован`
-            : 'Оплата подтверждена',
+          message: 'Оплата подтверждена',
           metadata: { masterId, tariffType, sessionId: session.id },
         });
       }

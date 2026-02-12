@@ -285,14 +285,14 @@ const slice = createSlice({
 
       const entityId = pickId(evt.payload);
 
-      if (evt.type === 'new_lead' || evt.type === 'lead_sent') {
+      if (evt.type === 'new_lead' || evt.type === 'lead_sent' || evt.type === 'admin_new_lead') {
         state.unreadLeads += 1;
         if (entityId) state.recent.leads[entityId] = t;
       }
       if (evt.type === 'new_chat_message') {
         if (entityId) state.recent.leads[entityId] = t;
       }
-      if (evt.type === 'new_review') {
+      if (evt.type === 'new_review' || evt.type === 'admin_new_review') {
         state.unreadReviews += 1;
         if (entityId) state.recent.reviews[entityId] = t;
       }

@@ -9,6 +9,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { RegisterDto } from '../dto/register.dto';
 import { TokenService } from './token.service';
+import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 
 type PrismaTransactionClient = Parameters<
   Parameters<PrismaService['$transaction']>[0]
@@ -20,6 +21,7 @@ export class RegistrationService {
     private readonly prisma: PrismaService,
     private readonly tokenService: TokenService,
     private readonly cache: CacheService,
+    private readonly inAppNotifications: InAppNotificationService,
   ) {}
 
   /**
@@ -103,6 +105,21 @@ export class RegistrationService {
           lastName: registerDto.lastName?.trim() || null,
         },
       });
+    }
+
+    // 7.5. In-app уведомление админам о новой регистрации
+    try {
+      const name = [registerDto.firstName, registerDto.lastName]
+        .filter(Boolean)
+        .join(' ')
+        .trim();
+      await this.inAppNotifications.notifyNewRegistration({
+        userId: user.id,
+        role: user.role,
+        name: name || undefined,
+      });
+    } catch (err) {
+      console.error('Failed to send new registration notification:', err);
     }
 
     // 8. Генерация токенов и финальный ответ

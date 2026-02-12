@@ -123,13 +123,21 @@ export function NotificationMenu() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const unreadLeads = useAppSelector((s) => s.socket.unreadLeads);
-  const unreadReviews = useAppSelector((s) => s.socket.unreadReviews);
   const notifications = useAppSelector((s) => s.socket.notifications);
   const settings = useAppSelector((s) => s.socket.notificationSettings);
   const role = useAppSelector((s) => s.auth.role);
 
-  const unread = unreadLeads + unreadReviews;
+  const unread = notifications.filter((n) => !n.read).length;
+
+  const unreadByTab = useMemo(
+    () => ({
+      leads: notifications.filter((n) => !n.read && filterByTab(n.type, 'leads')).length,
+      reviews: notifications.filter((n) => !n.read && filterByTab(n.type, 'reviews')).length,
+      payments: notifications.filter((n) => !n.read && filterByTab(n.type, 'payments')).length,
+      system: notifications.filter((n) => !n.read && filterByTab(n.type, 'system')).length,
+    }),
+    [notifications],
+  );
 
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<TabKey>('all');
@@ -341,14 +349,14 @@ export function NotificationMenu() {
               value="leads"
               className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:shadow-none"
             >
-              {tabWithBadge(t('notifications.leads'), unreadLeads)}
+              {tabWithBadge(t('notifications.leads'), unreadByTab.leads)}
             </TabsTrigger>
             {(role === 'ADMIN' || role === 'MASTER') && (
               <TabsTrigger
                 value="reviews"
                 className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:shadow-none"
               >
-                {tabWithBadge(t('notifications.reviews'), unreadReviews)}
+                {tabWithBadge(t('notifications.reviews'), unreadByTab.reviews)}
               </TabsTrigger>
             )}
             {(role === 'ADMIN' || role === 'MASTER') && (
@@ -356,7 +364,7 @@ export function NotificationMenu() {
                 value="payments"
                 className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:shadow-none"
               >
-                {t('notifications.payments')}
+                {tabWithBadge(t('notifications.payments'), unreadByTab.payments)}
               </TabsTrigger>
             )}
             {role === 'ADMIN' && (
@@ -364,7 +372,7 @@ export function NotificationMenu() {
                 value="system"
                 className="flex-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:shadow-none"
               >
-                {t('notifications.system')}
+                {tabWithBadge(t('notifications.system'), unreadByTab.system)}
               </TabsTrigger>
             )}
           </TabsList>

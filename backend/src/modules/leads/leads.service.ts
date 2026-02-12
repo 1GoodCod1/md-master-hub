@@ -24,7 +24,7 @@ export class LeadsService {
     private readonly analyticsService: LeadsAnalyticsService,
     private readonly queryService: LeadsQueryService,
     private readonly actionsService: LeadsActionsService,
-  ) { }
+  ) {}
 
   /**
    * Главный метод создания лида (Координатор)
@@ -111,11 +111,11 @@ export class LeadsService {
         isPremium,
         files: fileIds?.length
           ? {
-            createMany: {
-              data: fileIds.map((id) => ({ fileId: id })),
-              skipDuplicates: true,
-            },
-          }
+              createMany: {
+                data: fileIds.map((id) => ({ fileId: id })),
+                skipDuplicates: true,
+              },
+            }
           : undefined,
       },
       include: {
@@ -230,10 +230,9 @@ export class LeadsService {
         });
 
         // In-app уведомление клиенту
-        await this.inAppNotifications.notifyLeadSentToClient(
-          clientId,
-          { leadId: lead.id, masterName },
-        ).catch(() => { });
+        await this.inAppNotifications
+          .notifyLeadSentToClient(clientId, { leadId: lead.id, masterName })
+          .catch(() => {});
       } catch (err) {
         console.error('Failed to send WebSocket lead-sent to client:', err);
       }
@@ -241,15 +240,12 @@ export class LeadsService {
 
     // 11. In-app уведомление мастеру (сохраняется в БД + отправляется через WebSocket)
     try {
-      await this.inAppNotifications.notifyNewLead(
-        master.userId,
-        {
-          leadId: lead.id,
-          clientName: clientName || undefined,
-          clientPhone,
-          masterId,
-        },
-      );
+      await this.inAppNotifications.notifyNewLead(master.userId, {
+        leadId: lead.id,
+        clientName: clientName || undefined,
+        clientPhone,
+        masterId,
+      });
     } catch (err) {
       console.error('Failed to save in-app notification for lead:', err);
     }
@@ -298,7 +294,26 @@ export class LeadsService {
     authUser: JwtUser,
     updateDto: UpdateLeadStatusDto,
   ) {
-    return this.actionsService.updateStatus(leadId, authUser, updateDto);
+    const updated = await this.actionsService.updateStatus(
+      leadId,
+      authUser,
+      updateDto,
+    );
+    try {
+      const master = await this.prisma.master.findUnique({
+        where: { id: updated.masterId },
+        select: { userId: true },
+      });
+      if (master) {
+        await this.inAppNotifications.notifyLeadStatusUpdated(master.userId, {
+          leadId: updated.id,
+          status: updated.status,
+        });
+      }
+    } catch (err) {
+      console.error('Failed to send lead status notification:', err);
+    }
+    return updated;
   }
 
   async getStats(authUser: JwtUser) {

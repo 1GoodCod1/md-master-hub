@@ -21,14 +21,14 @@ interface SMSProviderConfig {
   };
 }
 
-interface LeadNotificationData {
+export interface LeadNotificationData {
   message?: string;
   clientName?: string;
   clientPhone?: string;
   leadId?: string;
 }
 
-interface PaymentConfirmationData {
+export interface PaymentConfirmationData {
   tariffType: string;
   amount: number | string;
 }

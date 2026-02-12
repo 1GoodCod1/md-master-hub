@@ -5,7 +5,11 @@ import {
   NotificationsActionService,
   SaveNotificationParams,
 } from './services/notifications-action.service';
-import { NotificationsSenderService } from './services/notifications-sender.service';
+import {
+  NotificationsSenderService,
+  type LeadNotificationData,
+  type PaymentConfirmationData,
+} from './services/notifications-sender.service';
 import {
   SMSJobData,
   TelegramJobData,
@@ -78,14 +82,21 @@ export class NotificationsService {
   /**
    * Отправить SMS уведомление
    */
-  async sendSMS(to: string, message: string, options?: any) {
+  async sendSMS(
+    to: string,
+    message: string,
+    options?: Record<string, unknown>,
+  ) {
     return this.senderService.sendSMS(to, message, options);
   }
 
   /**
    * Отправить Telegram уведомление
    */
-  async sendTelegram(message: string, options?: any) {
+  async sendTelegram(
+    message: string,
+    options?: { chatId?: string; silent?: boolean },
+  ) {
     return this.senderService.sendTelegram(message, options);
   }
 
@@ -94,7 +105,7 @@ export class NotificationsService {
    */
   async sendLeadNotification(
     to: string,
-    leadData: any,
+    leadData: LeadNotificationData,
     options?: { telegramChatId?: string; whatsappPhone?: string },
   ) {
     return this.senderService.sendLeadNotification(to, leadData, options);
@@ -103,7 +114,10 @@ export class NotificationsService {
   /**
    * Подтверждение платежа
    */
-  async sendPaymentConfirmation(to: string, paymentData: any) {
+  async sendPaymentConfirmation(
+    to: string,
+    paymentData: PaymentConfirmationData,
+  ) {
     return this.senderService.sendPaymentConfirmation(to, paymentData);
   }
 

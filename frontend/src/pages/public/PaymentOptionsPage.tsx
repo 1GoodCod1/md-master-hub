@@ -116,7 +116,7 @@ export default function PaymentOptionsPage() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <PaymentMethodCard
             icon={<CreditCard className="h-5 w-5" />}
             title={t('paymentOptions.stripe.title')}
@@ -139,8 +139,15 @@ export default function PaymentOptionsPage() {
           />
           <PaymentMethodCard
             icon={<Building2 className="h-5 w-5" />}
-            title={t('paymentOptions.banks.title')}
-            description={t('paymentOptions.banks.description')}
+            title={t('paymentOptions.moldindcombank.title')}
+            description={t('paymentOptions.moldindcombank.description')}
+            buttonLabel={t('paymentOptions.comingSoon')}
+            disabled
+          />
+          <PaymentMethodCard
+            icon={<Building2 className="h-5 w-5" />}
+            title={t('paymentOptions.agroindbank.title')}
+            description={t('paymentOptions.agroindbank.description')}
             buttonLabel={t('paymentOptions.comingSoon')}
             disabled
           />

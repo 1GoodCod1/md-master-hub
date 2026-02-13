@@ -85,8 +85,8 @@ export class PaymentsStripeService {
       payment_method_types: ['card'],
       line_items: [{ price: priceId, quantity: 1 }],
       mode: 'payment',
-      success_url: `${this.configService.get('frontendUrl')}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${this.configService.get('frontendUrl')}/cancel`,
+      success_url: `${this.configService.get('frontendUrl')}/plans/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${this.configService.get('frontendUrl')}/plans`,
       metadata: { masterId, tariffType, days: days.toString() },
     });
 
@@ -141,8 +141,8 @@ export class PaymentsStripeService {
         },
       ],
       mode: 'payment',
-      success_url: `${this.configService.get('frontendUrl')}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${this.configService.get('frontendUrl')}/cancel`,
+      success_url: `${this.configService.get('frontendUrl')}/plans/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${this.configService.get('frontendUrl')}/plans`,
       metadata: {
         masterId: master.id,
         pinType,
@@ -213,8 +213,8 @@ export class PaymentsStripeService {
         },
       ],
       mode: 'payment',
-      success_url: `${this.configService.get('frontendUrl')}/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${this.configService.get('frontendUrl')}/cancel`,
+      success_url: `${this.configService.get('frontendUrl')}/plans/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${this.configService.get('frontendUrl')}/plans`,
       metadata: {
         masterId,
         paymentType: 'EXTRA_PHOTOS',

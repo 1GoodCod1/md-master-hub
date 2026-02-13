@@ -23,6 +23,14 @@ export const paymentOptions = {
         title: 'Moldovan banks',
         description: 'Visa, Mastercard via Moldovan banks.',
       },
+      moldindcombank: {
+        title: 'Moldindcombank',
+        description: 'Pay with Visa, Mastercard via Moldindcombank.',
+      },
+      agroindbank: {
+        title: 'Agroindbank',
+        description: 'Pay with Visa, Mastercard via Agroindbank.',
+      },
       noPlan: 'No plan selected. Please choose a plan first.',
       accessDenied: 'Only masters can access this page.',
       successTitle: 'Payment submitted',
@@ -56,6 +64,14 @@ export const paymentOptions = {
         title: 'Банки Молдовы',
         description: 'Visa, Mastercard через банки Молдовы.',
       },
+      moldindcombank: {
+        title: 'Moldindcombank',
+        description: 'Оплата картой Visa, Mastercard через Moldindcombank.',
+      },
+      agroindbank: {
+        title: 'Agroindbank',
+        description: 'Оплата картой Visa, Mastercard через Agroindbank.',
+      },
       noPlan: 'План не выбран. Сначала выберите тариф.',
       accessDenied: 'Эта страница доступна только мастерам.',
       successTitle: 'Оплата отправлена',
@@ -88,6 +104,14 @@ export const paymentOptions = {
       banks: {
         title: 'Băncile Moldovei',
         description: 'Visa, Mastercard prin băncile moldovenești.',
+      },
+      moldindcombank: {
+        title: 'Moldindcombank',
+        description: 'Plătește cu Visa, Mastercard prin Moldindcombank.',
+      },
+      agroindbank: {
+        title: 'Agroindbank',
+        description: 'Plătește cu Visa, Mastercard prin Agroindbank.',
       },
       noPlan: 'Niciun plan selectat. Alege mai întâi un plan.',
       accessDenied: 'Doar meșterii pot accesa această pagină.',

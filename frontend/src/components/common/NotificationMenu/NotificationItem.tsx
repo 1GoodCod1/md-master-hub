@@ -1,0 +1,56 @@
+import { formatDistanceToNow } from 'date-fns';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import type { NotificationItem as NotificationItemType } from '@/features/socket/socketSlice';
+import { NotificationIcon } from './NotificationIcon';
+import { getAccentBorderClass, routeFor } from './utils';
+import { cn } from '@/lib/utils';
+
+type Props = {
+  item: NotificationItemType;
+  role: string;
+  onMarkRead: (id: string) => void;
+  onClose: () => void;
+};
+
+export function NotificationItem({ item, role, onMarkRead, onClose }: Props) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    onMarkRead(item.id);
+    onClose();
+    navigate(routeFor(item.type, role, item.payload));
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      className={cn(
+        'flex w-full gap-3 rounded-lg border-l-4 border-border bg-card px-4 py-3 text-left transition-colors hover:bg-accent/50',
+        getAccentBorderClass(item.type),
+        item.read && 'opacity-70'
+      )}
+    >
+      <span className="shrink-0 mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-muted/80">
+        <NotificationIcon type={item.type} />
+      </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex items-start justify-between gap-2">
+          <span className="text-sm font-semibold leading-tight">
+            {t(`notifications.types.${item.type}`, item.title)}
+          </span>
+          <span className="shrink-0 text-[11px] text-muted-foreground whitespace-nowrap">
+            {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+          </span>
+        </div>
+        {item.message && (
+          <p className="line-clamp-2 text-xs text-muted-foreground leading-snug">
+            {item.message}
+          </p>
+        )}
+      </div>
+    </button>
+  );
+}

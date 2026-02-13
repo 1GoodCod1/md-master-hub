@@ -44,6 +44,7 @@ export const notifications = {
         admin_new_review: 'New review (admin)',
         admin_new_payment: 'New payment',
         master_responded: 'Master responded',
+        master_available: 'Master available',
         booking_confirmed: 'Booking confirmed',
         booking_cancelled: 'Booking cancelled',
         system_maintenance: 'Maintenance',

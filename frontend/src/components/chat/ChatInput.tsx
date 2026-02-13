@@ -109,7 +109,7 @@ export default function ChatInput({
   const canSend = !disabled && !isUploading && (message.trim().length > 0 || files.length > 0);
 
   return (
-    <div className="border-t border-border/50 bg-card p-3">
+    <div className="border-t border-border/60 bg-muted/20 p-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
       {files.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-2">
           {files.map((file, index) => (
@@ -162,7 +162,7 @@ export default function ChatInput({
         />
 
         <Textarea
-          className="min-h-[40px] max-h-24 resize-none rounded-xl border-border/50 bg-muted/50 focus-visible:ring-primary"
+          className="min-h-[40px] max-h-24 resize-none rounded-xl border-border bg-background focus-visible:ring-2 focus-visible:ring-amber-500/50 dark:border-white/10 dark:bg-white/5"
           placeholder={placeholder ?? defaultPlaceholder}
           value={message}
           onChange={(e) => {
@@ -177,7 +177,7 @@ export default function ChatInput({
         <Button
           type="button"
           size="icon"
-          className="size-10 shrink-0 rounded-full"
+          className="size-10 shrink-0 rounded-full bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500"
           onClick={handleSend}
           disabled={!canSend}
         >

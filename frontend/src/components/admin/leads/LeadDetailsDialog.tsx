@@ -79,7 +79,6 @@ export default function LeadDetailsDialog({
     if (!leadId) return;
     try {
       await updateStatus({ id: leadId, body: { status: next } }).unwrap();
-      toast.success(t('leads.statusUpdated'));
       onStatusUpdated?.();
     } catch (e: unknown) {
       const msg =

@@ -52,7 +52,8 @@ function parseUserRole(value: string): UserRole | undefined {
   allowEIO3: true,
 })
 export class ChatGateway
-  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
+{
   @WebSocketServer()
   server: Server;
 
@@ -65,7 +66,7 @@ export class ChatGateway
     private readonly websocketService: WebsocketService,
     @Inject(forwardRef(() => InAppNotificationService))
     private readonly inAppNotifications: InAppNotificationService,
-  ) { }
+  ) {}
 
   afterInit(_server: Server) {
     this.logger.log('Chat Gateway initialized');
@@ -296,38 +297,17 @@ export class ChatGateway
           : (conversation.masterUserId ?? null);
 
       if (recipientUserId) {
-        await this.websocketService.sendToUser(
-          recipientUserId,
-          'notification',
-          {
-            type: 'NEW_CHAT_MESSAGE',
-            title: 'Новое сообщение',
-            message:
-              message.senderType === 'MASTER'
-                ? 'Новое сообщение от мастера'
-                : 'Новое сообщение от клиента',
-            data: {
-              conversationId,
-              messageId: message.id,
-              senderType: message.senderType,
-            },
-            timestamp: new Date().toISOString(),
-            priority: 'normal',
-          },
-        );
-
-        // Сохраняем in-app уведомление о новом сообщении в БД
-        await this.inAppNotifications.notifyNewChatMessage(
-          recipientUserId,
-          {
+        // In-app: сохранение в БД + отправка по WebSocket (единый канал)
+        await this.inAppNotifications
+          .notifyNewChatMessage(recipientUserId, {
             conversationId,
             messageId: message.id,
             senderType: message.senderType,
-          },
-        ).catch((e: unknown) => {
-          const msg = e instanceof Error ? e.message : String(e);
-          this.logger.warn(`Failed to save in-app chat notification: ${msg}`);
-        });
+          })
+          .catch((e: unknown) => {
+            const msg = e instanceof Error ? e.message : String(e);
+            this.logger.warn(`Failed to save in-app chat notification: ${msg}`);
+          });
       }
     } catch (error) {
       const errMessage = error instanceof Error ? error.message : String(error);

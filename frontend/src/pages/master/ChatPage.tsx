@@ -7,8 +7,6 @@ import { useAppSelector } from '@/app/hooks';
 import { useIsMdUp } from '@/hooks/useMediaQuery';
 import { connectChatSocket, disconnectChatSocket } from '@/services/chatSocket';
 import { store } from '@/app/store';
-import { Card, CardContent } from '@/components/ui/card';
-
 export default function ChatPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -49,7 +47,7 @@ export default function ChatPage() {
     return (
       <div className="flex flex-col" style={{ height: layoutHeight }}>
         <PageHeader title={t('dashboard.chat')} subtitle={t('dashboard.chatSubtitle')} />
-        <Card className="mt-4 flex flex-1 flex-col overflow-hidden rounded-xl">
+        <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl border-2 border-[#f5f4eb] bg-card shadow-sm dark:border-white/[0.08] dark:bg-card/95">
           {selectedConversation ? (
             <ChatWindow
               conversationId={selectedConversation}
@@ -66,7 +64,7 @@ export default function ChatPage() {
               />
             </div>
           )}
-        </Card>
+        </div>
       </div>
     );
   }
@@ -74,11 +72,11 @@ export default function ChatPage() {
   return (
     <div className="flex flex-col gap-4" style={{ height: layoutHeight }}>
       <PageHeader title={t('dashboard.chat')} subtitle={t('dashboard.chatSubtitle')} />
-      <div className="flex flex-1 gap-4 overflow-hidden" style={{ minHeight: 0 }}>
-        <Card className="flex w-[360px] shrink-0 flex-col overflow-hidden rounded-xl">
-          <CardContent className="border-b border-border/50 p-4">
-            <h2 className="font-semibold">{t('dashboard.allChats')}</h2>
-          </CardContent>
+      <div className="flex flex-1 gap-4 overflow-hidden rounded-2xl" style={{ minHeight: 0 }}>
+        <div className="flex w-[340px] min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border-2 border-[#f5f4eb] bg-card shadow-sm dark:border-white/[0.08] dark:bg-card/95">
+          <div className="border-b border-border/60 bg-muted/30 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
+            <h2 className="font-bold tracking-tight text-foreground">{t('dashboard.allChats')}</h2>
+          </div>
           <div className="min-h-0 flex-1 overflow-auto">
             <ChatList
               onSelectConversation={handleSelectConversation}
@@ -86,9 +84,9 @@ export default function ChatPage() {
               userRole="MASTER"
             />
           </div>
-        </Card>
+        </div>
 
-        <Card className="min-w-0 flex-1 overflow-hidden rounded-xl">
+        <div className="min-w-0 flex-1 overflow-hidden rounded-2xl border-2 border-[#f5f4eb] bg-card shadow-sm dark:border-white/[0.08] dark:bg-card/95">
           {selectedConversation ? (
             <ChatWindow
               conversationId={selectedConversation}
@@ -96,11 +94,17 @@ export default function ChatPage() {
               currentUserRole="MASTER"
             />
           ) : (
-            <div className="flex h-full items-center justify-center p-6">
-              <p className="text-center text-sm text-muted-foreground">{t('dashboard.selectChat')}</p>
+            <div className="flex h-full min-h-[320px] flex-col items-center justify-center gap-4 p-8 text-center">
+              <div className="flex size-20 items-center justify-center rounded-2xl bg-amber-500/10 dark:bg-amber-500/20">
+                <svg className="size-10 text-amber-600 dark:text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.342 21c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z" />
+                </svg>
+              </div>
+              <p className="text-sm font-medium text-foreground">{t('dashboard.selectChat')}</p>
+              <p className="max-w-xs text-xs text-muted-foreground">{t('dashboard.selectChatHint', 'Choose a conversation from the list to start messaging.')}</p>
             </div>
           )}
-        </Card>
+        </div>
       </div>
     </div>
   );

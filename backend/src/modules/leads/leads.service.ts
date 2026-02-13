@@ -3,7 +3,6 @@ import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { PrismaService } from '../shared/database/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { InAppNotificationService } from '../notifications/services/in-app-notification.service';
-import { WebsocketService } from '../websocket/websocket.service';
 import { CreateLeadDto } from './dto/create-lead.dto';
 import { UpdateLeadStatusDto } from './dto/update-lead-status.dto';
 import { LeadsValidationService } from './services/leads-validation.service';
@@ -18,7 +17,6 @@ export class LeadsService {
     private readonly prisma: PrismaService,
     private readonly notificationsService: NotificationsService,
     private readonly inAppNotifications: InAppNotificationService,
-    private readonly websocketService: WebsocketService,
     private readonly validationService: LeadsValidationService,
     private readonly spamService: LeadsSpamService,
     private readonly analyticsService: LeadsAnalyticsService,
@@ -198,25 +196,7 @@ export class LeadsService {
       notificationOptions,
     );
 
-    // 10. Real-time уведомление мастеру в приложении (WebSocket; комната user:${master.userId})
-    try {
-      const leadPayload = {
-        leadId: lead.id,
-        clientName,
-        clientPhone,
-        message: message ?? '',
-        isPremium,
-      };
-      await this.websocketService.sendNewLeadNotification(
-        masterId,
-        leadPayload,
-        master.userId,
-      );
-    } catch (err) {
-      console.error('Failed to send WebSocket lead notification:', err);
-    }
-
-    // 10.1. Уведомление клиенту: заявка отправлена (колокольчик)
+    // 10. Уведомление клиенту: заявка отправлена (in-app: БД + WebSocket)
     if (clientId) {
       try {
         const masterName =
@@ -224,17 +204,11 @@ export class LeadsService {
             .filter(Boolean)
             .join(' ')
             .trim() || 'мастеру';
-        await this.websocketService.sendLeadSentToClient(clientId, {
-          leadId: lead.id,
-          masterName,
-        });
-
-        // In-app уведомление клиенту
         await this.inAppNotifications
           .notifyLeadSentToClient(clientId, { leadId: lead.id, masterName })
           .catch(() => {});
       } catch (err) {
-        console.error('Failed to send WebSocket lead-sent to client:', err);
+        console.error('Failed to send lead-sent notification to client:', err);
       }
     }
 

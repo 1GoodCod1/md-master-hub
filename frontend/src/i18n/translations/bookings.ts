@@ -41,7 +41,10 @@ export const bookings = {
       noLeadsWithoutBooking: 'No leads waiting for a time slot.',
       assignTime: 'Assign time',
       noBookingsThisDay: 'No bookings',
+      today: 'today',
       flowHint: 'Lead = client request. Booking = appointment time (from that lead). You can cancel or mark completed.',
+      fromLead: 'Lead',
+      bookedOn: 'Booked on',
     },
   },
   ru: {
@@ -86,7 +89,10 @@ export const bookings = {
       noLeadsWithoutBooking: 'Нет лидов, ожидающих назначения времени.',
       assignTime: 'Назначить время',
       noBookingsThisDay: 'Нет записей',
+      today: 'сегодня',
       flowHint: 'Заявка = обращение клиента. Запись = выбранное время по этой заявке. Можно отменить или отметить «Выполнено».',
+      fromLead: 'Заявка',
+      bookedOn: 'Забронировано',
     },
   },
   ro: {
@@ -131,7 +137,10 @@ export const bookings = {
       noLeadsWithoutBooking: 'Niciun lead în așteptarea unui slot.',
       assignTime: 'Atribuie ora',
       noBookingsThisDay: 'Fără rezervări',
+      today: 'azi',
       flowHint: 'Lead = cerere client. Rezervare = programare (din acel lead). Poți anula sau marca finalizat.',
+      fromLead: 'Lead',
+      bookedOn: 'Rezervat la',
     },
   },
 };

@@ -1,5 +1,4 @@
 import { io, Socket } from 'socket.io-client';
-import toast from 'react-hot-toast';
 import { env } from '@/services/env';
 import type { Store } from '@reduxjs/toolkit';
 import { setConnected, pushEvent } from '@/features/socket/socketSlice';
@@ -69,6 +68,7 @@ export function connectSocket(store: Store) {
     ADMIN_NEW_PAYMENT: 'admin_new_payment',
     // Client
     MASTER_RESPONDED: 'master_responded',
+    MASTER_AVAILABLE: 'master_available',
     BOOKING_CONFIRMED: 'booking_confirmed',
     BOOKING_CANCELLED: 'booking_cancelled',
     // System
@@ -88,49 +88,27 @@ export function connectSocket(store: Store) {
       p?.title != null || p?.message != null ? p : (p?.data ?? p);
     store.dispatch(pushEvent({ type: mapped, payload }));
 
-    // Cache invalidation by event type
+    // Cache invalidation by event type. No toasts — all events go to NotificationMenu only.
     if (mapped === 'new_lead' || mapped === 'lead_status_updated' || mapped === 'admin_new_lead') {
       store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
-      if (mapped === 'new_lead') toast('Новая заявка получена');
-      else if (mapped === 'lead_status_updated') toast('Статус заявки обновлён');
-      else if (mapped === 'admin_new_lead') toast('Новая заявка (админ)');
     } else if (mapped === 'lead_sent') {
       store.dispatch(api.util.invalidateTags(['Leads']));
     } else if (mapped === 'new_chat_message') {
       store.dispatch(api.util.invalidateTags(['Chat', 'ChatMessages']));
     } else if (mapped === 'new_review' || mapped === 'admin_new_review') {
       store.dispatch(api.util.invalidateTags(['Reviews', 'Analytics']));
-      toast.success('Новый отзыв получен');
     } else if (mapped === 'payment_success' || mapped === 'payment_failed' || mapped === 'admin_new_payment') {
       store.dispatch(api.util.invalidateTags(['Payments']));
-      if (mapped === 'admin_new_payment') toast('Новый платёж');
-      else if (mapped === 'payment_success') toast.success('Оплата прошла успешно');
-      else if (mapped === 'payment_failed') toast.error('Ошибка оплаты');
-    } else if (mapped === 'subscription_expiring') {
+    } else if (mapped === 'subscription_expiring' || mapped === 'subscription_expired') {
       store.dispatch(api.util.invalidateTags(['Me', 'Tariffs']));
-      toast('Срок действия подписки истекает', { icon: '⚠️' });
-    } else if (mapped === 'subscription_expired') {
-      store.dispatch(api.util.invalidateTags(['Me', 'Tariffs']));
-      toast.error('Подписка истекла');
-    } else if (mapped === 'verification_approved') {
+    } else if (mapped === 'verification_approved' || mapped === 'verification_rejected') {
       store.dispatch(api.util.invalidateTags(['Me', 'Verification']));
-      toast.success('Профиль верифицирован');
-    } else if (mapped === 'verification_rejected') {
-      store.dispatch(api.util.invalidateTags(['Me', 'Verification']));
-      toast.error('Верификация отклонена');
     } else if (mapped === 'admin_new_verification') {
       store.dispatch(api.util.invalidateTags(['Verification']));
-      toast('Новый запрос на верификацию');
     } else if (mapped === 'admin_new_report') {
       store.dispatch(api.util.invalidateTags(['Reports']));
-      toast('Новая жалоба');
     } else if (mapped === 'admin_new_user' || mapped === 'admin_new_master') {
       store.dispatch(api.util.invalidateTags(['Users']));
-      toast('Новый пользователь зарегистрирован');
-    } else if (mapped === 'booking_confirmed') {
-      toast.success('Бронирование подтверждено');
-    } else if (mapped === 'booking_cancelled') {
-      toast.error('Бронирование отменено');
     }
 
     // Play sound for all notifications except system maintenance (optional)

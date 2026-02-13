@@ -54,7 +54,6 @@ export default function BookingsPage() {
   const handleStatusChange = async (bookingId: string, newStatus: BookingStatus) => {
     try {
       await updateStatus({ id: bookingId, status: newStatus }).unwrap();
-      toast.success(t('bookings.statusUpdated'));
       calendarQuery.refetch();
     } catch (error: unknown) {
       const msg =

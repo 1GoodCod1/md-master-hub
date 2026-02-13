@@ -47,13 +47,16 @@ export function MasterLeadsWithoutBookingColumn({
             <Card
               key={lead.id}
               className={cn(
-                'border-border dark:border-white/[0.08] transition-colors',
+                'border-border dark:border-white/[0.08] transition-colors rounded-xl overflow-hidden',
                 modalLead?.id === lead.id && 'ring-2 ring-amber-500/50',
               )}
             >
               <CardContent className="p-4 space-y-3">
-                <div className="flex items-center gap-2 text-muted-foreground text-xs">
-                  <span>{formatDateShort(lead.createdAt, locale)}</span>
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-xs font-mono font-medium text-amber-600 dark:text-amber-500">
+                    {t('bookings.fromLead')} #{String(lead.id).slice(0, 8)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">{formatDateShort(lead.createdAt, locale)}</span>
                 </div>
                 <div className="flex items-center gap-2 font-medium">
                   <User className="size-4 shrink-0 text-amber-600 dark:text-amber-500" />

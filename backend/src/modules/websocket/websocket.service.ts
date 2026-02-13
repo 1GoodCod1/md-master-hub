@@ -129,7 +129,7 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
 
   // --- Бизнес-уведомления ---
 
-  /** Уведомление мастеру о новой заявке. Отправляем в user:${masterUserId} и master:${masterId} (мастер подписан на обе комнаты при подключении). */
+  /** Уведомление о новой заявке (используется из Redis/каналов). Единый канал: event 'notification'. Мастеру — один раз в user:userId; админам — в комнату admins. */
   async sendNewLeadNotification(
     masterId: string,
     leadData: any,
@@ -156,9 +156,9 @@ export class WebsocketService implements OnModuleInit, OnModuleDestroy {
       if (masterUserId) {
         await this.sendToUser(masterUserId, 'notification', notification);
       }
-      this.sendToMaster(masterId, 'notification', notification);
-      this.sendToAdmins('admin:notification', {
+      this.sendToAdmins('notification', {
         ...(notification as Record<string, unknown>),
+        type: 'ADMIN_NEW_LEAD',
         masterId,
       });
     } catch (error) {

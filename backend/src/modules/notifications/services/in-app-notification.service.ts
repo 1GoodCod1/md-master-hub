@@ -433,6 +433,22 @@ export class InAppNotificationService {
     });
   }
 
+  /** Мастер снова доступен (клиенту, подписавшемуся на уведомление) */
+  async notifyMasterAvailable(
+    clientUserId: string,
+    data: { masterId: string; masterName?: string },
+  ) {
+    const name = data.masterName || 'Мастер';
+    await this.notify({
+      userId: clientUserId,
+      category: 'MASTER_AVAILABLE',
+      title: 'Мастер доступен',
+      message: `${name} снова принимает заявки. Можете отправить заявку.`,
+      metadata: data,
+      priority: 'high',
+    });
+  }
+
   // ─── UTILS ──────────────────────────────────────────────────────
 
   /**
@@ -461,6 +477,7 @@ export class InAppNotificationService {
       ADMIN_NEW_REVIEW: 'admin_new_review',
       ADMIN_NEW_PAYMENT: 'admin_new_payment',
       MASTER_RESPONDED: 'master_responded',
+      MASTER_AVAILABLE: 'master_available',
       BOOKING_CONFIRMED: 'booking_confirmed',
       BOOKING_CANCELLED: 'booking_cancelled',
       SYSTEM_MAINTENANCE: 'system_maintenance',

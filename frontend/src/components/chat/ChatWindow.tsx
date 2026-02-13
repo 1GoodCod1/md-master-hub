@@ -148,21 +148,21 @@ export default function ChatWindow({
   return (
     <div className="flex h-full flex-col bg-background">
       {/* Header */}
-      <div className="border-b border-border/50 bg-card p-4">
+      <div className="border-b border-border/60 bg-muted/20 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
         <div className="flex items-center gap-3">
           {onBack && (
-            <Button variant="ghost" size="icon" onClick={onBack}>
+            <Button variant="ghost" size="icon" className="shrink-0 rounded-full" onClick={onBack}>
               <ArrowLeft className="size-5" />
             </Button>
           )}
 
-          <Avatar className="size-11 bg-primary/15 text-primary">
+          <Avatar className="size-11 shrink-0 border-2 border-amber-500/20 bg-amber-500/10 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/20 dark:text-amber-300">
             <AvatarImage src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined} />
-            <AvatarFallback>{otherParty?.name?.[0]?.toUpperCase()}</AvatarFallback>
+            <AvatarFallback className="font-semibold">{otherParty?.name?.[0]?.toUpperCase() ?? '?'}</AvatarFallback>
           </Avatar>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate font-semibold">{otherParty?.name}</p>
+            <p className="truncate font-semibold text-foreground">{otherParty?.name ?? '—'}</p>
             {typingUsers.length > 0 ? (
               <p className="text-xs italic text-primary">{t('common.typing')}</p>
             ) : conversation?.closedAt ? (
@@ -186,7 +186,7 @@ export default function ChatWindow({
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-auto bg-muted/5 py-4">
+      <div className="flex-1 overflow-auto bg-muted/10 py-4 dark:bg-white/[0.02]">
         {loadingMessages ? (
           <div className="space-y-4 p-4">
             {[1, 2, 3, 4].map((i) => (
@@ -208,20 +208,17 @@ export default function ChatWindow({
           </div>
         ) : (
           <>
-            {messages.map((msg: ChatMessageType, index: number) => {
+            {messages.map((msg: ChatMessageType) => {
               const isOwn =
                 (currentUserRole === 'CLIENT' && msg.senderType === 'CLIENT') ||
                 (currentUserRole === 'MASTER' && msg.senderType === 'MASTER');
-
-              const showAvatar =
-                index === 0 || messages[index - 1].senderType !== msg.senderType;
 
               return (
                 <ChatMessage
                   key={msg.id}
                   message={msg}
                   isOwn={isOwn}
-                  showAvatar={showAvatar}
+                  showAvatar={true}
                   avatarUrl={isOwn ? undefined : otherParty?.avatar}
                   senderName={isOwn ? 'Я' : otherParty?.name}
                 />

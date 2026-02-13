@@ -7,6 +7,7 @@ import {
 import type { JwtUser } from '../../../common/interfaces/jwt-user.interface';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
+import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 import { UpdateLeadStatusDto } from '../dto/update-lead-status.dto';
 
 /**
@@ -17,6 +18,7 @@ export class LeadsActionsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
+    private readonly inAppNotifications: InAppNotificationService,
   ) {}
 
   /**
@@ -107,41 +109,48 @@ export class LeadsActionsService {
   }
 
   /**
-   * Уведомление подписчиков о доступности мастера
+   * Уведомление подписчиков о доступности мастера (in-app + WebSocket в кабинет клиента).
+   * Вызывается при смене статуса мастера на AVAILABLE и при освобождении слота (закрытие лида).
    */
-  private async notifySubscribersAboutAvailability(masterId: string) {
+  async notifySubscribersAboutAvailability(masterId: string) {
     try {
-      // Получаем подписчиков которым ещё не отправляли уведомления
+      const master = await this.prisma.master.findUnique({
+        where: { id: masterId },
+        select: {
+          id: true,
+          user: { select: { firstName: true, lastName: true } },
+        },
+      });
+      const masterName =
+        master?.user &&
+        [master.user.firstName, master.user.lastName]
+          .filter(Boolean)
+          .join(' ')
+          .trim();
+
       const subscriptions =
         await this.prisma.masterAvailabilitySubscription.findMany({
           where: {
             masterId,
             notifiedAt: null,
           },
-          include: {
-            client: true,
-          },
         });
 
       if (subscriptions.length === 0) return;
 
-      // Отправляем уведомления (можно через queue для масштабирования)
       for (const subscription of subscriptions) {
-        // TODO: Отправить push/email/sms уведомление
-        await this.prisma.notification.create({
-          data: {
-            userId: subscription.clientId,
-            type: 'PUSH',
-            title: 'Master is now available',
-            message: `The master you're interested in is now available to accept leads!`,
-            metadata: {
-              masterId,
-              subscriptionId: subscription.id,
-            },
-          },
-        });
+        await this.inAppNotifications
+          .notifyMasterAvailable(subscription.clientId, {
+            masterId,
+            masterName: masterName || undefined,
+          })
+          .catch((err) => {
+            console.error(
+              `Failed to send master-available notification to client ${subscription.clientId}:`,
+              err,
+            );
+          });
 
-        // Обновляем время уведомления
         await this.prisma.masterAvailabilitySubscription.update({
           where: { id: subscription.id },
           data: { notifiedAt: new Date() },

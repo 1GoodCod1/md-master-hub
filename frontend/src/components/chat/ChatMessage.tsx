@@ -47,8 +47,8 @@ export default function ChatMessage({
           className={cn(
             'relative rounded-2xl px-3 py-2 shadow-sm',
             isOwn
-              ? 'rounded-tr-md bg-primary text-primary-foreground'
-              : 'rounded-tl-md bg-muted',
+              ? 'rounded-tr-md bg-amber-600 text-white dark:bg-amber-600 dark:text-white'
+              : 'rounded-tl-md bg-muted dark:bg-white/10 dark:text-foreground',
           )}
         >
           <p className="whitespace-pre-wrap break-words text-sm leading-snug">

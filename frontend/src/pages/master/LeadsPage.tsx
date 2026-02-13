@@ -84,7 +84,6 @@ export default function LeadsPage() {
   const onChangeStatus = async (id: string, next: LeadStatus) => {
     try {
       await updateStatus({ id, body: { status: next } }).unwrap();
-      toast.success(t('leads.statusUpdated'));
     } catch (e: unknown) {
       const msg = e && typeof e === 'object' && 'data' in e && (e as { data?: { message?: string } }).data?.message;
       toast.error((msg as string) || (e instanceof Error ? e.message : t('leads.updateStatusFailed')));

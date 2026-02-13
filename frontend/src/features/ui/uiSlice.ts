@@ -1,6 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { prefsCookies } from '@/utils/prefsCookies';
-import { getCookieConsent } from '@/features/cookie-consent/storage';
 
 export type ColorMode = 'light' | 'dark';
 
@@ -22,9 +21,9 @@ function readInitialMode(): ColorMode {
 }
 
 function persistTheme(mode: ColorMode): void {
-  localStorage.setItem(STORAGE_KEY, mode);
   try {
-    if (getCookieConsent() === 'all') prefsCookies.theme.set(mode);
+    localStorage.setItem(STORAGE_KEY, mode);
+    prefsCookies.theme.set(mode);
   } catch {
     //
   }

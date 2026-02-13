@@ -1,5 +1,4 @@
 import { prefsCookies } from '@/utils/prefsCookies';
-import { getCookieConsent } from '@/features/cookie-consent/storage';
 
 export type AppLanguage = 'en' | 'ru' | 'ro';
 
@@ -41,9 +40,9 @@ export function getInitialLanguage(): AppLanguage {
 
 export function persistLanguage(lang: AppLanguage): void {
   if (!['en', 'ru', 'ro'].includes(lang)) return;
-  setStorageItem(STORAGE_KEY, lang);
   try {
-    if (getCookieConsent() === 'all') prefsCookies.lang.set(lang);
+    setStorageItem(STORAGE_KEY, lang);
+    prefsCookies.lang.set(lang);
   } catch {
     //
   }

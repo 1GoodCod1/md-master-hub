@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   ShieldAlert,
   UserPlus,
+  UserCheck,
   AlertTriangle,
   Info,
   Calendar,
@@ -44,7 +45,7 @@ type TabKey = 'all' | 'leads' | 'reviews' | 'system' | 'payments';
 function routeFor(
   type: string,
   role?: string,
-  payload?: { conversationId?: string }
+  payload?: { conversationId?: string; masterId?: string; data?: { masterId?: string } }
 ) {
   if (type === 'new_chat_message' && payload?.conversationId) {
     return role === 'CLIENT'
@@ -88,6 +89,11 @@ function routeFor(
   if (type === 'booking_confirmed' || type === 'booking_cancelled') {
     return role === 'CLIENT' ? '/client-dashboard/bookings' : '/dashboard/bookings';
   }
+  // Master available — клиент переходит на профиль мастера, чтобы отправить заявку
+  if (type === 'master_available') {
+    const masterId = payload?.data?.masterId ?? payload?.masterId;
+    return role === 'CLIENT' && masterId ? `/masters/${masterId}` : '/client-dashboard';
+  }
   return role === 'ADMIN' ? '/admin' : role === 'CLIENT' ? '/client-dashboard' : '/dashboard';
 }
 
@@ -100,7 +106,8 @@ function filterByTab(type: string, tab: TabKey) {
       type === 'lead_sent' ||
       type === 'new_chat_message' ||
       type === 'admin_new_lead' ||
-      type === 'master_responded'
+      type === 'master_responded' ||
+      type === 'master_available'
     );
   if (tab === 'reviews')
     return type === 'new_review' || type === 'admin_new_review';
@@ -222,6 +229,8 @@ export function NotificationMenu() {
       case 'new_chat_message':
       case 'master_responded':
         return <MessageCircle className="h-4 w-4 text-blue-500" />;
+      case 'master_available':
+        return <UserCheck className="h-4 w-4 text-green-500" />;
       case 'subscription_expiring':
       case 'subscription_expired':
       case 'payment_failed':
@@ -257,6 +266,7 @@ export function NotificationMenu() {
     if (/verification_approved|admin_new_verification/.test(type)) return 'border-l-emerald-500';
     if (/verification_rejected|admin_new_report/.test(type)) return 'border-l-destructive';
     if (/chat|master_responded/.test(type)) return 'border-l-blue-500';
+    if (type === 'master_available') return 'border-l-green-500';
     if (/admin_new_user|admin_new_master/.test(type)) return 'border-l-blue-400';
     if (/booking|system/.test(type)) return 'border-l-purple-500';
     return 'border-l-muted-foreground/50';

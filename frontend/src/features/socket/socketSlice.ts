@@ -26,6 +26,7 @@ export type SocketEventType =
   | 'admin_new_payment'
   // Client
   | 'master_responded'
+  | 'master_available'
   | 'booking_confirmed'
   | 'booking_cancelled'
   // System
@@ -85,8 +86,10 @@ function pickId(payload: any): string | undefined {
 /** Key for deduplication: same type + same entity = one notification within DEDUPE_WINDOW_MS */
 function dedupeKey(type: SocketEventType, payload: any): string | null {
   const p = payload ?? {};
+  const data = p?.data ?? {};
   if (type.includes('lead') || type === 'lead_sent' || type === 'lead_status_updated') {
-    return `${type}:${p.leadId ?? p.id ?? ''}`;
+    const leadId = data.leadId ?? p.leadId ?? data.id ?? p.id ?? '';
+    return `${type}:${leadId}`;
   }
   if (type.includes('review')) return `${type}:${p.reviewId ?? p.id ?? ''}`;
   if (type.includes('payment') || type === 'payment_success' || type === 'payment_failed') {
@@ -142,6 +145,8 @@ function makeTitle(type: SocketEventType): string {
       return 'Новый платёж';
     case 'master_responded':
       return 'Мастер ответил';
+    case 'master_available':
+      return 'Мастер доступен';
     case 'booking_confirmed':
       return 'Бронирование подтверждено';
     case 'booking_cancelled':

@@ -63,6 +63,7 @@ enum NotificationCategory {
   // Client notifications
   LEAD_SENT
   MASTER_RESPONDED
+  MASTER_AVAILABLE
   BOOKING_CONFIRMED
   BOOKING_CANCELLED
 

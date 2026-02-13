@@ -51,20 +51,18 @@ export default function ChatList({
 
   if (conversations.length === 0) {
     return (
-      <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-        <div className="mb-4 flex size-20 items-center justify-center rounded-full bg-primary/10">
-          <MessageCircle className="size-9 text-primary" />
+      <div className="flex h-full min-h-[200px] flex-col items-center justify-center p-6 text-center">
+        <div className="mb-4 flex size-16 items-center justify-center rounded-2xl bg-amber-500/10 dark:bg-amber-500/20">
+          <MessageCircle className="size-8 text-amber-600 dark:text-amber-400" />
         </div>
-        <h3 className="text-lg font-semibold text-muted-foreground">
-          {t(`${ns}.noActiveChats`)}
-        </h3>
-        <p className="text-sm text-muted-foreground">{t(`${ns}.noActiveChatsHint`)}</p>
+        <h3 className="text-sm font-semibold text-foreground">{t(`${ns}.noActiveChats`)}</h3>
+        <p className="mt-1 text-xs text-muted-foreground">{t(`${ns}.noActiveChatsHint`)}</p>
       </div>
     );
   }
 
   return (
-    <ul className="py-0">
+    <ul className="py-1">
       {conversations.map((conv: Conversation) => {
         const isSelected = conv.id === selectedConversationId;
         const otherParty = getOtherPartyFromConversation(conv, userRole);
@@ -79,25 +77,33 @@ export default function ChatList({
         const formattedTime = formatMessageDate(lastMessageTime, t('common.yesterday'));
 
         return (
-          <li key={conv.id}>
+          <li key={conv.id} className="px-2">
             <button
               type="button"
               className={cn(
-                'flex w-full items-center gap-3 border-b border-border/50 px-4 py-3 text-left transition-colors hover:bg-muted/50',
-                isSelected && 'bg-primary/10 hover:bg-primary/15',
+                'flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-all',
+                'hover:bg-muted/50 dark:hover:bg-white/[0.05]',
+                isSelected
+                  ? 'border-amber-500/40 bg-amber-500/10 dark:border-amber-500/30 dark:bg-amber-500/15'
+                  : 'border-transparent',
               )}
               onClick={() => onSelectConversation(conv.id)}
             >
               <div className="relative shrink-0">
                 {conv.unreadCount > 0 && (
                   <Badge
-                    className="absolute -right-1 -top-1 size-5 min-w-5 justify-center rounded-full p-0 text-[10px]"
+                    className="absolute -right-0.5 -top-0.5 size-5 min-w-5 justify-center rounded-full bg-amber-500 p-0 text-[10px] text-white dark:bg-amber-500"
                     variant="default"
                   >
                     {conv.unreadCount > 99 ? '99+' : conv.unreadCount}
                   </Badge>
                 )}
-                <Avatar className="size-12 bg-primary/15 text-primary">
+                <Avatar
+                  className={cn(
+                    'size-12 border-2 bg-muted text-foreground dark:bg-white/10',
+                    isSelected ? 'border-amber-500/50' : 'border-transparent',
+                  )}
+                >
                   <AvatarImage src={otherParty?.avatar ? getFileUrl(otherParty.avatar) : undefined} />
                   <AvatarFallback className="font-semibold">
                     {otherParty?.name?.[0]?.toUpperCase()}

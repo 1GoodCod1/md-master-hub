@@ -4,16 +4,16 @@ import { LeadsController } from './leads.controller';
 import { PrismaModule } from '../shared/database/prisma.module';
 import { RedisModule } from '../shared/redis/redis.module';
 import { NotificationsModule } from '../notifications/notifications.module';
-import { WebSocketModule } from '../websocket/websocket.module';
 import { RecaptchaService } from '../shared/utils/recaptcha.service';
 import { LeadsValidationService } from './services/leads-validation.service';
 import { LeadsSpamService } from './services/leads-spam.service';
 import { LeadsAnalyticsService } from './services/leads-analytics.service';
 import { LeadsQueryService } from './services/leads-query.service';
 import { LeadsActionsService } from './services/leads-actions.service';
+import { MasterAvailableListener } from './listeners/master-available.listener';
 
 @Module({
-  imports: [PrismaModule, RedisModule, NotificationsModule, WebSocketModule],
+  imports: [PrismaModule, RedisModule, NotificationsModule],
   controllers: [LeadsController],
   providers: [
     LeadsService,
@@ -23,6 +23,7 @@ import { LeadsActionsService } from './services/leads-actions.service';
     LeadsAnalyticsService,
     LeadsQueryService,
     LeadsActionsService,
+    MasterAvailableListener,
   ],
   exports: [LeadsService],
 })

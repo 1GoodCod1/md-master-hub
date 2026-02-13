@@ -1,11 +1,10 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, CalendarDays } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarDays, User, Phone, FileText, Clock } from 'lucide-react';
 import { addDays, format, isSameDay } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { formatTimeOnly } from '@/utils/date';
+import { formatTimeOnly, formatDateShort } from '@/utils/date';
 import { getBookingStatusChipColor } from '@/utils/statusColors';
 import { cn } from '@/lib/utils';
 
@@ -18,6 +17,8 @@ export interface BookingItem {
   clientPhone?: string;
   notes?: string | null;
   leadId?: string | null;
+  createdAt?: string | null;
+  lead?: { id: string } | null;
 }
 
 interface MasterBookingsCalendarProps {
@@ -74,7 +75,7 @@ export function MasterBookingsCalendar({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" onClick={onPrevWeek} aria-label={t('common.prev')}>
             <ChevronLeft className="size-4" />
@@ -88,59 +89,98 @@ export function MasterBookingsCalendar({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3">
+      <div className="space-y-6">
         {days.map((day) => {
           const key = format(day, 'yyyy-MM-dd');
           const dayBookings = bookingsByDay.get(key) ?? [];
           const isToday = isSameDay(day, new Date());
+          const dayLabel = day.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'short' });
 
           return (
-            <Card
-              key={key}
-              className={cn(
-                'border-border dark:border-white/[0.08] overflow-hidden',
-                isToday && 'ring-1 ring-amber-500/50',
-              )}
-            >
-              <div className="px-3 py-2 border-b border-border bg-muted/30 dark:bg-white/[0.06]">
-                <div className="flex items-center gap-1.5 text-sm font-semibold">
-                  <CalendarDays className="size-4 text-amber-600 dark:text-amber-500" />
-                  {day.toLocaleDateString(locale, { weekday: 'short', day: 'numeric' })}
-                </div>
+            <section key={key} className="space-y-2">
+              <div
+                className={cn(
+                  'flex items-center gap-2 py-2 px-3 rounded-lg text-sm font-semibold',
+                  isToday
+                    ? 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/30'
+                    : 'bg-muted/50 text-foreground border border-transparent',
+                )}
+              >
+                <CalendarDays className="size-4 shrink-0 text-amber-600 dark:text-amber-500" />
+                <span className="capitalize">{dayLabel}</span>
+                {isToday && (
+                  <span className="text-xs font-medium text-amber-600 dark:text-amber-400 ml-1">
+                    ({t('bookings.today', 'today')})
+                  </span>
+                )}
               </div>
-              <CardContent className="p-2 min-h-[120px]">
-                {dayBookings.length === 0 ? (
-                  <p className="text-xs text-muted-foreground py-4 text-center">
-                    {t('bookings.noBookingsThisDay', 'No bookings')}
-                  </p>
-                ) : (
-                  <ul className="space-y-2">
-                    {dayBookings.map((booking) => {
-                      const start = new Date(booking.startTime);
-                      const end = new Date(booking.endTime);
-                      return (
-                        <li
-                          key={booking.id}
-                          className="rounded-lg border border-border dark:border-white/10 p-2 bg-card text-xs space-y-1"
-                        >
-                          <div className="font-medium">
-                            {formatTimeOnly(start, locale)} — {formatTimeOnly(end, locale)}
+
+              {dayBookings.length === 0 ? (
+                <p className="text-xs text-muted-foreground py-3 px-3">
+                  {t('bookings.noBookingsThisDay', 'No bookings')}
+                </p>
+              ) : (
+                <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {dayBookings.map((booking) => {
+                    const start = new Date(booking.startTime);
+                    const end = new Date(booking.endTime);
+                    const leadId = booking.lead?.id ?? booking.leadId;
+                    const leadShortId = leadId ? String(leadId).slice(0, 8) : null;
+                    const bookedAt = booking.createdAt ? new Date(booking.createdAt) : null;
+                    return (
+                      <li
+                        key={booking.id}
+                        className={cn(
+                          'rounded-xl border border-border dark:border-white/10 overflow-hidden',
+                          'bg-card hover:bg-muted/30 transition-colors shadow-sm',
+                        )}
+                      >
+                        <div className="p-3 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                              <Clock className="size-3.5 shrink-0 text-amber-600 dark:text-amber-500" />
+                              {formatTimeOnly(start, locale)} — {formatTimeOnly(end, locale)}
+                            </div>
+                            <Badge
+                              variant="outline"
+                              className={cn('text-[10px] px-2 py-0 shrink-0', bookingBadgeClass(booking.status))}
+                            >
+                              {t(`bookings.status.${booking.status}`)}
+                            </Badge>
                           </div>
-                          <div className="text-muted-foreground truncate">
-                            {booking.clientName || booking.clientPhone}
+
+                          {leadShortId && (
+                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                              <FileText className="size-3.5 shrink-0 text-amber-600/80 dark:text-amber-500/80" />
+                              <span>
+                                {t('bookings.fromLead')} <span className="font-mono font-medium text-foreground/90">#{leadShortId}</span>
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="flex items-center gap-1.5 text-xs">
+                            <User className="size-3.5 shrink-0 text-muted-foreground" />
+                            <span className="font-medium truncate">{booking.clientName || t('bookings.client')}</span>
                           </div>
-                          <Badge
-                            variant="outline"
-                            className={cn('text-[10px] px-1.5 py-0', bookingBadgeClass(booking.status))}
-                          >
-                            {t(`bookings.status.${booking.status}`)}
-                          </Badge>
+                          {booking.clientPhone && (
+                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                              <Phone className="size-3.5 shrink-0" />
+                              <span className="truncate">{booking.clientPhone}</span>
+                            </div>
+                          )}
+
+                          {bookedAt && (
+                            <div className="text-[11px] text-muted-foreground border-t border-border/50 pt-2">
+                              {t('bookings.bookedOn')}: {formatDateShort(bookedAt, locale)}
+                            </div>
+                          )}
+
                           {onStatusChange && booking.status === 'PENDING' && (
-                            <div className="flex gap-1 mt-1">
+                            <div className="flex gap-1.5 pt-1">
                               <Button
                                 size="sm"
                                 variant="default"
-                                className="h-6 text-[10px] bg-green-600 hover:bg-green-700"
+                                className="h-7 text-[11px] flex-1 bg-green-600 hover:bg-green-700"
                                 onClick={() => onStatusChange(booking.id, 'CONFIRMED')}
                                 disabled={isUpdating}
                               >
@@ -149,7 +189,7 @@ export function MasterBookingsCalendar({
                               <Button
                                 size="sm"
                                 variant="destructive"
-                                className="h-6 text-[10px]"
+                                className="h-7 text-[11px]"
                                 onClick={() => onStatusChange(booking.id, 'CANCELLED')}
                                 disabled={isUpdating}
                               >
@@ -158,11 +198,11 @@ export function MasterBookingsCalendar({
                             </div>
                           )}
                           {onStatusChange && booking.status === 'CONFIRMED' && (
-                            <div className="flex gap-1 mt-1">
+                            <div className="flex gap-1.5 pt-1">
                               <Button
                                 size="sm"
                                 variant="default"
-                                className="h-6 text-[10px] flex-1 bg-green-600 hover:bg-green-700"
+                                className="h-7 text-[11px] flex-1 bg-green-600 hover:bg-green-700"
                                 onClick={() => onStatusChange(booking.id, 'COMPLETED')}
                                 disabled={isUpdating}
                               >
@@ -171,7 +211,7 @@ export function MasterBookingsCalendar({
                               <Button
                                 size="sm"
                                 variant="destructive"
-                                className="h-6 text-[10px]"
+                                className="h-7 text-[11px]"
                                 onClick={() => onStatusChange(booking.id, 'CANCELLED')}
                                 disabled={isUpdating}
                               >
@@ -179,13 +219,13 @@ export function MasterBookingsCalendar({
                               </Button>
                             </div>
                           )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
           );
         })}
       </div>

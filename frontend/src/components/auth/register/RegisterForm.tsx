@@ -36,17 +36,11 @@ export default function RegisterForm({
 
   const getCityLabel = (c: CityOption) => {
     const slug = c.slug ?? c.value;
-    if (slug && t(`auth.register.cityNames.${slug}`) !== `auth.register.cityNames.${slug}`) {
-      return t(`auth.register.cityNames.${slug}`);
-    }
-    return c.name;
+    return slug ? (t(`cities.${slug}`, { defaultValue: c.name }) || c.name) : (c.name ?? '');
   };
   const getCategoryLabel = (c: CategoryOption) => {
     const slug = c.slug ?? c.value;
-    if (slug && t(`auth.register.categoryNames.${slug}`) !== `auth.register.categoryNames.${slug}`) {
-      return t(`auth.register.categoryNames.${slug}`);
-    }
-    return c.name;
+    return slug ? (t(`categories.${slug}`, { defaultValue: c.name }) || c.name) : (c.name ?? '');
   };
   const getCityValue = (c: CityOption) => c.value ?? c.slug ?? c.id ?? c.name;
   const getCategoryValue = (c: CategoryOption) => c.value ?? c.slug ?? c.id ?? c.name;

@@ -7,6 +7,7 @@ import { PageHeader } from '@/components/ui/PageHeader';
 import { ErrorState } from '@/components/common/States';
 import { CardsSkeleton } from '@/components/common/Skeletons';
 import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
+import { getTranslatedCategoryName } from '@/utils/translateCityCategory';
 import { getStatusColor } from '@/utils/reports';
 import toast from 'react-hot-toast';
 import {
@@ -181,8 +182,8 @@ export default function ClientReportsPage() {
                     <span className="font-medium">
                       {[master?.user?.firstName, master?.user?.lastName].filter(Boolean).join(' ') || t('reports.unknownMaster')}
                     </span>
-                    {master?.category?.name && (
-                      <span className="ml-2 text-muted-foreground">— {master.category.name}</span>
+                    {master?.category && (
+                      <span className="ml-2 text-muted-foreground">— {getTranslatedCategoryName(t, master.category)}</span>
                     )}
                   </button>
                 </li>

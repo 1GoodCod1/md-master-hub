@@ -14,6 +14,7 @@ import { Separator } from '@/components/ui/separator';
 import { mediaUrl } from '@/utils/media';
 import { getRoleGradient, getRoleColor, formatRole } from '@/utils/user';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
+import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 import { useIsDark } from '@/hooks/useIsDark';
 
 interface UserDetailsDialogProps {
@@ -31,7 +32,7 @@ export default function UserDetailsDialog({
   onVerify,
   onBan,
 }: UserDetailsDialogProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
   const isDark = useIsDark();
 
@@ -130,13 +131,13 @@ export default function UserDetailsDialog({
                 {user.masterProfile.category && (
                   <div>
                     <p className="text-xs text-muted-foreground mb-0.5">Category</p>
-                    <p className="text-sm font-medium">{user.masterProfile.category.name}</p>
+                    <p className="text-sm font-medium">{getTranslatedCategoryName(t, user.masterProfile.category)}</p>
                   </div>
                 )}
                 {user.masterProfile.city && (
                   <div>
                     <p className="text-xs text-muted-foreground mb-0.5">City</p>
-                    <p className="text-sm font-medium">{user.masterProfile.city.name}</p>
+                    <p className="text-sm font-medium">{getTranslatedCityName(t, user.masterProfile.city)}</p>
                   </div>
                 )}
                 <div>

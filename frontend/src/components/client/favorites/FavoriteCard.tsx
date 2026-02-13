@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { mediaUrl } from '@/utils/media';
+import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 
 interface FavoriteCardProps {
   favorite: { master?: any };
@@ -39,13 +40,13 @@ export default function FavoriteCard({ favorite, onRemove }: FavoriteCardProps) 
             {master?.category && (
               <Badge variant="secondary" className="gap-1 font-semibold">
                 <FolderOpen className="size-4" />
-                {master.category.name}
+                {getTranslatedCategoryName(t, master.category)}
               </Badge>
             )}
             {master?.city && (
               <Badge variant="outline" className="gap-1 font-semibold">
                 <MapPin className="size-4" />
-                {master.city.name}
+                {getTranslatedCityName(t, master.city)}
               </Badge>
             )}
             {typeof master?.rating === 'number' && (

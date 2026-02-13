@@ -41,6 +41,7 @@ import { ideas } from './ideas';
 import { notificationSettings } from './notificationSettings';
 import { paymentOptions } from './paymentOptions';
 import { subscription } from './subscription';
+import { citiesCategories } from './citiesCategories';
 
 const modules = [
   app,
@@ -85,6 +86,7 @@ const modules = [
   notificationSettings,
   paymentOptions,
   subscription,
+  citiesCategories,
 ];
 
 export const resources = {

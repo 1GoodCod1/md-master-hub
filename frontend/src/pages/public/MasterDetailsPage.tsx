@@ -19,6 +19,7 @@ import { MasterDetailsGallery } from '@/components/masters/MasterDetailsGallery'
 import { MasterDetailsReviews } from '@/components/masters/MasterDetailsReviews';
 import { MasterDetailsLeadForm } from '@/components/masters/MasterDetailsLeadForm';
 import { SimilarMasters } from '@/components/home/recommendations/SimilarMasters';
+import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 
 export default function MasterDetailsPage() {
   const { t } = useTranslation();
@@ -102,8 +103,8 @@ export default function MasterDetailsPage() {
         title={title}
         slug={slugOrId}
         avatarUrl={m?.avatarUrl || m?.avatarFile?.path}
-        categoryName={m?.category?.name}
-        cityName={m?.city?.name}
+        categoryName={m?.category ? getTranslatedCategoryName(t, m.category) : undefined}
+        cityName={m?.city ? getTranslatedCityName(t, m.city) : undefined}
         rating={m?.rating ?? m?.avgRating}
         isVerified={Boolean(m?.user?.isVerified)}
         isOnline={m?.isOnline}

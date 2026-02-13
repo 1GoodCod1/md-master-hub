@@ -12,6 +12,7 @@ import { FormikTextField } from '@/components/ui/FormikTextField';
 import { FormikSelect } from '@/components/ui/FormikSelect';
 import { FormikTextarea } from '@/components/ui/FormikTextarea';
 import { unwrapList } from '@/utils/data';
+import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 import { UnsavedChangesPrompt } from '@/hooks/useUnsavedChangesPrompt';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -60,12 +61,12 @@ export default function ProfilePage() {
 
   const categoryOptions = categories.map((cat: any) => ({
     value: cat.id,
-    label: cat.name || cat.id,
+    label: getTranslatedCategoryName(t, cat) || cat.name || cat.id,
   }));
 
   const cityOptions = cities.map((city: any) => ({
     value: city.id,
-    label: city.name || city.id,
+    label: getTranslatedCityName(t, city) || city.name || city.id,
   }));
 
   const initial = {

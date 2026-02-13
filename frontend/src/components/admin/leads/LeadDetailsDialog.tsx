@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { mediaUrl } from '@/utils/media';
+import { getTranslatedCategoryName } from '@/utils/translateCityCategory';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 import { useLeadsByIdQuery } from '@/features/leads/leadsApi';
 import { useLeadsUpdateStatusMutation } from '@/features/leads/leadsApi';
@@ -190,7 +191,7 @@ export default function LeadDetailsDialog({
                       </p>
                       {(displayLead.master as any)?.category && (
                         <p className="text-sm text-muted-foreground truncate">
-                          {(displayLead.master as any).category.name}
+                          {getTranslatedCategoryName(t, (displayLead.master as any)?.category)}
                         </p>
                       )}
                     </div>

@@ -10,8 +10,10 @@ import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { Star, CheckCircle, LayoutGrid, MapPin, Phone, Mail } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { StarRatingDisplay } from '@/components/admin/common/StarRatingDisplay';
 import { mediaUrl } from '@/utils/media';
+import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 
 interface MasterDetailsDialogProps {
   open: boolean;
@@ -28,6 +30,7 @@ export default function MasterDetailsDialog({
   onClose,
   onUpdate,
 }: MasterDetailsDialogProps) {
+  const { t } = useTranslation();
   if (!master) return null;
 
   const avatarPath = master.avatarFile?.path || master.user?.avatarFile?.path;
@@ -93,7 +96,7 @@ export default function MasterDetailsDialog({
                   <LayoutGrid className="size-5 text-primary" />
                   <p className="text-sm font-semibold text-foreground">Category</p>
                 </div>
-                <p className="text-sm text-muted-foreground ml-7">{master.category.name}</p>
+                <p className="text-sm text-muted-foreground ml-7">{getTranslatedCategoryName(t, master.category)}</p>
               </div>
             )}
             {master.city && (
@@ -104,7 +107,7 @@ export default function MasterDetailsDialog({
                   <MapPin className="size-5 text-primary" />
                   <p className="text-sm font-semibold text-foreground">City</p>
                 </div>
-                <p className="text-sm text-muted-foreground ml-7">{master.city.name}</p>
+                <p className="text-sm text-muted-foreground ml-7">{getTranslatedCityName(t, master.city)}</p>
               </div>
             )}
             {master.phone && (

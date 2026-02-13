@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import { mediaUrl } from '@/utils/media';
+import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
@@ -97,9 +98,9 @@ export const MasterCard = React.memo(function MasterCard({
     master?.displayName?.split(' ')[0] ||
     master?.name?.split(' ')[0] ||
     t('common.masterCard.masterNameFallback');
-  const city = master?.city?.name;
+  const city = getTranslatedCityName(t, master?.city) || master?.city?.name;
   const rating = master?.rating ?? master?.avgRating;
-  const categoryName = master?.category?.name;
+  const categoryName = getTranslatedCategoryName(t, master?.category) || master?.category?.name;
 
   const avatarSrc = mediaUrl(
     master?.avatarUrl || master?.avatarFile?.path || null

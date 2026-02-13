@@ -13,6 +13,7 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { StarRatingDisplay } from '@/components/admin/common/StarRatingDisplay';
 import { mediaUrl } from '@/utils/media';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
+import { getTranslatedCategoryName } from '@/utils/translateCityCategory';
 
 interface ReviewDetailsDialogProps {
   open: boolean;
@@ -27,7 +28,7 @@ export default function ReviewDetailsDialog({
   onClose,
   onToggleVisibility,
 }: ReviewDetailsDialogProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
 
   if (!review) return null;
@@ -89,7 +90,7 @@ export default function ReviewDetailsDialog({
                     {`${review.master.user?.firstName ?? ''} ${review.master.user?.lastName ?? ''}`.trim() || '—'}
                   </p>
                   {review.master.category && (
-                    <p className="text-xs text-muted-foreground">{review.master.category.name}</p>
+                    <p className="text-xs text-muted-foreground">{getTranslatedCategoryName(t, review.master.category)}</p>
                   )}
                 </div>
               </div>

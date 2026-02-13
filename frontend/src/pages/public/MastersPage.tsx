@@ -99,17 +99,11 @@ export default function MastersPage() {
 
   const getCategoryLabel = (c: any) => {
     const slug = c?.slug ?? c?.value;
-    if (slug && t(`auth.register.categoryNames.${slug}`) !== `auth.register.categoryNames.${slug}`) {
-      return t(`auth.register.categoryNames.${slug}`);
-    }
-    return c?.name ?? c?.value ?? '';
+    return slug ? (t(`categories.${slug}`, { defaultValue: c?.name ?? c?.value ?? '' }) || c?.name || c?.value || '') : (c?.name ?? c?.value ?? '');
   };
   const getCityLabel = (c: any) => {
     const slug = c?.slug ?? c?.value;
-    if (slug && t(`auth.register.cityNames.${slug}`) !== `auth.register.cityNames.${slug}`) {
-      return t(`auth.register.cityNames.${slug}`);
-    }
-    return c?.name ?? c?.value ?? '';
+    return slug ? (t(`cities.${slug}`, { defaultValue: c?.name ?? c?.value ?? '' }) || c?.name || c?.value || '') : (c?.name ?? c?.value ?? '');
   };
   const getCategoryValue = (c: any) => String(c?.value ?? c?.slug ?? c?.id ?? c?.name ?? '');
   const getCityValue = (c: any) => String(c?.value ?? c?.slug ?? c?.id ?? c?.name ?? '');

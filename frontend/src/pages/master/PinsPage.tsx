@@ -10,6 +10,7 @@ import {
 } from '@/features/masters/pinsApi';
 import { useMastersFiltersQuery } from '@/features/masters/mastersApi';
 import { unwrapList } from '@/utils/data';
+import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -173,7 +174,7 @@ export default function PinsPage() {
                           {pin.category ? (
                             <>
                               <FolderOpen className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />
-                              <span className="text-base font-bold">{pin.category.name}</span>
+                              <span className="text-base font-bold">{getTranslatedCategoryName(t, pin.category)}</span>
                               <Badge variant="secondary" className="font-semibold">
                                 {t('pins.category', 'Категория')}
                               </Badge>
@@ -181,7 +182,7 @@ export default function PinsPage() {
                           ) : (
                             <>
                               <MapPin className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />
-                              <span className="text-base font-bold">{pin.city?.name}</span>
+                              <span className="text-base font-bold">{getTranslatedCityName(t, pin.city)}</span>
                               <Badge variant="secondary" className="font-semibold">
                                 {t('pins.city', 'Город')}
                               </Badge>
@@ -252,7 +253,7 @@ export default function PinsPage() {
                     {categories.length === 0 ? null : (
                       categories.map((cat) => (
                         <SelectItem key={cat.id} value={cat.id}>
-                          {cat.name}
+                          {getTranslatedCategoryName(t, cat) || cat.name}
                         </SelectItem>
                       ))
                     )}
@@ -274,7 +275,7 @@ export default function PinsPage() {
                     {cities.length === 0 ? null : (
                       cities.map((city) => (
                         <SelectItem key={city.id} value={city.id}>
-                          {city.name}
+                          {getTranslatedCityName(t, city) || city.name}
                         </SelectItem>
                       ))
                     )}

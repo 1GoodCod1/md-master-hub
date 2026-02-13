@@ -122,9 +122,9 @@ export const PopularCategoriesSection = () => {
                     const Icon = meta.icon;
                     const mastersCount = cat._count?.masters ?? 0;
 
-                    // Translation key: try slug-based translation, fallback to name
+                    // Единый справочник переводов категорий (citiesCategories)
                     const translatedName =
-                        t(`home.popularCategories.categories.${cat.slug}`, { defaultValue: '' }) || cat.name;
+                        t(`categories.${cat.slug}`, { defaultValue: '' }) || cat.name;
 
                     const mastersLabel =
                         i18n.language === 'ru'

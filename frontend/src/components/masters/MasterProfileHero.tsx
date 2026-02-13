@@ -39,6 +39,10 @@ interface MasterProfileHeroProps {
   favoriteLoading: boolean;
   favoriteAnimation: boolean;
   isClient: boolean;
+  /** When true, the viewer is the master themselves — hide "Leave request" */
+  isOwnProfile?: boolean;
+  /** When true, client already has an active lead to this master — hide "Leave request" */
+  hasActiveLead?: boolean;
   availabilityStatus?: string;
   isMasterAvailable?: boolean;
   currentActiveLeads?: number;
@@ -60,6 +64,8 @@ export const MasterProfileHero = ({
   favoriteLoading,
   favoriteAnimation,
   isClient,
+  isOwnProfile = false,
+  hasActiveLead = false,
   availabilityStatus = 'AVAILABLE',
   isMasterAvailable = true,
   currentActiveLeads = 0,
@@ -209,12 +215,14 @@ export const MasterProfileHero = ({
                     />
                   </Button>
                 )}
-                <Button asChild size="lg" className="gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500">
-                  <a href="#lead-form">
-                    <Send className="h-4 w-4" />
-                    {t('masterDetails.leaveRequest', 'Leave request')}
-                  </a>
-                </Button>
+                {!isOwnProfile && !hasActiveLead && (
+                  <Button asChild size="lg" className="gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500">
+                    <a href="#lead-form">
+                      <Send className="h-4 w-4" />
+                      {t('masterDetails.leaveRequest', 'Leave request')}
+                    </a>
+                  </Button>
+                )}
                 <Button asChild variant="outline" size="lg" className="border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40">
                   <RouterLink to="/masters">{t('common.back')}</RouterLink>
                 </Button>

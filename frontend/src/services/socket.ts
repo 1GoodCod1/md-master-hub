@@ -5,6 +5,7 @@ import type { Store } from '@reduxjs/toolkit';
 import { setConnected, pushEvent } from '@/features/socket/socketSlice';
 import { selectAccessToken } from '@/features/auth/selectors';
 import { api } from '@/services/api';
+import { playNotificationSound } from '@/utils/audio';
 
 let socket: Socket | null = null;
 
@@ -103,39 +104,50 @@ export function connectSocket(store: Store) {
     } else if (mapped === 'payment_success' || mapped === 'payment_failed' || mapped === 'admin_new_payment') {
       store.dispatch(api.util.invalidateTags(['Payments']));
       if (mapped === 'admin_new_payment') toast('Новый платёж');
-    } else if (mapped === 'subscription_expiring' || mapped === 'subscription_expired') {
+      else if (mapped === 'payment_success') toast.success('Оплата прошла успешно');
+      else if (mapped === 'payment_failed') toast.error('Ошибка оплаты');
+    } else if (mapped === 'subscription_expiring') {
       store.dispatch(api.util.invalidateTags(['Me', 'Tariffs']));
-    } else if (mapped === 'verification_approved' || mapped === 'verification_rejected') {
+      toast('Срок действия подписки истекает', { icon: '⚠️' });
+    } else if (mapped === 'subscription_expired') {
+      store.dispatch(api.util.invalidateTags(['Me', 'Tariffs']));
+      toast.error('Подписка истекла');
+    } else if (mapped === 'verification_approved') {
       store.dispatch(api.util.invalidateTags(['Me', 'Verification']));
+      toast.success('Профиль верифицирован');
+    } else if (mapped === 'verification_rejected') {
+      store.dispatch(api.util.invalidateTags(['Me', 'Verification']));
+      toast.error('Верификация отклонена');
     } else if (mapped === 'admin_new_verification') {
       store.dispatch(api.util.invalidateTags(['Verification']));
+      toast('Новый запрос на верификацию');
     } else if (mapped === 'admin_new_report') {
       store.dispatch(api.util.invalidateTags(['Reports']));
+      toast('Новая жалоба');
     } else if (mapped === 'admin_new_user' || mapped === 'admin_new_master') {
       store.dispatch(api.util.invalidateTags(['Users']));
+      toast('Новый пользователь зарегистрирован');
+    } else if (mapped === 'booking_confirmed') {
+      toast.success('Бронирование подтверждено');
+    } else if (mapped === 'booking_cancelled') {
+      toast.error('Бронирование отменено');
+    }
+
+    // Play sound for all notifications except system maintenance (optional)
+    // Check if sound is enabled in store settings
+    const state = store.getState() as any;
+    const playSoundEnabled = state.socket?.notificationSettings?.playSound ?? true;
+
+    if (playSoundEnabled && mapped !== 'system_maintenance' && mapped !== 'system_update') {
+      playNotificationSound();
     }
   };
 
-  // Backend sends 'notification' to masters/clients, 'admin:notification' to admins
+  // Backend sends 'notification' to masters/clients, 'admin:notification' to admins.
+  // Only these two listeners — legacy event names (new_lead, new_review, etc.) are NOT
+  // subscribed to avoid duplicate notifications when backend sends both.
   socket.on('notification', handleNotification);
   socket.on('admin:notification', handleNotification);
-
-  // Legacy event names (if backend ever sends them directly)
-  socket.on('new_lead', (payload: any) => {
-    store.dispatch(pushEvent({ type: 'new_lead', payload: payload?.data ?? payload }));
-    store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
-    toast.success('Новая заявка получена');
-  });
-  socket.on('new_review', (payload: any) => {
-    store.dispatch(pushEvent({ type: 'new_review', payload: payload?.data ?? payload }));
-    store.dispatch(api.util.invalidateTags(['Reviews', 'Analytics']));
-    toast.success('Новый отзыв получен');
-  });
-  socket.on('lead_status_updated', (payload: any) => {
-    store.dispatch(pushEvent({ type: 'lead_status_updated', payload: payload?.data ?? payload }));
-    store.dispatch(api.util.invalidateTags(['Leads', 'Analytics']));
-    toast('Статус заявки обновлён');
-  });
 
   return socket;
 }

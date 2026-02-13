@@ -55,6 +55,7 @@ type SocketState = {
     autoPinLeadStatusUpdates: boolean;
     autoPinReportedReviews: boolean;
     autoPinSpamClosedOnly: boolean;
+    playSound: boolean;
   };
   notifications: NotificationItem[];
   recent: {
@@ -65,6 +66,7 @@ type SocketState = {
 
 const MAX_NOTIFICATIONS = 50;
 const RECENT_TTL_MS = 2 * 60 * 1000;
+const DEDUPE_WINDOW_MS = 60 * 1000;
 
 function now() {
   return Date.now();
@@ -78,6 +80,24 @@ function pickId(payload: any): string | undefined {
   const v = payload?.id ?? payload?.leadId ?? payload?.reviewId ?? payload?.entityId;
   if (v === undefined || v === null) return undefined;
   return String(v);
+}
+
+/** Key for deduplication: same type + same entity = one notification within DEDUPE_WINDOW_MS */
+function dedupeKey(type: SocketEventType, payload: any): string | null {
+  const p = payload ?? {};
+  if (type.includes('lead') || type === 'lead_sent' || type === 'lead_status_updated') {
+    return `${type}:${p.leadId ?? p.id ?? ''}`;
+  }
+  if (type.includes('review')) return `${type}:${p.reviewId ?? p.id ?? ''}`;
+  if (type.includes('payment') || type === 'payment_success' || type === 'payment_failed') {
+    return `${type}:${p.paymentId ?? p.id ?? ''}`;
+  }
+  if (type === 'new_chat_message') {
+    return `${type}:${p.conversationId ?? ''}:${p.messageId ?? ''}`;
+  }
+  if (type.includes('verification')) return `${type}:${p.verificationId ?? p.masterId ?? ''}`;
+  if (type.includes('report')) return `${type}:${p.reportId ?? ''}`;
+  return null;
 }
 
 function makeTitle(type: SocketEventType): string {
@@ -262,13 +282,19 @@ const slice = createSlice({
 
     setNotificationSettings(
       state,
-      action: PayloadAction<{ autoPinLeadStatusUpdates?: boolean; autoPinReportedReviews?: boolean; autoPinSpamClosedOnly?: boolean }>,
+      action: PayloadAction<{
+        autoPinLeadStatusUpdates?: boolean;
+        autoPinReportedReviews?: boolean;
+        autoPinSpamClosedOnly?: boolean;
+        playSound?: boolean;
+      }>,
     ) {
       state.notificationSettings = {
         autoPinLeadStatusUpdates:
           action.payload.autoPinLeadStatusUpdates ?? state.notificationSettings.autoPinLeadStatusUpdates,
         autoPinReportedReviews: action.payload.autoPinReportedReviews ?? state.notificationSettings.autoPinReportedReviews,
         autoPinSpamClosedOnly: action.payload.autoPinSpamClosedOnly ?? state.notificationSettings.autoPinSpamClosedOnly,
+        playSound: action.payload.playSound ?? state.notificationSettings.playSound ?? true,
       };
       saveNotificationSettings(state.notificationSettings);
     },
@@ -282,6 +308,14 @@ const slice = createSlice({
       state.lastEvent = evt;
 
       const t = now();
+      const key = dedupeKey(evt.type, evt.payload);
+      if (key) {
+        const recent = state.notifications.find((n) => {
+          const nkey = dedupeKey(n.type, n.payload);
+          return nkey === key && t - n.createdAt < DEDUPE_WINDOW_MS;
+        });
+        if (recent) return;
+      }
 
       const entityId = pickId(evt.payload);
 
@@ -303,7 +337,6 @@ const slice = createSlice({
       pruneRecent(state.recent.leads, t);
       pruneRecent(state.recent.reviews, t);
 
-      // notifications feed
       const item: NotificationItem = {
         id: makeId(),
         type: evt.type,

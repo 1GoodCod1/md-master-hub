@@ -7,6 +7,7 @@ import { useMastersByIdQuery } from '@/features/masters/mastersApi';
 import { useReviewsForMasterQuery, useReviewsCanCreateQuery } from '@/features/reviews/reviewsApi';
 import { selectIsAuthed, selectRole } from '@/features/auth/selectors';
 import { useMastersPhotosByIdQuery } from '@/features/masters/masterPhotosApi';
+import { useLeadsActiveToMasterQuery } from '@/features/leads/leadsApi';
 import { useMasterFavorites } from '@/hooks/masters/useMasterFavorites';
 import { useReviewSubmission } from '@/hooks/reviews/useReviewSubmission';
 import { useLeadSubmission } from '@/hooks/leads/useLeadSubmission';
@@ -28,6 +29,7 @@ export default function MasterDetailsPage() {
 
   const isAuthed = useAppSelector(selectIsAuthed);
   const role = useAppSelector(selectRole);
+  const me = useAppSelector((s) => s.auth.me);
   const isClient = isAuthed && role === 'CLIENT';
 
   const masterQuery = useMastersByIdQuery(
@@ -39,6 +41,8 @@ export default function MasterDetailsPage() {
   const root: any = masterQuery.data;
   const m: any = root?.data ?? root;
   const masterId = m?.id;
+  const currentUserMasterId = me?.masterProfile?.id ?? (me as any)?.master?.id;
+  const isOwnProfile = Boolean(isAuthed && masterId && currentUserMasterId === masterId);
 
   const availabilityStatus = m?.availabilityStatus || 'AVAILABLE';
   const currentActiveLeads = m?.currentActiveLeads || 0;
@@ -54,6 +58,15 @@ export default function MasterDetailsPage() {
   const favorites = useMasterFavorites(masterId, isClient);
   const reviewSubmission = useReviewSubmission(masterId);
   const leadSubmission = useLeadSubmission(masterId, isAuthed, role);
+
+  const { data: activeLeadData } = useLeadsActiveToMasterQuery(
+    { masterId: masterId ?? '', userId: me?.id },
+    { skip: !isClient || !masterId || !me?.id },
+  );
+  const rawActiveLead = activeLeadData?.data ?? activeLeadData;
+  const hasActiveLead = Boolean(
+    rawActiveLead && typeof rawActiveLead === 'object' && rawActiveLead !== null && 'id' in rawActiveLead,
+  );
 
   useEffect(() => {
     if (searchParams.get('review') !== '1' || !masterId) return;
@@ -100,6 +113,8 @@ export default function MasterDetailsPage() {
         favoriteLoading={favorites.isLoading}
         favoriteAnimation={favorites.favoriteAnimation}
         isClient={isClient}
+        isOwnProfile={isOwnProfile}
+        hasActiveLead={hasActiveLead}
         availabilityStatus={availabilityStatus}
         isMasterAvailable={isMasterAvailable}
         currentActiveLeads={currentActiveLeads}

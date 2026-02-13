@@ -14,6 +14,7 @@ interface MasterDetailsHeaderProps {
   favoriteLoading: boolean;
   favoriteAnimation: boolean;
   isClient: boolean;
+  isOwnProfile?: boolean;
 }
 
 export const MasterDetailsHeader = ({
@@ -25,6 +26,7 @@ export const MasterDetailsHeader = ({
   favoriteLoading,
   favoriteAnimation,
   isClient,
+  isOwnProfile = false,
 }: MasterDetailsHeaderProps) => {
   const { t } = useTranslation();
 
@@ -68,12 +70,14 @@ export const MasterDetailsHeader = ({
               />
             </Button>
           )}
-          <Button asChild className="font-semibold shadow-[0_2px_12px_rgba(13,148,136,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(13,148,136,0.45)]">
-            <a href="#lead-form" data-master-slug={slug}>
-              <CalendarDays className="h-4 w-4" />
-              {t('masterDetails.leaveRequest', 'Leave request')}
-            </a>
-          </Button>
+          {!isOwnProfile && (
+            <Button asChild className="font-semibold shadow-[0_2px_12px_rgba(13,148,136,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(13,148,136,0.45)]">
+              <a href="#lead-form" data-master-slug={slug}>
+                <CalendarDays className="h-4 w-4" />
+                {t('masterDetails.leaveRequest', 'Leave request')}
+              </a>
+            </Button>
+          )}
           <Button asChild variant="outline" className="border-border hover:border-primary hover:bg-primary/5">
             <RouterLink to="/masters">{t('common.back')}</RouterLink>
           </Button>

@@ -12,19 +12,22 @@ export type PersistedNotificationSettings = {
   autoPinLeadStatusUpdates: boolean;
   autoPinReportedReviews: boolean;
   autoPinSpamClosedOnly: boolean;
+  playSound: boolean;
 };
 
 const DEFAULT_SETTINGS: PersistedNotificationSettings = {
   autoPinLeadStatusUpdates: true,
   autoPinReportedReviews: true,
   autoPinSpamClosedOnly: false,
+  playSound: true,
 };
 
 export function loadPersistFlag(): boolean {
   try {
-    return localStorage.getItem(KEY_FLAG) === '1';
+    const v = localStorage.getItem(KEY_FLAG);
+    return v !== '0';
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -72,6 +75,7 @@ export function loadNotificationSettings(): PersistedNotificationSettings {
       autoPinLeadStatusUpdates: parsed.autoPinLeadStatusUpdates ?? DEFAULT_SETTINGS.autoPinLeadStatusUpdates,
       autoPinReportedReviews: parsed.autoPinReportedReviews ?? DEFAULT_SETTINGS.autoPinReportedReviews,
       autoPinSpamClosedOnly: parsed.autoPinSpamClosedOnly ?? DEFAULT_SETTINGS.autoPinSpamClosedOnly,
+      playSound: parsed.playSound ?? DEFAULT_SETTINGS.playSound,
     };
   } catch {
     return DEFAULT_SETTINGS;

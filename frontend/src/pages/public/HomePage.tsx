@@ -6,6 +6,7 @@ import { useMastersPopularQuery, useMastersNewQuery } from '@/features/masters/m
 import { selectIsAuthed } from '@/features/auth/selectors';
 import { HeroSection } from '@/components/home/HeroSection';
 import { QuickFiltersSection } from '@/components/home/QuickFiltersSection';
+import { PopularCategoriesSection } from '@/components/home/PopularCategoriesSection';
 import { MastersGridSection } from '@/components/home/MastersGridSection';
 import { Flame, UserPlus } from 'lucide-react';
 
@@ -23,7 +24,7 @@ export default function HomePage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="relative min-h-screen w-full bg-home-gradient"
+      className="relative min-h-screen w-full bg-background"
     >
       <section className="relative">
         <HeroSection isAuthed={isAuthed} />
@@ -31,37 +32,41 @@ export default function HomePage() {
 
       <section className="relative bg-transparent">
         <div className="container max-w-7xl mx-auto px-4 pt-6 pb-6 md:pt-8 md:pb-12">
-        <div className="border-b border-slate-200 dark:border-white/[0.08] mb-6 md:mb-8" />
+          <div className="border-b border-slate-200 dark:border-white/[0.08] mb-6 md:mb-8" />
 
-        <MastersGridSection
-          title={t('home.popularMasters')}
-          masters={popularList}
-          isLoading={popular.isLoading}
-          isError={popular.isError}
-          error={popular.error}
-          onRetry={popular.refetch}
-          icon={Flame}
-          horizontalScroll
-          sectionBadge="popular"
-        />
+          <MastersGridSection
+            title={t('home.popularMasters')}
+            masters={popularList}
+            isLoading={popular.isLoading}
+            isError={popular.isError}
+            error={popular.error}
+            onRetry={popular.refetch}
+            icon={Flame}
+            horizontalScroll
+            sectionBadge="popular"
+          />
 
-        <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
+          <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
 
-        <MastersGridSection
-          title={t('home.newMasters')}
-          masters={newestList}
-          isLoading={newest.isLoading}
-          isError={newest.isError}
-          error={newest.error}
-          onRetry={newest.refetch}
-          icon={UserPlus}
-          horizontalScroll
-          sectionBadge="new"
-        />
+          <PopularCategoriesSection />
 
-        <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
+          <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
 
-        <QuickFiltersSection />
+          <MastersGridSection
+            title={t('home.newMasters')}
+            masters={newestList}
+            isLoading={newest.isLoading}
+            isError={newest.isError}
+            error={newest.error}
+            onRetry={newest.refetch}
+            icon={UserPlus}
+            horizontalScroll
+            sectionBadge="new"
+          />
+
+          <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
+
+          <QuickFiltersSection />
         </div>
       </section>
     </motion.main>

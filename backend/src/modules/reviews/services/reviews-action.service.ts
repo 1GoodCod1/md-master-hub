@@ -21,7 +21,7 @@ export class ReviewsActionService {
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
     private readonly inAppNotifications: InAppNotificationService,
-  ) { }
+  ) {}
 
   /**
    * Создать новый отзыв
@@ -101,13 +101,13 @@ export class ReviewsActionService {
         reviewCriteria:
           criteria && criteria.length > 0
             ? {
-              createMany: {
-                data: criteria.map((c) => ({
-                  criteria: c.criteria,
-                  rating: c.rating,
-                })),
-              },
-            }
+                createMany: {
+                  data: criteria.map((c) => ({
+                    criteria: c.criteria,
+                    rating: c.rating,
+                  })),
+                },
+              }
             : undefined,
         reviewFiles:
           safeFileIds.length > 0
@@ -130,18 +130,17 @@ export class ReviewsActionService {
     await this.invalidateMasterCache(masterId);
 
     // In-app уведомление мастеру о новом отзыве
-    await this.inAppNotifications.notifyNewReview(
-      master.userId,
-      {
+    await this.inAppNotifications
+      .notifyNewReview(master.userId, {
         reviewId: review.id,
         rating,
         authorName: displayName || undefined,
         masterId,
-      },
-    ).catch((e: unknown) => {
-      const msg = e instanceof Error ? e.message : String(e);
-      this.logger.warn(`Failed to send in-app review notification: ${msg}`);
-    });
+      })
+      .catch((e: unknown) => {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(`Failed to send in-app review notification: ${msg}`);
+      });
 
     return review;
   }

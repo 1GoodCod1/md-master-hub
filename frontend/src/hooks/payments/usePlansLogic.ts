@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useMastersMyProfileQuery, useMastersMyTariffQuery } from '@/features/masters/mastersApi';
 import {
-  usePaymentsCancelPendingUpgradeMutation,
-  usePaymentsCancelTariffAtPeriodEndMutation,
+    usePaymentsCancelPendingUpgradeMutation,
+    usePaymentsCancelTariffAtPeriodEndMutation,
 } from '@/features/payments/paymentsApi';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed, selectRole } from '@/features/auth/selectors';
@@ -21,7 +21,7 @@ export function usePlansLogic() {
 
     const [cancelPendingUpgrade, cancelState] = usePaymentsCancelPendingUpgradeMutation();
     const [cancelTariffAtPeriodEnd, cancelAtPeriodEndState] =
-      usePaymentsCancelTariffAtPeriodEndMutation();
+        usePaymentsCancelTariffAtPeriodEndMutation();
 
     const isClient = isAuthed && role === 'CLIENT';
     const isMaster = isAuthed && role === 'MASTER';
@@ -47,11 +47,7 @@ export function usePlansLogic() {
         ? effectivePlanFromMasterProfile((myProfile.data as any)?.data ?? (myProfile.data as any)?.master ?? myProfile.data)
         : 'BASIC';
 
-    const canUpgradeFromVip = effectivePlan === 'VIP' && (
-        !tariffExpiresAt ||
-        isExpired ||
-        (tariffExpiresAt.getTime() - Date.now()) <= 2 * 24 * 60 * 60 * 1000
-    );
+
 
     const onBuy = (tariffType: PaidTariff) => {
         if (!isAuthed) {
@@ -131,7 +127,8 @@ export function usePlansLogic() {
         ? dbPlans.filter((p) => {
             if (p.name === effectivePlan) return true;
             if (effectivePlan === 'BASIC' && (p.name === 'VIP' || p.name === 'PREMIUM')) return true;
-            if (effectivePlan === 'VIP' && p.name === 'PREMIUM' && canUpgradeFromVip) return true;
+            // VIP masters always see PREMIUM upgrade option
+            if (effectivePlan === 'VIP' && p.name === 'PREMIUM') return true;
             return false;
         })
         : dbPlans;

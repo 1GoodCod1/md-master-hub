@@ -40,6 +40,7 @@ import { master } from './master';
 import { ideas } from './ideas';
 import { notificationSettings } from './notificationSettings';
 import { paymentOptions } from './paymentOptions';
+import { subscription } from './subscription';
 
 const modules = [
   app,
@@ -83,6 +84,7 @@ const modules = [
   ideas,
   notificationSettings,
   paymentOptions,
+  subscription,
 ];
 
 export const resources = {

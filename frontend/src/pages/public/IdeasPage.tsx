@@ -55,6 +55,7 @@ import {
   PaginationNext,
 } from '@/components/ui/pagination';
 import { cn } from '@/lib/utils';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
 function getStatusVariant(status: IdeaStatus): 'default' | 'secondary' | 'destructive' | 'outline' {
   switch (status) {
@@ -167,12 +168,6 @@ export default function IdeasPage() {
         <h1 className="text-3xl font-bold">💡 {t('ideas.title')}</h1>
         <p className="mt-2 text-muted-foreground">{t('ideas.subtitle')}</p>
 
-        {!isAuthed && (
-          <Alert className="mt-4 rounded-lg">
-            <AlertDescription>{t('ideas.loginToVote')}</AlertDescription>
-          </Alert>
-        )}
-
         <div className="mt-6 flex flex-wrap items-center gap-3">
           {isAuthed && (
             <Button onClick={() => setCreateDialogOpen(true)} className="gap-2 whitespace-nowrap">
@@ -249,48 +244,50 @@ export default function IdeasPage() {
                 </CardContent>
               </Card>
             ) : (
-              data.ideas.map((idea: Idea) => (
-                <Card key={idea.id} className="border-border transition-shadow hover:shadow-md">
-                  <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:gap-6">
-                    <div className="flex min-w-[60px] flex-col items-center gap-1">
-                      <Button
-                        variant={idea.hasVoted ? 'default' : 'ghost'}
-                        size="icon"
-                        onClick={() => handleVote(idea.id)}
-                        disabled={idea.status !== IdeaStatus.APPROVED}
-                        className="shrink-0"
-                      >
-                        <ThumbsUp className={cn('size-5', idea.hasVoted && 'fill-current')} />
-                      </Button>
-                      <span className="text-lg font-bold">{idea.votesCount}</span>
-                    </div>
-
-                    <div className="min-w-0 flex-1 space-y-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-lg font-bold">{idea.title}</h2>
-                        <Badge variant={getStatusVariant(idea.status)} className="gap-1 font-semibold">
-                          {getStatusIcon(idea.status)}
-                          {getStatusLabel(idea.status)}
-                        </Badge>
+              data.ideas.map((idea: Idea, idx: number) => (
+                <ScrollReveal key={idea.id} delay={idx * 0.03} duration={0.4}>
+                  <Card className="border-border transition-shadow hover:shadow-md">
+                    <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:gap-6">
+                      <div className="flex min-w-[60px] flex-col items-center gap-1">
+                        <Button
+                          variant={idea.hasVoted ? 'default' : 'ghost'}
+                          size="icon"
+                          onClick={() => handleVote(idea.id)}
+                          disabled={idea.status !== IdeaStatus.APPROVED}
+                          className="shrink-0"
+                        >
+                          <ThumbsUp className={cn('size-5', idea.hasVoted && 'fill-current')} />
+                        </Button>
+                        <span className="text-lg font-bold">{idea.votesCount}</span>
                       </div>
 
-                      <p className="text-sm text-muted-foreground">{idea.description}</p>
+                      <div className="min-w-0 flex-1 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-lg font-bold">{idea.title}</h2>
+                          <Badge variant={getStatusVariant(idea.status)} className="gap-1 font-semibold">
+                            {getStatusIcon(idea.status)}
+                            {getStatusLabel(idea.status)}
+                          </Badge>
+                        </div>
 
-                      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-                        <span>{t('ideas.card.author', { name: getAuthorName(idea) })}</span>
-                        <span>{formatDateShort(idea.createdAt, locale)}</span>
+                        <p className="text-sm text-muted-foreground">{idea.description}</p>
+
+                        <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                          <span>{t('ideas.card.author', { name: getAuthorName(idea) })}</span>
+                          <span>{formatDateShort(idea.createdAt, locale)}</span>
+                        </div>
+
+                        {idea.adminNote && (
+                          <Alert className="mt-3 rounded-lg">
+                            <AlertDescription>
+                              <strong>{t('ideas.card.adminNote')}</strong> {idea.adminNote}
+                            </AlertDescription>
+                          </Alert>
+                        )}
                       </div>
-
-                      {idea.adminNote && (
-                        <Alert className="mt-3 rounded-lg">
-                          <AlertDescription>
-                            <strong>{t('ideas.card.adminNote')}</strong> {idea.adminNote}
-                          </AlertDescription>
-                        </Alert>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
+                    </CardContent>
+                  </Card>
+                </ScrollReveal>
               ))
             )}
           </div>

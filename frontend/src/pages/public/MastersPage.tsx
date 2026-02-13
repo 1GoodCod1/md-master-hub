@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Search, SlidersHorizontal } from 'lucide-react';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { useMastersFiltersQuery, useMastersSearchQuery } from '@/features/masters/mastersApi';
 import { useRecommendationsTrackMutation } from '@/features/recommendations/recommendationsApi';
 import { ErrorState } from '@/components/common/States';
@@ -87,7 +88,7 @@ export default function MastersPage() {
     const categoryId = query.categoryValue || undefined;
     const cityId = query.cityValue || undefined;
     if (searchQuery || categoryId || cityId) {
-      track({ action: 'filter', searchQuery, categoryId, cityId }).catch(() => {});
+      track({ action: 'filter', searchQuery, categoryId, cityId }).catch(() => { });
     }
   }, [debouncedQ, query.categoryValue, query.cityValue, track]);
 
@@ -284,14 +285,15 @@ export default function MastersPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {items.map((m: any, idx: number) => (
-              <MasterCard
-                key={m.id ?? m.userId ?? m.slug ?? idx}
-                master={{
-                  ...m,
-                  displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || 'Master',
-                }}
-                compact
-              />
+              <ScrollReveal key={m.id ?? m.userId ?? m.slug ?? idx} delay={idx * 0.03} duration={0.4}>
+                <MasterCard
+                  master={{
+                    ...m,
+                    displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || 'Master',
+                  }}
+                  compact
+                />
+              </ScrollReveal>
             ))}
           </div>
 

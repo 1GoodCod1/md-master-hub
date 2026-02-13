@@ -15,6 +15,7 @@ export const bookings = {
       createBooking: 'Book',
       created: 'Appointment booked successfully!',
       createFailed: 'Failed to book appointment',
+      phoneVerificationRequired: 'Verify your phone number in profile settings to reserve time.',
       phoneRequired: 'Phone number is required',
       loginHint: 'Log in to save your bookings',
       status: {
@@ -40,6 +41,7 @@ export const bookings = {
       noLeadsWithoutBooking: 'No leads waiting for a time slot.',
       assignTime: 'Assign time',
       noBookingsThisDay: 'No bookings',
+      flowHint: 'Lead = client request. Booking = appointment time (from that lead). You can cancel or mark completed.',
     },
   },
   ru: {
@@ -58,6 +60,7 @@ export const bookings = {
       createBooking: 'Забронировать',
       created: 'Встреча успешно забронирована!',
       createFailed: 'Не удалось забронировать встречу',
+      phoneVerificationRequired: 'Подтвердите номер телефона в настройках профиля, чтобы забронировать время.',
       phoneRequired: 'Номер телефона обязателен',
       loginHint: 'Войдите, чтобы сохранить ваши бронирования',
       status: {
@@ -83,6 +86,7 @@ export const bookings = {
       noLeadsWithoutBooking: 'Нет лидов, ожидающих назначения времени.',
       assignTime: 'Назначить время',
       noBookingsThisDay: 'Нет записей',
+      flowHint: 'Заявка = обращение клиента. Запись = выбранное время по этой заявке. Можно отменить или отметить «Выполнено».',
     },
   },
   ro: {
@@ -101,6 +105,7 @@ export const bookings = {
       createBooking: 'Rezervă',
       created: 'Programare realizată cu succes!',
       createFailed: 'Nu s-a putut face rezervarea',
+      phoneVerificationRequired: 'Verifică numărul de telefon în setările profilului pentru a rezerva o oră.',
       phoneRequired: 'Numărul de telefon este obligatoriu',
       loginHint: 'Autentifică-te pentru a-ți salva rezervările',
       status: {
@@ -126,6 +131,7 @@ export const bookings = {
       noLeadsWithoutBooking: 'Niciun lead în așteptarea unui slot.',
       assignTime: 'Atribuie ora',
       noBookingsThisDay: 'Fără rezervări',
+      flowHint: 'Lead = cerere client. Rezervare = programare (din acel lead). Poți anula sau marca finalizat.',
     },
   },
 };

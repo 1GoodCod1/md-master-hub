@@ -44,9 +44,10 @@ export default function BookingsPage() {
 
   const [updateStatus, updateState] = useBookingsUpdateStatusMutation();
 
-  const calendarData = calendarQuery.data as
-    | { bookings?: BookingItem[]; leadsWithoutBooking?: LeadWithoutBooking[] }
+  const raw = calendarQuery.data as
+    | { data?: { bookings?: BookingItem[]; leadsWithoutBooking?: LeadWithoutBooking[] }; bookings?: BookingItem[]; leadsWithoutBooking?: LeadWithoutBooking[] }
     | undefined;
+  const calendarData = raw?.data ?? raw;
   const bookings: BookingItem[] = calendarData?.bookings ?? [];
   const leadsWithoutBooking: LeadWithoutBooking[] = calendarData?.leadsWithoutBooking ?? [];
 
@@ -76,6 +77,7 @@ export default function BookingsPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
       <PageHeader title={t('bookings.myBookings')} subtitle={t('bookings.manageBookings')} />
+      <p className="mb-6 text-sm text-muted-foreground">{t('bookings.flowHint')}</p>
 
       <Card className="mb-6 border-border dark:border-white/[0.08] p-4">
         <div className="flex flex-wrap items-center gap-4">

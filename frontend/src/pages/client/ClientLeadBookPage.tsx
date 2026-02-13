@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CalendarDays } from 'lucide-react';
+import { useAppSelector } from '@/app/hooks';
 import { useLeadsByIdQuery } from '@/features/leads/leadsApi';
 import { useBookingsCreateMutation, useBookingsAvailableSlotsQuery } from '@/features/bookings/bookingsApi';
 import { PageHeader } from '@/components/ui/PageHeader';
@@ -13,12 +14,14 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 
 export default function ClientLeadBookPage() {
   const { t } = useTranslation();
   const { leadId } = useParams<{ leadId: string }>();
   const navigate = useNavigate();
+  const phoneVerified = useAppSelector((s) => s.auth.me?.phoneVerified);
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
   const [selectedHour, setSelectedHour] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
@@ -64,7 +67,13 @@ export default function ClientLeadBookPage() {
       navigate('/client-dashboard/bookings');
     } catch (error: unknown) {
       const err = error as { data?: { message?: string }; message?: string };
-      toast.error(err?.data?.message || err?.message || t('bookings.createFailed'));
+      const msg = err?.data?.message || err?.message || t('bookings.createFailed');
+      const isPhoneVerification = /phone|verification|verify/i.test(msg);
+      if (isPhoneVerification) {
+        toast.error(t('bookings.phoneVerificationRequired', 'Verify your phone number in profile settings to reserve time.'));
+      } else {
+        toast.error(msg);
+      }
     }
   };
 
@@ -91,6 +100,20 @@ export default function ClientLeadBookPage() {
 
       <Card className="border-border dark:border-white/[0.08]">
         <CardContent className="p-6 space-y-6">
+          {phoneVerified === false && (
+            <Alert className="border-amber-500/50 bg-amber-500/10">
+              <AlertDescription>
+                {t('bookings.phoneVerificationRequired')}
+                <Button
+                  variant="link"
+                  className="mt-2 h-auto p-0 text-primary"
+                  onClick={() => navigate('/client-dashboard/settings')}
+                >
+                  {t('common.settings', 'Settings')} →
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
           <div className="space-y-2">
             <Label htmlFor="booking-date">{t('bookings.selectDate')}</Label>
             <input
@@ -151,7 +174,7 @@ export default function ClientLeadBookPage() {
             size="lg"
             className="w-full gap-2"
             onClick={handleBooking}
-            disabled={createState.isLoading || !selectedDate || selectedHour === null}
+            disabled={createState.isLoading || !selectedDate || selectedHour === null || phoneVerified === false}
           >
             <CalendarDays className="h-4 w-4" />
             {createState.isLoading ? t('common.loading') : t('bookings.createBooking')}

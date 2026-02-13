@@ -45,7 +45,8 @@ function StepCard({
   return (
     <motion.div
       initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
       transition={{ delay: index * 0.08, duration: 0.35 }}
     >
       <Card className="h-full text-center border-border transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl hover:border-primary/30">
@@ -124,8 +125,9 @@ export default function HowItWorksPage() {
 
       <motion.div
         initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4, duration: 0.35 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ delay: 0.1, duration: 0.35 }}
         className="mt-12 rounded-2xl border border-border bg-gradient-to-br from-primary/10 to-primary/5 p-8 text-center"
       >
         <h3 className="text-xl font-bold mb-3 tracking-tight text-foreground">

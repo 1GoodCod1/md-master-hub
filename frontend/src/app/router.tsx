@@ -1,7 +1,7 @@
 import React, { lazy, Suspense } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
-import { PublicRoute, MasterRoute, AdminRoute, PlanRoute } from '@/features/auth/guards';
+import { PublicRoute, AuthRoute, MasterRoute, AdminRoute, PlanRoute } from '@/features/auth/guards';
 import { ClientRoute } from '@/features/auth/ClientRoute';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { AdminLayout } from '@/components/layout/AdminLayout';
@@ -45,6 +45,7 @@ const VerificationPage = lazy(() => import('@/pages/master/VerificationPage'));
 const PinsPage = lazy(() => import('@/pages/master/PinsPage'));
 const BookingsPage = lazy(() => import('@/pages/master/BookingsPage'));
 const MasterChatPage = lazy(() => import('@/pages/master/ChatPage'));
+const SubscriptionPage = lazy(() => import('@/pages/master/SubscriptionPage'));
 
 // Admin pages
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'));
@@ -99,7 +100,13 @@ export const router = createBrowserRouter([
       { path: 'contact', element: <LazyPage><ContactsPage /></LazyPage> },
       { path: 'privacy', element: <LazyPage><PrivacyPolicyPage /></LazyPage> },
       { path: 'terms', element: <LazyPage><TermsOfUsePage /></LazyPage> },
-      { path: 'ideas', element: <LazyPage><IdeasPage /></LazyPage> },
+
+      {
+        element: <AuthRoute />,
+        children: [
+          { path: 'ideas', element: <LazyPage><IdeasPage /></LazyPage> },
+        ],
+      },
 
       {
         element: <PublicRoute />,
@@ -124,8 +131,11 @@ export const router = createBrowserRouter([
               { path: 'leads/:id', element: <LazyPage><LeadDetailsPage /></LazyPage> },
               { path: 'reviews', element: <LazyPage><ReviewsPage /></LazyPage> },
               { path: 'payments', element: <LazyPage><PaymentsPage /></LazyPage> },
-              { element: <PlanRoute min="VIP" />,
-                children: [{ path: 'analytics', element: <LazyPage><AnalyticsPage /></LazyPage> }], },
+              { path: 'subscription', element: <LazyPage><SubscriptionPage /></LazyPage> },
+              {
+                element: <PlanRoute min="VIP" />,
+                children: [{ path: 'analytics', element: <LazyPage><AnalyticsPage /></LazyPage> }],
+              },
               { path: 'pins', element: <LazyPage><PinsPage /></LazyPage> },
               { path: 'bookings', element: <LazyPage><BookingsPage /></LazyPage> },
               { path: 'files', element: <LazyPage><FilesPage /></LazyPage> },

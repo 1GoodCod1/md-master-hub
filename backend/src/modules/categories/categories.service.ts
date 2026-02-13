@@ -22,7 +22,7 @@ export class CategoriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) {}
+  ) { }
 
   /**
    * Получение всех категорий с учетом фильтров.
@@ -42,6 +42,11 @@ export class CategoriesService {
       () =>
         this.prisma.category.findMany({
           where: filters,
+          include: {
+            _count: {
+              select: { masters: true },
+            },
+          },
           orderBy: { sortOrder: 'asc' },
         }),
       this.cache.ttl.categories,

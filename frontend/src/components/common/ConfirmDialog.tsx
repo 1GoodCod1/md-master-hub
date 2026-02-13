@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export type ConfirmDialogProps = {
   open: boolean;
@@ -16,6 +17,7 @@ export type ConfirmDialogProps = {
   cancelText?: string;
   confirmColor?: 'primary' | 'secondary' | 'inherit' | 'error' | 'success' | 'warning' | 'info';
   isLoading?: boolean;
+  contentClassName?: string;
   onClose: () => void;
   onConfirm: () => void | Promise<void>;
 };
@@ -30,6 +32,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     cancelText = t('common.cancel'),
     confirmColor = 'primary',
     isLoading,
+    contentClassName,
     onClose,
     onConfirm,
   } = props;
@@ -50,27 +53,32 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
-        className="max-w-xs"
+        className={cn('max-w-[calc(100vw-2rem)] sm:max-w-md min-w-0', contentClassName)}
         onPointerDownOutside={(e) => isLoading && e.preventDefault()}
         onEscapeKeyDown={(e) => isLoading && e.preventDefault()}
       >
-        <DialogHeader className="gap-1 pb-0">
-          <DialogTitle className="font-extrabold">{title}</DialogTitle>
+        <DialogHeader className="gap-2 pb-0 pr-8">
+          <DialogTitle className="font-extrabold break-words min-w-0">
+            {title}
+          </DialogTitle>
           {description && (
-            <p className="text-sm text-muted-foreground">{description}</p>
+            <p className="text-sm text-muted-foreground break-words min-w-0 leading-relaxed">
+              {description}
+            </p>
           )}
         </DialogHeader>
-        <DialogFooter className="gap-2 px-0 pb-0 pt-4 sm:justify-end">
+        <DialogFooter className="gap-2 px-0 pb-0 pt-4 sm:justify-end flex-shrink-0">
           <Button
             variant="outline"
             onClick={onClose}
             disabled={Boolean(isLoading)}
+            className="min-w-0 shrink-0"
           >
             {cancelText}
           </Button>
           <Button
             variant={confirmVariant}
-            className={confirmClassName}
+            className={cn(confirmClassName, 'min-w-0')}
             onClick={onConfirm}
             disabled={Boolean(isLoading)}
           >

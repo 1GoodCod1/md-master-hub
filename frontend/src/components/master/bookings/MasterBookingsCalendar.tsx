@@ -158,15 +158,26 @@ export function MasterBookingsCalendar({
                             </div>
                           )}
                           {onStatusChange && booking.status === 'CONFIRMED' && (
-                            <Button
-                              size="sm"
-                              variant="default"
-                              className="h-6 text-[10px] mt-1 w-full bg-green-600 hover:bg-green-700"
-                              onClick={() => onStatusChange(booking.id, 'COMPLETED')}
-                              disabled={isUpdating}
-                            >
-                              {t('bookings.markCompleted')}
-                            </Button>
+                            <div className="flex gap-1 mt-1">
+                              <Button
+                                size="sm"
+                                variant="default"
+                                className="h-6 text-[10px] flex-1 bg-green-600 hover:bg-green-700"
+                                onClick={() => onStatusChange(booking.id, 'COMPLETED')}
+                                disabled={isUpdating}
+                              >
+                                {t('bookings.markCompleted')}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="destructive"
+                                className="h-6 text-[10px]"
+                                onClick={() => onStatusChange(booking.id, 'CANCELLED')}
+                                disabled={isUpdating}
+                              >
+                                {t('bookings.cancel')}
+                              </Button>
+                            </div>
                           )}
                         </li>
                       );

@@ -16,6 +16,7 @@ import {
   Bell,
   MessageCircle,
   Menu,
+  Crown,
 } from 'lucide-react';
 import { useAppSelector } from '@/app/hooks';
 import { selectPlan, selectRole, selectIsVerified } from '@/features/auth/selectors';
@@ -45,6 +46,7 @@ function getItems(t: ReturnType<typeof useTranslation>['t']): NavItem[] {
     { key: 'chat', label: t('dashboard.chat', 'Чаты'), to: '/dashboard/chat', icon: <MessageCircle className="size-5" />, minPlan: 'BASIC' },
     { key: 'reviews', label: t('dashboard.reviews'), to: '/dashboard/reviews', icon: <MessageSquareQuote className="size-5" />, minPlan: 'BASIC' },
     { key: 'payments', label: t('dashboard.payments'), to: '/dashboard/payments', icon: <CreditCard className="size-5" />, minPlan: 'BASIC' },
+    { key: 'subscription', label: t('dashboard.subscription'), to: '/dashboard/subscription', icon: <Crown className="size-5" />, minPlan: 'BASIC' },
     { key: 'analytics', label: t('dashboard.analytics'), to: '/dashboard/analytics', icon: <BarChart2 className="size-5" />, minPlan: 'VIP' },
     { key: 'pins', label: t('dashboard.pins'), to: '/dashboard/pins', icon: <Pin className="size-5" />, minPlan: 'BASIC' },
     { key: 'bookings', label: t('dashboard.bookings'), to: '/dashboard/bookings', icon: <Calendar className="size-5" />, minPlan: 'BASIC' },

@@ -176,14 +176,16 @@ export function AppShell() {
                   <Users className="shrink-0" strokeWidth={2} />
                   {t('nav.masters')}
                 </NavLink>
-                <NavLink
-                  to="/ideas"
-                  end={false}
-                  className={({ isActive }) => navLinkClass(isActive)}
-                >
-                  <Lightbulb className="shrink-0" strokeWidth={2} />
-                  {t('nav.ideas')}
-                </NavLink>
+                {isAuthed && (
+                  <NavLink
+                    to="/ideas"
+                    end={false}
+                    className={({ isActive }) => navLinkClass(isActive)}
+                  >
+                    <Lightbulb className="shrink-0" strokeWidth={2} />
+                    {t('nav.ideas')}
+                  </NavLink>
+                )}
                 <NavLink
                   to="/plans"
                   end={false}
@@ -257,10 +259,10 @@ export function AppShell() {
 
                 <DropdownMenu>
                   <Tooltip>
-                      <TooltipTrigger asChild>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-9 w-9">
-                            <Settings className="h-4 w-4 shrink-0" strokeWidth={2} />
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-9 w-9">
+                          <Settings className="h-4 w-4 shrink-0" strokeWidth={2} />
                         </Button>
                       </DropdownMenuTrigger>
                     </TooltipTrigger>
@@ -363,12 +365,14 @@ export function AppShell() {
                 {t('nav.masters')}
               </RouterLink>
             </Button>
-            <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
-              <RouterLink to="/ideas" onClick={closeMobileNav}>
-                <Lightbulb className="h-5 w-5 shrink-0" strokeWidth={2} />
-                {t('nav.ideas')}
-              </RouterLink>
-            </Button>
+            {isAuthed && (
+              <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
+                <RouterLink to="/ideas" onClick={closeMobileNav}>
+                  <Lightbulb className="h-5 w-5 shrink-0" strokeWidth={2} />
+                  {t('nav.ideas')}
+                </RouterLink>
+              </Button>
+            )}
             <Button variant="ghost" className="justify-start rounded-lg py-6 gap-3" asChild>
               <RouterLink to="/plans" onClick={closeMobileNav}>
                 <CreditCard className="h-5 w-5 shrink-0" strokeWidth={2} />

@@ -91,7 +91,11 @@ export class RegistrationService {
       master = result.master;
 
       // Инвалидируем кеш новых мастеров — новый мастер сразу появится в секции "Новые мастера"
-      await this.cache.invalidate('cache:masters:new:*');
+      // + кеш категорий — обновится количество мастеров в категории
+      await Promise.all([
+        this.cache.invalidate('cache:masters:new:*'),
+        this.cache.invalidate('cache:categories:all:*'),
+      ]);
     } else {
       // Регистрация обычного клиента
       user = await this.prisma.user.create({

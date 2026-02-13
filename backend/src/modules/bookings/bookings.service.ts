@@ -141,6 +141,8 @@ export class BookingsService {
       throw new BadRequestException('This time slot is already booked');
     }
 
+    // New booking is CONFIRMED: client/master chose a slot — no extra "confirm" step.
+    // Lead = request; Booking = fixed appointment linked to that lead (leadId).
     const booking = await this.prisma.booking.create({
       data: {
         masterId,
@@ -151,7 +153,7 @@ export class BookingsService {
         startTime: start,
         endTime: end,
         notes,
-        status: 'PENDING',
+        status: 'CONFIRMED',
       },
       include: {
         master: {

@@ -10,6 +10,7 @@ import { PlanCard } from '@/components/payments/PlanCard';
 import { PlansAlerts } from '@/components/payments/PlansAlerts';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
 export default function PlansPage() {
   const { t } = useTranslation();
@@ -20,7 +21,6 @@ export default function PlansPage() {
     isClient,
     isMaster,
     effectivePlan,
-    tariffExpiresAt,
     isExpired,
     pendingUpgrade,
     lifetimePremium,
@@ -29,9 +29,6 @@ export default function PlansPage() {
     checkoutLoading,
     confirmLoading,
     cancelLoading,
-    cancelAtPeriodEnd,
-    cancelAtPeriodEndLoading,
-    onCancelTariffAtPeriodEnd,
     onBuy,
     onConfirmPendingUpgrade,
     onCancelPendingUpgrade,
@@ -127,40 +124,37 @@ export default function PlansPage() {
         <PlansAlerts
           isAuthed={isAuthed}
           effectivePlan={effectivePlan}
-          tariffExpiresAt={tariffExpiresAt}
           isExpired={isExpired}
           pendingUpgrade={pendingUpgrade}
           lifetimePremium={lifetimePremium}
           confirmLoading={confirmLoading}
           cancelLoading={cancelLoading}
-          cancelAtPeriodEnd={cancelAtPeriodEnd}
-          cancelAtPeriodEndLoading={cancelAtPeriodEndLoading}
-          onCancelTariffAtPeriodEnd={onCancelTariffAtPeriodEnd}
           onConfirmUpgrade={onConfirmPendingUpgrade}
           onCancelUpgrade={onCancelPendingUpgrade}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {plansToShow.map((p) => {
-            const isUpgradeOption = isAuthed && (
-              (effectivePlan === 'BASIC' && (p.name === 'VIP' || p.name === 'PREMIUM')) ||
-              (effectivePlan === 'VIP' && p.name === 'PREMIUM')
-            );
+            {plansToShow.map((p) => {
+              const isUpgradeOption = isAuthed && (
+                (effectivePlan === 'BASIC' && (p.name === 'VIP' || p.name === 'PREMIUM')) ||
+                (effectivePlan === 'VIP' && p.name === 'PREMIUM')
+              );
 
-            return (
-              <PlanCard
-                key={p.name}
-                plan={p}
-                isAuthed={isAuthed}
-                isMaster={isMaster}
-                effectivePlan={effectivePlan}
-                isUpgradeOption={isUpgradeOption}
-                checkoutLoading={checkoutLoading}
-                onBuy={onBuy}
-              />
-            );
-          })}
-        </div>
+              return (
+                <ScrollReveal key={p.name} delay={0.05 * plansToShow.indexOf(p)} duration={0.4}>
+                  <PlanCard
+                    plan={p}
+                    isAuthed={isAuthed}
+                    isMaster={isMaster}
+                    effectivePlan={effectivePlan}
+                    isUpgradeOption={isUpgradeOption}
+                    checkoutLoading={checkoutLoading}
+                    onBuy={onBuy}
+                  />
+                </ScrollReveal>
+              );
+            })}
+          </div>
       </div>
     </motion.div>
   );

@@ -47,6 +47,10 @@ export const categoriesApi = api.injectEndpoints({
         }
       },
     }),
+    categoriesWithCounts: build.query<any, void>({
+      query: () => ({ url: '/categories', method: 'GET', params: { isActive: true } }),
+      providesTags: ['Categories'],
+    }),
     categoriesStats: build.query<any, void>({
       query: () => ({ url: '/categories/stats/overview', method: 'GET' }),
     }),
@@ -61,5 +65,6 @@ export const {
   useCategoriesDeleteMutation,
   useCategoriesMastersQuery,
   useCategoriesToggleMutation,
+  useCategoriesWithCountsQuery,
   useCategoriesStatsQuery,
 } = categoriesApi;

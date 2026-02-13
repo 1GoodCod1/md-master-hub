@@ -15,4 +15,4 @@ import { ReviewsQueryService } from './services/reviews-query.service';
   providers: [ReviewsService, ReviewsActionService, ReviewsQueryService],
   exports: [ReviewsService],
 })
-export class ReviewsModule { }
+export class ReviewsModule {}

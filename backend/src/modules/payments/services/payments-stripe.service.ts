@@ -57,16 +57,7 @@ export class PaymentsStripeService {
 
     // Логика перехода VIP -> PREMIUM через pending upgrade
     if (currentEffectiveTariff === 'VIP' && tariffType === 'PREMIUM') {
-      const canUpgrade =
-        !master.tariffExpiresAt ||
-        new Date(master.tariffExpiresAt).getTime() <= Date.now() ||
-        new Date(master.tariffExpiresAt).getTime() - Date.now() <=
-          2 * 24 * 60 * 60 * 1000;
-
-      if (!canUpgrade)
-        throw new BadRequestException(
-          'Upgrade to PREMIUM available only when VIP expires soon.',
-        );
+      // Allow immediate upgrade request (pending upgrade)
       if (master.pendingUpgradeTo)
         throw new BadRequestException('Already have a pending upgrade.');
 

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { MasterCard } from '@/components/ui/MasterCard';
 import { ErrorState } from '@/components/common/States';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { cn } from '@/lib/utils';
 
 interface MastersGridSectionProps {
@@ -87,16 +88,17 @@ export const MastersGridSection = ({
           <ErrorState error={error as any} onRetry={onRetry} />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {list.map((m: any) => (
-              <MasterCard
-                key={m.id}
-                master={{
-                  ...m,
-                  displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
-                }}
-                compact
-                sectionBadge={sectionBadge}
-              />
+            {list.map((m: any, idx: number) => (
+              <ScrollReveal key={m.id} delay={idx * 0.04} duration={0.4}>
+                <MasterCard
+                  master={{
+                    ...m,
+                    displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
+                  }}
+                  compact
+                  sectionBadge={sectionBadge}
+                />
+              </ScrollReveal>
             ))}
           </div>
         )}
@@ -137,16 +139,17 @@ export const MastersGridSection = ({
         <ErrorState error={error as any} onRetry={onRetry} />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-          {list.map((m: any) => (
-            <MasterCard
-              key={m.id}
-              master={{
-                ...m,
-                displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
-              }}
-              compact
-              sectionBadge={sectionBadge}
-            />
+          {list.map((m: any, idx: number) => (
+            <ScrollReveal key={m.id} delay={idx * 0.04} duration={0.4}>
+              <MasterCard
+                master={{
+                  ...m,
+                  displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || t('masterDetails.masterLabel'),
+                }}
+                compact
+                sectionBadge={sectionBadge}
+              />
+            </ScrollReveal>
           ))}
         </div>
       )}

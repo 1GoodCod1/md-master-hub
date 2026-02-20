@@ -19,15 +19,30 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
+interface SlotData {
+  start?: string;
+  end?: string;
+  available?: boolean;
+}
+
+function formatSlotTime(slot: SlotData): string {
+  if (!slot.start) return '--:--';
+  const d = new Date(slot.start);
+  const h = d.getHours().toString().padStart(2, '0');
+  const m = d.getMinutes().toString().padStart(2, '0');
+  return `${h}:${m}`;
+}
+
 export default function BookingPage() {
   const { t } = useTranslation();
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const isAuthed = useAppSelector(selectIsAuthed);
+  const phoneVerified = useAppSelector((s) => s.auth.me?.phoneVerified);
   const slugOrId = slug ?? '';
 
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
-  const [selectedHour, setSelectedHour] = useState<number | null>(null);
+  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
   const [clientPhone, setClientPhone] = useState('');
   const [clientName, setClientName] = useState('');
   const [notes, setNotes] = useState('');
@@ -40,7 +55,7 @@ export default function BookingPage() {
     { skip: !master.data || !selectedDate }
   );
 
-  if (!slugOrId) return <ErrorState error={{ message: 'Invalid master identifier' } as any} onRetry={() => {}} />;
+  if (!slugOrId) return <ErrorState error={{ message: 'Invalid master identifier' } as any} onRetry={() => { }} />;
   if (master.isLoading) return <DetailSkeleton />;
   if (master.isError) return <ErrorState error={master.error as any} onRetry={master.refetch} />;
 
@@ -48,10 +63,10 @@ export default function BookingPage() {
   const m: any = root?.data ?? root;
   const masterId = m?.id;
 
-  const slots = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
+  const slots: SlotData[] = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
 
   const handleBooking = async () => {
-    if (!selectedDate || selectedHour === null) {
+    if (!selectedDate || selectedSlotIndex === null) {
       toast.error(t('bookings.selectDateTime'));
       return;
     }
@@ -60,16 +75,17 @@ export default function BookingPage() {
       return;
     }
 
-    const startTime = new Date(selectedDate);
-    startTime.setHours(selectedHour, 0, 0, 0);
-    const endTime = new Date(startTime);
-    endTime.setHours(endTime.getHours() + 1);
+    const slot = slots[selectedSlotIndex];
+    if (!slot?.start || !slot?.end) {
+      toast.error(t('bookings.selectDateTime'));
+      return;
+    }
 
     try {
       await createBooking({
         masterId,
-        startTime: startTime.toISOString(),
-        endTime: endTime.toISOString(),
+        startTime: new Date(slot.start).toISOString(),
+        endTime: new Date(slot.end).toISOString(),
         notes: notes || undefined,
         clientPhone,
         clientName: clientName || undefined,
@@ -112,7 +128,10 @@ export default function BookingPage() {
                   id="booking-date"
                   type="date"
                   value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedDate(e.target.value);
+                    setSelectedSlotIndex(null);
+                  }}
                   min={new Date().toISOString().split('T')[0]}
                   className="w-full"
                 />
@@ -122,10 +141,8 @@ export default function BookingPage() {
                 <div>
                   <Label className="mb-2 block font-semibold">{t('bookings.availableSlots')}</Label>
                   <div className="flex flex-wrap gap-2">
-                    {slots.map((slot: any, index: number) => {
-                      const slotDate = new Date(slot.start);
-                      const hour = slotDate.getHours();
-                      const isSelected = selectedHour === hour;
+                    {slots.map((slot: SlotData, index: number) => {
+                      const isSelected = selectedSlotIndex === index;
 
                       return (
                         <Badge
@@ -135,9 +152,9 @@ export default function BookingPage() {
                             'cursor-pointer transition-all',
                             !slot.available && 'opacity-50 cursor-not-allowed'
                           )}
-                          onClick={() => slot.available && setSelectedHour(hour)}
+                          onClick={() => slot.available && setSelectedSlotIndex(index)}
                         >
-                          {hour.toString().padStart(2, '0')}:00
+                          {formatSlotTime(slot)}
                         </Badge>
                       );
                     })}
@@ -195,11 +212,26 @@ export default function BookingPage() {
                 </Alert>
               )}
 
+              {isAuthed && phoneVerified === false && (
+                <Alert className="border-amber-500/50 bg-amber-500/10">
+                  <AlertDescription>
+                    {t('bookings.phoneVerificationRequired', 'Verify your phone number in profile settings to reserve time.')}
+                    <Button
+                      variant="link"
+                      className="mt-2 h-auto p-0 text-primary"
+                      onClick={() => navigate('/client-dashboard/settings')}
+                    >
+                      {t('common.settings', 'Settings')} →
+                    </Button>
+                  </AlertDescription>
+                </Alert>
+              )}
+
               <Button
                 size="lg"
                 className="w-full gap-2"
                 onClick={handleBooking}
-                disabled={createState.isLoading || !selectedDate || selectedHour === null || !clientPhone}
+                disabled={createState.isLoading || !selectedDate || selectedSlotIndex === null || !clientPhone || (isAuthed && phoneVerified === false)}
               >
                 <CalendarDays className="h-4 w-4" />
                 {createState.isLoading ? t('common.loading') : t('bookings.createBooking')}

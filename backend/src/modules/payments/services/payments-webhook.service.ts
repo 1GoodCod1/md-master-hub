@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { MastersPinsService } from '../../masters/services/masters-pins.service';
 import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
+import { CacheService } from '../../shared/cache/cache.service';
 import { NotificationCategory, TariffType } from '@prisma/client';
 
 @Injectable()
@@ -13,6 +14,7 @@ export class PaymentsWebhookService {
     private readonly prisma: PrismaService,
     private readonly pinsService: MastersPinsService,
     private readonly inAppNotifications: InAppNotificationService,
+    private readonly cache: CacheService,
   ) {}
 
   /**
@@ -174,15 +176,46 @@ export class PaymentsWebhookService {
         tariffType = TariffType.BASIC;
     }
 
-    await this.prisma.master.update({
+    const master = await this.prisma.master.update({
       where: { id: masterId },
       data: {
         tariffType,
         tariffExpiresAt: expiresAt,
         isFeatured: tariffType !== TariffType.BASIC,
         tariffCancelAtPeriodEnd: false,
+        pendingUpgradeTo: null,
+        pendingUpgradeCreatedAt: null,
       },
+      select: { userId: true },
     });
+
+    await this.invalidateCachesForTariffChange(masterId, master.userId);
+  }
+
+  /**
+   * Инвалидация кэшей при изменении тарифа.
+   * Без этого PlansGuard и JWT strategy продолжают возвращать старые данные из кэша.
+   */
+  private async invalidateCachesForTariffChange(
+    masterId: string,
+    userId: string,
+  ): Promise<void> {
+    try {
+      await Promise.all([
+        this.cache.del(this.cache.keys.userMasterProfile(userId)),
+        this.cache.del(this.cache.keys.userProfile(userId)),
+        this.cache.invalidate(`cache:master:${masterId}:*`),
+        this.cache.invalidate('cache:search:masters:*'),
+        this.cache.invalidate('cache:masters:top:*'),
+        this.cache.invalidate('cache:masters:popular:*'),
+        this.cache.invalidate('cache:masters:new:*'),
+      ]);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      this.logger.warn(
+        `Failed to invalidate caches after tariff change: ${msg}`,
+      );
+    }
   }
 
   /**

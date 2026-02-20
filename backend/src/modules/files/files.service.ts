@@ -127,13 +127,15 @@ export class FilesService {
       }
     }
 
-    let fileUrl = file.path;
+    // S3/B2: multer-s3 sets file.location with full public URL; local: use file.path
+    let fileUrl: string =
+      (file as Express.Multer.File & { location?: string }).location ||
+      file.path ||
+      '';
 
     if (fileUrl && !String(fileUrl).startsWith('http')) {
-      const normalized = String(fileUrl).replace(/\\/g, '/'); // windows -> unix slashes
-      // если normalized уже начинается с "uploads/", делаем "/uploads/..."
+      const normalized = String(fileUrl).replace(/\\/g, '/');
       if (normalized.startsWith('uploads/')) fileUrl = '/' + normalized;
-      // если вдруг абсолютный путь содержит "/uploads/", вырежем всё до него
       const idx = normalized.lastIndexOf('/uploads/');
       if (idx !== -1) fileUrl = normalized.slice(idx);
     }

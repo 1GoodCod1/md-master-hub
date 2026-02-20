@@ -17,13 +17,27 @@ import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { cn } from '@/lib/utils';
 
+interface SlotData {
+  start?: string;
+  end?: string;
+  available?: boolean;
+}
+
+function formatSlotTime(slot: SlotData): string {
+  if (!slot.start) return '--:--';
+  const d = new Date(slot.start);
+  const h = d.getHours().toString().padStart(2, '0');
+  const m = d.getMinutes().toString().padStart(2, '0');
+  return `${h}:${m}`;
+}
+
 export default function ClientLeadBookPage() {
   const { t } = useTranslation();
   const { leadId } = useParams<{ leadId: string }>();
   const navigate = useNavigate();
   const phoneVerified = useAppSelector((s) => s.auth.me?.phoneVerified);
   const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().split('T')[0]);
-  const [selectedHour, setSelectedHour] = useState<number | null>(null);
+  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
 
   const leadQuery = useLeadsByIdQuery({ id: leadId ?? '' }, { skip: !leadId });
@@ -37,29 +51,30 @@ export default function ClientLeadBookPage() {
   );
   const [createBooking, createState] = useBookingsCreateMutation();
 
-  const slots = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
+  const slots: SlotData[] = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
   const masterName = master?.user
     ? [master.user.firstName, master.user.lastName].filter(Boolean).join(' ').trim()
     : '';
 
   const handleBooking = async () => {
     if (!leadId || !masterId) return;
-    if (!selectedDate || selectedHour === null) {
+    if (!selectedDate || selectedSlotIndex === null) {
       toast.error(t('bookings.selectDateTime'));
       return;
     }
 
-    const startTime = new Date(selectedDate);
-    startTime.setHours(selectedHour, 0, 0, 0);
-    const endTime = new Date(startTime);
-    endTime.setHours(endTime.getHours() + 1);
+    const slot = slots[selectedSlotIndex];
+    if (!slot?.start || !slot?.end) {
+      toast.error(t('bookings.selectDateTime'));
+      return;
+    }
 
     try {
       await createBooking({
         masterId,
         leadId,
-        startTime: startTime.toISOString(),
-        endTime: endTime.toISOString(),
+        startTime: new Date(slot.start).toISOString(),
+        endTime: new Date(slot.end).toISOString(),
         notes: notes || undefined,
       }).unwrap();
 
@@ -78,7 +93,7 @@ export default function ClientLeadBookPage() {
   };
 
   if (!leadId) {
-    return <ErrorState error={{ message: t('leads.invalidLeadId') } as Error} onRetry={() => {}} />;
+    return <ErrorState error={{ message: t('leads.invalidLeadId') } as Error} onRetry={() => { }} />;
   }
   if (leadQuery.isLoading) return <CardsSkeleton count={3} />;
   if (leadQuery.isError) return <ErrorState error={leadQuery.error as Error} onRetry={leadQuery.refetch} />;
@@ -122,7 +137,7 @@ export default function ClientLeadBookPage() {
               value={selectedDate}
               onChange={(e) => {
                 setSelectedDate(e.target.value);
-                setSelectedHour(null);
+                setSelectedSlotIndex(null);
               }}
               min={new Date().toISOString().split('T')[0]}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -134,10 +149,8 @@ export default function ClientLeadBookPage() {
               <Label className="mb-2 block font-semibold">{t('bookings.availableSlots')}</Label>
               <div className="flex flex-wrap gap-2">
                 {Array.isArray(slots) &&
-                  slots.map((slot: { start?: string; available?: boolean }, index: number) => {
-                    const slotDate = slot.start ? new Date(slot.start) : new Date(selectedDate);
-                    const hour = slotDate.getHours();
-                    const isSelected = selectedHour === hour;
+                  slots.map((slot: SlotData, index: number) => {
+                    const isSelected = selectedSlotIndex === index;
                     const available = slot.available !== false;
 
                     return (
@@ -148,9 +161,9 @@ export default function ClientLeadBookPage() {
                           'cursor-pointer transition-all',
                           !available && 'opacity-50 cursor-not-allowed',
                         )}
-                        onClick={() => available && setSelectedHour(hour)}
+                        onClick={() => available && setSelectedSlotIndex(index)}
                       >
-                        {hour.toString().padStart(2, '0')}:00
+                        {formatSlotTime(slot)}
                       </Badge>
                     );
                   })}
@@ -174,7 +187,7 @@ export default function ClientLeadBookPage() {
             size="lg"
             className="w-full gap-2"
             onClick={handleBooking}
-            disabled={createState.isLoading || !selectedDate || selectedHour === null || phoneVerified === false}
+            disabled={createState.isLoading || !selectedDate || selectedSlotIndex === null || phoneVerified === false}
           >
             <CalendarDays className="h-4 w-4" />
             {createState.isLoading ? t('common.loading') : t('bookings.createBooking')}

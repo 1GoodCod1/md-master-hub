@@ -80,11 +80,13 @@ export default () => ({
       'whatsapp:+14155238886',
   },
 
-  aws: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID || '',
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY || '',
-    region: process.env.AWS_REGION || 'eu-central-1',
-    s3Bucket: process.env.AWS_S3_BUCKET || 'moldmasters-uploads',
+  /** Backblaze B2 (S3-compatible). Production storage when B2_APPLICATION_KEY_ID is set. */
+  b2: {
+    applicationKeyId: process.env.B2_APPLICATION_KEY_ID || '',
+    applicationKey: process.env.B2_APPLICATION_KEY || '',
+    bucket: process.env.B2_BUCKET || '',
+    region: process.env.B2_REGION || 'eu-central-003',
+    endpoint: process.env.B2_ENDPOINT || '',
   },
 
   sms: {

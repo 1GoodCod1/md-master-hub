@@ -22,6 +22,7 @@ import { MasterBookingsCalendar } from '@/components/master/bookings/MasterBooki
 import type { BookingItem } from '@/components/master/bookings/MasterBookingsCalendar';
 import { MasterLeadsWithoutBookingColumn } from '@/components/master/bookings/MasterLeadsWithoutBookingColumn';
 import type { LeadWithoutBooking } from '@/components/master/bookings/MasterLeadsWithoutBookingColumn';
+import { ScheduleSettingsCard } from '@/components/master/bookings/ScheduleSettingsCard';
 
 export default function BookingsPage() {
   const { t, i18n } = useTranslation();
@@ -71,12 +72,16 @@ export default function BookingsPage() {
   if (myProfile.isLoading) return <CardsSkeleton count={5} />;
   if (myProfile.isError) return <ErrorState error={myProfile.error as Error} onRetry={myProfile.refetch} />;
   if (!masterId)
-    return <ErrorState error={new Error('Master profile not found')} onRetry={() => {}} />;
+    return <ErrorState error={new Error('Master profile not found')} onRetry={() => { }} />;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
       <PageHeader title={t('bookings.myBookings')} subtitle={t('bookings.manageBookings')} />
-      <p className="mb-6 text-sm text-muted-foreground">{t('bookings.flowHint')}</p>
+      <p className="mb-4 text-sm text-muted-foreground">{t('bookings.flowHint')}</p>
+
+      <div className="mb-6">
+        <ScheduleSettingsCard />
+      </div>
 
       <Card className="mb-6 border-border dark:border-white/[0.08] p-4">
         <div className="flex flex-wrap items-center gap-4">

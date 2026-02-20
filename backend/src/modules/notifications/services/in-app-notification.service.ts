@@ -50,7 +50,7 @@ export class InAppNotificationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly websocketService: WebsocketService,
-  ) {}
+  ) { }
 
   // ─── Универсальный метод ────────────────────────────────────────
 
@@ -447,6 +447,81 @@ export class InAppNotificationService {
       metadata: data,
       priority: 'high',
     });
+  }
+
+  // ─── BOOKING HELPERS ──────────────────────────────────────────
+
+  /** Бронирование подтверждено (мастеру + клиенту) */
+  async notifyBookingConfirmed(
+    masterUserId: string,
+    clientUserId: string | null,
+    data: {
+      bookingId: string;
+      masterId: string;
+      masterName?: string;
+      clientName?: string;
+      startTime: string;
+    },
+  ) {
+    const clientLabel = data.clientName || 'Клиент';
+    const masterLabel = data.masterName || 'Мастер';
+
+    // Уведомление мастеру
+    await this.notify({
+      userId: masterUserId,
+      category: 'BOOKING_CONFIRMED',
+      title: 'Новая запись',
+      message: `${clientLabel} записался на ${data.startTime}`,
+      metadata: data,
+      priority: 'high',
+    });
+
+    // Уведомление клиенту
+    if (clientUserId) {
+      await this.notify({
+        userId: clientUserId,
+        category: 'BOOKING_CONFIRMED',
+        title: 'Запись подтверждена',
+        message: `Вы записаны к ${masterLabel} на ${data.startTime}`,
+        metadata: data,
+      });
+    }
+  }
+
+  /** Бронирование отменено (мастеру + клиенту) */
+  async notifyBookingCancelled(
+    masterUserId: string,
+    clientUserId: string | null,
+    data: {
+      bookingId: string;
+      masterId: string;
+      masterName?: string;
+      clientName?: string;
+      startTime: string;
+    },
+  ) {
+    const clientLabel = data.clientName || 'Клиент';
+    const masterLabel = data.masterName || 'Мастер';
+
+    // Уведомление мастеру
+    await this.notify({
+      userId: masterUserId,
+      category: 'BOOKING_CANCELLED',
+      title: 'Запись отменена',
+      message: `Запись с ${clientLabel} на ${data.startTime} отменена`,
+      metadata: data,
+    });
+
+    // Уведомление клиенту
+    if (clientUserId) {
+      await this.notify({
+        userId: clientUserId,
+        category: 'BOOKING_CANCELLED',
+        title: 'Запись отменена',
+        message: `Запись к ${masterLabel} на ${data.startTime} отменена`,
+        metadata: data,
+      });
+    }
   }
 
   // ─── UTILS ──────────────────────────────────────────────────────

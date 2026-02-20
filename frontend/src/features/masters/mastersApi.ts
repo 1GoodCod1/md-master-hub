@@ -82,6 +82,16 @@ export const mastersApi = api.injectEndpoints({
       query: (body) => ({ url: '/masters/notifications-settings/me', method: 'PATCH', data: body }),
       invalidatesTags: ['Master', 'Masters'],
     }),
+
+    mastersGetScheduleSettings: build.query<{ workStartHour: number; workEndHour: number; slotDurationMinutes: number }, void>({
+      query: () => ({ url: '/masters/schedule-settings/me', method: 'GET' }),
+      providesTags: ['Master'],
+    }),
+
+    mastersUpdateScheduleSettings: build.mutation<any, { workStartHour?: number; workEndHour?: number; slotDurationMinutes?: number }>({
+      query: (body) => ({ url: '/masters/schedule-settings/me', method: 'PATCH', data: body }),
+      invalidatesTags: ['Master', 'Masters'],
+    }),
   }),
 });
 
@@ -101,5 +111,7 @@ export const {
   useMastersGetAvailabilityStatusQuery,
   useMastersGetNotificationSettingsQuery,
   useMastersUpdateNotificationSettingsMutation,
+  useMastersGetScheduleSettingsQuery,
+  useMastersUpdateScheduleSettingsMutation,
   useSearchSimpleQuery,
 } = mastersApi;

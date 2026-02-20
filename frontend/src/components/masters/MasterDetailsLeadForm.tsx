@@ -47,7 +47,7 @@ export const MasterDetailsLeadForm = ({
   const [subscribeToAvailability, { isLoading: isSubscribing }] = useLeadsSubscribeToAvailabilityMutation();
   const [subscribed, setSubscribed] = useState(false);
 
-  const { attach, setAttach, handleSendLead, isLoading: isSubmitting, submittedLeadId, resetSubmittedLead } = leadSubmission;
+  const { attach, setAttach, handleSendLead, isLoading: isSubmitting, submittedLeadId } = leadSubmission;
 
   const [clientName, setClientName] = useState('');
   const [clientPhone, setClientPhone] = useState('');
@@ -81,12 +81,7 @@ export const MasterDetailsLeadForm = ({
     }
   };
 
-  const handleSendAnother = () => {
-    resetSubmittedLead();
-    setClientName('');
-    setClientPhone('');
-    setMessage('');
-  };
+
 
   const handleSubmitLead = async () => {
     try {
@@ -180,8 +175,8 @@ export const MasterDetailsLeadForm = ({
               )}
               {t('masterDetails.openChat', 'Открыть чат с мастером')}
             </Button>
-            <Button variant="outline" size="lg" className="w-full font-semibold border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={handleSendAnother}>
-              {t('masterDetails.sendAnother', 'Отправить ещё заявку')}
+            <Button variant="outline" size="lg" className="w-full font-semibold border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:bg-amber-50/80 dark:hover:bg-amber-500/10" onClick={() => navigate('/client-dashboard/leads')}>
+              {t('clientDashboard.myLeads', 'Мои заявки')}
             </Button>
           </div>
         </CardContent>

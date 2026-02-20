@@ -225,6 +225,9 @@ model Master {
   currentActiveLeads Int     @default(0)
   telegramChatId String?
   whatsappPhone   String?
+  workStartHour  Int         @default(9)
+  workEndHour    Int         @default(18)
+  slotDurationMinutes Int    @default(60)
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 

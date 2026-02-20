@@ -25,6 +25,20 @@ interface CreateBookingFromLeadModalProps {
   onSuccess?: () => void;
 }
 
+interface SlotData {
+  start?: string;
+  end?: string;
+  available?: boolean;
+}
+
+function formatSlotTime(slot: SlotData): string {
+  if (!slot.start) return '--:--';
+  const d = new Date(slot.start);
+  const h = d.getHours().toString().padStart(2, '0');
+  const m = d.getMinutes().toString().padStart(2, '0');
+  return `${h}:${m}`;
+}
+
 export function CreateBookingFromLeadModal({
   open,
   onOpenChange,
@@ -38,7 +52,7 @@ export function CreateBookingFromLeadModal({
   const [selectedDate, setSelectedDate] = useState<string>(() =>
     new Date().toISOString().split('T')[0],
   );
-  const [selectedHour, setSelectedHour] = useState<number | null>(null);
+  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
 
   const availableSlots = useBookingsAvailableSlotsQuery(
@@ -47,30 +61,31 @@ export function CreateBookingFromLeadModal({
   );
   const [createBooking, createState] = useBookingsCreateMutation();
 
-  const slots = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
+  const slots: SlotData[] = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
 
   const handleSubmit = async () => {
-    if (!selectedDate || selectedHour === null) {
+    if (!selectedDate || selectedSlotIndex === null) {
       toast.error(t('bookings.selectDateTime'));
       return;
     }
-    const startTime = new Date(selectedDate);
-    startTime.setHours(selectedHour, 0, 0, 0);
-    const endTime = new Date(startTime);
-    endTime.setHours(endTime.getHours() + 1);
+    const slot = slots[selectedSlotIndex];
+    if (!slot?.start || !slot?.end) {
+      toast.error(t('bookings.selectDateTime'));
+      return;
+    }
 
     try {
       await createBooking({
         masterId,
         leadId,
-        startTime: startTime.toISOString(),
-        endTime: endTime.toISOString(),
+        startTime: new Date(slot.start).toISOString(),
+        endTime: new Date(slot.end).toISOString(),
         notes: notes || undefined,
       }).unwrap();
       toast.success(t('bookings.created'));
       onOpenChange(false);
       onSuccess?.();
-      setSelectedHour(null);
+      setSelectedSlotIndex(null);
       setNotes('');
     } catch (error: unknown) {
       const err = error as { data?: { message?: string }; message?: string };
@@ -80,7 +95,7 @@ export function CreateBookingFromLeadModal({
 
   const handleOpenChange = (next: boolean) => {
     if (!next) {
-      setSelectedHour(null);
+      setSelectedSlotIndex(null);
       setNotes('');
     }
     onOpenChange(next);
@@ -97,7 +112,7 @@ export function CreateBookingFromLeadModal({
             <p className="text-sm text-muted-foreground">
               {t('bookings.client')}: {leadClientName || leadClientPhone}
             </p>
-            )}
+          )}
           <div className="space-y-2">
             <Label htmlFor="modal-booking-date">{t('bookings.selectDate')}</Label>
             <input
@@ -106,7 +121,7 @@ export function CreateBookingFromLeadModal({
               value={selectedDate}
               onChange={(e) => {
                 setSelectedDate(e.target.value);
-                setSelectedHour(null);
+                setSelectedSlotIndex(null);
               }}
               min={new Date().toISOString().split('T')[0]}
               className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
@@ -117,10 +132,8 @@ export function CreateBookingFromLeadModal({
               <Label className="mb-2 block font-semibold">{t('bookings.availableSlots')}</Label>
               <div className="flex flex-wrap gap-2">
                 {Array.isArray(slots) &&
-                  slots.map((slot: { start?: string; available?: boolean }, index: number) => {
-                    const slotDate = slot.start ? new Date(slot.start) : new Date(selectedDate);
-                    const hour = slotDate.getHours();
-                    const isSelected = selectedHour === hour;
+                  slots.map((slot: SlotData, index: number) => {
+                    const isSelected = selectedSlotIndex === index;
                     const available = slot.available !== false;
                     return (
                       <Badge
@@ -130,9 +143,9 @@ export function CreateBookingFromLeadModal({
                           'cursor-pointer transition-all',
                           !available && 'opacity-50 cursor-not-allowed',
                         )}
-                        onClick={() => available && setSelectedHour(hour)}
+                        onClick={() => available && setSelectedSlotIndex(index)}
                       >
-                        {hour.toString().padStart(2, '0')}:00
+                        {formatSlotTime(slot)}
                       </Badge>
                     );
                   })}
@@ -154,7 +167,7 @@ export function CreateBookingFromLeadModal({
             size="lg"
             className="w-full gap-2"
             onClick={handleSubmit}
-            disabled={createState.isLoading || !selectedDate || selectedHour === null}
+            disabled={createState.isLoading || !selectedDate || selectedSlotIndex === null}
           >
             <CalendarDays className="h-4 w-4" />
             {createState.isLoading ? t('common.loading') : t('bookings.createBooking')}

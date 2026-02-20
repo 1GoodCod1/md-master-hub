@@ -25,13 +25,33 @@ const createMulterS3 = multerS3Module as (opts: {
 }) => StorageEngine;
 import { FilesService } from './files.service';
 
-/** Validate AWS region to mitigate GHSA-j965-2qgj-vjmq (region parameter). */
-function getValidAwsRegion(region: unknown): string {
-  if (typeof region !== 'string' || !region) return 'eu-central-1';
-  // AWS region format: xx-xxxx-n (e.g. eu-central-1, us-east-1)
-  if (!/^[a-z]{2}-[a-z]+-\d{1,2}$/.test(region)) return 'eu-central-1';
+/** Allowed B2 region format (e.g. eu-central-003, us-west-004). Mitigates injection. */
+const B2_REGION_REGEX = /^[a-z]{2}-[a-z]+-\d{3}$/;
+
+function getValidB2Region(region: unknown): string {
+  if (typeof region !== 'string' || !region) return 'eu-central-003';
+  if (!B2_REGION_REGEX.test(region)) return 'eu-central-003';
   return region;
 }
+
+/** Build B2 endpoint from region. HTTPS only. */
+function getB2Endpoint(region: string): string {
+  return `https://s3.${region}.backblazeb2.com`;
+}
+
+/** Validate custom B2 endpoint: HTTPS and backblazeb2.com only (SSRF mitigation). */
+function getValidB2Endpoint(custom: unknown, fallback: string): string {
+  if (typeof custom !== 'string' || !custom.trim()) return fallback;
+  try {
+    const u = new URL(custom.trim());
+    if (u.protocol !== 'https:') return fallback;
+    if (!u.hostname.endsWith('.backblazeb2.com')) return fallback;
+    return u.origin;
+  } catch {
+    return fallback;
+  }
+}
+
 import { FilesController } from './files.controller';
 import { PrismaModule } from 'src/modules/shared/database/prisma.module';
 
@@ -43,18 +63,29 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
         const nodeEnv = configService.get<string>('nodeEnv');
         const maxFileSize = 10 * 1024 * 1024; // 10MB
 
-        if (nodeEnv === 'production' && configService.get('aws.accessKeyId')) {
-          // S3 storage for production
+        const b2KeyId = configService.get<string>('b2.applicationKeyId');
+
+        if (nodeEnv === 'production' && b2KeyId) {
+          // Backblaze B2 (S3-compatible)
+          const b2Region = getValidB2Region(configService.get('b2.region'));
+          const defaultEndpoint = getB2Endpoint(b2Region);
+          const endpoint = getValidB2Endpoint(
+            configService.get('b2.endpoint'),
+            defaultEndpoint,
+          );
           const s3 = new AWS.S3({
-            accessKeyId: configService.get('aws.accessKeyId'),
-            secretAccessKey: configService.get('aws.secretAccessKey'),
-            region: getValidAwsRegion(configService.get('aws.region')),
+            accessKeyId: b2KeyId,
+            secretAccessKey: configService.get<string>('b2.applicationKey'),
+            region: b2Region,
+            endpoint,
+            s3ForcePathStyle: true,
+            signatureVersion: 'v4',
           });
 
           return {
             storage: createMulterS3({
               s3,
-              bucket: configService.get<string>('aws.s3Bucket'),
+              bucket: configService.get<string>('b2.bucket'),
               acl: 'public-read',
               key: (req, file, cb) => {
                 const filename = `${nextUuid()}${getExt(file.originalname)}`;
@@ -74,7 +105,9 @@ import { PrismaModule } from 'src/modules/shared/database/prisma.module';
               }
             },
           };
-        } else {
+        }
+
+        {
           // Local storage for development
           return {
             storage: diskStorage({

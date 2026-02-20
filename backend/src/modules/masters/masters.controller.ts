@@ -26,6 +26,7 @@ import { CreatePinDto } from './dto/create-pin.dto';
 import { UpdateOnlineStatusDto } from './dto/update-online-status.dto';
 import { UpdateAvailabilityStatusDto } from './dto/update-availability-status.dto';
 import { UpdateNotificationSettingsDto } from './dto/update-notification-settings.dto';
+import { UpdateScheduleSettingsDto } from './dto/update-schedule-settings.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PlansGuard } from '../../common/guards/plans.guard';
 import { Plans } from '../../common/decorators/plans.decorator';
@@ -39,7 +40,7 @@ import type { RequestWithOptionalUser } from '../../common/decorators/get-user.d
 @ApiTags('Masters')
 @Controller('masters')
 export class MastersController {
-  constructor(private readonly mastersService: MastersService) {}
+  constructor(private readonly mastersService: MastersService) { }
 
   @Get()
   @ApiOperation({ summary: 'Search masters with filters' })
@@ -210,6 +211,27 @@ export class MastersController {
     @Body() dto: UpdateNotificationSettingsDto,
   ) {
     return await this.mastersService.updateNotificationSettings(user.id, dto);
+  }
+
+  @Get('schedule-settings/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get schedule settings (working hours, slot duration)' })
+  async getScheduleSettings(@GetUser() user: JwtUser) {
+    return await this.mastersService.getScheduleSettings(user.id);
+  }
+
+  @Patch('schedule-settings/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update schedule settings (working hours, slot duration)' })
+  async updateScheduleSettings(
+    @GetUser() user: JwtUser,
+    @Body() dto: UpdateScheduleSettingsDto,
+  ) {
+    return await this.mastersService.updateScheduleSettings(user.id, dto);
   }
 
   @Get(':slug')

@@ -9,4 +9,4 @@ import { PrismaModule } from '../shared/database/prisma.module';
   providers: [BookingsService],
   exports: [BookingsService],
 })
-export class BookingsModule {}
+export class BookingsModule { }

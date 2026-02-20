@@ -3,7 +3,7 @@ import { setupListeners } from '@reduxjs/toolkit/query';
 import { api } from '@/services/api';
 import { env } from '@/services/env';
 import { persistRefreshToken } from '@/features/auth/persist';
-import { clearNotificationsStorage, saveNotifications } from '@/features/socket/persist';
+import { saveNotifications } from '@/features/socket/persist';
 import authReducer from '@/features/auth/authSlice';
 import socketReducer from '@/features/socket/socketSlice';
 import uiReducer from '@/features/ui/uiSlice';
@@ -37,13 +37,6 @@ store.subscribe(() => {
       persistRefreshToken(current);
     }
     prevRefresh = current;
-  }
-
-  const enabled = st.socket.persistNotifications;
-  if (!enabled) {
-    clearNotificationsStorage();
-    prevNotifSig = '';
-    return;
   }
 
   const payload = {

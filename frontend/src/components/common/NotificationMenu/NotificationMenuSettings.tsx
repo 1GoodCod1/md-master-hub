@@ -12,62 +12,49 @@ type NotificationSettings = {
 
 type Props = {
   role: string | null;
-  persistNotifications: boolean;
   settings: NotificationSettings;
-  onSetPersist: (checked: boolean) => void;
   onSettingsChange: (patch: Partial<NotificationSettings>) => void;
 };
 
 export function NotificationMenuSettings({
   role,
-  persistNotifications,
   settings,
-  onSetPersist,
   onSettingsChange,
 }: Props) {
   const { t } = useTranslation();
   const isAdminOrMaster = role === 'ADMIN' || role === 'MASTER';
+  const switchClassName =
+    'h-6 w-11 border border-border/70 shadow-[inset_0_0_0_1px_hsl(var(--background)/0.15)] data-[state=unchecked]:bg-zinc-400/70 dark:data-[state=unchecked]:bg-zinc-700 data-[state=checked]:bg-emerald-500 dark:data-[state=checked]:bg-emerald-500';
 
   return (
     <>
-      <div className="px-4 py-3 border-b border-border/50">
-        <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
-          <Label htmlFor="persist-notif" className="cursor-pointer text-xs text-muted-foreground flex-1 min-w-0">
-            {t('notifications.keepAfterRefresh')}
-          </Label>
-          <Switch
-            id="persist-notif"
-            checked={persistNotifications}
-            onCheckedChange={(checked) => onSetPersist(!!checked)}
-          />
-        </div>
-      </div>
-
       {isAdminOrMaster && (
-        <div className="px-4 py-3 border-b border-border/50">
-          <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2">
+        <div className="px-4 py-3">
+          <p className="mb-2 text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
             {t('notifications.autoPinRules')}
           </p>
-          <div className="grid gap-2">
-            <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
+          <div className="grid gap-2 rounded-xl bg-muted/35 p-2">
+            <div className="flex items-center justify-between gap-4 rounded-lg px-2.5 py-2">
               <Label htmlFor="pin-leads" className="cursor-pointer text-xs text-muted-foreground flex-1 min-w-0">
                 {t('notifications.pinLeadStatusUpdates')}
               </Label>
               <Switch
                 id="pin-leads"
                 checked={settings.autoPinLeadStatusUpdates}
+                className={switchClassName}
                 onCheckedChange={(checked) =>
                   onSettingsChange({ autoPinLeadStatusUpdates: checked })
                 }
               />
             </div>
-            <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
+            <div className="flex items-center justify-between gap-4 rounded-lg px-2.5 py-2">
               <Label htmlFor="play-sound" className="cursor-pointer text-xs text-muted-foreground flex-1 min-w-0">
                 {t('notifications.playSound')}
               </Label>
               <Switch
                 id="play-sound"
                 checked={settings.playSound}
+                className={switchClassName}
                 onCheckedChange={(checked) =>
                   onSettingsChange({ playSound: checked })
                 }
@@ -75,7 +62,7 @@ export function NotificationMenuSettings({
             </div>
             {role === 'ADMIN' && (
               <>
-                <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-4 rounded-lg px-2.5 py-2">
                   <Label
                     htmlFor="pin-spam"
                     className={cn(
@@ -88,19 +75,21 @@ export function NotificationMenuSettings({
                   <Switch
                     id="pin-spam"
                     checked={settings.autoPinSpamClosedOnly}
+                    className={switchClassName}
                     disabled={!settings.autoPinLeadStatusUpdates}
                     onCheckedChange={(checked) =>
                       onSettingsChange({ autoPinSpamClosedOnly: checked })
                     }
                   />
                 </div>
-                <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-4 rounded-lg px-2.5 py-2">
                   <Label htmlFor="pin-reviews" className="cursor-pointer text-xs text-muted-foreground flex-1 min-w-0">
                     {t('notifications.pinReportedReviews')}
                   </Label>
                   <Switch
                     id="pin-reviews"
                     checked={settings.autoPinReportedReviews}
+                    className={switchClassName}
                     onCheckedChange={(checked) =>
                       onSettingsChange({ autoPinReportedReviews: checked })
                     }

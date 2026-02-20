@@ -107,7 +107,7 @@ export function AppShellHeader({
           />
 
           {isAuthed && (
-            <AppShellAccountMenu role={role as 'ADMIN' | 'MASTER' | 'CLIENT' | null} onLogout={onLogout} />
+            <AppShellAccountMenu onLogout={onLogout} />
           )}
         </div>
 

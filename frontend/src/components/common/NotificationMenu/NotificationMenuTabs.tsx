@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Separator } from '@/components/ui/separator';
 
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { NotificationItem } from '@/features/socket/socketSlice';
@@ -8,7 +7,7 @@ import type { TabKey } from './types';
 import { NotificationList } from './NotificationList';
 
 const TAB_TRIGGER_CLASS =
-  'flex-1 min-w-0 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:font-semibold text-muted-foreground hover:text-foreground text-xs px-2 py-2.5 transition-colors cursor-pointer';
+  'flex-1 min-w-0 rounded-lg text-muted-foreground data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:font-semibold hover:text-foreground text-xs px-2 py-2 transition-colors cursor-pointer';
 
 type UnreadByTab = { leads: number; reviews: number; payments: number; system: number };
 
@@ -36,7 +35,7 @@ function TabWithBadge({
     <span className="flex items-center gap-1.5 px-1">
       {label}
       {count > 0 && (
-        <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary/15 text-primary text-[10px] font-semibold px-1 leading-none">
+        <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary/18 text-primary text-[10px] font-semibold px-1 leading-none">
           {count > 99 ? '99+' : count}
         </span>
       )}
@@ -62,7 +61,7 @@ export function NotificationMenuTabs({
       onValueChange={(v) => onTabChange(v as TabKey)}
       className="w-full"
     >
-      <TabsList className="h-10 w-full justify-stretch rounded-none border-b border-border/50 bg-transparent p-0 gap-0">
+      <TabsList className="mx-3 mb-1 h-10 w-[calc(100%-24px)] justify-stretch rounded-xl bg-muted/45 p-1 gap-1">
         <TabsTrigger value="all" className={TAB_TRIGGER_CLASS}>
           <TabWithBadge label={t('notifications.all')} count={unread} />
         </TabsTrigger>
@@ -88,7 +87,6 @@ export function NotificationMenuTabs({
 
       {(['all', 'leads', 'reviews', 'payments', 'system'] as const).map((tabValue) => (
         <TabsContent key={tabValue} value={tabValue} className="mt-0">
-          <Separator />
           {grouped.length === 0 ? (
             <div className="px-4 py-6 text-center text-sm text-muted-foreground">
               {t('notifications.noNotifications')}

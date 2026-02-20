@@ -1,4 +1,3 @@
-const KEY_FLAG = 'mm_notif_persist';
 const KEY_DATA = 'mm_notifications_v1';
 const KEY_SETTINGS = 'mm_notif_settings_v1';
 
@@ -21,23 +20,6 @@ const DEFAULT_SETTINGS: PersistedNotificationSettings = {
   autoPinSpamClosedOnly: false,
   playSound: true,
 };
-
-export function loadPersistFlag(): boolean {
-  try {
-    const v = localStorage.getItem(KEY_FLAG);
-    return v !== '0';
-  } catch {
-    return true;
-  }
-}
-
-export function savePersistFlag(v: boolean) {
-  try {
-    localStorage.setItem(KEY_FLAG, v ? '1' : '0');
-  } catch {
-
-  }
-}
 
 export function loadNotifications(): PersistedNotifications | null {
   try {

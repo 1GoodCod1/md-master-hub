@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { clearNotificationsStorage, loadNotifications, loadPersistFlag, loadNotificationSettings, saveNotificationSettings, savePersistFlag } from './persist';
+import { loadNotifications, loadNotificationSettings, saveNotificationSettings } from './persist';
 
 export type SocketEventType =
   | 'new_lead'
@@ -51,7 +51,6 @@ type SocketState = {
   lastEvent: SocketEvent | null;
   unreadLeads: number;
   unreadReviews: number;
-  persistNotifications: boolean;
   notificationSettings: {
     autoPinLeadStatusUpdates: boolean;
     autoPinReportedReviews: boolean;
@@ -100,6 +99,44 @@ function dedupeKey(type: SocketEventType, payload: any): string | null {
   }
   if (type.includes('verification')) return `${type}:${p.verificationId ?? p.masterId ?? ''}`;
   if (type.includes('report')) return `${type}:${p.reportId ?? ''}`;
+  return null;
+}
+
+function stableIdentity(type: SocketEventType, payload: any): string | null {
+  const p = payload ?? {};
+  const data = p?.data ?? {};
+
+  const eventId = p.notificationId ?? data.notificationId ?? p.eventId ?? data.eventId;
+  if (eventId != null) return `${type}:event:${String(eventId)}`;
+
+  const leadId = data.leadId ?? p.leadId ?? data.id ?? p.id;
+  if (leadId != null && (type.includes('lead') || type === 'lead_sent' || type === 'lead_status_updated')) {
+    const status = String(data.status ?? p.status ?? data.newStatus ?? p.newStatus ?? '');
+    return `${type}:lead:${String(leadId)}:${status}`;
+  }
+
+  const reviewId = p.reviewId ?? data.reviewId ?? p.id ?? data.id;
+  if (reviewId != null && type.includes('review')) return `${type}:review:${String(reviewId)}`;
+
+  const paymentId = p.paymentId ?? data.paymentId ?? p.id ?? data.id;
+  if (paymentId != null && type.includes('payment')) return `${type}:payment:${String(paymentId)}`;
+
+  const verificationId = p.verificationId ?? data.verificationId ?? p.masterId ?? data.masterId;
+  if (verificationId != null && type.includes('verification')) return `${type}:verification:${String(verificationId)}`;
+
+  const reportId = p.reportId ?? data.reportId;
+  if (reportId != null && type.includes('report')) return `${type}:report:${String(reportId)}`;
+
+  const chatConversationId = p.conversationId ?? data.conversationId;
+  const chatMessageId = p.messageId ?? data.messageId;
+  if (type === 'new_chat_message' && (chatConversationId != null || chatMessageId != null)) {
+    return `${type}:chat:${String(chatConversationId ?? '')}:${String(chatMessageId ?? '')}`;
+  }
+
+  const title = typeof p.title === 'string' ? p.title.trim() : '';
+  const message = typeof p.message === 'string' ? p.message.trim() : '';
+  if (title || message) return `${type}:text:${title}|${message}`;
+
   return null;
 }
 
@@ -242,9 +279,8 @@ function pruneRecent(map: Record<string, number>, t: number) {
   }
 }
 
-const persistedFlag = loadPersistFlag();
 const persistedSettings = loadNotificationSettings();
-const persistedData = persistedFlag ? loadNotifications() : null;
+const persistedData = loadNotifications();
 
 function normalizePersistedNotifications(list: any[] | undefined): NotificationItem[] {
   const arr = Array.isArray(list) ? list : [];
@@ -268,7 +304,6 @@ const initialState: SocketState = {
   unreadLeads: persistedData?.unreadLeads ?? 0,
   unreadReviews: persistedData?.unreadReviews ?? 0,
   notificationSettings: persistedSettings,
-  persistNotifications: persistedFlag,
   notifications: normalizePersistedNotifications(persistedData?.notifications),
   recent: { leads: {}, reviews: {} },
 };
@@ -277,14 +312,6 @@ const slice = createSlice({
   name: 'socket',
   initialState,
   reducers: {
-    setPersistNotifications(state, action: PayloadAction<boolean>) {
-      state.persistNotifications = action.payload;
-      savePersistFlag(action.payload);
-      if (!action.payload) {
-        clearNotificationsStorage();
-      }
-    },
-
     setNotificationSettings(
       state,
       action: PayloadAction<{
@@ -314,6 +341,15 @@ const slice = createSlice({
 
       const t = now();
       const key = dedupeKey(evt.type, evt.payload);
+      const identity = stableIdentity(evt.type, evt.payload);
+
+      if (identity) {
+        const alreadyExists = state.notifications.some(
+          (n) => stableIdentity(n.type, n.payload) === identity,
+        );
+        if (alreadyExists) return;
+      }
+
       if (key) {
         const recent = state.notifications.find((n) => {
           const nkey = dedupeKey(n.type, n.payload);
@@ -349,7 +385,7 @@ const slice = createSlice({
         message: makeMessage(evt.type, evt.payload),
         createdAt: t,
         read: false,
-        pinned: shouldAutoPin(evt.type, evt.payload, persistedSettings),
+        pinned: shouldAutoPin(evt.type, evt.payload, state.notificationSettings),
         payload: evt.payload,
       };
       state.notifications.unshift(item);
@@ -397,7 +433,6 @@ const slice = createSlice({
 });
 
 export const {
-  setPersistNotifications,
   setNotificationSettings,
   setConnected,
   pushEvent,

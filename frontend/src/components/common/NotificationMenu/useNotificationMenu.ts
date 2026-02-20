@@ -6,7 +6,6 @@ import {
   markAllRead,
   markRead,
   setNotificationSettings,
-  setPersistNotifications,
 } from '@/features/socket/socketSlice';
 import type { NotificationItem } from '@/features/socket/socketSlice';
 import type { TabKey } from './types';
@@ -18,7 +17,6 @@ export function useNotificationMenu() {
   const dispatch = useAppDispatch();
   const notifications = useAppSelector((s) => s.socket.notifications);
   const settings = useAppSelector((s) => s.socket.notificationSettings);
-  const persistNotifications = useAppSelector((s) => s.socket.persistNotifications);
   const role = useAppSelector((s) => s.auth.role);
 
   const [open, setOpen] = useState(false);
@@ -78,8 +76,6 @@ export function useNotificationMenu() {
   const handleMarkAllRead = () => dispatch(markAllRead());
   const handleClearAll = () => dispatch(clearNotifications());
   const handleMarkRead = (id: string) => dispatch(markRead(id));
-  const handleSetPersist = (checked: boolean) =>
-    dispatch(setPersistNotifications(!!checked));
   const handleSettings = (patch: Partial<typeof settings>) =>
     dispatch(setNotificationSettings(patch));
 
@@ -92,7 +88,6 @@ export function useNotificationMenu() {
     role,
     notifications,
     settings,
-    persistNotifications,
     unread,
     unreadByTab,
     filtered,
@@ -101,7 +96,6 @@ export function useNotificationMenu() {
     handleMarkAllRead,
     handleClearAll,
     handleMarkRead,
-    handleSetPersist,
     handleSettings,
   };
 }

@@ -36,7 +36,10 @@ export function AppShellSettingsMenu({
         </TooltipTrigger>
         <TooltipContent>{t('nav.settings')}</TooltipContent>
       </Tooltip>
-      <DropdownMenuContent align="end" className="w-52">
+      <DropdownMenuContent
+        align="end"
+        className="w-52 border-border/70 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/90 shadow-[0_8px_20px_-14px_hsl(var(--foreground)/0.35)]"
+      >
         <DropdownMenuItem onClick={onToggleColorMode}>
           {colorMode === 'dark' ? (
             <Sun className="mr-2 h-4 w-4 shrink-0" strokeWidth={2} />

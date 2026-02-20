@@ -18,9 +18,9 @@ export function NotificationMenuHeader({
   const { t } = useTranslation();
 
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3">
+    <div className="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-border/50">
       <div className="min-w-0">
-        <h3 className="text-base font-bold tracking-tight">
+        <h3 className="text-sm font-semibold text-foreground tracking-tight">
           {t('notifications.title')}
         </h3>
         <p className="text-xs text-muted-foreground mt-0.5">
@@ -29,11 +29,11 @@ export function NotificationMenuHeader({
             : t('notifications.allCaughtUp')}
         </p>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 shrink-0">
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 min-w-[36px] px-2"
+          className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground"
           onClick={onMarkAllRead}
           disabled={totalCount === 0}
           title={t('notifications.markAllRead')}
@@ -43,7 +43,7 @@ export function NotificationMenuHeader({
         <Button
           variant="ghost"
           size="sm"
-          className="h-8 min-w-[36px] px-2 text-destructive hover:text-destructive"
+          className="h-8 w-8 p-0 text-muted-foreground hover:text-destructive"
           onClick={onClearAll}
           disabled={totalCount === 0}
           title={t('notifications.clearAll')}

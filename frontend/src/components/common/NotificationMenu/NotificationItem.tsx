@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import type { NotificationItem as NotificationItemType } from '@/features/socket/socketSlice';
 import { NotificationIcon } from './NotificationIcon';
-import { getAccentBorderClass, routeFor } from './utils';
+import { routeFor } from './utils';
 import { cn } from '@/lib/utils';
 
 type Props = {
@@ -28,22 +28,26 @@ export function NotificationItem({ item, role, onMarkRead, onClose }: Props) {
       type="button"
       onClick={handleClick}
       className={cn(
-        'flex w-full gap-3 rounded-lg border-l-4 border-border bg-card px-4 py-3 text-left transition-colors hover:bg-accent/50',
-        getAccentBorderClass(item.type),
-        item.read && 'opacity-70'
+        'flex w-full gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-muted/60',
+        item.read && 'opacity-55'
       )}
     >
-      <span className="shrink-0 mt-0.5 flex h-9 w-9 items-center justify-center rounded-lg bg-muted/80">
+      <span className="shrink-0 mt-0.5 flex h-8 w-8 items-center justify-center rounded-lg bg-muted">
         <NotificationIcon type={item.type} />
       </span>
-      <div className="min-w-0 flex-1 space-y-1">
+      <div className="min-w-0 flex-1 space-y-0.5">
         <div className="flex items-start justify-between gap-2">
-          <span className="text-sm font-semibold leading-tight">
+          <span className="text-sm font-medium leading-tight text-foreground">
             {t(`notifications.types.${item.type}`, item.title)}
           </span>
-          <span className="shrink-0 text-[11px] text-muted-foreground whitespace-nowrap">
-            {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
-          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {!item.read && (
+              <span className="h-1.5 w-1.5 rounded-full bg-primary mt-0.5 shrink-0" />
+            )}
+            <span className="text-[11px] text-muted-foreground whitespace-nowrap">
+              {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true })}
+            </span>
+          </div>
         </div>
         {item.message && (
           <p className="line-clamp-2 text-xs text-muted-foreground leading-snug">

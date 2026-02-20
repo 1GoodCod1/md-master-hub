@@ -93,8 +93,7 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
                         />
                       ) : (
                         <AvatarPlaceholder
-                          id={m?.id}
-                          name={firstName}
+                          role="master"
                           height={AVATAR_SIZE}
                           variant="default"
                         />

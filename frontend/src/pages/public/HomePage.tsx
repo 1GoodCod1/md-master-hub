@@ -8,6 +8,7 @@ import { HeroSection } from '@/components/home/HeroSection';
 import { QuickFiltersSection } from '@/components/home/QuickFiltersSection';
 import { PopularCategoriesSection } from '@/components/home/PopularCategoriesSection';
 import { MastersGridSection } from '@/components/home/MastersGridSection';
+import { HowItWorksSection } from '@/components/home/HowItWorksSection';
 import { Flame, UserPlus } from 'lucide-react';
 
 export default function HomePage() {
@@ -63,6 +64,10 @@ export default function HomePage() {
             horizontalScroll
             sectionBadge="new"
           />
+
+          <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
+
+          <HowItWorksSection />
 
           <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
 

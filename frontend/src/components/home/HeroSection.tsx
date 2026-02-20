@@ -3,6 +3,7 @@ import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Flame, ClipboardList, Users } from 'lucide-react';
 import { useMastersLandingStatsQuery } from '@/features/masters/mastersApi';
+import { useIsDark } from '@/hooks/useIsDark';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -12,6 +13,7 @@ interface HeroSectionProps {
 
 export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
   const { t } = useTranslation();
+  const isDark = useIsDark();
   const { data: landingStats } = useMastersLandingStatsQuery();
 
   const stats = useMemo(() => {
@@ -57,8 +59,8 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       <span
         className={cn(
           'inline-flex items-center justify-center gap-2 px-4 py-2 mb-6 rounded-full',
-          'border-2 border-[#f5f4eb] dark:border-white/[0.08]',
-          'bg-primary/10 text-sm font-semibold relative z-10',
+          'border-0 bg-primary/10 dark:bg-white/[0.06] dark:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.35)]',
+          'text-sm font-semibold relative z-10',
           'text-slate-700 dark:text-slate-300'
         )}
       >
@@ -94,6 +96,17 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
         {t('home.subtitle')}
       </p>
 
+      {/* Hero illustration */}
+      <div className="relative z-10 mx-auto mb-8 max-w-2xl">
+        <img
+          src={isDark ? '/images/hero-masters-dark.png' : '/images/hero-masters.png'}
+          alt=""
+          className="w-full h-auto rounded-2xl"
+          loading="eager"
+          draggable={false}
+        />
+      </div>
+
       {/* CTA buttons */}
       <div className="relative z-10 flex flex-col sm:flex-row gap-3 justify-center mb-10">
         <Button
@@ -103,10 +116,9 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
             'px-6 py-6 text-base font-semibold tracking-wide gap-2 transition-all hover:-translate-y-0.5',
             'bg-cta text-cta-foreground hover:bg-cta/90',
             'shadow-lg shadow-amber-900/15 hover:shadow-xl hover:shadow-amber-900/20',
-            'border-2 border-transparent',
+            'border-0 border-transparent',
             'dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90',
-            'dark:shadow-lg dark:shadow-amber-500/15 dark:hover:shadow-amber-500/25',
-            'dark:border-amber-500/20 dark:hover:border-amber-400/30'
+            'dark:shadow-lg dark:shadow-amber-500/15 dark:hover:shadow-amber-500/25'
           )}
         >
           <RouterLink to="/masters">
@@ -121,9 +133,9 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
             size="lg"
             className={cn(
               'px-6 py-6 text-base font-semibold tracking-wide gap-2 transition-all hover:-translate-y-0.5',
-              'border-2 border-cta text-cta hover:bg-cta/10 hover:border-cta/80',
-              'dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-foreground',
-              'dark:hover:bg-cta/15 dark:hover:border-amber-500/40 dark:hover:text-cta'
+              'border-0 border-transparent bg-cta/5 text-cta hover:bg-cta/10',
+              'dark:bg-white/[0.06] dark:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.3)] dark:text-foreground',
+              'dark:hover:bg-cta/15 dark:hover:shadow-[0_6px_24px_-4px_rgba(245,158,11,0.2)] dark:hover:text-cta'
             )}
           >
             <RouterLink to="/plans">
@@ -165,10 +177,12 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
           <div
             key={labelKey}
             className={cn(
-              'px-6 py-4 min-w-[130px] max-w-[180px] rounded-xl',
-              'border-2 border-[#f5f4eb] dark:border-white/[0.08]',
-              'bg-card shadow-md shadow-black/5 dark:shadow-black/20',
-              'transition-all duration-250 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:-translate-y-0.5'
+              'px-6 py-4 min-w-[130px] max-w-[180px] rounded-xl border-0',
+              'bg-card shadow-md shadow-black/5',
+              'dark:bg-white/[0.06] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.35)]',
+              'transition-all duration-250 hover:shadow-lg',
+              'dark:hover:shadow-[0_8px_28px_-4px_rgba(0,0,0,0.45)]',
+              'hover:-translate-y-0.5'
             )}
           >
             <p className={cn('font-extrabold text-2xl tracking-tight', valueClass)}>

@@ -30,9 +30,9 @@ export function NotificationMenuSettings({
 
   return (
     <>
-      <div className="px-4 pb-3">
-        <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/30 px-3 py-2">
-          <Label htmlFor="persist-notif" className="cursor-pointer text-sm flex-1 min-w-0">
+      <div className="px-4 py-3 border-b border-border/50">
+        <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
+          <Label htmlFor="persist-notif" className="cursor-pointer text-xs text-muted-foreground flex-1 min-w-0">
             {t('notifications.keepAfterRefresh')}
           </Label>
           <Switch
@@ -44,13 +44,13 @@ export function NotificationMenuSettings({
       </div>
 
       {isAdminOrMaster && (
-        <div className="px-4 pb-3">
-          <p className="text-xs font-medium text-muted-foreground mb-2">
+        <div className="px-4 py-3 border-b border-border/50">
+          <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider mb-2">
             {t('notifications.autoPinRules')}
           </p>
-          <div className="grid gap-3">
-            <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/30 px-3 py-2">
-              <Label htmlFor="pin-leads" className="cursor-pointer text-sm flex-1 min-w-0">
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
+              <Label htmlFor="pin-leads" className="cursor-pointer text-xs text-muted-foreground flex-1 min-w-0">
                 {t('notifications.pinLeadStatusUpdates')}
               </Label>
               <Switch
@@ -61,8 +61,8 @@ export function NotificationMenuSettings({
                 }
               />
             </div>
-            <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/30 px-3 py-2">
-              <Label htmlFor="play-sound" className="cursor-pointer text-sm flex-1 min-w-0">
+            <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
+              <Label htmlFor="play-sound" className="cursor-pointer text-xs text-muted-foreground flex-1 min-w-0">
                 {t('notifications.playSound')}
               </Label>
               <Switch
@@ -75,11 +75,11 @@ export function NotificationMenuSettings({
             </div>
             {role === 'ADMIN' && (
               <>
-                <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/30 px-3 py-2">
+                <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
                   <Label
                     htmlFor="pin-spam"
                     className={cn(
-                      'cursor-pointer text-sm flex-1 min-w-0',
+                      'cursor-pointer text-xs text-muted-foreground flex-1 min-w-0',
                       !settings.autoPinLeadStatusUpdates && 'opacity-50'
                     )}
                   >
@@ -94,8 +94,8 @@ export function NotificationMenuSettings({
                     }
                   />
                 </div>
-                <div className="flex items-center justify-between gap-4 rounded-lg border bg-muted/30 px-3 py-2">
-                  <Label htmlFor="pin-reviews" className="cursor-pointer text-sm flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-3 py-2.5">
+                  <Label htmlFor="pin-reviews" className="cursor-pointer text-xs text-muted-foreground flex-1 min-w-0">
                     {t('notifications.pinReportedReviews')}
                   </Label>
                   <Switch

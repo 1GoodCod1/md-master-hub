@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+
 import { ScrollArea } from '@/components/ui/scroll-area';
 import type { NotificationItem } from '@/features/socket/socketSlice';
 import type { TabKey } from './types';
 import { NotificationList } from './NotificationList';
 
 const TAB_TRIGGER_CLASS =
-  'flex-1 min-w-0 rounded-t-md border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:bg-muted/70 data-[state=active]:font-semibold hover:bg-muted/50 text-xs px-2 py-2 transition-colors cursor-pointer';
+  'flex-1 min-w-0 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground data-[state=active]:font-semibold text-muted-foreground hover:text-foreground text-xs px-2 py-2.5 transition-colors cursor-pointer';
 
 type UnreadByTab = { leads: number; reviews: number; payments: number; system: number };
 
@@ -36,12 +36,9 @@ function TabWithBadge({
     <span className="flex items-center gap-1.5 px-1">
       {label}
       {count > 0 && (
-        <Badge
-          variant="destructive"
-          className="min-w-5 px-1 py-0 text-[10px] font-bold"
-        >
+        <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary/15 text-primary text-[10px] font-semibold px-1 leading-none">
           {count > 99 ? '99+' : count}
-        </Badge>
+        </span>
       )}
     </span>
   );
@@ -65,7 +62,7 @@ export function NotificationMenuTabs({
       onValueChange={(v) => onTabChange(v as TabKey)}
       className="w-full"
     >
-      <TabsList className="h-11 w-full justify-stretch rounded-none border-b bg-transparent p-0 gap-0">
+      <TabsList className="h-10 w-full justify-stretch rounded-none border-b border-border/50 bg-transparent p-0 gap-0">
         <TabsTrigger value="all" className={TAB_TRIGGER_CLASS}>
           <TabWithBadge label={t('notifications.all')} count={unread} />
         </TabsTrigger>

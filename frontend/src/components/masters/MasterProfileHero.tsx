@@ -143,7 +143,7 @@ export const MasterProfileHero = ({
                     style={{ width: '100%', height: '100%' }}
                   />
                 ) : (
-                  <AvatarPlaceholder id={slug} name={title} height={120} variant="default" />
+                  <AvatarPlaceholder role="master" height={120} variant="default" />
                 )}
               </div>
               {(isOnline || lastActivityAt) && (

@@ -5,7 +5,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
-import { Separator } from '@/components/ui/separator';
 import { useNotificationMenu } from './useNotificationMenu';
 import { NotificationMenuHeader } from './NotificationMenuHeader';
 import { NotificationMenuSettings } from './NotificationMenuSettings';
@@ -43,16 +42,16 @@ export function NotificationMenu() {
         >
           <Bell className="h-5 w-5" />
           {unread > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
+            <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground px-1 leading-none pointer-events-none">
               {unread > 99 ? '99+' : unread}
             </span>
           )}
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-[400px] max-w-[92vw] p-0 overflow-hidden"
+        className="w-[390px] max-w-[92vw] p-0 overflow-hidden rounded-2xl border border-border/60 shadow-2xl"
         align="end"
-        sideOffset={8}
+        sideOffset={10}
       >
         <NotificationMenuHeader
           unread={unread}
@@ -67,7 +66,6 @@ export function NotificationMenu() {
           onSetPersist={handleSetPersist}
           onSettingsChange={handleSettings}
         />
-        <Separator />
         <NotificationMenuTabs
           tab={tab}
           role={role}

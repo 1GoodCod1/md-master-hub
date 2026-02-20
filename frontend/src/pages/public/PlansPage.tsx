@@ -42,10 +42,10 @@ export default function PlansPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Card className="border-2 border-[#f5f4eb] dark:border-white/[0.08] text-center overflow-hidden">
+          <Card className="border border-border text-center overflow-hidden">
             <CardContent className="p-8 md:p-10">
-              <div className="inline-flex items-center justify-center w-20 h-20 rounded-xl bg-primary text-primary-foreground mb-6">
-                <CreditCard className="h-10 w-10" />
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-primary/10 text-primary mb-6">
+                <CreditCard className="h-8 w-8" />
               </div>
               <h2 className="text-xl font-bold text-foreground mb-2">
                 {t('plans.adminView.title')}
@@ -71,18 +71,18 @@ export default function PlansPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
         >
-          <Card className="border-2 border-[#f5f4eb] dark:border-white/[0.08] text-center overflow-hidden">
+          <Card className="border border-border text-center overflow-hidden">
             <CardContent className="p-8 md:p-10">
-              <div className="inline-flex items-center justify-center w-20 h-20 rounded-xl bg-primary text-primary-foreground mb-6">
-                <CreditCard className="h-10 w-10" />
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-primary/10 text-primary mb-6">
+                <CreditCard className="h-8 w-8" />
               </div>
-              <h2 className="text-3xl font-bold text-foreground mb-2">
+              <h2 className="text-2xl font-bold text-foreground mb-2">
                 {t('plans.becomeMaster.title')}
               </h2>
-              <p className="text-xl font-semibold text-primary mb-4">
+              <p className="text-base font-medium text-primary mb-4">
                 {t('plans.becomeMaster.comingSoon')}
               </p>
-              <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
+              <p className="text-sm text-muted-foreground mb-6 max-w-lg mx-auto">
                 {t('plans.becomeMaster.description')}
               </p>
               <div className="flex flex-wrap justify-center gap-3">
@@ -109,14 +109,14 @@ export default function PlansPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="container max-w-6xl mx-auto py-6 md:py-8 px-4"
+      className="container max-w-5xl mx-auto py-8 md:py-12 px-4"
     >
-      <div className="space-y-6">
-        <div className="text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-foreground dark:text-slate-100">
+      <div className="space-y-8">
+        <div className="text-center space-y-2">
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
             {isMaster ? t('plans.myPlan') : t('plans.title')}
           </h1>
-          <p className="text-muted-foreground dark:text-slate-400 mt-1">
+          <p className="text-muted-foreground max-w-xl mx-auto">
             {isMaster ? t('plans.myPlanSubtitle') : t('plans.subtitle')}
           </p>
         </div>
@@ -133,28 +133,28 @@ export default function PlansPage() {
           onCancelUpgrade={onCancelPendingUpgrade}
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {plansToShow.map((p) => {
-              const isUpgradeOption = isAuthed && (
-                (effectivePlan === 'BASIC' && (p.name === 'VIP' || p.name === 'PREMIUM')) ||
-                (effectivePlan === 'VIP' && p.name === 'PREMIUM')
-              );
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {plansToShow.map((p) => {
+            const isUpgradeOption = isAuthed && (
+              (effectivePlan === 'BASIC' && (p.name === 'VIP' || p.name === 'PREMIUM')) ||
+              (effectivePlan === 'VIP' && p.name === 'PREMIUM')
+            );
 
-              return (
-                <ScrollReveal key={p.name} delay={0.05 * plansToShow.indexOf(p)} duration={0.4}>
-                  <PlanCard
-                    plan={p}
-                    isAuthed={isAuthed}
-                    isMaster={isMaster}
-                    effectivePlan={effectivePlan}
-                    isUpgradeOption={isUpgradeOption}
-                    checkoutLoading={checkoutLoading}
-                    onBuy={onBuy}
-                  />
-                </ScrollReveal>
-              );
-            })}
-          </div>
+            return (
+              <ScrollReveal key={p.name} delay={0.05 * plansToShow.indexOf(p)} duration={0.4}>
+                <PlanCard
+                  plan={p}
+                  isAuthed={isAuthed}
+                  isMaster={isMaster}
+                  effectivePlan={effectivePlan}
+                  isUpgradeOption={isUpgradeOption}
+                  checkoutLoading={checkoutLoading}
+                  onBuy={onBuy}
+                />
+              </ScrollReveal>
+            );
+          })}
+        </div>
       </div>
     </motion.div>
   );

@@ -58,56 +58,47 @@ export const PlanCard = ({
 
   const isPopular = plan.highlight && !isAuthed && !isCurrentPlan;
   const planName = plan.name?.toUpperCase() || '';
+
+  const planAccent: Record<string, { text: string; iconBg: string }> = {
+    BASIC:   { text: 'text-primary',                             iconBg: 'bg-primary/10' },
+    VIP:     { text: 'text-amber-500 dark:text-amber-400',       iconBg: 'bg-amber-500/10' },
+    PREMIUM: { text: 'text-violet-500 dark:text-violet-400',     iconBg: 'bg-violet-500/10' },
+  };
+  const accent = planAccent[planName] ?? { text: 'text-foreground', iconBg: 'bg-muted' };
+
   const cardClassName = cn(
-    'relative h-full rounded-2xl border-2 p-6 transition-all',
-    isCurrentPlan && 'border-primary shadow-lg dark:shadow-primary/20',
-    isPopular && 'border-rose-400 dark:border-rose-500 shadow-lg dark:shadow-rose-500/20',
-    !isCurrentPlan && !isPopular && 'border-[#f5f4eb] dark:border-white/[0.08]'
+    'relative h-full rounded-2xl p-6 transition-all',
+    isCurrentPlan && 'border-2 border-primary shadow-md shadow-primary/10',
+    isPopular && 'border-2 border-primary/50 shadow-md shadow-primary/10',
+    !isCurrentPlan && !isPopular && 'border border-border'
   );
-  const titleClass = cn(
-    'text-lg font-extrabold',
-    planName === 'BASIC' && 'text-slate-700 dark:text-slate-200',
-    planName === 'VIP' && (isPopular ? 'text-rose-700 dark:text-rose-300' : 'text-slate-700 dark:text-slate-200'),
-    planName === 'PREMIUM' && 'text-violet-700 dark:text-violet-300',
-    !['BASIC', 'VIP', 'PREMIUM'].includes(planName) && 'text-foreground dark:text-slate-100'
-  );
-  const priceClass = cn(
-    'text-2xl font-black',
-    planName === 'BASIC' && 'text-slate-800 dark:text-slate-100',
-    planName === 'VIP' && (isPopular ? 'text-rose-800 dark:text-rose-100' : 'text-slate-800 dark:text-slate-100'),
-    planName === 'PREMIUM' && 'text-violet-800 dark:text-violet-100',
-    !['BASIC', 'VIP', 'PREMIUM'].includes(planName) && 'text-foreground dark:text-slate-100'
-  );
-  const descClass = cn(
-    'text-muted-foreground',
-    planName === 'BASIC' && 'dark:text-slate-400',
-    planName === 'VIP' && (isPopular ? 'text-rose-600/90 dark:text-rose-400/90' : 'dark:text-slate-400'),
-    planName === 'PREMIUM' && 'dark:text-violet-400',
-    !['BASIC', 'VIP', 'PREMIUM'].includes(planName) && 'dark:text-slate-400'
-  );
+  const priceClass = 'text-2xl font-black text-foreground';
+  const descClass = 'text-sm text-muted-foreground';
 
   return (
     <Card className={cardClassName}>
       {isCurrentPlan && (
         <Badge
-          variant="default"
-          className="absolute right-4 top-4"
+          variant="outline"
+          className={cn('absolute right-4 top-4 font-semibold border', accent.text)}
         >
           {t('plans.current')}
         </Badge>
       )}
       {isPopular && (
-        <Badge
-          className="absolute right-4 top-4 border-rose-500 bg-rose-500 text-white hover:bg-rose-600 dark:border-rose-500 dark:bg-rose-600 dark:hover:bg-rose-500"
-        >
+        <Badge variant="default" className="absolute right-4 top-4">
           {t('plans.mostPopular')}
         </Badge>
       )}
 
       <CardContent className="flex flex-col gap-4 p-0">
-        <div className="flex flex-row items-center gap-2">
-          {plan.icon ?? null}
-          <h3 className={titleClass}>
+        <div className="flex flex-row items-center gap-3">
+          {plan.icon && (
+            <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-lg', accent.iconBg, accent.text)}>
+              {plan.icon}
+            </span>
+          )}
+          <h3 className={cn('text-base font-bold', accent.text)}>
             {t(`plans.${plan.name.toLowerCase()}.name`)}
           </h3>
         </div>
@@ -119,9 +110,9 @@ export const PlanCard = ({
 
         <ul className="flex flex-col gap-2">
           {features.map((f: string, idx: number) => (
-            <li key={idx} className="flex flex-row items-center gap-2">
-              <CheckCircle className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400" />
-              <span className={cn('text-sm', planName === 'BASIC' && 'text-slate-600 dark:text-slate-300', planName === 'VIP' && (isPopular ? 'text-rose-700/90 dark:text-rose-200/90' : 'text-slate-600 dark:text-slate-300'), planName === 'PREMIUM' && 'text-violet-700/90 dark:text-violet-200/90')}>{f}</span>
+            <li key={idx} className="flex flex-row items-start gap-2">
+              <CheckCircle className={cn('h-4 w-4 shrink-0 mt-0.5', accent.text)} />
+              <span className="text-sm text-muted-foreground">{f}</span>
             </li>
           ))}
         </ul>
@@ -135,7 +126,7 @@ export const PlanCard = ({
             <Button
               variant="default"
               size="lg"
-              className="w-full font-semibold shadow-[0_2px_12px_rgba(13,148,136,0.35)] transition-all hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(13,148,136,0.45)]"
+              className="w-full font-semibold transition-all hover:-translate-y-0.5"
               disabled={checkoutLoading}
               onClick={() => plan.tariffType && onBuy(plan.tariffType)}
             >
@@ -146,12 +137,7 @@ export const PlanCard = ({
             <Button
               variant={plan.highlight ? 'default' : 'outline'}
               size="lg"
-              className={cn(
-                'w-full font-semibold transition-all hover:-translate-y-0.5',
-                plan.highlight &&
-                  'shadow-[0_2px_12px_rgba(13,148,136,0.35)] hover:shadow-[0_4px_16px_rgba(13,148,136,0.45)]',
-                plan.highlight && 'bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 text-white'
-              )}
+              className="w-full font-semibold transition-all hover:-translate-y-0.5"
               disabled={checkoutLoading}
               onClick={() => plan.tariffType && onBuy(plan.tariffType)}
             >
@@ -162,12 +148,7 @@ export const PlanCard = ({
               asChild
               variant={plan.highlight ? 'default' : 'outline'}
               size="lg"
-              className={cn(
-                'w-full font-semibold transition-all hover:-translate-y-0.5',
-                plan.highlight &&
-                  'shadow-[0_2px_12px_rgba(13,148,136,0.35)] hover:shadow-[0_4px_16px_rgba(13,148,136,0.45)]',
-                plan.highlight && 'bg-rose-500 hover:bg-rose-600 dark:bg-rose-600 dark:hover:bg-rose-500 text-white'
-              )}
+              className="w-full font-semibold transition-all hover:-translate-y-0.5"
             >
               <RouterLink to="/register">{t('plans.registerToBuy')}</RouterLink>
             </Button>

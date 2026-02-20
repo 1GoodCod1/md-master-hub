@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Button } from '@/components/ui/button';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { useCategoriesWithCountsQuery } from '@/features/categories/categoriesApi';
 import { cn } from '@/lib/utils';
@@ -71,6 +74,8 @@ const CATEGORY_META: Record<string, { icon: LucideIcon; gradient: string }> = {
 
 const DEFAULT_META = { icon: LayoutGrid, gradient: 'from-primary to-primary/70' };
 
+const INITIAL_VISIBLE = 12;
+
 function CategoryCardSkeleton() {
     return (
         <div className="rounded-2xl border-0 bg-card shadow-md shadow-black/5 dark:bg-white/[0.06] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.35)] p-5 flex flex-col items-center justify-center gap-3">
@@ -84,8 +89,11 @@ function CategoryCardSkeleton() {
 export const PopularCategoriesSection = () => {
     const { t, i18n } = useTranslation();
     const { data, isLoading } = useCategoriesWithCountsQuery();
+    const [expanded, setExpanded] = useState(false);
 
     const categories: any[] = Array.isArray(data) ? data : data?.data ?? [];
+    const visibleCategories = expanded ? categories : categories.slice(0, INITIAL_VISIBLE);
+    const hasMore = categories.length > INITIAL_VISIBLE;
 
     if (isLoading) {
         return (
@@ -117,7 +125,7 @@ export const PopularCategoriesSection = () => {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {categories.map((cat: any, index: number) => {
+                {visibleCategories.map((cat: any, index: number) => {
                     const meta = CATEGORY_META[cat.slug] ?? DEFAULT_META;
                     const Icon = meta.icon;
                     const mastersCount = cat._count?.masters ?? 0;
@@ -143,7 +151,7 @@ export const PopularCategoriesSection = () => {
                             <RouterLink
                                 to={`/masters?categoryId=${cat.id}`}
                                 className={cn(
-                                    'group flex flex-col items-center justify-center gap-3 rounded-2xl p-5 h-full border-0',
+                                    'group flex flex-col items-center justify-center gap-2 sm:gap-3 rounded-2xl p-4 sm:p-5 h-full border-0',
                                     'bg-card shadow-md shadow-black/5 dark:bg-white/[0.06] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.35)]',
                                     'hover:-translate-y-1 hover:shadow-lg',
                                     'dark:hover:shadow-[0_8px_28px_-4px_rgba(0,0,0,0.45)]',
@@ -175,6 +183,29 @@ export const PopularCategoriesSection = () => {
                     );
                 })}
             </div>
+
+            {hasMore && (
+                <div className="mt-6 flex justify-center">
+                    <Button
+                        variant="outline"
+                        size="lg"
+                        onClick={() => setExpanded((v) => !v)}
+                        className="gap-2"
+                    >
+                        {expanded ? (
+                            <>
+                                <ChevronUp className="h-4 w-4" />
+                                {t('home.popularCategories.showLess')}
+                            </>
+                        ) : (
+                            <>
+                                <ChevronDown className="h-4 w-4" />
+                                {t('home.popularCategories.moreCategories')}
+                            </>
+                        )}
+                    </Button>
+                </div>
+            )}
         </div>
     );
 };

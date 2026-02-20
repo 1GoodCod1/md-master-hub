@@ -144,7 +144,7 @@ export default function MastersPage() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.4 }}
-      className="container max-w-7xl mx-auto py-6 md:py-8 px-4"
+      className="container max-w-7xl mx-auto py-4 sm:py-6 md:py-8 px-4"
     >
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
@@ -161,8 +161,8 @@ export default function MastersPage() {
       </div>
 
       {/* Filters card */}
-      <Card className="mb-6 border-2 border-[#f5f4eb] dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
-        <CardContent className="p-5 md:p-6">
+      <Card className="mb-4 sm:mb-6 border-2 border-[#f5f4eb] dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
+        <CardContent className="p-4 sm:p-5 md:p-6">
           <div className="flex items-center gap-3 mb-2">
             <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-primary text-primary-foreground shrink-0">
               <Search className="h-5 w-5" />
@@ -298,7 +298,7 @@ export default function MastersPage() {
                   variant="outline"
                   disabled={!canPrev || list.isFetching}
                   onClick={() => setQuery((s) => ({ ...s, page: s.page - 1 }))}
-                  className="min-h-11 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:-translate-x-0.5 transition-transform"
+                  className="min-h-[44px] sm:min-h-11 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:-translate-x-0.5 transition-transform"
                 >
                   {t('common.prev')}
                 </Button>
@@ -309,7 +309,7 @@ export default function MastersPage() {
                   variant="outline"
                   disabled={!canNext || list.isFetching}
                   onClick={() => setQuery((s) => ({ ...s, page: s.page + 1 }))}
-                  className="min-h-11 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:translate-x-0.5 transition-transform"
+                  className="min-h-[44px] sm:min-h-11 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:translate-x-0.5 transition-transform"
                 >
                   {t('common.next')}
                 </Button>

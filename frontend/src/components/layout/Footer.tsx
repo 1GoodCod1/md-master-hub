@@ -21,16 +21,16 @@ export function Footer() {
   };
 
   const linkClass =
-    'text-sm text-muted-foreground transition-colors hover:text-cta dark:text-muted-foreground dark:hover:text-cta underline-offset-2 hover:underline';
+    'text-sm text-muted-foreground transition-colors hover:text-cta dark:text-muted-foreground dark:hover:text-cta underline-offset-2 hover:underline py-1.5 sm:py-0 min-h-[44px] sm:min-h-0 flex items-center';
 
   return (
     <footer className="mt-auto w-full border-t border-border dark:border-white/[0.08] bg-card">
       {/* Newsletter */}
-      <div className="border-b border-border dark:border-white/[0.08] bg-primary/5 px-4 py-6 dark:bg-primary/10">
+      <div className="border-b border-border dark:border-white/[0.08] bg-primary/5 px-4 py-5 sm:py-6 dark:bg-primary/10">
         <div className="mx-auto max-w-6xl">
           <form
             onSubmit={handleNewsletterSubmit}
-            className="mx-auto flex max-w-[560px] flex-col gap-4 sm:flex-row sm:items-center"
+            className="mx-auto flex max-w-[560px] flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center"
           >
             <div className="min-w-0 flex-1">
               <p className="mb-1 font-bold text-foreground">
@@ -51,7 +51,7 @@ export function Footer() {
                   className="h-9 pl-9"
                 />
               </div>
-              <Button type="submit" className="min-w-[120px] font-semibold bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90">
+              <Button type="submit" className="min-w-[120px] min-h-[44px] font-semibold bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90">
                 {t('footer.newsletterButton')}
               </Button>
             </div>
@@ -76,7 +76,7 @@ export function Footer() {
               <h4 className="mb-2 text-sm font-bold tracking-wide">
                 {t('footer.quickLinks')}
               </h4>
-              <nav className="flex flex-col gap-2">
+              <nav className="flex flex-col gap-1 sm:gap-2">
                 <RouterLink to="/masters" className={linkClass}>
                   {t('footer.masters')}
                 </RouterLink>
@@ -101,7 +101,7 @@ export function Footer() {
               <h4 className="mb-2 text-sm font-bold tracking-wide">
                 {t('footer.support')}
               </h4>
-              <nav className="flex flex-col gap-2">
+              <nav className="flex flex-col gap-1 sm:gap-2">
                 <RouterLink to="/contact" className={linkClass}>
                   {t('footer.contact')}
                 </RouterLink>

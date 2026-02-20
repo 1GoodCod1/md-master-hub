@@ -61,6 +61,10 @@ export const masterDetails = {
       masterOfflineAlert: 'Master is offline',
       masterFullAlert: 'Master has reached maximum leads',
       subscriptionConfirmed: 'You will be notified when available',
+      servicesAndPrices: 'Services & prices',
+      noServices: 'No services provided yet.',
+      negotiable: 'Negotiable',
+      fixedPrice: 'Fixed price',
     },
   },
   ru: {
@@ -125,6 +129,10 @@ export const masterDetails = {
       masterOfflineAlert: 'Мастер не в сети',
       masterFullAlert: 'Мастер достиг лимита заявок',
       subscriptionConfirmed: 'Вы получите уведомление, когда мастер станет доступен',
+      servicesAndPrices: 'Услуги и цены',
+      noServices: 'Пока нет добавленных услуг.',
+      negotiable: 'Договорная',
+      fixedPrice: 'Фиксированная цена',
     },
   },
   ro: {
@@ -189,6 +197,10 @@ export const masterDetails = {
       masterOfflineAlert: 'Meșterul este offline',
       masterFullAlert: 'Meșterul a atins limita de cereri',
       subscriptionConfirmed: 'Veți primi notificare când meșterul devine disponibil',
+      servicesAndPrices: 'Servicii și prețuri',
+      noServices: 'Nu sunt servicii adăugate încă.',
+      negotiable: 'Negociabil',
+      fixedPrice: 'Preț fix',
     },
   },
 };

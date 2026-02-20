@@ -36,6 +36,16 @@ export type UpdateUserDto = {
   isVerified?: boolean;
 };
 
+export type MasterServicePriceType = 'FIXED' | 'NEGOTIABLE';
+export type MasterServiceCurrency = 'MDL' | 'EUR' | 'USD';
+
+export type MasterServiceItem = {
+  title: string;
+  priceType: MasterServicePriceType;
+  price?: number;
+  currency?: MasterServiceCurrency;
+};
+
 export type UpdateMasterDto = {
   firstName?: string;
   lastName?: string;
@@ -46,6 +56,7 @@ export type UpdateMasterDto = {
   experienceYears?: number;
   telegramChatId?: string;
   whatsappPhone?: string;
+  services?: MasterServiceItem[];
 };
 
 export type UpdateNotificationSettingsDto = {

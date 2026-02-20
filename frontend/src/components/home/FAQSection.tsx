@@ -38,7 +38,7 @@ export const FAQSection = () => {
         <Accordion type="single" collapsible className="w-full">
           {faqs.map((f, idx) => (
             <AccordionItem key={idx} value={`item-${idx}`} className="border-border">
-              <AccordionTrigger className="px-4 py-4 text-left text-base font-semibold hover:no-underline md:px-6 hover:bg-muted/50">
+              <AccordionTrigger className="px-4 py-3 sm:py-4 text-left text-sm sm:text-base font-semibold hover:no-underline md:px-6 min-h-[48px] sm:min-h-0 hover:bg-muted/50">
                 {t(f.q)}
               </AccordionTrigger>
               <AccordionContent className="px-4 pb-4 pt-0.5 text-muted-foreground leading-relaxed md:px-6">
@@ -47,7 +47,7 @@ export const FAQSection = () => {
             </AccordionItem>
           ))}
           <AccordionItem value="item-7" className="border-0 border-border border-b">
-            <AccordionTrigger className="px-4 py-4 text-left text-base font-semibold hover:no-underline md:px-6 hover:bg-muted/50">
+            <AccordionTrigger className="px-4 py-3 sm:py-4 text-left text-sm sm:text-base font-semibold hover:no-underline md:px-6 min-h-[48px] sm:min-h-0 hover:bg-muted/50">
               {t('faq.q7.question')}
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4 pt-0.5 text-muted-foreground leading-relaxed md:px-6">

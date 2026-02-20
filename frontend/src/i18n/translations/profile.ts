@@ -25,6 +25,19 @@ export const profile = {
         'You can edit your profile maximum {{count}} times per month. You have reached the limit. Only description can be changed.',
       lockedMessageDays:
         'You can edit your profile maximum {{maxPerMonth}} times per month (once every 15 days). You can edit again in {{days}} days. Only description can be changed.',
+      services: {
+        title: 'Services & price list',
+        add: 'Add service',
+        empty: 'No services added yet.',
+        item: 'Service',
+        remove: 'Remove service',
+        serviceName: 'Service name',
+        priceType: 'Price type',
+        price: 'Price',
+        currency: 'Currency',
+        priceNegotiable: 'Negotiable',
+        priceFixed: 'Fixed',
+      },
     },
   },
   ru: {
@@ -53,6 +66,19 @@ export const profile = {
         'Вы можете редактировать профиль максимум {{count}} раза в месяц. Вы достигли лимита. Только описание можно изменить.',
       lockedMessageDays:
         'Вы можете редактировать профиль максимум {{maxPerMonth}} раза в месяц (раз в 15 дней). Вы сможете редактировать снова через {{days}} дней. Только описание можно изменить.',
+      services: {
+        title: 'Услуги и прайс',
+        add: 'Добавить услугу',
+        empty: 'Пока нет добавленных услуг.',
+        item: 'Услуга',
+        remove: 'Удалить услугу',
+        serviceName: 'Название услуги',
+        priceType: 'Тип цены',
+        price: 'Цена',
+        currency: 'Валюта',
+        priceNegotiable: 'Договорная',
+        priceFixed: 'Фиксированная',
+      },
     },
   },
   ro: {
@@ -81,6 +107,19 @@ export const profile = {
         'Poți edita profilul maxim {{count}} ori pe lună. Ai atins limita. Doar descrierea poate fi modificată.',
       lockedMessageDays:
         'Poți edita profilul maxim {{maxPerMonth}} ori pe lună (o dată la 15 zile). Poți edita din nou în {{days}} zile. Doar descrierea poate fi modificată.',
+      services: {
+        title: 'Servicii și listă de prețuri',
+        add: 'Adaugă serviciu',
+        empty: 'Nu există servicii adăugate încă.',
+        item: 'Serviciu',
+        remove: 'Șterge serviciul',
+        serviceName: 'Denumirea serviciului',
+        priceType: 'Tip preț',
+        price: 'Preț',
+        currency: 'Monedă',
+        priceNegotiable: 'Negociabil',
+        priceFixed: 'Fix',
+      },
     },
   },
 };

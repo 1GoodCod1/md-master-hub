@@ -24,8 +24,10 @@ export const home = {
       newMasters: 'New masters',
       newSubtitle: 'Recently joined',
       popularCategories: {
-        title: 'Popular Categories',
+        title: 'Categories',
         subtitle: 'Find a specialist in the category you need',
+        moreCategories: 'More categories',
+        showLess: 'Show less',
         categories: {
           'remont-tehniki': 'Appliance Repair',
           'remont-telefonov-pk': 'Phone & PC Repair',
@@ -116,8 +118,10 @@ export const home = {
       newSubtitle: 'Недавно присоединились',
       tip: 'Совет: Используйте фильтры по категории/городу и сортировку по рейтингу/просмотрам для лучшего результата.',
       popularCategories: {
-        title: 'Популярные категории',
+        title: 'Категории',
         subtitle: 'Найдите специалиста в нужной вам категории',
+        moreCategories: 'Еще категорий',
+        showLess: 'Свернуть',
         categories: {
           'remont-tehniki': 'Ремонт техники',
           'remont-telefonov-pk': 'Ремонт телефонов и ПК',
@@ -206,8 +210,10 @@ export const home = {
       newMasters: 'Meșteri noi',
       newSubtitle: 'Alăturați recent',
       popularCategories: {
-        title: 'Categorii populare',
+        title: 'Categorii',
         subtitle: 'Găsește un specialist în categoria potrivită',
+        moreCategories: 'Mai multe categorii',
+        showLess: 'Mai puține',
         categories: {
           'remont-tehniki': 'Reparații echipamente',
           'remont-telefonov-pk': 'Reparații telefoane și PC',

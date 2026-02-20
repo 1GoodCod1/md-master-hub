@@ -6,7 +6,7 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { cn } from '@/lib/utils';
 
 const quickFilterButtonClass = cn(
-  'font-medium rounded-xl px-5 py-2.5 ring-1 transition-colors',
+  'font-medium rounded-xl px-4 py-3 sm:px-5 sm:py-2.5 min-h-[44px] sm:min-h-0 ring-1 transition-colors',
   'bg-amber-50 ring-amber-200 text-amber-800 hover:bg-amber-100 hover:ring-amber-300',
   'dark:bg-amber-950/50 dark:ring-amber-600/80 dark:text-amber-300 dark:hover:bg-amber-900/40 dark:hover:ring-amber-500'
 );
@@ -18,12 +18,12 @@ export const QuickFiltersSection = () => {
     <ScrollReveal>
       <div
         className={cn(
-          'rounded-2xl p-6 md:p-8 bg-card',
+          'rounded-2xl p-4 sm:p-6 md:p-8 bg-card',
           'shadow-lg shadow-black/5 dark:shadow-black/20',
           'border-2 border-[#f5f4eb] dark:border-white/[0.08]'
         )}
       >
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3 mb-4 sm:mb-6">
           <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-primary text-primary-foreground shrink-0">
             <Filter className="h-5 w-5" />
           </div>

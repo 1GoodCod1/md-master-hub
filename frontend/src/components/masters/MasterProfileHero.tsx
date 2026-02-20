@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -8,6 +9,7 @@ import {
   Star,
   ShieldCheck,
   Heart,
+  ListChecks,
 } from 'lucide-react';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
@@ -23,10 +25,10 @@ import {
 } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { MasterServicesModal, type MasterServiceItem } from '@/components/masters/MasterServicesModal';
 
 interface MasterProfileHeroProps {
   title: string;
-  slug: string;
   avatarUrl?: string | null;
   categoryName?: string | null;
   cityName?: string | null;
@@ -34,6 +36,7 @@ interface MasterProfileHeroProps {
   isVerified?: boolean;
   isOnline?: boolean;
   lastActivityAt?: string | null;
+  services?: MasterServiceItem[] | unknown;
   isFavorite: boolean;
   onToggleFavorite: () => void;
   favoriteLoading: boolean;
@@ -51,7 +54,6 @@ interface MasterProfileHeroProps {
 
 export const MasterProfileHero = ({
   title,
-  slug,
   avatarUrl,
   categoryName,
   cityName,
@@ -59,6 +61,7 @@ export const MasterProfileHero = ({
   isVerified,
   isOnline,
   lastActivityAt,
+  services,
   isFavorite,
   onToggleFavorite,
   favoriteLoading,
@@ -73,6 +76,12 @@ export const MasterProfileHero = ({
 }: MasterProfileHeroProps) => {
   const { t } = useTranslation();
   const avatarSrc = mediaUrl(avatarUrl);
+  const [servicesOpen, setServicesOpen] = useState(false);
+
+  const serviceItems = useMemo(() => {
+    return Array.isArray(services) ? (services as MasterServiceItem[]) : [];
+  }, [services]);
+  const hasServices = serviceItems.some((s) => s && typeof s.title === 'string' && s.title.trim().length > 0);
 
   const showUnavailable = !isMasterAvailable || availabilityStatus !== 'AVAILABLE';
   const unavailableLabel =
@@ -121,7 +130,7 @@ export const MasterProfileHero = ({
           )}
         </div>
 
-        <CardContent className="pt-6 pb-6 px-4 sm:px-6 md:px-8">
+        <CardContent className="pt-4 pb-4 px-4 sm:pt-6 sm:pb-6 sm:px-6 md:px-8">
           <RouterLink
             to="/masters"
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-amber-700 dark:hover:text-amber-400 transition-colors mb-4"
@@ -132,7 +141,7 @@ export const MasterProfileHero = ({
 
           <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
             <div className="relative shrink-0">
-              <div className="w-24 h-24 sm:w-[120px] sm:h-[120px] rounded-full overflow-hidden border-4 border-amber-300/40 dark:border-amber-500/20 shadow-xl shadow-amber-900/10 dark:shadow-black/30">
+              <div className="w-20 h-20 sm:w-24 sm:h-24 md:w-[120px] md:h-[120px] rounded-full overflow-hidden border-4 border-amber-300/40 dark:border-amber-500/20 shadow-xl shadow-amber-900/10 dark:shadow-black/30">
                 {avatarSrc ? (
                   <LazyImage
                     src={avatarSrc}
@@ -201,7 +210,7 @@ export const MasterProfileHero = ({
                     variant="outline"
                     size="icon"
                     className={cn(
-                      'h-11 w-11 shrink-0 transition-all',
+                      'h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 transition-all',
                       isFavorite
                         ? 'border-red-500/50 bg-red-500/10 text-red-600 hover:bg-red-500/20 hover:border-red-500'
                         : 'border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] hover:bg-amber-100/80 dark:hover:bg-amber-500/10 dark:hover:border-amber-500/40'
@@ -215,15 +224,36 @@ export const MasterProfileHero = ({
                     />
                   </Button>
                 )}
+
+                {hasServices && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      className="w-full sm:w-auto min-h-[48px] gap-2 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40"
+                      onClick={() => setServicesOpen(true)}
+                    >
+                      <ListChecks className="h-4 w-4" />
+                      {t('masterDetails.servicesAndPrices')}
+                    </Button>
+                    <MasterServicesModal
+                      open={servicesOpen}
+                      onOpenChange={setServicesOpen}
+                      services={serviceItems}
+                    />
+                  </>
+                )}
+
                 {!isOwnProfile && !hasActiveLead && (
-                  <Button asChild size="lg" className="gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500">
+                  <Button asChild size="lg" className="w-full sm:w-auto min-h-[48px] gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500">
                     <a href="#lead-form">
                       <Send className="h-4 w-4" />
                       {t('masterDetails.leaveRequest', 'Leave request')}
                     </a>
                   </Button>
                 )}
-                <Button asChild variant="outline" size="lg" className="border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40">
+                <Button asChild variant="outline" size="lg" className="w-full sm:w-auto min-h-[48px] border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40">
                   <RouterLink to="/masters">{t('common.back')}</RouterLink>
                 </Button>
               </div>

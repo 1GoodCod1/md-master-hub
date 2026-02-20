@@ -196,6 +196,7 @@ model Master {
   userId         String      @unique
   slug           String?     @unique
   description    String?
+  services       Json?
   avatarFileId   String?
   rating         Float       @default(0.0)
   totalReviews   Int         @default(0)

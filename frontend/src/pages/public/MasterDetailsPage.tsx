@@ -101,7 +101,6 @@ export default function MasterDetailsPage() {
     >
       <MasterProfileHero
         title={title}
-        slug={slugOrId}
         avatarUrl={m?.avatarUrl || m?.avatarFile?.path}
         categoryName={m?.category ? getTranslatedCategoryName(t, m.category) : undefined}
         cityName={m?.city ? getTranslatedCityName(t, m.city) : undefined}
@@ -109,6 +108,7 @@ export default function MasterDetailsPage() {
         isVerified={Boolean(m?.user?.isVerified)}
         isOnline={m?.isOnline}
         lastActivityAt={m?.lastActivityAt}
+        services={m?.services}
         isFavorite={favorites.isFavorite}
         onToggleFavorite={favorites.toggleFavorite}
         favoriteLoading={favorites.isLoading}
@@ -122,8 +122,8 @@ export default function MasterDetailsPage() {
         maxActiveLeads={maxActiveLeads}
       />
 
-      <div className="container max-w-7xl mx-auto px-4 py-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+      <div className="container max-w-7xl mx-auto px-4 py-4 sm:py-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
           <div className="md:col-span-7 space-y-6">
             <MasterDetailsInfo
               description={m?.description}

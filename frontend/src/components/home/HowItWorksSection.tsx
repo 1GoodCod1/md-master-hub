@@ -37,7 +37,7 @@ export const HowItWorksSection = () => {
 
   return (
     <div className="py-2">
-      <div className="text-center mb-8">
+      <div className="text-center mb-6 sm:mb-8">
         <h2
           className={cn(
             'text-2xl sm:text-3xl font-bold tracking-tight',

@@ -55,11 +55,11 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
   }, [landingStats, t]);
 
   return (
-    <div className="relative overflow-hidden py-12 sm:py-14 md:py-16 px-4 sm:px-6 text-center">
+    <div className="relative overflow-hidden py-8 sm:py-12 md:py-16 px-4 sm:px-6 text-center">
       {/* Status pill */}
       <span
         className={cn(
-          'inline-flex items-center justify-center gap-2 px-4 py-2 mb-6 rounded-full',
+          'inline-flex items-center justify-center gap-2 px-3 py-1.5 sm:px-4 sm:py-2 mb-4 sm:mb-6 rounded-full',
           'border-0 bg-primary/10 dark:bg-white/[0.06] dark:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.35)]',
           'text-sm font-semibold relative z-10',
           'text-slate-700 dark:text-slate-300'
@@ -73,7 +73,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       {/* Headline */}
       <h1
         className={cn(
-          'relative z-10 font-bold mb-1 text-2xl sm:text-3xl md:text-4xl leading-tight tracking-tight',
+          'relative z-10 font-bold mb-1 text-xl sm:text-2xl md:text-3xl lg:text-4xl leading-tight tracking-tight',
           'text-slate-800 dark:text-slate-100'
         )}
       >
@@ -81,7 +81,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       </h1>
       <p
         className={cn(
-          'relative z-10 block font-extrabold text-3xl sm:text-4xl md:text-5xl leading-tight tracking-tight mb-4'
+          'relative z-10 block font-extrabold text-2xl sm:text-3xl md:text-4xl lg:text-5xl leading-tight tracking-tight mb-3 sm:mb-4'
         )}
       >
         <span className="text-primary dark:text-amber-400">{t('home.heroTitleLine2Masters')} </span>
@@ -90,7 +90,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
 
       <p
         className={cn(
-          'relative z-10 font-normal mb-8 max-w-[560px] mx-auto leading-relaxed text-[0.9375rem] md:text-[1.0625rem]',
+          'relative z-10 font-normal mb-6 sm:mb-8 max-w-[560px] mx-auto leading-relaxed text-sm sm:text-[0.9375rem] md:text-[1.0625rem]',
           'text-slate-600 dark:text-slate-400'
         )}
       >
@@ -98,7 +98,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       </p>
 
       {/* Hero illustration */}
-      <div className="relative z-10 mx-auto mb-8 max-w-2xl">
+      <div className="relative z-10 mx-auto mb-6 sm:mb-8 max-w-2xl px-0 sm:px-2">
         <OptimizedImage
           basePath={isDark ? '/images/hero-masters-dark' : '/images/hero-masters'}
           alt=""
@@ -109,12 +109,12 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       </div>
 
       {/* CTA buttons */}
-      <div className="relative z-10 flex flex-col sm:flex-row gap-3 justify-center mb-10">
+      <div className="relative z-10 flex flex-col sm:flex-row gap-3 justify-center mb-8 sm:mb-10">
         <Button
           asChild
           size="lg"
           className={cn(
-            'px-6 py-6 text-base font-semibold tracking-wide gap-2 transition-all duration-200 hover:-translate-y-0.5',
+            'w-full sm:w-auto min-h-[48px] px-6 py-5 sm:py-6 text-base font-semibold tracking-wide gap-2 transition-all duration-200 hover:-translate-y-0.5',
             'border-0 border-transparent',
             'bg-orange-500 text-white hover:bg-orange-600',
             'shadow-lg shadow-orange-500/30 hover:shadow-xl hover:shadow-orange-500/40',
@@ -133,7 +133,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
             variant="outline"
             size="lg"
             className={cn(
-              'px-6 py-6 text-base font-semibold tracking-wide gap-2 transition-all hover:-translate-y-0.5',
+              'w-full sm:w-auto min-h-[48px] px-6 py-5 sm:py-6 text-base font-semibold tracking-wide gap-2 transition-all hover:-translate-y-0.5',
               'border-0 border-transparent bg-cta/5 text-cta hover:bg-cta/10',
               'dark:bg-white/[0.06] dark:shadow-[0_4px_20px_-4px_rgba(0,0,0,0.3)] dark:text-foreground',
               'dark:hover:bg-cta/15 dark:hover:shadow-[0_6px_24px_-4px_rgba(245,158,11,0.2)] dark:hover:text-cta'
@@ -148,7 +148,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       </div>
 
       {/* Stats cards */}
-      <div className="relative z-10 flex flex-col sm:flex-row flex-wrap justify-center gap-3">
+      <div className="relative z-10 grid grid-cols-2 sm:flex sm:flex-row sm:flex-wrap justify-center gap-2 sm:gap-3">
         {[
           {
             value: stats.verified,
@@ -178,7 +178,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
           <div
             key={labelKey}
             className={cn(
-              'px-6 py-4 min-w-[130px] max-w-[180px] rounded-xl border-0',
+              'px-4 py-3 sm:px-6 sm:py-4 min-w-0 sm:min-w-[130px] sm:max-w-[180px] rounded-xl border-0',
               'bg-card shadow-md shadow-black/5',
               'dark:bg-white/[0.06] dark:shadow-[0_4px_24px_-4px_rgba(0,0,0,0.35)]',
               'transition-all duration-250 hover:shadow-lg',
@@ -186,7 +186,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
               'hover:-translate-y-0.5'
             )}
           >
-            <p className={cn('font-extrabold text-2xl tracking-tight', valueClass)}>
+            <p className={cn('font-extrabold text-xl sm:text-2xl tracking-tight', valueClass)}>
               {value}
             </p>
             <p className={cn('text-sm font-medium mt-0.5', labelClass)}>
@@ -197,7 +197,7 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
       </div>
 
       {!isAuthed && (
-        <div className="relative z-10 flex flex-row gap-6 justify-center mt-8">
+        <div className="relative z-10 flex flex-row flex-wrap gap-4 sm:gap-6 justify-center mt-6 sm:mt-8">
           <RouterLink
             to="/login"
             className={cn(

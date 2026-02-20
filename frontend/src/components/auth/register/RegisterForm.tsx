@@ -1,6 +1,13 @@
 import { FormikTextField } from '@/components/ui/FormikTextField';
 import { FormikSelect } from '@/components/ui/FormikSelect';
 import { FormikTextarea } from '@/components/ui/FormikTextarea';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
+import { Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link as RouterLink } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -66,6 +73,36 @@ export default function RegisterForm({
         type="password"
         autoComplete="new-password"
         fullWidth
+        endAdornment={
+          <TooltipProvider delayDuration={200}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  className="flex shrink-0 items-center justify-center rounded-full p-1 bg-amber-100 text-amber-700 ring-1 ring-amber-200/60 transition-all hover:bg-amber-200 hover:ring-amber-300 dark:bg-amber-900/40 dark:text-amber-400 dark:ring-amber-700/60 dark:hover:bg-amber-800/50 dark:hover:ring-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 dark:focus:ring-offset-background"
+                  aria-label={t('auth.register.passwordHint')}
+                >
+                  <Info className="h-4 w-4" strokeWidth={2.5} />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent
+                side="top"
+                className="max-w-[240px] border border-slate-200 bg-white px-4 py-3 text-slate-800 shadow-lg dark:border-slate-300 dark:bg-white dark:text-slate-800"
+              >
+                <p className="mb-2 text-xs font-semibold">
+                  {t('auth.register.passwordHintTitle')}
+                </p>
+                <ul className="list-inside list-disc space-y-1 text-xs text-slate-700 dark:text-slate-700">
+                  <li>{t('auth.register.passwordHintMin')}</li>
+                  <li>{t('auth.register.passwordHintUppercase')}</li>
+                  <li>{t('auth.register.passwordHintLowercase')}</li>
+                  <li>{t('auth.register.passwordHintDigit')}</li>
+                  <li>{t('auth.register.passwordHintSpecial')}</li>
+                </ul>
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        }
       />
       <div className="flex flex-col gap-4 sm:flex-row">
         <FormikTextField

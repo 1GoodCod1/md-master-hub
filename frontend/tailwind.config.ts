@@ -12,7 +12,7 @@ const config: Config = {
         extend: {
             fontFamily: {
                 sans: [
-                    "'Plus Jakarta Sans'",
+                    "'Figtree'",
                     '-apple-system',
                     'BlinkMacSystemFont',
                     "'Segoe UI'",

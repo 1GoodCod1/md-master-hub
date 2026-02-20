@@ -45,7 +45,14 @@ export function useRegistrationForm(selectedRole: RegisterRole) {
       yup.object({
         email: yup.string().email(t('Invalid email')).required(t('Email is required')),
         phone: yup.string().required(t('Phone is required')),
-        password: yup.string().min(6, t('Minimum password length is 6 characters')).required(t('Password is required')),
+        password: yup
+          .string()
+          .required(t('Password is required'))
+          .min(10, t('auth.register.passwordMinLength'))
+          .matches(
+            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{10,}$/,
+            t('auth.register.passwordFormat')
+          ),
         role: yup.mixed<RegisterRole>().oneOf(['CLIENT', 'MASTER'] as const).required(),
         firstName: yup.string().optional(),
         lastName: yup.string().optional(),

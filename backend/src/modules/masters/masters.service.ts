@@ -287,6 +287,11 @@ export class MastersService {
     return this.statsService.getStats(master.id);
   }
 
+  async getViewsHistory(userId: string, period: 'week' | 'month', limit = 12) {
+    const master = await this.profileService.getProfile(userId);
+    return this.statsService.getViewsHistory(master.id, period, limit);
+  }
+
   // ==================== ОНЛАЙН СТАТУС ====================
 
   async updateOnlineStatus(userId: string, isOnline: boolean) {

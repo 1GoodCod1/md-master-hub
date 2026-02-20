@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip } from 'recharts';
-import { TrendingUp, Mail, Eye, CheckCircle, Hourglass, Ban, Rocket, ShieldCheck, Lock } from 'lucide-react';
+import { TrendingUp, Mail, Eye, CheckCircle, Hourglass, Ban, Rocket, ShieldCheck, Lock, History } from 'lucide-react';
 import { useMastersMyStatsQuery, useMastersMyProfileQuery, useMastersUpdateOnlineStatusMutation, useMastersGetAvailabilityStatusQuery, useMastersUpdateAvailabilityStatusMutation } from '@/features/masters/mastersApi';
 import { useLeadsStatsQuery } from '@/features/leads/leadsApi';
 import { useAnalyticsMyQuery } from '@/features/analytics/analyticsApi';
@@ -21,12 +21,16 @@ import { Switch } from '@/components/ui/switch';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { ProfileViewsHistoryModal } from '@/components/master/ProfileViewsHistoryModal';
 
 export default function DashboardPage() {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
   const isVerified = useAppSelector(selectIsVerified);
-  const stats = useMastersMyStatsQuery();
+  const stats = useMastersMyStatsQuery(undefined, {
+    refetchOnMountOrArgChange: true,
+    pollingInterval: 60_000, // auto-refresh every minute
+  });
   const leadsStats = useLeadsStatsQuery();
   const analytics = useAnalyticsMyQuery({ days: 14 });
   const profile = useMastersMyProfileQuery();
@@ -34,6 +38,7 @@ export default function DashboardPage() {
   const [updateOnlineStatus, { isLoading: isUpdatingStatus }] = useMastersUpdateOnlineStatusMutation();
   const [updateAvailability] = useMastersUpdateAvailabilityStatusMutation();
   const [statusUpdateSuccess, setStatusUpdateSuccess] = useState(false);
+  const [viewsHistoryOpen, setViewsHistoryOpen] = useState(false);
   const successTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -234,19 +239,31 @@ export default function DashboardPage() {
               </div>
             </div>
           </div>
-          {!masterData?.lifetimePremium && masterData?.tariffType !== 'PREMIUM' && (
-            <Button asChild size="sm" className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
-              <Link to="/plans" className="flex items-center gap-2">
-                <Rocket className="size-4" />
-                {t('dashboard.viewPlans')}
-              </Link>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="size-9 p-0 text-muted-foreground hover:text-foreground"
+              onClick={() => setViewsHistoryOpen(true)}
+              title={t('dashboard.viewsHistory.showHistory')}
+            >
+              <History className="size-4" />
+              <span className="sr-only">{t('dashboard.viewsHistory.showHistory')}</span>
             </Button>
-          )}
-          {(masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM') && (
-            <Badge className="bg-amber-600 font-semibold hover:bg-amber-700">
-              {masterData?.lifetimePremium ? 'PREMIUM ∞' : 'PREMIUM'}
-            </Badge>
-          )}
+            {!masterData?.lifetimePremium && masterData?.tariffType !== 'PREMIUM' && (
+              <Button asChild size="sm" className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
+                <Link to="/plans" className="flex items-center gap-2">
+                  <Rocket className="size-4" />
+                  {t('dashboard.viewPlans')}
+                </Link>
+              </Button>
+            )}
+            {(masterData?.lifetimePremium || masterData?.tariffType === 'PREMIUM') && (
+              <Badge className="bg-amber-600 font-semibold hover:bg-amber-700">
+                {masterData?.lifetimePremium ? 'PREMIUM ∞' : 'PREMIUM'}
+              </Badge>
+            )}
+          </div>
         </CardContent>
       </Card>
       
@@ -318,6 +335,11 @@ export default function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      <ProfileViewsHistoryModal
+        open={viewsHistoryOpen}
+        onOpenChange={setViewsHistoryOpen}
+      />
     </div>
   );
 }

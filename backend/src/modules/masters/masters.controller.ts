@@ -156,6 +156,26 @@ export class MastersController {
     return this.mastersService.getStats(user.id);
   }
 
+  @Get('stats/me/views-history')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get profile views history (past weeks or months)' })
+  @ApiQuery({ name: 'period', required: true, enum: ['week', 'month'] })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  async getViewsHistory(
+    @GetUser() user: JwtUser,
+    @Query('period') period: 'week' | 'month' = 'week',
+    @Query('limit', new ParseIntPipe({ optional: true })) limit = 12,
+  ) {
+    const safePeriod = period === 'month' ? 'month' : 'week';
+    return this.mastersService.getViewsHistory(
+      user.id,
+      safePeriod,
+      Math.min(Math.max(limit || 12, 1), 24),
+    );
+  }
+
   @Patch('online-status/me')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER', 'ADMIN')

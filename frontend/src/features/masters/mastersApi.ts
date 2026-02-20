@@ -60,6 +60,16 @@ export const mastersApi = api.injectEndpoints({
     mastersMyStats: build.query<any, void>({
       query: () => ({ url: '/masters/stats/me', method: 'GET' }),
     }),
+    mastersViewsHistory: build.query<
+      { periodStart: string; periodEnd: string; views: number; label: string }[],
+      { period: 'week' | 'month'; limit?: number }
+    >({
+      query: ({ period, limit = 12 }) => ({
+        url: '/masters/stats/me/views-history',
+        method: 'GET',
+        params: { period, limit },
+      }),
+    }),
     mastersUpdateOnlineStatus: build.mutation<any, { isOnline: boolean }>({
       query: (body) => ({ url: '/masters/online-status/me', method: 'PATCH', data: body }),
       invalidatesTags: ['Master', 'Masters'],
@@ -106,6 +116,7 @@ export const {
   useMastersUpdateMyProfileMutation,
   useMastersMyTariffQuery,
   useMastersMyStatsQuery,
+  useMastersViewsHistoryQuery,
   useMastersUpdateOnlineStatusMutation,
   useMastersUpdateAvailabilityStatusMutation,
   useMastersGetAvailabilityStatusQuery,

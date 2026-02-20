@@ -113,12 +113,12 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
           asChild
           size="lg"
           className={cn(
-            'px-6 py-6 text-base font-semibold tracking-wide gap-2 transition-all hover:-translate-y-0.5',
-            'bg-cta text-cta-foreground hover:bg-cta/90',
-            'shadow-lg shadow-amber-900/15 hover:shadow-xl hover:shadow-amber-900/20',
+            'px-6 py-6 text-base font-semibold tracking-wide gap-2 transition-all duration-200 hover:-translate-y-0.5',
             'border-0 border-transparent',
-            'dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90',
-            'dark:shadow-lg dark:shadow-amber-500/15 dark:hover:shadow-amber-500/25'
+            'bg-orange-500 text-white hover:bg-orange-600',
+            'shadow-lg shadow-orange-500/30 hover:shadow-xl hover:shadow-orange-500/40',
+            'dark:bg-amber-400 dark:text-amber-950 dark:hover:bg-amber-300',
+            'dark:shadow-[0_0_24px_-4px_rgba(245,158,11,0.45)] dark:hover:shadow-[0_0_32px_-4px_rgba(245,158,11,0.55)]'
           )}
         >
           <RouterLink to="/masters">

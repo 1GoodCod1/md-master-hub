@@ -10,6 +10,6 @@ export class CreateIdeaDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(20, { message: 'Описание должно быть минимум 20 символов' })
-  @MaxLength(300, { message: 'Описание не должно превышать 2000 символов' })
+  @MaxLength(300, { message: 'Описание не должно превышать 300 символов' })
   description: string;
 }

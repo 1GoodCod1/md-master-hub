@@ -119,11 +119,11 @@ export class MastersStatsService {
       const weeks: { start: Date; end: Date }[] = [];
       let cursor = getStartOfISOWeek(new Date());
       for (let i = 0; i < limit; i++) {
-        cursor = new Date(cursor.getTime() - 7 * 24 * 60 * 60 * 1000);
         const weekEnd = new Date(
           cursor.getTime() + 7 * 24 * 60 * 60 * 1000 - 1,
         );
         weeks.push({ start: new Date(cursor), end: weekEnd });
+        cursor = new Date(cursor.getTime() - 7 * 24 * 60 * 60 * 1000);
       }
       const results = await Promise.all(
         weeks.map(async (w) => {
@@ -146,9 +146,8 @@ export class MastersStatsService {
     }
 
     const months: { start: Date; end: Date }[] = [];
-    const monthCursor = getStartOfMonth(new Date());
+    let monthCursor = getStartOfMonth(new Date());
     for (let i = 0; i < limit; i++) {
-      monthCursor.setMonth(monthCursor.getMonth() - 1);
       const start = new Date(monthCursor);
       const end = new Date(
         start.getFullYear(),
@@ -160,6 +159,11 @@ export class MastersStatsService {
         999,
       );
       months.push({ start, end });
+      monthCursor = new Date(
+        monthCursor.getFullYear(),
+        monthCursor.getMonth() - 1,
+        1,
+      );
     }
     const results = await Promise.all(
       months.map(async (m) => {

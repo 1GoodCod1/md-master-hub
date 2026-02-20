@@ -11,7 +11,12 @@ import { VerificationQueryService } from './services/verification-query.service'
 import { VerificationActionService } from './services/verification-action.service';
 
 @Module({
-  imports: [PrismaModule, RedisModule, PhoneVerificationModule, NotificationsModule],
+  imports: [
+    PrismaModule,
+    RedisModule,
+    PhoneVerificationModule,
+    NotificationsModule,
+  ],
   controllers: [VerificationController],
   providers: [
     VerificationService,
@@ -20,4 +25,4 @@ import { VerificationActionService } from './services/verification-action.servic
   ],
   exports: [VerificationService],
 })
-export class VerificationModule { }
+export class VerificationModule {}

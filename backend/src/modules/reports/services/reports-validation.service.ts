@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
+import { ReportStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CreateReportDto } from '../dto/create-report.dto';
 
@@ -49,7 +50,11 @@ export class ReportsValidationService {
     }
 
     const existingReport = await this.prisma.report.findFirst({
-      where: { clientId, masterId, status: { in: ['PENDING', 'REVIEWED'] } },
+      where: {
+        clientId,
+        masterId,
+        status: { in: [ReportStatus.PENDING, ReportStatus.REVIEWED] },
+      },
     });
 
     if (existingReport) {

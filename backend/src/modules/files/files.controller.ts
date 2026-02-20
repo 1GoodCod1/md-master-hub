@@ -16,13 +16,13 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { FilesInterceptor } from '@nestjs/platform-express';
-import type { Request } from 'express';
 import { FilesService } from './files.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
-
-type RequestWithUser = Request & { user: { id: string } };
-type RequestWithOptionalUser = Request & { user?: { id: string } };
+import type {
+  RequestWithOptionalUser,
+  RequestWithUser,
+} from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Files')
 @Controller('files')
@@ -53,8 +53,7 @@ export class FilesController {
     @Query('forLead') forLead?: string,
   ) {
     const userId = req.user?.id ?? null;
-    const skipClientGallery =
-      forLead === 'true' || forLead === '1';
+    const skipClientGallery = forLead === 'true' || forLead === '1';
     return this.filesService.uploadMany(files, userId, {
       skipClientGallery,
     });

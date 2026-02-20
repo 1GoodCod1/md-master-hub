@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { PaymentStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { RedisService } from '../../shared/redis/redis.service';
 import * as fs from 'fs';
@@ -99,7 +100,7 @@ export class AdminSystemService {
           createdAt: {
             gte: new Date(new Date().setHours(0, 0, 0, 0)),
           },
-          status: 'SUCCESS',
+          status: PaymentStatus.SUCCESS,
         },
         _sum: { amount: true },
       }),

@@ -8,13 +8,7 @@ import { getEffectiveTariff } from '../../common/helpers/plans';
 import ExcelJS from 'exceljs';
 import PDFDocument from 'pdfkit';
 import { Response } from 'express';
-
-/** User shape from JWT (req.user) for export access checks */
-interface ExportRequestUser {
-  id: string;
-  role: string;
-  sub?: string;
-}
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 
 @Injectable()
 export class ExportService {
@@ -23,10 +17,7 @@ export class ExportService {
   /**
    * Проверка прав доступа и наличия тарифа PREMIUM
    */
-  async validateExportAccess(
-    masterId: string,
-    user: ExportRequestUser,
-  ): Promise<void> {
+  async validateExportAccess(masterId: string, user: JwtUser): Promise<void> {
     const master = await this.prisma.master.findUnique({
       where: { id: masterId },
       include: { user: true },
@@ -37,11 +28,7 @@ export class ExportService {
     }
 
     // Проверка прав (только админ или владелец)
-    if (
-      user.role !== 'ADMIN' &&
-      master.userId !== user.sub &&
-      master.userId !== user.id
-    ) {
+    if (user.role !== 'ADMIN' && master.userId !== user.id) {
       throw new ForbiddenException('You can only export your own data');
     }
 
@@ -58,7 +45,7 @@ export class ExportService {
    */
   async exportLeadsToCSV(
     masterId: string,
-    user: ExportRequestUser,
+    user: JwtUser,
     res: Response,
   ): Promise<void> {
     await this.validateExportAccess(masterId, user);
@@ -118,7 +105,7 @@ export class ExportService {
    */
   async exportLeadsToExcel(
     masterId: string,
-    user: ExportRequestUser,
+    user: JwtUser,
     res: Response,
   ): Promise<void> {
     await this.validateExportAccess(masterId, user);
@@ -190,7 +177,7 @@ export class ExportService {
    */
   async exportAnalyticsToPDF(
     masterId: string,
-    user: ExportRequestUser,
+    user: JwtUser,
     res: Response,
   ): Promise<void> {
     await this.validateExportAccess(masterId, user);

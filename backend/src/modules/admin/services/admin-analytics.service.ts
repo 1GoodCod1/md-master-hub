@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PaymentStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 
 /**
@@ -74,7 +75,7 @@ export class AdminAnalyticsService {
         .aggregate({
           where: {
             createdAt: { gte: startDate },
-            status: 'SUCCESS',
+            status: PaymentStatus.SUCCESS,
           },
           _sum: { amount: true },
         })
@@ -169,7 +170,7 @@ export class AdminAnalyticsService {
       const revenue = await this.prisma.payment.aggregate({
         where: {
           createdAt: { gte: date, lt: nextDate },
-          status: 'SUCCESS',
+          status: PaymentStatus.SUCCESS,
         },
         _sum: { amount: true },
       });

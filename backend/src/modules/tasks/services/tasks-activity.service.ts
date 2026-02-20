@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { Master, User } from '@prisma/client';
+import { NotificationStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 
 interface MasterWithUser extends Master {
@@ -201,7 +202,7 @@ export class TasksActivityService {
         userId: master.user.id,
         type: 'SMS',
         recipient: master.user.phone,
-        status: 'SENT',
+        status: NotificationStatus.SENT,
         title: 'Предупреждение о неактивности профиля',
         message:
           `Ваш профиль не обновлялся ${this.WARNING_THRESHOLD_DAYS} дней. ` +
@@ -244,7 +245,7 @@ export class TasksActivityService {
         userId: master.user.id,
         type: 'SMS',
         recipient: master.user.phone,
-        status: 'SENT',
+        status: NotificationStatus.SENT,
         title: 'Ваш профиль деактивирован',
         message:
           `Ваш профиль был автоматически деактивирован из-за отсутствия активности более ${this.INACTIVITY_THRESHOLD_DAYS} дней. ` +

@@ -76,8 +76,9 @@ export class RegisterDto {
   @IsOptional()
   category?: string;
 
-  @ApiProperty({ required: false })
+  @ApiProperty({ required: false, maxLength: 300 })
   @IsString()
+  @MaxLength(300)
   @IsOptional()
   @Transform(({ value }) => sanitizeOptionalString(value))
   description?: string;

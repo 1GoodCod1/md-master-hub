@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { PaymentStatus, ReviewStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { RedisService } from '../../shared/redis/redis.service';
 import { NotificationsService } from '../../notifications/notifications.service';
@@ -44,7 +45,7 @@ export class TasksAnalyticsService {
               gte: yesterday,
               lt: new Date(yesterday.getTime() + 24 * 60 * 60 * 1000),
             },
-            status: 'VISIBLE',
+            status: ReviewStatus.VISIBLE,
           },
         }),
         this.prisma.payment.aggregate({
@@ -54,7 +55,7 @@ export class TasksAnalyticsService {
               gte: yesterday,
               lt: new Date(yesterday.getTime() + 24 * 60 * 60 * 1000),
             },
-            status: 'SUCCESS',
+            status: PaymentStatus.SUCCESS,
           },
           _sum: { amount: true },
         }),
@@ -128,7 +129,7 @@ export class TasksAnalyticsService {
             gte: yesterday,
             lt: new Date(yesterday.getTime() + 24 * 60 * 60 * 1000),
           },
-          status: 'SUCCESS',
+          status: PaymentStatus.SUCCESS,
         },
         _sum: { amount: true },
       }),

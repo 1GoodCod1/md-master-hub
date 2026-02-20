@@ -4,6 +4,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
+import { ReviewStatus } from '../../common/constants';
 import { PrismaService } from '../shared/database/prisma.service';
 import { CacheService } from '../shared/cache/cache.service';
 import { CreateCityDto } from './dto/create-city.dto';
@@ -93,7 +94,7 @@ export class CitiesService {
           _count: {
             select: {
               reviews: {
-                where: { status: 'VISIBLE' },
+                where: { status: ReviewStatus.VISIBLE },
               },
             },
           },

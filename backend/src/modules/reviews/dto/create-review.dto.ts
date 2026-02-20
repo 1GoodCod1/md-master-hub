@@ -10,6 +10,7 @@ import {
   IsArray,
   ValidateNested,
   ArrayMaxSize,
+  MaxLength,
 } from 'class-validator';
 import { Type, Transform } from 'class-transformer';
 import { ReviewCriteriaDto } from './review-criteria.dto';
@@ -45,8 +46,9 @@ export class CreateReviewDto {
   @Max(5)
   rating: number;
 
-  @ApiProperty({ required: false, maxLength: 1000 })
+  @ApiProperty({ required: false, maxLength: 200 })
   @IsString()
+  @MaxLength(200)
   @IsOptional()
   @Transform(({ value }: { value: unknown }): string | undefined =>
     typeof value === 'string' ? sanitizeStrict(value) : undefined,

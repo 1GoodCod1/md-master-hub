@@ -8,13 +8,11 @@ import {
 import { PrismaService } from '../shared/database/prisma.service';
 import { RedisService } from '../shared/redis/redis.service';
 import { CreateConversationDto, SendMessageDto } from './dto';
-import { Prisma, SenderType, UserRole } from '@prisma/client';
+import { Prisma, SenderType } from '@prisma/client';
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 
-export interface AuthUser {
-  id: string;
-  role: UserRole;
-  masterProfileId?: string;
-}
+/** Minimal user for chat - HTTP has full JwtUser, WebSocket has { id, role } */
+type ChatUser = Pick<JwtUser, 'id' | 'role'>;
 
 @Injectable()
 export class ChatService {
@@ -28,7 +26,7 @@ export class ChatService {
   /**
    * Get all conversations for a user (master or client)
    */
-  async getConversations(user: AuthUser) {
+  async getConversations(user: ChatUser) {
     const where: Prisma.ConversationWhereInput = {};
 
     if (user.role === 'MASTER') {
@@ -127,7 +125,7 @@ export class ChatService {
   /**
    * Get a single conversation by ID
    */
-  async getConversation(conversationId: string, user: AuthUser) {
+  async getConversation(conversationId: string, user: ChatUser) {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
       include: {
@@ -178,7 +176,7 @@ export class ChatService {
    */
   async getMessages(
     conversationId: string,
-    user: AuthUser,
+    user: ChatUser,
     page: number = 1,
     limit: number = 50,
   ) {
@@ -236,7 +234,7 @@ export class ChatService {
   /**
    * Create a new conversation for a lead
    */
-  async createConversation(dto: CreateConversationDto, user: AuthUser) {
+  async createConversation(dto: CreateConversationDto, user: ChatUser) {
     const existing = await this.prisma.conversation.findUnique({
       where: { leadId: dto.leadId },
     });
@@ -316,7 +314,7 @@ export class ChatService {
   async sendMessage(
     conversationId: string,
     dto: SendMessageDto,
-    user: AuthUser,
+    user: ChatUser,
   ) {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
@@ -394,7 +392,7 @@ export class ChatService {
   /**
    * Mark messages as read
    */
-  async markAsRead(conversationId: string, user: AuthUser) {
+  async markAsRead(conversationId: string, user: ChatUser) {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
       include: {
@@ -434,7 +432,7 @@ export class ChatService {
   /**
    * Get conversation by lead ID
    */
-  async getConversationByLeadId(leadId: string, user: AuthUser) {
+  async getConversationByLeadId(leadId: string, user: ChatUser) {
     const conversation = await this.prisma.conversation.findUnique({
       where: { leadId },
       include: {
@@ -483,7 +481,7 @@ export class ChatService {
   /**
    * Close a conversation
    */
-  async closeConversation(conversationId: string, user: AuthUser) {
+  async closeConversation(conversationId: string, user: ChatUser) {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
       include: {
@@ -518,7 +516,7 @@ export class ChatService {
   /**
    * Get unread count for user
    */
-  async getUnreadCount(user: AuthUser) {
+  async getUnreadCount(user: ChatUser) {
     const where: Prisma.MessageWhereInput = { readAt: null };
 
     if (user.role === 'MASTER') {
@@ -550,7 +548,7 @@ export class ChatService {
       clientId: string | null;
       master?: { userId: string };
     },
-    user: AuthUser,
+    user: ChatUser,
   ) {
     if (user.role === 'ADMIN') {
       return;

@@ -2,10 +2,7 @@ import { Injectable, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { PrismaService } from '../modules/shared/database/prisma.service';
 import { RedisService } from '../modules/shared/redis/redis.service';
-
-interface RequestWithUser extends Request {
-  user?: { id: string; role: string };
-}
+import type { RequestWithOptionalUser } from '../common/decorators/get-user.decorator';
 
 /**
  * Middleware для автоматического обновления lastActivityAt для мастеров
@@ -20,7 +17,7 @@ export class ActivityTrackerMiddleware implements NestMiddleware {
   ) {}
 
   use(req: Request, res: Response, next: NextFunction): void {
-    const user = (req as RequestWithUser).user;
+    const user = (req as RequestWithOptionalUser).user;
 
     if (user && user.role === 'MASTER') {
       this.updateLastActivity(user.id).catch(() => {});

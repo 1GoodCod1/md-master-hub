@@ -9,7 +9,6 @@ import {
   UseGuards,
   Req,
 } from '@nestjs/common';
-import type { Request } from 'express';
 import {
   ApiTags,
   ApiOperation,
@@ -17,14 +16,13 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
-import { ChatService, type AuthUser } from './chat.service';
+import { ChatService } from './chat.service';
 import { ChatGateway } from './chat.gateway';
 import { CreateConversationDto, SendMessageDto } from './dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
-
-type RequestWithAuthUser = Request & { user: AuthUser };
+import type { RequestWithUser } from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Chat')
 @Controller('conversations')
@@ -40,7 +38,7 @@ export class ChatController {
   @Roles('CLIENT', 'MASTER', 'ADMIN')
   @ApiOperation({ summary: 'Get all conversations for authenticated user' })
   @ApiResponse({ status: 200, description: 'List of conversations' })
-  async getConversations(@Req() req: RequestWithAuthUser) {
+  async getConversations(@Req() req: RequestWithUser) {
     return this.chatService.getConversations(req.user);
   }
 
@@ -48,7 +46,7 @@ export class ChatController {
   @Roles('CLIENT', 'MASTER')
   @ApiOperation({ summary: 'Get unread messages count' })
   @ApiResponse({ status: 200, description: 'Unread count' })
-  async getUnreadCount(@Req() req: RequestWithAuthUser) {
+  async getUnreadCount(@Req() req: RequestWithUser) {
     return this.chatService.getUnreadCount(req.user);
   }
 
@@ -58,7 +56,7 @@ export class ChatController {
   @ApiResponse({ status: 200, description: 'Conversation details or null' })
   async getConversationByLeadId(
     @Param('leadId') leadId: string,
-    @Req() req: RequestWithAuthUser,
+    @Req() req: RequestWithUser,
   ) {
     return this.chatService.getConversationByLeadId(leadId, req.user);
   }
@@ -67,10 +65,7 @@ export class ChatController {
   @Roles('CLIENT', 'MASTER', 'ADMIN')
   @ApiOperation({ summary: 'Get conversation details' })
   @ApiResponse({ status: 200, description: 'Conversation details' })
-  async getConversation(
-    @Param('id') id: string,
-    @Req() req: RequestWithAuthUser,
-  ) {
+  async getConversation(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.chatService.getConversation(id, req.user);
   }
 
@@ -82,7 +77,7 @@ export class ChatController {
   @ApiResponse({ status: 200, description: 'List of messages with pagination' })
   async getMessages(
     @Param('id') id: string,
-    @Req() req: RequestWithAuthUser,
+    @Req() req: RequestWithUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
   ) {
@@ -100,7 +95,7 @@ export class ChatController {
   @ApiResponse({ status: 201, description: 'Conversation created' })
   async createConversation(
     @Body() dto: CreateConversationDto,
-    @Req() req: RequestWithAuthUser,
+    @Req() req: RequestWithUser,
   ) {
     return this.chatService.createConversation(dto, req.user);
   }
@@ -112,7 +107,7 @@ export class ChatController {
   async sendMessage(
     @Param('id') id: string,
     @Body() dto: SendMessageDto,
-    @Req() req: RequestWithAuthUser,
+    @Req() req: RequestWithUser,
   ) {
     const result = await this.chatService.sendMessage(id, dto, req.user);
     this.chatGateway.emitToConversation(id, 'chat:message', {
@@ -127,7 +122,7 @@ export class ChatController {
   @Roles('CLIENT', 'MASTER', 'ADMIN')
   @ApiOperation({ summary: 'Mark messages as read' })
   @ApiResponse({ status: 200, description: 'Messages marked as read' })
-  async markAsRead(@Param('id') id: string, @Req() req: RequestWithAuthUser) {
+  async markAsRead(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.chatService.markAsRead(id, req.user);
   }
 
@@ -137,7 +132,7 @@ export class ChatController {
   @ApiResponse({ status: 200, description: 'Conversation closed' })
   async closeConversation(
     @Param('id') id: string,
-    @Req() req: RequestWithAuthUser,
+    @Req() req: RequestWithUser,
   ) {
     return this.chatService.closeConversation(id, req.user);
   }

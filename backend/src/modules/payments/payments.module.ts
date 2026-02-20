@@ -13,7 +13,13 @@ import { PaymentsUpgradeService } from './services/payments-upgrade.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-  imports: [ConfigModule, PrismaModule, MastersModule, TariffsModule, NotificationsModule],
+  imports: [
+    ConfigModule,
+    PrismaModule,
+    MastersModule,
+    TariffsModule,
+    NotificationsModule,
+  ],
   controllers: [PaymentsController],
   providers: [
     PaymentsService,
@@ -25,4 +31,4 @@ import { NotificationsModule } from '../notifications/notifications.module';
   ],
   exports: [PaymentsService],
 })
-export class PaymentsModule { }
+export class PaymentsModule {}

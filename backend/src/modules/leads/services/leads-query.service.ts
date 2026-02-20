@@ -187,7 +187,9 @@ export class LeadsQueryService {
       this.prisma.lead.count({ where: { masterId } }),
       this.prisma.lead.count({ where: { masterId, status: 'NEW' } }),
       this.prisma.lead.count({ where: { masterId, status: 'IN_PROGRESS' } }),
-      this.prisma.lead.count({ where: { masterId, status: 'CLOSED' } }),
+      this.prisma.lead.count({
+        where: { masterId, status: LeadStatus.CLOSED },
+      }),
       this.prisma.lead.count({ where: { masterId, status: 'SPAM' } }),
     ]);
 

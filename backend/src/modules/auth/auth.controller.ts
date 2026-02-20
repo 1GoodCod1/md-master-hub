@@ -27,6 +27,8 @@ import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { RolesGuard } from '../../common/guards/roles.guard';
+import { GetUser } from '../../common/decorators/get-user.decorator';
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('Authentication')
@@ -138,8 +140,8 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get current user info' })
-  async getProfile(@Req() req: Request & { user: { id: string } }) {
-    return this.authService.getProfile(req.user.id);
+  async getProfile(@GetUser() user: JwtUser) {
+    return this.authService.getProfile(user.id);
   }
 
   @Get('admin')

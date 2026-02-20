@@ -5,6 +5,7 @@ import { MastersPinsService } from '../../masters/services/masters-pins.service'
 import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { NotificationCategory, TariffType } from '@prisma/client';
+import { PaymentStatus } from '../../../common/constants';
 
 @Injectable()
 export class PaymentsWebhookService {
@@ -40,7 +41,7 @@ export class PaymentsWebhookService {
     await this.prisma.payment.updateMany({
       where: { stripeSession: session.id },
       data: {
-        status: 'SUCCESS',
+        status: PaymentStatus.SUCCESS,
         stripeId: session.payment_intent as string,
         paidAt: new Date(),
       },
@@ -109,7 +110,7 @@ export class PaymentsWebhookService {
   async handleCheckoutExpired(session: Stripe.Checkout.Session) {
     await this.prisma.payment.updateMany({
       where: { stripeSession: session.id },
-      data: { status: 'FAILED' },
+      data: { status: PaymentStatus.FAILED },
     });
   }
 
@@ -123,7 +124,7 @@ export class PaymentsWebhookService {
     if (sessionId) {
       await this.prisma.payment.updateMany({
         where: { stripeSession: sessionId },
-        data: { status: 'FAILED' },
+        data: { status: PaymentStatus.FAILED },
       });
     }
 
@@ -225,14 +226,14 @@ export class PaymentsWebhookService {
     const payment = await this.prisma.payment.findUnique({
       where: { id: orderId },
     });
-    if (!payment || payment.status !== 'PENDING') return;
+    if (!payment || payment.status !== PaymentStatus.PENDING) return;
     const meta =
       (payment.metadata as { provider?: string; days?: number }) || {};
     if (meta.provider !== 'MIA') return;
 
     await this.prisma.payment.update({
       where: { id: orderId },
-      data: { status: 'SUCCESS', paidAt: new Date() },
+      data: { status: PaymentStatus.SUCCESS, paidAt: new Date() },
     });
 
     const days = meta.days ?? 30;

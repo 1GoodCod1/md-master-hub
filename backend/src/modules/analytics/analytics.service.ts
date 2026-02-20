@@ -9,11 +9,7 @@ import {
   SystemAnalyticsResponse,
   AdvancedAnalyticsResponse,
 } from '../shared/types/analytics.types';
-
-export interface AnalyticsRequestUser {
-  role: string;
-  masterProfile?: { id: string } | null;
-}
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 
 @Injectable()
 export class AnalyticsService {
@@ -28,7 +24,7 @@ export class AnalyticsService {
    * Получение аналитики для пользователя (мастер или админ)
    */
   async getAnalyticsForUser(
-    user: AnalyticsRequestUser,
+    user: JwtUser,
     masterId: string,
     requestedDays: number = 7,
   ): Promise<MasterAnalyticsResponse> {
@@ -58,7 +54,7 @@ export class AnalyticsService {
    * Получение личной аналитики мастера с учетом тарифа
    */
   async getMyAnalytics(
-    user: AnalyticsRequestUser,
+    user: JwtUser,
     requestedDays?: number,
   ): Promise<MasterAnalyticsResponse | AdvancedAnalyticsResponse> {
     const masterId = user.masterProfile?.id;
@@ -89,7 +85,7 @@ export class AnalyticsService {
    * Получение расширенной аналитики (только для PREMIUM)
    */
   async getMyAdvancedAnalytics(
-    user: AnalyticsRequestUser,
+    user: JwtUser,
     requestedDays: number = 30,
   ): Promise<AdvancedAnalyticsResponse> {
     const masterId = user.masterProfile?.id;

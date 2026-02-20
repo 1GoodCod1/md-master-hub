@@ -11,7 +11,7 @@ import { CacheService } from '../../shared/cache/cache.service';
 import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 import { CreateReviewDto } from '../dto/create-review.dto';
 import type { ReviewCriteriaDto } from '../dto/review-criteria.dto';
-import { ReviewStatus } from '@prisma/client';
+import { LeadStatus, ReviewStatus } from '../../../common/constants';
 
 @Injectable()
 export class ReviewsActionService {
@@ -64,7 +64,7 @@ export class ReviewsActionService {
 
     // Проверка наличия завершенного лида
     const closedLead = await this.prisma.lead.findFirst({
-      where: { masterId, clientId, status: 'CLOSED' },
+      where: { masterId, clientId, status: LeadStatus.CLOSED },
     });
     if (!closedLead) {
       throw new BadRequestException(
@@ -97,7 +97,7 @@ export class ReviewsActionService {
         clientName: displayName,
         rating,
         comment: createReviewDto.comment,
-        status: 'PENDING',
+        status: ReviewStatus.PENDING,
         reviewCriteria:
           criteria && criteria.length > 0
             ? {
@@ -178,7 +178,7 @@ export class ReviewsActionService {
    */
   async updateMasterRating(masterId: string) {
     const reviews = await this.prisma.review.findMany({
-      where: { masterId, status: 'VISIBLE' },
+      where: { masterId, status: ReviewStatus.VISIBLE },
     });
 
     if (reviews.length === 0) {

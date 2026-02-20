@@ -82,7 +82,7 @@ export class NotificationsActionService {
           title: params.title || params.type.toUpperCase(),
           message: params.message,
           status: params.status,
-          sentAt: params.status === 'SENT' ? new Date() : null,
+          sentAt: params.status === NotificationStatus.SENT ? new Date() : null,
           ...(hasMetadata ? { metadata } : {}),
           userId,
         },

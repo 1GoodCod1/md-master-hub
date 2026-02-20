@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { PaymentStatus, ReviewStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { decimalToNumber } from '../../shared/utils/decimal.utils';
 import {
@@ -32,10 +33,10 @@ export class AnalyticsBusinessService {
       this.prisma.user.count({ where: { createdAt: { gte: startDate } } }),
       this.prisma.lead.count({ where: { createdAt: { gte: startDate } } }),
       this.prisma.review.count({
-        where: { createdAt: { gte: startDate }, status: 'VISIBLE' },
+        where: { createdAt: { gte: startDate }, status: ReviewStatus.VISIBLE },
       }),
       this.prisma.payment.aggregate({
-        where: { createdAt: { gte: startDate }, status: 'SUCCESS' },
+        where: { createdAt: { gte: startDate }, status: PaymentStatus.SUCCESS },
         _sum: { amount: true },
       }),
       this.getDailyStats(days),
@@ -73,10 +74,16 @@ export class AnalyticsBusinessService {
           where: { createdAt: { gte: date, lt: nextDate } },
         }),
         this.prisma.review.count({
-          where: { createdAt: { gte: date, lt: nextDate }, status: 'VISIBLE' },
+          where: {
+            createdAt: { gte: date, lt: nextDate },
+            status: ReviewStatus.VISIBLE,
+          },
         }),
         this.prisma.payment.aggregate({
-          where: { createdAt: { gte: date, lt: nextDate }, status: 'SUCCESS' },
+          where: {
+            createdAt: { gte: date, lt: nextDate },
+            status: PaymentStatus.SUCCESS,
+          },
           _sum: { amount: true },
         }),
       ]);

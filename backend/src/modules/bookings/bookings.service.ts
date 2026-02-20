@@ -5,6 +5,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { BookingStatus, Prisma } from '@prisma/client';
+import { LeadStatus } from '../../common/constants';
 import { PrismaService } from '../shared/database/prisma.service';
 import { InAppNotificationService } from '../notifications/services/in-app-notification.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
@@ -409,10 +410,10 @@ export class BookingsService {
               select: { id: true, masterId: true, status: true },
             });
 
-            if (lead && lead.status !== 'CLOSED') {
+            if (lead && lead.status !== LeadStatus.CLOSED) {
               await tx.lead.update({
                 where: { id: booking.leadId! },
-                data: { status: 'CLOSED', updatedAt: new Date() },
+                data: { status: LeadStatus.CLOSED, updatedAt: new Date() },
               });
 
               const master = await tx.master.findUnique({

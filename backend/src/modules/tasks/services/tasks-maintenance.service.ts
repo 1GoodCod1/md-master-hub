@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type Redis from 'ioredis';
+import { LeadStatus, ReviewStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { RedisService } from '../../shared/redis/redis.service';
 import { NotificationsService } from '../../notifications/notifications.service';
@@ -30,7 +31,7 @@ export class TasksMaintenanceService {
 
     const result = await this.prisma.lead.deleteMany({
       where: {
-        status: 'CLOSED',
+        status: LeadStatus.CLOSED,
         updatedAt: { lt: thirtyDaysAgo },
       },
     });
@@ -92,7 +93,7 @@ export class TasksMaintenanceService {
 
     for (const master of masters) {
       const reviews = await this.prisma.review.aggregate({
-        where: { masterId: master.id, status: 'VISIBLE' },
+        where: { masterId: master.id, status: ReviewStatus.VISIBLE },
         _avg: { rating: true },
         _count: true,
       });

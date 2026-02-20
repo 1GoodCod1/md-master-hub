@@ -1,5 +1,11 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsString, IsNotEmpty, IsOptional, IsArray } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsArray,
+  MaxLength,
+} from 'class-validator';
 
 export class CreateReportDto {
   @ApiProperty()
@@ -19,6 +25,7 @@ export class CreateReportDto {
 
   @ApiProperty({ description: 'Detailed description of the issue' })
   @IsString()
+  @MaxLength(300)
   @IsNotEmpty()
   description: string;
 

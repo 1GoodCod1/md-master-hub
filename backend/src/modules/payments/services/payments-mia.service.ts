@@ -9,6 +9,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { TariffsService } from '../../tariffs/tariffs.service';
 import { CreatePaymentDto } from '../dto/create-payment.dto';
 import { TariffType } from '@prisma/client';
+import { PaymentStatus } from '../../../common/constants';
 import { getEffectiveTariff } from '../../../common/helpers/plans';
 import { PaymentsWebhookService } from './payments-webhook.service';
 
@@ -187,7 +188,7 @@ export class PaymentsMiaService {
           amount,
           currency: 'MDL',
           tariffType,
-          status: 'PENDING',
+          status: PaymentStatus.PENDING,
           metadata: { provider: 'MIA', days } as object,
         },
       });
@@ -234,7 +235,7 @@ export class PaymentsMiaService {
         amount,
         currency: 'MDL',
         tariffType,
-        status: 'PENDING',
+        status: PaymentStatus.PENDING,
         metadata: {
           provider: 'MIA',
           days,
@@ -276,7 +277,7 @@ export class PaymentsMiaService {
     if (!qrData.ok || !qrData.result?.url) {
       await this.prisma.payment.update({
         where: { id: payment.id },
-        data: { status: 'FAILED' },
+        data: { status: PaymentStatus.FAILED },
       });
       throw new BadRequestException(
         qrData?.result

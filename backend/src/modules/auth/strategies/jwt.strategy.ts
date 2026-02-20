@@ -9,6 +9,7 @@ interface CachedUserProfile {
   id: string;
   email: string;
   phone: string | null;
+  firstName?: string | null;
   role: string;
   phoneVerified?: boolean;
   isVerified?: boolean;
@@ -61,6 +62,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
           id: cached.id,
           email: cached.email,
           phone: cached.phone,
+          firstName: cached.firstName,
           role: cached.role,
           phoneVerified: cached.phoneVerified === true,
           isVerified: cached.isVerified === true,
@@ -85,6 +87,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       id: user.id,
       email: user.email,
       phone: user.phone,
+      firstName: user.firstName,
       role: user.role,
       phoneVerified: user.phoneVerified ?? false,
       isVerified: user.isVerified ?? false,
@@ -99,6 +102,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       id: result.id,
       email: result.email,
       phone: result.phone,
+      firstName: result.firstName,
       role: result.role,
       phoneVerified: result.phoneVerified,
       isVerified: result.isVerified,

@@ -40,7 +40,7 @@ import type { RequestWithOptionalUser } from '../../common/decorators/get-user.d
 @ApiTags('Masters')
 @Controller('masters')
 export class MastersController {
-  constructor(private readonly mastersService: MastersService) { }
+  constructor(private readonly mastersService: MastersService) {}
 
   @Get()
   @ApiOperation({ summary: 'Search masters with filters' })
@@ -217,7 +217,9 @@ export class MastersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get schedule settings (working hours, slot duration)' })
+  @ApiOperation({
+    summary: 'Get schedule settings (working hours, slot duration)',
+  })
   async getScheduleSettings(@GetUser() user: JwtUser) {
     return await this.mastersService.getScheduleSettings(user.id);
   }
@@ -226,7 +228,9 @@ export class MastersController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER', 'ADMIN')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Update schedule settings (working hours, slot duration)' })
+  @ApiOperation({
+    summary: 'Update schedule settings (working hours, slot duration)',
+  })
   async updateScheduleSettings(
     @GetUser() user: JwtUser,
     @Body() dto: UpdateScheduleSettingsDto,

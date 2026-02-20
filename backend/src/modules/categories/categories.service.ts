@@ -5,6 +5,7 @@ import {
   Logger,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { ReviewStatus } from '../../common/constants';
 import { PrismaService } from '../shared/database/prisma.service';
 import { CacheService } from '../shared/cache/cache.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
@@ -22,7 +23,7 @@ export class CategoriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Получение всех категорий с учетом фильтров.
@@ -108,7 +109,7 @@ export class CategoriesService {
           _count: {
             select: {
               reviews: {
-                where: { status: 'VISIBLE' },
+                where: { status: ReviewStatus.VISIBLE },
               },
             },
           },

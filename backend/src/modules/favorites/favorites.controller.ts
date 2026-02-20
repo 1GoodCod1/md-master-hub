@@ -13,11 +13,9 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
 import { FavoritesService } from './favorites.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-
-type RequestWithUser = Request & { user: { id: string } };
+import type { RequestWithUser } from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Favorites')
 @Controller('favorites')

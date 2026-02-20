@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Payment, TariffType } from '@prisma/client';
+import { PaymentStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 
 export type GetTariffResult = {
@@ -32,7 +33,7 @@ export class MastersTariffService {
         pendingUpgradeTo: true,
         pendingUpgradeCreatedAt: true,
         payments: {
-          where: { status: 'SUCCESS' },
+          where: { status: PaymentStatus.SUCCESS },
           orderBy: { createdAt: 'desc' },
           take: 1,
         },
@@ -71,7 +72,7 @@ export class MastersTariffService {
       ? false
       : Boolean(isExpired);
     // Prisma select with relation returns Payment[]; type is not narrowed by ESLint
-    const payments = master.payments as Payment[];
+    const payments = master.payments;
     const lastPayment: Payment | null = payments.at(0) ?? null;
 
     return {

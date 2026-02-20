@@ -16,6 +16,7 @@ import {
 } from '../dto/create-extra-photos-payment.dto';
 import { CreatePremiumLeadPaymentDto } from '../dto/create-premium-lead-payment.dto';
 import { Prisma, TariffType } from '@prisma/client';
+import { PaymentStatus } from '../../../common/constants';
 import { getEffectiveTariff } from '../../../common/helpers/plans';
 
 @Injectable()
@@ -104,7 +105,7 @@ export class PaymentsStripeService {
         currency: 'MDL',
         tariffType,
         stripeSession: session.id,
-        status: 'PENDING',
+        status: PaymentStatus.PENDING,
       },
     });
 
@@ -160,7 +161,7 @@ export class PaymentsStripeService {
         currency: 'MDL',
         tariffType: 'BASIC',
         stripeSession: session.id,
-        status: 'PENDING',
+        status: PaymentStatus.PENDING,
         metadata: {
           type: 'pin',
           pinType,
@@ -230,7 +231,7 @@ export class PaymentsStripeService {
         currency: 'MDL',
         tariffType: 'BASIC',
         stripeSession: session.id,
-        status: 'PENDING',
+        status: PaymentStatus.PENDING,
         metadata: {
           paymentType: 'EXTRA_PHOTOS',
           photoPackage,
@@ -295,7 +296,7 @@ export class PaymentsStripeService {
         currency: 'MDL',
         tariffType: 'BASIC',
         stripeSession: session.id,
-        status: 'PENDING',
+        status: PaymentStatus.PENDING,
         metadata: {
           paymentType: 'PREMIUM_LEAD',
           platformFee,

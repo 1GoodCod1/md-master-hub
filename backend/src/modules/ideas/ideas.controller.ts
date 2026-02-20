@@ -25,10 +25,10 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
-import type { Request } from 'express';
-
-type RequestWithOptionalUser = Request & { user?: { id: string } };
-type RequestWithUser = Request & { user: { id: string; role?: string } };
+import type {
+  RequestWithOptionalUser,
+  RequestWithUser,
+} from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Ideas')
 @Controller('ideas')
@@ -155,6 +155,6 @@ export class IdeasController {
   @ApiResponse({ status: 403, description: 'Forbidden' })
   @ApiResponse({ status: 404, description: 'Idea not found' })
   async delete(@Param('id') id: string, @Req() req: RequestWithUser) {
-    return this.ideasService.delete(id, req.user.id, req.user.role ?? '');
+    return this.ideasService.delete(id, req.user.id, req.user.role);
   }
 }

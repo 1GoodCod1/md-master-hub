@@ -5,12 +5,8 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import type { Request } from 'express';
+import type { RequestWithOptionalUser } from '../decorators/get-user.decorator';
 import { VERIFIED_KEY } from '../decorators/verified.decorator';
-
-interface RequestWithUser extends Request {
-  user?: { role: string; isVerified: boolean };
-}
 
 @Injectable()
 export class VerifiedGuard implements CanActivate {
@@ -24,7 +20,7 @@ export class VerifiedGuard implements CanActivate {
 
     if (required === false || required === undefined) return true;
 
-    const req = ctx.switchToHttp().getRequest<RequestWithUser>();
+    const req = ctx.switchToHttp().getRequest<RequestWithOptionalUser>();
     const user = req.user;
 
     if (!user) {

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, TariffType } from '@prisma/client';
+import { ReviewStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 
 /**
@@ -46,7 +47,7 @@ export class AdminMastersService {
             select: {
               leads: true,
               reviews: {
-                where: { status: 'VISIBLE' },
+                where: { status: ReviewStatus.VISIBLE },
               },
             },
           },

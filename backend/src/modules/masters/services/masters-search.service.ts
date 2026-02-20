@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ReviewStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { SearchMastersDto } from '../dto/search-masters.dto';
@@ -161,7 +162,9 @@ export class MastersSearchService {
                 isVerified: true,
               },
             },
-            _count: { select: { reviews: { where: { status: 'VISIBLE' } } } },
+            _count: {
+              select: { reviews: { where: { status: ReviewStatus.VISIBLE } } },
+            },
           },
         });
 
@@ -304,7 +307,7 @@ export class MastersSearchService {
               _count: {
                 select: {
                   reviews: {
-                    where: { status: 'VISIBLE' },
+                    where: { status: ReviewStatus.VISIBLE },
                   },
                 },
               },

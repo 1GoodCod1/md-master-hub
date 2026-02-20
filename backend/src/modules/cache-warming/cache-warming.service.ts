@@ -5,6 +5,7 @@ import { MastersService } from '../masters/masters.service';
 import { CategoriesService } from '../categories/categories.service';
 import { CitiesService } from '../cities/cities.service';
 import { TariffsService } from '../tariffs/tariffs.service';
+import { SearchMastersDto } from '../masters/dto/search-masters.dto';
 
 @Injectable()
 export class CacheWarmingService implements OnModuleInit {
@@ -176,67 +177,64 @@ export class CacheWarmingService implements OnModuleInit {
       ]);
 
       // Предзагружаем топ мастеров для популярных комбинаций
-      const topMastersPromises: Promise<any>[] = [];
+      const topMastersPromises: Promise<unknown>[] = [];
 
       // Топ по категориям (без города)
       for (const category of categories.slice(0, 5)) {
+        const dto: SearchMastersDto = {
+          categoryId: category.id,
+          limit: 10,
+          page: 1,
+          sortBy: 'rating',
+          sortOrder: 'desc',
+        };
         topMastersPromises.push(
-          this.mastersService
-            .findAll({
-              categoryId: category.id,
-              limit: 10,
-              page: 1,
-              sortBy: 'rating',
-              sortOrder: 'desc',
-            } as any)
-            .catch((err) => {
-              this.logger.warn(
-                `Failed to warm top masters for category ${category.id}`,
-                err,
-              );
-            }),
+          this.mastersService.findAll(dto).catch((err) => {
+            this.logger.warn(
+              `Failed to warm top masters for category ${category.id}`,
+              err,
+            );
+          }),
         );
       }
 
       // Топ по городам (без категории)
       for (const city of cities.slice(0, 5)) {
+        const dto: SearchMastersDto = {
+          cityId: city.id,
+          limit: 10,
+          page: 1,
+          sortBy: 'rating',
+          sortOrder: 'desc',
+        };
         topMastersPromises.push(
-          this.mastersService
-            .findAll({
-              cityId: city.id,
-              limit: 10,
-              page: 1,
-              sortBy: 'rating',
-              sortOrder: 'desc',
-            } as any)
-            .catch((err) => {
-              this.logger.warn(
-                `Failed to warm top masters for city ${city.id}`,
-                err,
-              );
-            }),
+          this.mastersService.findAll(dto).catch((err) => {
+            this.logger.warn(
+              `Failed to warm top masters for city ${city.id}`,
+              err,
+            );
+          }),
         );
       }
 
       // Популярные комбинации категория + город
       for (const category of categories.slice(0, 3)) {
         for (const city of cities.slice(0, 3)) {
+          const dto: SearchMastersDto = {
+            categoryId: category.id,
+            cityId: city.id,
+            limit: 10,
+            page: 1,
+            sortBy: 'rating',
+            sortOrder: 'desc',
+          };
           topMastersPromises.push(
-            this.mastersService
-              .findAll({
-                categoryId: category.id,
-                cityId: city.id,
-                limit: 10,
-                page: 1,
-                sortBy: 'rating',
-                sortOrder: 'desc',
-              } as any)
-              .catch((err) => {
-                this.logger.warn(
-                  `Failed to warm top masters for category ${category.id} + city ${city.id}`,
-                  err,
-                );
-              }),
+            this.mastersService.findAll(dto).catch((err) => {
+              this.logger.warn(
+                `Failed to warm top masters for category ${category.id} + city ${city.id}`,
+                err,
+              );
+            }),
           );
         }
       }

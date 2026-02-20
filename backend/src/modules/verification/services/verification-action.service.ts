@@ -4,6 +4,7 @@ import {
   BadRequestException,
   Logger,
 } from '@nestjs/common';
+import { VerificationStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
@@ -50,7 +51,10 @@ export class VerificationActionService {
         where: { masterId: user.masterProfile.id },
       });
 
-    if (existingVerification && existingVerification.status === 'PENDING') {
+    if (
+      existingVerification &&
+      existingVerification.status === VerificationStatus.PENDING
+    ) {
       throw new BadRequestException(
         'Заявка на верификацию уже подана и ожидает рассмотрения',
       );
@@ -68,7 +72,7 @@ export class VerificationActionService {
         selfieId: dto.selfieId,
         phone: dto.phone,
         phoneVerified: user.phoneVerified,
-        status: 'PENDING',
+        status: VerificationStatus.PENDING,
       },
       update: {
         documentType: dto.documentType,
@@ -78,7 +82,7 @@ export class VerificationActionService {
         selfieId: dto.selfieId,
         phone: dto.phone,
         phoneVerified: user.phoneVerified,
-        status: 'PENDING',
+        status: VerificationStatus.PENDING,
         submittedAt: new Date(),
         reviewedBy: null,
         reviewedAt: null,
@@ -132,15 +136,17 @@ export class VerificationActionService {
     });
 
     if (!verification) throw new NotFoundException('Заявка не найдена');
-    if (verification.status !== 'PENDING')
+    if (verification.status !== VerificationStatus.PENDING)
       throw new BadRequestException('Заявка уже была обработана');
 
     const status =
-      dto.decision === VerificationDecision.APPROVE ? 'APPROVED' : 'REJECTED';
+      dto.decision === VerificationDecision.APPROVE
+        ? VerificationStatus.APPROVED
+        : VerificationStatus.REJECTED;
 
     // Количество уже одобренных верификаций (до текущей) — для автовыдачи премиума первым 100
     const approvedBeforeCount = await this.prisma.masterVerification.count({
-      where: { status: 'APPROVED' },
+      where: { status: VerificationStatus.APPROVED },
     });
     const isWithinFirst100 = approvedBeforeCount < 100;
 

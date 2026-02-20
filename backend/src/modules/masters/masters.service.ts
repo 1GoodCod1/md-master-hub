@@ -3,6 +3,7 @@ import {
   NotFoundException,
   ForbiddenException,
 } from '@nestjs/common';
+import { LeadStatus, VerificationStatus } from '../../common/constants';
 import type { RequestWithOptionalUser } from '../../common/decorators/get-user.decorator';
 import { PrismaService } from '../shared/database/prisma.service';
 import { SearchMastersDto } from './dto/search-masters.dto';
@@ -33,7 +34,7 @@ export class MastersService {
     private readonly tariffService: MastersTariffService,
     private readonly pinsService: MastersPinsService,
     private readonly eventEmitter: EventEmitter2,
-  ) { }
+  ) {}
 
   // ==================== ПОИСК И ФИЛЬТРАЦИЯ ====================
 
@@ -164,10 +165,7 @@ export class MastersService {
     return master;
   }
 
-  async updateScheduleSettings(
-    userId: string,
-    dto: UpdateScheduleSettingsDto,
-  ) {
+  async updateScheduleSettings(userId: string, dto: UpdateScheduleSettingsDto) {
     const master = await this.prisma.master.findUnique({
       where: { userId },
       select: { id: true, workStartHour: true, workEndHour: true, slug: true },
@@ -190,7 +188,8 @@ export class MastersService {
     } = {};
     if (dto.workStartHour !== undefined) data.workStartHour = dto.workStartHour;
     if (dto.workEndHour !== undefined) data.workEndHour = dto.workEndHour;
-    if (dto.slotDurationMinutes !== undefined) data.slotDurationMinutes = dto.slotDurationMinutes;
+    if (dto.slotDurationMinutes !== undefined)
+      data.slotDurationMinutes = dto.slotDurationMinutes;
 
     const updated = await this.prisma.master.update({
       where: { userId },
@@ -248,7 +247,7 @@ export class MastersService {
     const verifiedWhere = {
       OR: [
         { user: { isVerified: true } },
-        { verification: { status: 'APPROVED' as const } },
+        { verification: { status: VerificationStatus.APPROVED } },
       ],
     };
     const [
@@ -264,7 +263,7 @@ export class MastersService {
           isOnline: true,
         },
       }),
-      this.prisma.lead.count({ where: { status: 'CLOSED' } }),
+      this.prisma.lead.count({ where: { status: LeadStatus.CLOSED } }),
       this.prisma.master.aggregate({
         _avg: { rating: true },
         where: { rating: { gt: 0 } },

@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { PaymentStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 
 @Injectable()
@@ -23,9 +24,11 @@ export class PaymentsQueryService {
    */
   async getPaymentStats(masterId: string) {
     const [totalPayments, totalRevenue, recentPayments] = await Promise.all([
-      this.prisma.payment.count({ where: { masterId, status: 'SUCCESS' } }),
+      this.prisma.payment.count({
+        where: { masterId, status: PaymentStatus.SUCCESS },
+      }),
       this.prisma.payment.aggregate({
-        where: { masterId, status: 'SUCCESS' },
+        where: { masterId, status: PaymentStatus.SUCCESS },
         _sum: { amount: true },
       }),
       this.prisma.payment.findMany({

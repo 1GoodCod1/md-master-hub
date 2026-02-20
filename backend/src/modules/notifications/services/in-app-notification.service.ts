@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { NotificationStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { WebsocketService } from '../../websocket/websocket.service';
 import { NotificationCategory } from '@prisma/client';
@@ -50,7 +51,7 @@ export class InAppNotificationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly websocketService: WebsocketService,
-  ) { }
+  ) {}
 
   // ─── Универсальный метод ────────────────────────────────────────
 
@@ -67,7 +68,7 @@ export class InAppNotificationService {
           category: params.category,
           title: params.title,
           message: params.message,
-          status: 'DELIVERED',
+          status: NotificationStatus.DELIVERED,
           sentAt: new Date(),
           metadata: params.metadata ?? undefined,
         },
@@ -122,7 +123,7 @@ export class InAppNotificationService {
               category: params.category,
               title: params.title,
               message: params.message,
-              status: 'DELIVERED',
+              status: NotificationStatus.DELIVERED,
               sentAt: new Date(),
               metadata: params.metadata ?? undefined,
             },

@@ -2,17 +2,14 @@ import { Injectable, NestMiddleware } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import type { Prisma } from '@prisma/client';
 import { AuditService } from '../modules/audit/audit.service';
-
-interface RequestWithUser extends Request {
-  user?: { id?: string };
-}
+import type { RequestWithOptionalUser } from '../common/decorators/get-user.decorator';
 
 @Injectable()
 export class AuditMiddleware implements NestMiddleware {
   constructor(private readonly auditService: AuditService) {}
 
   use(req: Request, res: Response, next: NextFunction): void {
-    const user = (req as RequestWithUser).user;
+    const user = (req as RequestWithOptionalUser).user;
 
     if (this.shouldSkip(req.path)) {
       return next();

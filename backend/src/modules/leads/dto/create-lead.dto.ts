@@ -37,7 +37,7 @@ export class CreateLeadDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(1000)
+  @MaxLength(300)
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? sanitizeStrict(value) : (value as string),
   )

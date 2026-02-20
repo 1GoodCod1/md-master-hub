@@ -94,9 +94,8 @@ export class TariffsActionService {
 
   private async invalidateCache(id: string, oldType: string, newType?: string) {
     await this.cache.del(this.cache.keys.tariffById(id));
-    await this.cache.del(this.cache.keys.tariffByType(oldType as any));
-    if (newType)
-      await this.cache.del(this.cache.keys.tariffByType(newType as any));
+    await this.cache.del(this.cache.keys.tariffByType(oldType));
+    if (newType) await this.cache.del(this.cache.keys.tariffByType(newType));
     await this.cache.invalidate('cache:tariffs:all:*');
   }
 }

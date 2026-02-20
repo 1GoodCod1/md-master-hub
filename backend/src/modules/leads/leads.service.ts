@@ -1,4 +1,5 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
+import { PaymentStatus } from '../../common/constants';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { PrismaService } from '../shared/database/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -236,7 +237,7 @@ export class LeadsService {
     const payment = await this.prisma.payment.findFirst({
       where: {
         stripeSession: sessionId,
-        status: 'SUCCESS',
+        status: PaymentStatus.SUCCESS,
         metadata: {
           path: ['paymentType'],
           equals: 'PREMIUM_LEAD',

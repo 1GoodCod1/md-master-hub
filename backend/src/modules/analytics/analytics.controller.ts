@@ -5,7 +5,6 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
-import type { Request } from 'express';
 import { AnalyticsService } from './analytics.service';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
@@ -13,14 +12,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { Plans } from '../../common/decorators/plans.decorator';
 import { PlansGuard } from '../../common/guards/plans.guard';
 import { TariffType } from '@prisma/client';
-
-interface RequestWithUser extends Request {
-  user: {
-    id: string;
-    role: string;
-    masterProfile?: { id: string } | null;
-  };
-}
+import type { RequestWithUser } from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Analytics')
 @Controller('analytics')

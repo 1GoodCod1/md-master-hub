@@ -6,7 +6,6 @@ import {
   Param,
   Query,
   UseGuards,
-  Req,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -15,7 +14,8 @@ import {
   ApiBearerAuth,
   ApiQuery,
 } from '@nestjs/swagger';
-import type { RequestWithUser } from '../../common/decorators/get-user.decorator';
+import { GetUser } from '../../common/decorators/get-user.decorator';
+import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { VerificationService } from './verification.service';
 import { SubmitVerificationDto } from './dto/submit-verification.dto';
 import { ReviewVerificationDto } from './dto/review-verification.dto';
@@ -38,10 +38,10 @@ export class VerificationController {
     description: 'Заявка на верификацию успешно отправлена',
   })
   async submitVerification(
-    @Req() req: RequestWithUser,
+    @GetUser() user: JwtUser,
     @Body() dto: SubmitVerificationDto,
   ) {
-    return this.verificationService.submitVerification(req.user.id, dto);
+    return this.verificationService.submitVerification(user.id, dto);
   }
 
   @Get('my-status')
@@ -50,8 +50,8 @@ export class VerificationController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Получить текущий статус верификации мастера' })
   @ApiResponse({ status: 200, description: 'Статус верификации получен' })
-  async getMyStatus(@Req() req: RequestWithUser) {
-    return this.verificationService.getMyVerificationStatus(req.user.id);
+  async getMyStatus(@GetUser() user: JwtUser) {
+    return this.verificationService.getMyVerificationStatus(user.id);
   }
 
   @Get('stats')
@@ -103,9 +103,9 @@ export class VerificationController {
   @ApiResponse({ status: 200, description: 'Заявка рассмотрена успешно' })
   async reviewVerification(
     @Param('id') id: string,
-    @Req() req: RequestWithUser,
+    @GetUser() user: JwtUser,
     @Body() dto: ReviewVerificationDto,
   ) {
-    return this.verificationService.reviewVerification(id, req.user.id, dto);
+    return this.verificationService.reviewVerification(id, user.id, dto);
   }
 }

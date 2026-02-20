@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { UpdateMasterDto } from '../dto/update-master.dto';
+import { ReviewStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { sanitizePublicMaster } from '../../../common/helpers/plans';
@@ -82,7 +83,7 @@ export class MastersProfileService {
         category: true,
         city: true,
         reviews: {
-          where: { status: 'VISIBLE' },
+          where: { status: ReviewStatus.VISIBLE },
           orderBy: { createdAt: 'desc' },
           take: 10,
         },
@@ -98,7 +99,7 @@ export class MastersProfileService {
         _count: {
           select: {
             reviews: {
-              where: { status: 'VISIBLE' },
+              where: { status: ReviewStatus.VISIBLE },
             },
             leads: true,
           },
@@ -131,7 +132,7 @@ export class MastersProfileService {
           category: true,
           city: true,
           reviews: {
-            where: { status: 'VISIBLE' },
+            where: { status: ReviewStatus.VISIBLE },
             orderBy: { createdAt: 'desc' },
             take: 10,
           },
@@ -147,7 +148,7 @@ export class MastersProfileService {
           _count: {
             select: {
               reviews: {
-                where: { status: 'VISIBLE' },
+                where: { status: ReviewStatus.VISIBLE },
               },
               leads: true,
             },

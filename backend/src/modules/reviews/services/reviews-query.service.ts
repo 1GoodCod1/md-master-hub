@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma, ReviewStatus } from '@prisma/client';
+import { Prisma } from '@prisma/client';
+import { LeadStatus, ReviewStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 
@@ -70,15 +71,23 @@ export class ReviewsQueryService {
       async () => {
         const [total, visible, pending, hidden, reported] = await Promise.all([
           this.prisma.review.count({ where: { masterId } }),
-          this.prisma.review.count({ where: { masterId, status: 'VISIBLE' } }),
-          this.prisma.review.count({ where: { masterId, status: 'PENDING' } }),
-          this.prisma.review.count({ where: { masterId, status: 'HIDDEN' } }),
-          this.prisma.review.count({ where: { masterId, status: 'REPORTED' } }),
+          this.prisma.review.count({
+            where: { masterId, status: ReviewStatus.VISIBLE },
+          }),
+          this.prisma.review.count({
+            where: { masterId, status: ReviewStatus.PENDING },
+          }),
+          this.prisma.review.count({
+            where: { masterId, status: ReviewStatus.HIDDEN },
+          }),
+          this.prisma.review.count({
+            where: { masterId, status: ReviewStatus.REPORTED },
+          }),
         ]);
 
         const ratingStats = await this.prisma.review.groupBy({
           by: ['rating'],
-          where: { masterId, status: 'VISIBLE' },
+          where: { masterId, status: ReviewStatus.VISIBLE },
           _count: true,
         });
 
@@ -107,7 +116,7 @@ export class ReviewsQueryService {
     if (existing) return { canCreate: false, alreadyReviewed: true };
 
     const closedLead = await this.prisma.lead.findFirst({
-      where: { masterId, clientId, status: 'CLOSED' },
+      where: { masterId, clientId, status: LeadStatus.CLOSED },
     });
     if (!closedLead) return { canCreate: false, noClosedLead: true };
 

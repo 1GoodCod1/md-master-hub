@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { ReportStatus } from '../../common/constants';
 import { PrismaService } from '../shared/database/prisma.service';
 import { InAppNotificationService } from '../notifications/services/in-app-notification.service';
 import { CreateReportDto } from './dto/create-report.dto';
@@ -38,7 +39,7 @@ export class ReportsService {
         reason: dto.reason,
         description: dto.description,
         evidence: dto.evidence ? JSON.stringify(dto.evidence) : null,
-        status: 'PENDING',
+        status: ReportStatus.PENDING,
       },
       include: {
         client: { select: { id: true, email: true, phone: true } },

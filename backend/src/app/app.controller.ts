@@ -44,7 +44,7 @@ export class AppController {
 
   @Get('version')
   @ApiOperation({ summary: 'Get application version' })
-  async version() {
+  version() {
     return this.appService.getVersion();
   }
 

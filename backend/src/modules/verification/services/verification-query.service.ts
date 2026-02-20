@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { VerificationStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 
 @Injectable()
@@ -48,7 +49,7 @@ export class VerificationQueryService {
 
     const [verifications, total] = await Promise.all([
       this.prisma.masterVerification.findMany({
-        where: { status: 'PENDING' },
+        where: { status: VerificationStatus.PENDING },
         include: {
           master: {
             include: {
@@ -71,7 +72,7 @@ export class VerificationQueryService {
         take: limit,
       }),
       this.prisma.masterVerification.count({
-        where: { status: 'PENDING' },
+        where: { status: VerificationStatus.PENDING },
       }),
     ]);
 
@@ -125,7 +126,7 @@ export class VerificationQueryService {
   /** Количество уже одобренных верификаций (для автовыдачи премиума первым 100) */
   async getApprovedCount(): Promise<number> {
     return this.prisma.masterVerification.count({
-      where: { status: 'APPROVED' },
+      where: { status: VerificationStatus.APPROVED },
     });
   }
 }

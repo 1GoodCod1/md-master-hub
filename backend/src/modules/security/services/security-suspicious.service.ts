@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Cron, CronExpression } from '@nestjs/schedule';
+import { ReportStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { AuditService } from '../../audit/audit.service';
 
@@ -46,7 +47,7 @@ export class SecuritySuspiciousService {
       const reportsCount = await this.prisma.report.groupBy({
         by: ['clientId'],
         where: {
-          status: 'PENDING',
+          status: ReportStatus.PENDING,
           createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
         },
         _count: { id: true },
@@ -65,7 +66,7 @@ export class SecuritySuspiciousService {
       const masterReports = await this.prisma.report.groupBy({
         by: ['masterId'],
         where: {
-          status: 'PENDING',
+          status: ReportStatus.PENDING,
           createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
         },
         _count: { id: true },

@@ -4,6 +4,7 @@ export interface JwtUser {
   id: string;
   email?: string | null;
   phone?: string | null;
+  firstName?: string | null;
   role: UserRole;
   phoneVerified: boolean;
   isVerified: boolean;

@@ -11,7 +11,6 @@ import {
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
-import type { Request } from 'express';
 import {
   ApiTags,
   ApiOperation,
@@ -25,17 +24,7 @@ import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
-
-interface RequestWithUser extends Request {
-  user?: {
-    id: string;
-    role: string;
-    phone?: string | null;
-    firstName?: string | null;
-    phoneVerified?: boolean;
-    masterProfile?: { id: string } | null;
-  };
-}
+import type { RequestWithUser } from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Bookings')
 @Controller('bookings')
@@ -52,16 +41,14 @@ export class BookingsController {
   })
   @ApiResponse({ status: 201, description: 'Booking created' })
   async create(@Body() dto: CreateBookingDto, @Req() req: RequestWithUser) {
-    if (!req.user) {
-      throw new BadRequestException('User not authenticated');
-    }
+    const user = req.user;
 
     let phone: string;
     let name: string | undefined;
 
-    if (req.user.role === 'CLIENT') {
-      phone = req.user.phone ?? '';
-      name = req.user.firstName ?? undefined;
+    if (user.role === 'CLIENT') {
+      phone = user.phone ?? '';
+      name = user.firstName ?? undefined;
       if (!phone) {
         throw new BadRequestException('Client phone is required');
       }
@@ -71,7 +58,7 @@ export class BookingsController {
       name = undefined;
     }
 
-    return this.bookingsService.create(dto, phone, name, req.user);
+    return this.bookingsService.create(dto, phone, name, user);
   }
 
   @Get('master/:masterId')
@@ -85,8 +72,9 @@ export class BookingsController {
     @Req() req: RequestWithUser,
     @Query('status') status?: string,
   ) {
-    if (req.user?.role !== 'ADMIN') {
-      const master = req.user?.masterProfile;
+    const user = req.user;
+    if (user.role !== 'ADMIN') {
+      const master = user.masterProfile;
       if (!master || master.id !== masterId) {
         throw new ForbiddenException('You can only view your own bookings');
       }
@@ -112,8 +100,9 @@ export class BookingsController {
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
   ) {
-    if (req.user?.role !== 'ADMIN') {
-      const master = req.user?.masterProfile;
+    const user = req.user;
+    if (user.role !== 'ADMIN') {
+      const master = user.masterProfile;
       if (!master || master.id !== masterId) {
         throw new BadRequestException('You can only view your own calendar');
       }
@@ -128,14 +117,12 @@ export class BookingsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Get my bookings (for clients)' })
   async findAllForClient(@Req() req: RequestWithUser) {
-    if (!req.user) {
-      throw new BadRequestException('User not authenticated');
-    }
-    if (req.user.role !== 'CLIENT') {
+    const user = req.user;
+    if (user.role !== 'CLIENT') {
       throw new BadRequestException('This endpoint is only for clients');
     }
-    const phone = req.user.phone || '';
-    return this.bookingsService.findAllForClient(req.user.id, phone);
+    const phone = user.phone || '';
+    return this.bookingsService.findAllForClient(user.id, phone);
   }
 
   @Get('master/:masterId/available-slots')
@@ -158,7 +145,7 @@ export class BookingsController {
     @Body() dto: UpdateBookingStatusDto,
     @Req() req: RequestWithUser,
   ) {
-    const master = req.user?.masterProfile;
+    const master = req.user.masterProfile;
     if (!master) {
       throw new ForbiddenException('Master profile not found');
     }

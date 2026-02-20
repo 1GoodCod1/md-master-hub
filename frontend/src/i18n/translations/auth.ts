@@ -127,9 +127,10 @@ export const auth = {
       },
       earlyBird: {
         title: 'Special offer!',
-        description: 'The first 50 masters receive ',
-        descriptionBold: 'PREMIUM account FOREVER',
-        remainingSlots: 'Remaining spots:',
+        description: 'The first 100 masters receive ',
+        descriptionBold: 'PREMIUM for FREE!',
+        remainingSlots: 'Spots left:',
+        hurry: 'Hurry up — spots are running out!',
       },
       premiumSteps: {
         title: 'How to get 1 month of PREMIUM for free',
@@ -269,9 +270,10 @@ export const auth = {
       },
       earlyBird: {
         title: 'Специальное предложение!',
-        description: 'Первые 50 мастеров получают ',
-        descriptionBold: 'PREMIUM-аккаунт НАВСЕГДА',
+        description: 'Первые 100 мастеров получают ',
+        descriptionBold: 'PREMIUM БЕСПЛАТНО!',
         remainingSlots: 'Осталось мест:',
+        hurry: 'Скорее — места заканчиваются!',
       },
       premiumSteps: {
         title: 'Как получить PREMIUM на 1 месяц бесплатно',
@@ -411,9 +413,10 @@ export const auth = {
       },
       earlyBird: {
         title: 'Oferta specială!',
-        description: 'Primii 50 de meșteri primesc ',
-        descriptionBold: 'cont PREMIUM pe viață',
+        description: 'Primii 100 de meșteri primesc ',
+        descriptionBold: 'PREMIUM GRATUIT!',
         remainingSlots: 'Locuri rămase:',
+        hurry: 'Grăbiți-vă — locurile se termină!',
       },
       premiumSteps: {
         title: 'Cum obții PREMIUM 1 lună gratuit',

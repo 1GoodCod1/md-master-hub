@@ -5,6 +5,7 @@ import { Flame, ClipboardList, Users } from 'lucide-react';
 import { useMastersLandingStatsQuery } from '@/features/masters/mastersApi';
 import { useIsDark } from '@/hooks/useIsDark';
 import { Button } from '@/components/ui/button';
+import OptimizedImage from '@/components/common/OptimizedImage';
 import { cn } from '@/lib/utils';
 
 interface HeroSectionProps {
@@ -98,8 +99,8 @@ export const HeroSection = ({ isAuthed }: HeroSectionProps) => {
 
       {/* Hero illustration */}
       <div className="relative z-10 mx-auto mb-8 max-w-2xl">
-        <img
-          src={isDark ? '/images/hero-masters-dark.png' : '/images/hero-masters.png'}
+        <OptimizedImage
+          basePath={isDark ? '/images/hero-masters-dark' : '/images/hero-masters'}
           alt=""
           className="w-full h-auto rounded-2xl"
           loading="eager"

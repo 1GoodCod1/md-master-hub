@@ -67,7 +67,7 @@ export function AppShellNavMobile({
                 </RouterLink>
               </Button>
               <Button
-                className="mt-2 rounded-xl gap-3 bg-cta text-cta-foreground hover:bg-cta/90 dark:shadow-[0_0_20px_rgba(251,191,36,0.25)]"
+                className="mt-2 rounded-xl gap-3 bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-amber-950 dark:hover:bg-amber-300 dark:shadow-[0_0_20px_rgba(251,191,36,0.25)]"
                 asChild
               >
                 <RouterLink to="/register" onClick={onClose}>

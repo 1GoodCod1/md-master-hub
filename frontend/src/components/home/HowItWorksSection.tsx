@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Search, MessageCircle, ThumbsUp } from 'lucide-react';
 import { useIsDark } from '@/hooks/useIsDark';
+import OptimizedImage from '@/components/common/OptimizedImage';
 import { cn } from '@/lib/utils';
 
 const steps = [
@@ -56,8 +57,8 @@ export const HowItWorksSection = () => {
       </div>
 
       <div className="mx-auto mb-8 max-w-3xl">
-        <img
-          src={isDark ? '/images/how-it-works-dark.png' : '/images/how-it-works.png'}
+        <OptimizedImage
+          basePath={isDark ? '/images/how-it-works-dark' : '/images/how-it-works'}
           alt=""
           className="w-full h-auto rounded-2xl"
           loading="lazy"

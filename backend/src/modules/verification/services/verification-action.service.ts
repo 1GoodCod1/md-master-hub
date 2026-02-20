@@ -175,14 +175,14 @@ export class VerificationActionService {
         pendingVerification: false,
       };
       // ПОЗЖЕ ВАЖНО! Раскомментировать для выдачи Premium первым 100 на 1 месяц:
-      // if (isWithinFirst100) {
-      //   const expiresAt = new Date();
-      //   expiresAt.setMonth(expiresAt.getMonth() + 1);
-      //   masterData.tariffType = 'PREMIUM';
-      //   masterData.tariffExpiresAt = expiresAt;
-      //   masterData.lifetimePremium = false;
-      //   masterData.isFeatured = true;
-      // }
+      if (isWithinFirst100) {
+        const expiresAt = new Date();
+        expiresAt.setMonth(expiresAt.getMonth() + 1);
+        masterData.tariffType = 'PREMIUM';
+        masterData.tariffExpiresAt = expiresAt;
+        masterData.lifetimePremium = false;
+        masterData.isFeatured = true;
+      }
       await this.prisma.$transaction([
         this.prisma.master.update({
           where: { id: verification.masterId },

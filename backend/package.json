@@ -56,6 +56,7 @@
     "docker:dev:recreate": "npm run docker:dev:down && npm run docker:dev:up && npm run docker:migrate:reset && npm run docker:migrate:dev && npm run docker:generate && npm run docker:seed"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.994.0",
     "@nestjs/bull": "^11.0.4",
     "@nestjs/common": "^11.1.13",
     "@nestjs/config": "^4.0.3",
@@ -76,7 +77,6 @@
     "@types/multer": "^2.0.0",
     "@types/stripe-v3": "^3.1.33",
     "@willsoto/nestjs-prometheus": "^6.0.2",
-    "aws-sdk": "^2.1693.0",
     "axios": "^1.13.4",
     "bcrypt": "^6.0.0",
     "bull": "^4.16.5",
@@ -144,7 +144,8 @@
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.54.0"
+    "typescript-eslint": "^8.54.0",
+    "uuid": "^13.0.0"
   },
   "overrides": {
     "diff": "^8.0.3",

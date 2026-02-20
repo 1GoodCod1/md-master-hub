@@ -27,7 +27,7 @@ export const plans = {
         browseMasters: 'Browse Masters',
       },
       lifetimePremium:
-        'You are one of the first 50 masters! You have a lifetime PREMIUM account! 🎉',
+        'You are one of the first 100 masters! You have a lifetime PREMIUM account! 🎉',
       registerToBuy: 'Register as Master',
       pendingUpgradeTitle: 'Pending Upgrade',
       pendingUpgradeMessage:
@@ -115,7 +115,7 @@ export const plans = {
         browseMasters: 'Найти мастеров',
       },
       lifetimePremium:
-        'Вы один из первых 50 мастеров! У вас PREMIUM-аккаунт навсегда! 🎉',
+        'Вы один из первых 100 мастеров! У вас PREMIUM-аккаунт навсегда! 🎉',
       registerToBuy: 'Зарегистрироваться как мастер',
       pendingUpgradeTitle: 'Ожидает обновления',
       pendingUpgradeMessage:
@@ -203,7 +203,7 @@ export const plans = {
         browseMasters: 'Explorează meșteri',
       },
       lifetimePremium:
-        'Ești unul dintre primii 50 de meșteri! Ai cont PREMIUM pe viață! 🎉',
+        'Ești unul dintre primii 100 de meșteri! Ai cont PREMIUM pe viață! 🎉',
       registerToBuy: 'Înregistrează-te ca Master',
       pendingUpgradeTitle: 'Actualizare în Așteptare',
       pendingUpgradeMessage:

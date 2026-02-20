@@ -65,14 +65,14 @@ export function useAppShell() {
     (!isAuthed || (isAuthed && Boolean(role)));
 
   const navLinkBaseClass =
-    'inline-flex items-center gap-2 text-sm font-medium transition-colors rounded-none px-3 py-2 -mb-px min-h-[2.25rem]';
+    'inline-flex items-center gap-2 text-sm font-medium transition-colors rounded-none px-3 py-2 h-14';
 
   const navLinkClass = (isActive: boolean) =>
     cn(
       navLinkBaseClass,
       isActive
-        ? 'border-b-[3px] border-amber-500 text-amber-600 dark:text-amber-400 dark:border-amber-400'
-        : 'border-b-[3px] border-transparent text-foreground hover:bg-accent hover:text-accent-foreground'
+        ? 'border-t-[3px] border-amber-500 text-amber-600 dark:text-amber-400 dark:border-amber-400'
+        : 'border-t-[3px] border-transparent text-foreground hover:bg-accent hover:text-accent-foreground'
     );
 
   const isNavCentered = isAuthed;

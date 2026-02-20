@@ -78,7 +78,7 @@ export function AppShellHeader({
                 variant="ghost"
                 className={cn(
                   navLinkBaseClass,
-                  'border-b-[3px] border-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
+                  'border-t-[3px] border-transparent text-foreground hover:bg-accent hover:text-accent-foreground',
                   'dark:text-amber-400 dark:hover:text-amber-300 dark:font-semibold'
                 )}
                 asChild
@@ -89,7 +89,7 @@ export function AppShellHeader({
                 </RouterLink>
               </Button>
               <Button
-                className="rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all gap-2 bg-cta text-cta-foreground hover:bg-cta/90 dark:bg-cta dark:text-cta-foreground dark:hover:bg-cta/90 dark:shadow-[0_0_20px_rgba(251,191,36,0.25)]"
+                className="rounded-xl shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all gap-2 bg-amber-500 text-white hover:bg-amber-600 dark:bg-amber-400 dark:text-amber-950 dark:hover:bg-amber-300 dark:shadow-[0_0_20px_rgba(251,191,36,0.25)]"
                 asChild
               >
                 <RouterLink to="/register">

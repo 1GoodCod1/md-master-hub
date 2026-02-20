@@ -4,10 +4,12 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed } from '@/features/auth/selectors';
+import { useAuthEarlyBirdStatusQuery } from '@/features/auth/authApi';
 import { Formik } from 'formik';
 import RegisterHeader from '../../components/auth/register/RegisterHeader';
 import RoleTabs from '../../components/auth/register/RoleTabs';
 import RegisterForm from '../../components/auth/register/RegisterForm';
+import EarlyBirdBanner from '../../components/auth/register/EarlyBirdBanner';
 import PremiumAfterVerificationBanner from '../../components/auth/register/PremiumAfterVerificationBanner';
 import { useRegistrationForm, type RegisterRole, type RegisterFormValues } from '../../hooks/auth/register/useRegistrationForm';
 import { Card, CardContent } from '@/components/ui/card';
@@ -23,6 +25,7 @@ export default function RegisterPage() {
 
   const [selectedRole, setSelectedRole] = useState<RegisterRole>('CLIENT');
 
+  const { data: earlyBird } = useAuthEarlyBirdStatusQuery();
   const form = useRegistrationForm(selectedRole);
 
   useEffect(() => {
@@ -107,7 +110,10 @@ export default function RegisterPage() {
           </Card>
 
           {!isClient && (
-            <aside className="lg:w-80 shrink-0">
+            <aside className="lg:w-80 shrink-0 space-y-6">
+              {earlyBird?.isActive && earlyBird.remainingSlots > 0 && (
+                <EarlyBirdBanner remainingSlots={earlyBird.remainingSlots} totalSlots={earlyBird.totalSlots} />
+              )}
               <PremiumAfterVerificationBanner />
             </aside>
           )}

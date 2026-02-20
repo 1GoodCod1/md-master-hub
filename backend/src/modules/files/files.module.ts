@@ -1,29 +1,15 @@
-import { Module } from '@nestjs/common';
+import { Module, Logger } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MulterModule } from '@nestjs/platform-express';
-import { diskStorage, type StorageEngine } from 'multer';
+import { diskStorage } from 'multer';
 import { extname } from 'path';
 import { v4 as uuidv4 } from 'uuid';
+import { S3Client } from '@aws-sdk/client-s3';
+import multerS3 from 'multer-s3';
+import { FilesService } from './files.service';
 
-/** Typed wrappers so ESLint can resolve call targets (path/uuid types may be unresolved) */
 const getExt = (p: string): string => extname(p);
 const nextUuid = (): string => (uuidv4 as () => string)();
-import type { S3 } from 'aws-sdk';
-import * as multerS3Module from 'multer-s3';
-import * as AWS from 'aws-sdk';
-
-/** multer-s3 has no/broken types; treat as factory returning StorageEngine */
-const createMulterS3 = multerS3Module as (opts: {
-  s3: S3;
-  bucket: string | undefined;
-  acl: string;
-  key: (
-    req: unknown,
-    file: Express.Multer.File,
-    cb: (err: Error | null, key: string) => void,
-  ) => void;
-}) => StorageEngine;
-import { FilesService } from './files.service';
 
 /** Allowed B2 region format (e.g. eu-central-003, us-west-004). Mitigates injection. */
 const B2_REGION_REGEX = /^[a-z]{2}-[a-z]+-\d{3}$/;
@@ -55,82 +41,87 @@ function getValidB2Endpoint(custom: unknown, fallback: string): string {
 import { FilesController } from './files.controller';
 import { PrismaModule } from 'src/modules/shared/database/prisma.module';
 
+const FILE_FILTER = (
+  req: unknown,
+  file: Express.Multer.File,
+  cb: (err: Error | null, ok: boolean) => void,
+) => {
+  const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
+  const isValid = allowedTypes.test(getExt(file.originalname).toLowerCase());
+  cb(isValid ? null : new Error('Invalid file type'), isValid);
+};
+
 @Module({
   imports: [
     MulterModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => {
-        const nodeEnv = configService.get<string>('nodeEnv');
+        const logger = new Logger('FilesModule');
         const maxFileSize = 10 * 1024 * 1024; // 10MB
 
         const b2KeyId = configService.get<string>('b2.applicationKeyId');
+        const b2Key = configService.get<string>('b2.applicationKey');
+        const b2Bucket = configService.get<string>('b2.bucket');
 
-        if (nodeEnv === 'production' && b2KeyId) {
-          // Backblaze B2 (S3-compatible)
+        const useB2 = !!(b2KeyId && b2Key && b2Bucket);
+
+        if (useB2) {
           const b2Region = getValidB2Region(configService.get('b2.region'));
           const defaultEndpoint = getB2Endpoint(b2Region);
           const endpoint = getValidB2Endpoint(
             configService.get('b2.endpoint'),
             defaultEndpoint,
           );
-          const s3 = new AWS.S3({
-            accessKeyId: b2KeyId,
-            secretAccessKey: configService.get<string>('b2.applicationKey'),
+
+          const s3 = new S3Client({
+            credentials: {
+              accessKeyId: b2KeyId,
+              secretAccessKey: b2Key,
+            },
             region: b2Region,
             endpoint,
-            s3ForcePathStyle: true,
-            signatureVersion: 'v4',
+            forcePathStyle: true,
           });
 
+          logger.log(
+            `Storage: Backblaze B2 (bucket=${b2Bucket}, region=${b2Region}, endpoint=${endpoint})`,
+          );
+
           return {
-            storage: createMulterS3({
+            // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-call
+            storage: multerS3({
               s3,
-              bucket: configService.get<string>('b2.bucket'),
+              bucket: b2Bucket,
               acl: 'public-read',
-              key: (req, file, cb) => {
+              key: (
+                _req: Express.Request,
+                file: Express.Multer.File,
+                cb: (err: Error | null, key?: string) => void,
+              ) => {
                 const filename = `${nextUuid()}${getExt(file.originalname)}`;
                 cb(null, `uploads/${filename}`);
               },
             }),
             limits: { fileSize: maxFileSize },
-            fileFilter: (req, file, cb) => {
-              const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
-              const isValid = allowedTypes.test(
-                getExt(file.originalname).toLowerCase(),
-              );
-              if (isValid) {
-                cb(null, true);
-              } else {
-                cb(new Error('Invalid file type'), false);
-              }
-            },
+            fileFilter: FILE_FILTER,
           };
         }
 
-        {
-          // Local storage for development
-          return {
-            storage: diskStorage({
-              destination: './uploads',
-              filename: (req, file, cb) => {
-                const filename = `${nextUuid()}${getExt(file.originalname)}`;
-                cb(null, filename);
-              },
-            }),
-            limits: { fileSize: maxFileSize },
-            fileFilter: (req, file, cb) => {
-              const allowedTypes = /jpeg|jpg|png|gif|pdf|doc|docx/;
-              const isValid = allowedTypes.test(
-                getExt(file.originalname).toLowerCase(),
-              );
-              if (isValid) {
-                cb(null, true);
-              } else {
-                cb(new Error('Invalid file type'), false);
-              }
+        logger.warn(
+          'Storage: LOCAL disk (./uploads). Set B2_APPLICATION_KEY_ID, B2_APPLICATION_KEY, and B2_BUCKET to use Backblaze B2.',
+        );
+
+        return {
+          storage: diskStorage({
+            destination: './uploads',
+            filename: (req, file, cb) => {
+              const filename = `${nextUuid()}${getExt(file.originalname)}`;
+              cb(null, filename);
             },
-          };
-        }
+          }),
+          limits: { fileSize: maxFileSize },
+          fileFilter: FILE_FILTER,
+        };
       },
       inject: [ConfigService],
     }),

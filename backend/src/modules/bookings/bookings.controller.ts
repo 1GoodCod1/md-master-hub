@@ -9,6 +9,7 @@ import {
   UseGuards,
   Req,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import {
@@ -50,11 +51,7 @@ export class BookingsController {
       'Create booking (CLIENT: for self, optionally from lead; MASTER: from lead only)',
   })
   @ApiResponse({ status: 201, description: 'Booking created' })
-  async create(
-    @Body()
-    dto: CreateBookingDto & { clientPhone?: string; clientName?: string },
-    @Req() req: RequestWithUser,
-  ) {
+  async create(@Body() dto: CreateBookingDto, @Req() req: RequestWithUser) {
     if (!req.user) {
       throw new BadRequestException('User not authenticated');
     }
@@ -64,7 +61,7 @@ export class BookingsController {
 
     if (req.user.role === 'CLIENT') {
       phone = req.user.phone ?? '';
-      name = req.user.firstName ?? dto.clientName;
+      name = req.user.firstName ?? undefined;
       if (!phone) {
         throw new BadRequestException('Client phone is required');
       }
@@ -74,14 +71,7 @@ export class BookingsController {
       name = undefined;
     }
 
-    const {
-      clientPhone: _clientPhone,
-      clientName: _clientName,
-      ...cleanDto
-    } = dto;
-    void _clientPhone;
-    void _clientName;
-    return this.bookingsService.create(cleanDto, phone, name, req.user);
+    return this.bookingsService.create(dto, phone, name, req.user);
   }
 
   @Get('master/:masterId')
@@ -98,7 +88,7 @@ export class BookingsController {
     if (req.user?.role !== 'ADMIN') {
       const master = req.user?.masterProfile;
       if (!master || master.id !== masterId) {
-        throw new Error('You can only view your own bookings');
+        throw new ForbiddenException('You can only view your own bookings');
       }
     }
 
@@ -113,10 +103,14 @@ export class BookingsController {
     summary: 'Get calendar data: bookings + leads without booking',
   })
   @ApiQuery({ name: 'status', required: false })
+  @ApiQuery({ name: 'startDate', required: false, example: '2024-01-01' })
+  @ApiQuery({ name: 'endDate', required: false, example: '2024-03-31' })
   async getCalendar(
     @Param('masterId') masterId: string,
     @Req() req: RequestWithUser,
     @Query('status') status?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
   ) {
     if (req.user?.role !== 'ADMIN') {
       const master = req.user?.masterProfile;
@@ -124,7 +118,9 @@ export class BookingsController {
         throw new BadRequestException('You can only view your own calendar');
       }
     }
-    return this.bookingsService.getCalendar(masterId, status);
+    const start = startDate ? new Date(startDate) : undefined;
+    const end = endDate ? new Date(endDate) : undefined;
+    return this.bookingsService.getCalendar(masterId, status, start, end);
   }
 
   @Get('my-bookings')
@@ -164,7 +160,7 @@ export class BookingsController {
   ) {
     const master = req.user?.masterProfile;
     if (!master) {
-      throw new Error('Master profile not found');
+      throw new ForbiddenException('Master profile not found');
     }
     return this.bookingsService.updateStatus(id, master.id, dto);
   }

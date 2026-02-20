@@ -23,7 +23,7 @@ export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly inAppNotifications: InAppNotificationService,
-  ) { }
+  ) {}
 
   async create(
     dto: CreateBookingDto,
@@ -84,6 +84,7 @@ export class BookingsService {
         select: {
           id: true,
           masterId: true,
+          status: true,
           clientPhone: true,
           clientName: true,
           clientId: true,
@@ -92,6 +93,11 @@ export class BookingsService {
       if (!lead || lead.masterId !== masterId) {
         throw new BadRequestException(
           'Lead not found or does not belong to this master.',
+        );
+      }
+      if (lead.status === 'CLOSED' || lead.status === 'SPAM') {
+        throw new BadRequestException(
+          `Cannot create booking from a ${lead.status} lead.`,
         );
       }
       resolvedPhone = lead.clientPhone;
@@ -108,11 +114,16 @@ export class BookingsService {
       if (leadId) {
         const lead = await this.prisma.lead.findUnique({
           where: { id: leadId },
-          select: { id: true, masterId: true, clientId: true },
+          select: { id: true, masterId: true, clientId: true, status: true },
         });
         if (!lead || lead.masterId !== masterId) {
           throw new BadRequestException(
             'Lead not found or does not belong to this master.',
+          );
+        }
+        if (lead.status === 'CLOSED' || lead.status === 'SPAM') {
+          throw new BadRequestException(
+            `Cannot create booking from a ${lead.status} lead.`,
           );
         }
         if (lead.clientId !== authUser.id) {
@@ -134,23 +145,13 @@ export class BookingsService {
       throw new BadRequestException('Start time cannot be in the past');
     }
 
+    // Standard interval overlap: (A_start < B_end) AND (A_end > B_start)
     const conflictingBooking = await this.prisma.booking.findFirst({
       where: {
         masterId,
-        status: {
-          in: ['PENDING', 'CONFIRMED'],
-        },
-        OR: [
-          {
-            AND: [{ startTime: { lte: start } }, { endTime: { gt: start } }],
-          },
-          {
-            AND: [{ startTime: { lt: end } }, { endTime: { gte: end } }],
-          },
-          {
-            AND: [{ startTime: { gte: start } }, { endTime: { lte: end } }],
-          },
-        ],
+        status: { in: ['PENDING', 'CONFIRMED'] },
+        startTime: { lt: end },
+        endTime: { gt: start },
       },
     });
 
@@ -202,7 +203,10 @@ export class BookingsService {
           },
         });
       } catch (error) {
-        console.error('Failed to update lead status after booking creation:', error);
+        console.error(
+          'Failed to update lead status after booking creation:',
+          error,
+        );
       }
     }
 
@@ -358,63 +362,102 @@ export class BookingsService {
       },
     });
 
-    // FIX #5 + #6: Обновление статуса лида при изменении статуса бронирования
+    // FIX #5 + #6: Обновление статуса лида и счётчиков мастера при изменении статуса бронирования
     if (booking.leadId) {
       try {
-        if (newStatus === 'CANCELLED') {
-          // При отмене бронирования — вернуть лид в NEW
-          await this.prisma.lead.update({
-            where: { id: booking.leadId },
-            data: { status: 'NEW', updatedAt: new Date() },
-          });
-        } else if (newStatus === 'COMPLETED') {
-          // При завершении бронирования — закрыть лид
-          const lead = await this.prisma.lead.findUnique({
-            where: { id: booking.leadId },
-            select: { id: true, masterId: true, status: true },
-          });
+        const leadMasterId = booking.masterId;
 
-          if (lead && lead.status !== 'CLOSED') {
-            await this.prisma.lead.update({
-              where: { id: booking.leadId },
-              data: { status: 'CLOSED', updatedAt: new Date() },
+        if (newStatus === 'CANCELLED') {
+          // При отмене — лид в NEW + уменьшить currentActiveLeads и возможно перевести AVAILABLE
+          await this.prisma.$transaction(async (tx) => {
+            await tx.lead.update({
+              where: { id: booking.leadId! },
+              data: { status: 'NEW', updatedAt: new Date() },
             });
 
-            // Уменьшить счётчик активных лидов у мастера
-            const master = await this.prisma.master.findUnique({
-              where: { id: lead.masterId },
-              select: { currentActiveLeads: true, maxActiveLeads: true, availabilityStatus: true },
+            const master = await tx.master.findUnique({
+              where: { id: leadMasterId },
+              select: {
+                currentActiveLeads: true,
+                maxActiveLeads: true,
+                availabilityStatus: true,
+              },
             });
 
             if (master && master.currentActiveLeads > 0) {
-              const updatedMaster = await this.prisma.master.update({
-                where: { id: lead.masterId },
-                data: { currentActiveLeads: { decrement: 1 } },
-                select: { currentActiveLeads: true, maxActiveLeads: true, availabilityStatus: true },
+              const newActiveLeads = master.currentActiveLeads - 1;
+              const availabilityStatus =
+                master.availabilityStatus === 'BUSY' &&
+                newActiveLeads < master.maxActiveLeads
+                  ? 'AVAILABLE'
+                  : master.availabilityStatus;
+
+              await tx.master.update({
+                where: { id: leadMasterId },
+                data: {
+                  currentActiveLeads: { decrement: 1 },
+                  availabilityStatus,
+                },
+              });
+            }
+          });
+        } else if (newStatus === 'COMPLETED') {
+          // При завершении — закрыть лид, уменьшить счётчик, атомарно обновить availabilityStatus
+          await this.prisma.$transaction(async (tx) => {
+            const lead = await tx.lead.findUnique({
+              where: { id: booking.leadId! },
+              select: { id: true, masterId: true, status: true },
+            });
+
+            if (lead && lead.status !== 'CLOSED') {
+              await tx.lead.update({
+                where: { id: booking.leadId! },
+                data: { status: 'CLOSED', updatedAt: new Date() },
               });
 
-              // Автоматически установить AVAILABLE если был BUSY и освободилось место
-              if (
-                updatedMaster.availabilityStatus === 'BUSY' &&
-                updatedMaster.currentActiveLeads < updatedMaster.maxActiveLeads
-              ) {
-                await this.prisma.master.update({
+              const master = await tx.master.findUnique({
+                where: { id: lead.masterId },
+                select: {
+                  currentActiveLeads: true,
+                  maxActiveLeads: true,
+                  availabilityStatus: true,
+                },
+              });
+
+              if (master && master.currentActiveLeads > 0) {
+                const newActiveLeads = master.currentActiveLeads - 1;
+                const availabilityStatus =
+                  master.availabilityStatus === 'BUSY' &&
+                  newActiveLeads < master.maxActiveLeads
+                    ? 'AVAILABLE'
+                    : master.availabilityStatus;
+
+                await tx.master.update({
                   where: { id: lead.masterId },
-                  data: { availabilityStatus: 'AVAILABLE' },
+                  data: {
+                    currentActiveLeads: { decrement: 1 },
+                    availabilityStatus,
+                  },
                 });
               }
             }
-          }
+          });
         }
       } catch (error) {
-        console.error('Failed to update lead status after booking status change:', error);
+        console.error(
+          'Failed to update lead status after booking status change:',
+          error,
+        );
       }
     }
 
     // Уведомления при отмене бронирования
     if (newStatus === 'CANCELLED') {
       try {
-        const masterName = [booking.master.user.firstName, booking.master.user.lastName]
+        const masterName = [
+          booking.master.user.firstName,
+          booking.master.user.lastName,
+        ]
           .filter(Boolean)
           .join(' ')
           .trim();
@@ -439,7 +482,10 @@ export class BookingsService {
           },
         );
       } catch (error) {
-        console.error('Failed to send booking cancellation notification:', error);
+        console.error(
+          'Failed to send booking cancellation notification:',
+          error,
+        );
       }
     }
 
@@ -486,26 +532,31 @@ export class BookingsService {
     const availableSlots: { start: Date; end: Date; available: boolean }[] = [];
     const dayStartMinutes = workStart * 60;
     const dayEndMinutes = workEnd * 60;
+    const now = new Date();
 
-    for (let m = dayStartMinutes; m + slotMinutes <= dayEndMinutes; m += slotMinutes) {
+    for (
+      let m = dayStartMinutes;
+      m + slotMinutes <= dayEndMinutes;
+      m += slotMinutes
+    ) {
       const slotStart = new Date(startOfDay);
       slotStart.setHours(Math.floor(m / 60), m % 60, 0, 0);
       const slotEnd = new Date(startOfDay);
-      slotEnd.setHours(Math.floor((m + slotMinutes) / 60), (m + slotMinutes) % 60, 0, 0);
+      slotEnd.setHours(
+        Math.floor((m + slotMinutes) / 60),
+        (m + slotMinutes) % 60,
+        0,
+        0,
+      );
 
-      // Проверяем, не пересекается ли слот с существующими бронированиями
-      const isBooked = bookings.some((booking) => {
-        return (
-          (slotStart >= booking.startTime && slotStart < booking.endTime) ||
-          (slotEnd > booking.startTime && slotEnd <= booking.endTime) ||
-          (slotStart <= booking.startTime && slotEnd >= booking.endTime)
-        );
-      });
-
+      // Standard interval overlap: slotStart < booking.endTime AND slotEnd > booking.startTime
+      const isBooked = bookings.some(
+        (b) => slotStart < b.endTime && slotEnd > b.startTime,
+      );
       availableSlots.push({
         start: slotStart,
         end: slotEnd,
-        available: !isBooked && slotStart > new Date(),
+        available: !isBooked && slotStart > now,
       });
     }
 
@@ -521,9 +572,24 @@ export class BookingsService {
 
   /**
    * Calendar view for master: bookings + leads without any booking (for "Лиды без записи" column).
+   * @param startDate - optional; defaults to 30 days ago
+   * @param endDate - optional; defaults to 90 days ahead
    */
-  async getCalendar(masterId: string, status?: string) {
-    const where: Prisma.BookingWhereInput = { masterId };
+  async getCalendar(
+    masterId: string,
+    status?: string,
+    startDate?: Date,
+    endDate?: Date,
+  ) {
+    const defaultStart = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const defaultEnd = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
+    const from = startDate ?? defaultStart;
+    const to = endDate ?? defaultEnd;
+
+    const where: Prisma.BookingWhereInput = {
+      masterId,
+      startTime: { gte: from, lte: to },
+    };
     if (status && status in BookingStatus) {
       where.status = status as BookingStatus;
     }

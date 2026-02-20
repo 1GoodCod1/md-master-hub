@@ -727,6 +727,7 @@ model Booking {
   @@index([masterId, status, startTime])
   @@index([masterId, status, createdAt])
   @@index([masterId, startTime])
+  @@index([masterId, startTime, endTime])
   @@index([clientId, status, createdAt])
   @@map("bookings")
 }

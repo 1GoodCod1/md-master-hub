@@ -90,4 +90,18 @@ export class CreateMasterDto {
   @ValidateNested({ each: true })
   @Type(() => MasterServiceDto)
   services?: MasterServiceDto[];
+
+  @ApiProperty({ required: false, description: 'Latitude for map marker' })
+  @IsOptional()
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  latitude?: number;
+
+  @ApiProperty({ required: false, description: 'Longitude for map marker' })
+  @IsOptional()
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  longitude?: number;
 }

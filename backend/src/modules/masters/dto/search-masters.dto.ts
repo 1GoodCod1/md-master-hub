@@ -50,6 +50,30 @@ export class SearchMastersDto {
   @IsOptional()
   minRating?: number;
 
+  @ApiProperty({ required: false, description: 'Minimum price from services JSON' })
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  minPrice?: number;
+
+  @ApiProperty({ required: false, description: 'Maximum price from services JSON' })
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  maxPrice?: number;
+
+  @ApiProperty({ required: false, description: 'Filter masters who are currently available (isOnline + AVAILABLE status)' })
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value as boolean;
+  })
+  availableNow?: boolean;
+
   @ApiProperty({ required: false, default: 1 })
   @Type(() => Number)
   @IsNumber()
@@ -67,7 +91,7 @@ export class SearchMastersDto {
 
   @ApiProperty({
     required: false,
-    enum: ['rating', 'createdAt', 'views', 'leadsCount'],
+    enum: ['rating', 'createdAt', 'views', 'leadsCount', 'price', 'totalReviews', 'updatedAt'],
   })
   @IsString()
   @IsOptional()

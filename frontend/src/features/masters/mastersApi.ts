@@ -8,9 +8,12 @@ export type MastersQuery = {
   tariffType?: 'BASIC' | 'VIP' | 'PREMIUM';
   isFeatured?: boolean;
   minRating?: number;
+  minPrice?: number;
+  maxPrice?: number;
+  availableNow?: boolean;
   page?: number;
   limit?: number;
-  sortBy?: 'rating' | 'createdAt' | 'views' | 'leadsCount';
+  sortBy?: 'rating' | 'createdAt' | 'views' | 'leadsCount' | 'price' | 'totalReviews' | 'updatedAt';
   sortOrder?: 'asc' | 'desc';
 };
 

@@ -1,10 +1,22 @@
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Search, SlidersHorizontal } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Search,
+  SlidersHorizontal,
+  Map,
+  List,
+  ChevronDown,
+  ChevronUp,
+  CircleDot,
+  DollarSign,
+} from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
-import { useMastersFiltersQuery, useMastersSearchQuery } from '@/features/masters/mastersApi';
+import {
+  useMastersFiltersQuery,
+  useMastersSearchQuery,
+} from '@/features/masters/mastersApi';
 import { useRecommendationsTrackMutation } from '@/features/recommendations/recommendationsApi';
 import { ErrorState } from '@/components/common/States';
 import { MasterCard } from '@/components/ui/MasterCard';
@@ -25,6 +37,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { Slider } from '@/components/ui/slider';
+
+const MastersMap = lazy(() =>
+  import('@/components/masters/MastersMap').then((m) => ({
+    default: m.MastersMap,
+  }))
+);
 
 function CardSkeleton() {
   return (
@@ -41,6 +61,19 @@ function CardSkeleton() {
   );
 }
 
+function MapSkeleton() {
+  return (
+    <div className="rounded-xl border-2 border-[#f5f4eb] dark:border-white/[0.08] bg-card animate-pulse" style={{ minHeight: 400 }}>
+      <div className="flex items-center justify-center h-full min-h-[400px]">
+        <div className="text-center">
+          <Map className="h-10 w-10 text-muted-foreground/40 mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground/40">Loading map…</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function MastersPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -51,6 +84,20 @@ export default function MastersPage() {
   const urlSortOrder = searchParams.get('sortOrder') as SortOrder | null;
   const urlCategoryId = searchParams.get('categoryId');
   const urlCityId = searchParams.get('cityId');
+  const urlAvailable = searchParams.get('availableNow');
+  const urlMinPrice = searchParams.get('minPrice');
+  const urlMaxPrice = searchParams.get('maxPrice');
+
+  const validSortValues: SortBy[] = [
+    'all',
+    'createdAt',
+    'rating',
+    'views',
+    'leadsCount',
+    'price',
+    'totalReviews',
+    'updatedAt',
+  ];
 
   const [query, setQuery] = useState({
     page: 1,
@@ -58,9 +105,21 @@ export default function MastersPage() {
     q: urlQ || '',
     categoryValue: urlCategoryId || '',
     cityValue: urlCityId || '',
-    sortBy: (urlSortBy && ['all', 'createdAt', 'rating', 'views', 'leadsCount'].includes(urlSortBy) ? urlSortBy : 'all') as SortBy,
-    sortOrder: (urlSortOrder && ['asc', 'desc'].includes(urlSortOrder) ? urlSortOrder : 'desc') as SortOrder,
+    sortBy: (urlSortBy && validSortValues.includes(urlSortBy)
+      ? urlSortBy
+      : 'all') as SortBy,
+    sortOrder: (urlSortOrder && ['asc', 'desc'].includes(urlSortOrder)
+      ? urlSortOrder
+      : 'desc') as SortOrder,
+    availableNow: urlAvailable === 'true',
+    minPrice: urlMinPrice ? Number(urlMinPrice) : 0,
+    maxPrice: urlMaxPrice ? Number(urlMaxPrice) : 5000,
   });
+
+  const [showAdvanced, setShowAdvanced] = useState(
+    query.availableNow || query.minPrice > 0 || query.maxPrice < 5000
+  );
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
 
   const isInitialMount = useRef(true);
 
@@ -77,10 +136,25 @@ export default function MastersPage() {
     }
     if (query.categoryValue) params.set('categoryId', query.categoryValue);
     if (query.cityValue) params.set('cityId', query.cityValue);
+    if (query.availableNow) params.set('availableNow', 'true');
+    if (query.minPrice > 0) params.set('minPrice', String(query.minPrice));
+    if (query.maxPrice < 5000) params.set('maxPrice', String(query.maxPrice));
     setSearchParams(params, { replace: true });
-  }, [query.q, query.sortBy, query.sortOrder, query.categoryValue, query.cityValue, setSearchParams]);
+  }, [
+    query.q,
+    query.sortBy,
+    query.sortOrder,
+    query.categoryValue,
+    query.cityValue,
+    query.availableNow,
+    query.minPrice,
+    query.maxPrice,
+    setSearchParams,
+  ]);
 
   const debouncedQ = useDebounce(query.q, 400);
+  const debouncedMinPrice = useDebounce(query.minPrice, 500);
+  const debouncedMaxPrice = useDebounce(query.maxPrice, 500);
   const [track] = useRecommendationsTrackMutation();
 
   useEffect(() => {
@@ -88,7 +162,9 @@ export default function MastersPage() {
     const categoryId = query.categoryValue || undefined;
     const cityId = query.cityValue || undefined;
     if (searchQuery || categoryId || cityId) {
-      track({ action: 'filter', searchQuery, categoryId, cityId }).catch(() => { });
+      track({ action: 'filter', searchQuery, categoryId, cityId }).catch(
+        () => { }
+      );
     }
   }, [debouncedQ, query.categoryValue, query.cityValue, track]);
 
@@ -99,29 +175,63 @@ export default function MastersPage() {
 
   const getCategoryLabel = (c: any) => {
     const slug = c?.slug ?? c?.value;
-    return slug ? (t(`categories.${slug}`, { defaultValue: c?.name ?? c?.value ?? '' }) || c?.name || c?.value || '') : (c?.name ?? c?.value ?? '');
+    return slug
+      ? t(`categories.${slug}`, {
+        defaultValue: c?.name ?? c?.value ?? '',
+      }) ||
+      c?.name ||
+      c?.value ||
+      ''
+      : c?.name ?? c?.value ?? '';
   };
   const getCityLabel = (c: any) => {
     const slug = c?.slug ?? c?.value;
-    return slug ? (t(`cities.${slug}`, { defaultValue: c?.name ?? c?.value ?? '' }) || c?.name || c?.value || '') : (c?.name ?? c?.value ?? '');
+    return slug
+      ? t(`cities.${slug}`, { defaultValue: c?.name ?? c?.value ?? '' }) ||
+      c?.name ||
+      c?.value ||
+      ''
+      : c?.name ?? c?.value ?? '';
   };
-  const getCategoryValue = (c: any) => String(c?.value ?? c?.slug ?? c?.id ?? c?.name ?? '');
-  const getCityValue = (c: any) => String(c?.value ?? c?.slug ?? c?.id ?? c?.name ?? '');
+  const getCategoryValue = (c: any) =>
+    String(c?.value ?? c?.slug ?? c?.id ?? c?.name ?? '');
+  const getCityValue = (c: any) =>
+    String(c?.value ?? c?.slug ?? c?.id ?? c?.name ?? '');
 
   const searchArgs = useMemo(() => {
-    const a: any = { page: query.page, limit: query.limit, sortOrder: query.sortOrder };
+    const a: any = {
+      page: query.page,
+      limit: query.limit,
+      sortOrder: query.sortOrder,
+    };
     if (debouncedQ.trim()) a.search = debouncedQ.trim();
     if (query.categoryValue) a.categoryId = query.categoryValue;
     if (query.cityValue) a.cityId = query.cityValue;
     if (query.sortBy !== 'all') a.sortBy = query.sortBy;
+    if (query.availableNow) a.availableNow = true;
+    if (debouncedMinPrice > 0) a.minPrice = debouncedMinPrice;
+    if (debouncedMaxPrice < 5000) a.maxPrice = debouncedMaxPrice;
     return a;
-  }, [query.page, query.limit, query.sortBy, query.sortOrder, query.categoryValue, query.cityValue, debouncedQ]);
+  }, [
+    query.page,
+    query.limit,
+    query.sortBy,
+    query.sortOrder,
+    query.categoryValue,
+    query.cityValue,
+    query.availableNow,
+    debouncedQ,
+    debouncedMinPrice,
+    debouncedMaxPrice,
+  ]);
 
   const list = useMastersSearchQuery(searchArgs);
   const lRoot: any = list.data;
   const l: any = lRoot?.data ?? lRoot;
   const items: any[] = unwrapList(l?.items ?? l?.rows ?? l?.masters ?? l);
-  const total: number = Number(l?.total ?? l?.count ?? l?.meta?.total ?? items.length);
+  const total: number = Number(
+    l?.total ?? l?.count ?? l?.meta?.total ?? items.length
+  );
 
   const canPrev = query.page > 1;
   const totalPages = Math.ceil(total / query.limit);
@@ -136,8 +246,22 @@ export default function MastersPage() {
       cityValue: '',
       sortBy: 'all',
       sortOrder: 'desc',
+      availableNow: false,
+      minPrice: 0,
+      maxPrice: 5000,
     }));
+    setShowAdvanced(false);
   };
+
+  const activeFilterCount = [
+    query.categoryValue,
+    query.cityValue,
+    query.availableNow,
+    query.minPrice > 0,
+    query.maxPrice < 5000,
+    query.q.trim(),
+    query.sortBy !== 'all',
+  ].filter(Boolean).length;
 
   return (
     <motion.div
@@ -154,10 +278,45 @@ export default function MastersPage() {
           </h1>
           <p className="text-muted-foreground mt-1">{t('masters.subtitle')}</p>
         </div>
-        <Button variant="outline" onClick={resetFilters} className="shrink-0 gap-2 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40">
-          <SlidersHorizontal className="h-4 w-4 text-primary" />
-          {t('common.reset')}
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          {/* View mode toggle */}
+          <div className="flex rounded-lg border-2 border-[#f5f4eb] dark:border-white/10 overflow-hidden">
+            <button
+              onClick={() => setViewMode('list')}
+              className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all ${viewMode === 'list'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-card hover:bg-amber-100/80 dark:hover:bg-amber-500/10 text-muted-foreground'
+                }`}
+            >
+              <List className="h-4 w-4" />
+              <span className="hidden sm:inline">{t('masters.listView')}</span>
+            </button>
+            <button
+              onClick={() => setViewMode('map')}
+              className={`flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-all ${viewMode === 'map'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-card hover:bg-amber-100/80 dark:hover:bg-amber-500/10 text-muted-foreground'
+                }`}
+            >
+              <Map className="h-4 w-4" />
+              <span className="hidden sm:inline">{t('masters.mapView')}</span>
+            </button>
+          </div>
+
+          <Button
+            variant="outline"
+            onClick={resetFilters}
+            className="shrink-0 gap-2 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40"
+          >
+            <SlidersHorizontal className="h-4 w-4 text-primary" />
+            {t('common.reset')}
+            {activeFilterCount > 0 && (
+              <span className="ml-1 flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
+                {activeFilterCount}
+              </span>
+            )}
+          </Button>
+        </div>
       </div>
 
       {/* Filters card */}
@@ -167,148 +326,404 @@ export default function MastersPage() {
             <div className="flex items-center justify-center w-11 h-11 rounded-xl bg-primary text-primary-foreground shrink-0">
               <Search className="h-5 w-5" />
             </div>
-            <h2 className="text-lg font-bold text-foreground">{t('masters.searchAndFilters')}</h2>
+            <h2 className="text-lg font-bold text-foreground">
+              {t('masters.searchAndFilters')}
+            </h2>
           </div>
           <p className="text-sm text-muted-foreground mb-4 ml-0 sm:ml-14">
             {t('masters.searchAndFiltersSubtitle')}
           </p>
           {filters.isError ? (
-            <ErrorState error={filters.error as any} onRetry={filters.refetch} />
+            <ErrorState
+              error={filters.error as any}
+              onRetry={filters.refetch}
+            />
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="lg:col-span-2 space-y-2">
-                <Label htmlFor="masters-search">{t('masters.search')}</Label>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-                  <Input
-                    id="masters-search"
-                    placeholder={t('masters.searchPlaceholder')}
-                    value={query.q}
-                    onChange={(e) => setQuery((s) => ({ ...s, page: 1, q: e.target.value }))}
-                    className="pl-9 border-[#f5f4eb] dark:border-white/10 bg-secondary/80 focus-visible:border-[#e8e6dd] dark:focus-visible:border-white/20"
-                  />
+            <>
+              {/* Main filters row */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {/* Search */}
+                <div className="lg:col-span-2 space-y-2">
+                  <Label htmlFor="masters-search">{t('masters.search')}</Label>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                    <Input
+                      id="masters-search"
+                      placeholder={t('masters.searchPlaceholder')}
+                      value={query.q}
+                      onChange={(e) =>
+                        setQuery((s) => ({
+                          ...s,
+                          page: 1,
+                          q: e.target.value,
+                        }))
+                      }
+                      className="pl-9 border-[#f5f4eb] dark:border-white/10 bg-secondary/80 focus-visible:border-[#e8e6dd] dark:focus-visible:border-white/20"
+                    />
+                  </div>
+                </div>
+
+                {/* Category */}
+                <div className="space-y-2">
+                  <Label>{t('masters.category')}</Label>
+                  <Select
+                    value={query.categoryValue || 'all'}
+                    onValueChange={(v) =>
+                      setQuery((s) => ({
+                        ...s,
+                        page: 1,
+                        categoryValue: v === 'all' ? '' : v,
+                      }))
+                    }
+                    disabled={filters.isLoading}
+                  >
+                    <SelectTrigger className="w-full border-[#f5f4eb] dark:border-white/10 bg-secondary/80 focus:border-[#e8e6dd] dark:focus:border-white/20">
+                      <SelectValue placeholder={t('common.all')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('common.all')}</SelectItem>
+                      {categories.map((c: any) => (
+                        <SelectItem
+                          key={c.id ?? c.slug ?? c.name}
+                          value={getCategoryValue(c)}
+                        >
+                          {getCategoryLabel(c)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* City */}
+                <div className="space-y-2">
+                  <Label>{t('masters.city')}</Label>
+                  <Select
+                    value={query.cityValue || 'all'}
+                    onValueChange={(v) =>
+                      setQuery((s) => ({
+                        ...s,
+                        page: 1,
+                        cityValue: v === 'all' ? '' : v,
+                      }))
+                    }
+                    disabled={filters.isLoading}
+                  >
+                    <SelectTrigger className="w-full border-[#f5f4eb] dark:border-white/10 bg-secondary/80 focus:border-[#e8e6dd] dark:focus:border-white/20">
+                      <SelectValue placeholder={t('common.all')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">{t('common.all')}</SelectItem>
+                      {cities.map((c: any) => (
+                        <SelectItem
+                          key={c.id ?? c.slug ?? c.name}
+                          value={getCityValue(c)}
+                        >
+                          {getCityLabel(c)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label>{t('masters.category')}</Label>
-                <Select
-                  value={query.categoryValue || 'all'}
-                  onValueChange={(v) => setQuery((s) => ({ ...s, page: 1, categoryValue: v === 'all' ? '' : v }))}
-                  disabled={filters.isLoading}
-                >
-                  <SelectTrigger className="w-full border-[#f5f4eb] dark:border-white/10 bg-secondary/80 focus:border-[#e8e6dd] dark:focus:border-white/20">
-                    <SelectValue placeholder={t('common.all')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t('common.all')}</SelectItem>
-                    {categories.map((c: any) => (
-                      <SelectItem key={c.id ?? c.slug ?? c.name} value={getCategoryValue(c)}>
-                        {getCategoryLabel(c)}
+
+              {/* Sort row */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                <div className="space-y-2">
+                  <Label>{t('masters.sortBy')}</Label>
+                  <Select
+                    value={query.sortBy}
+                    onValueChange={(v) => {
+                      const nextSortBy = v as SortBy;
+                      setQuery((s) => ({
+                        ...s,
+                        page: 1,
+                        sortBy: nextSortBy,
+                        sortOrder: defaultSortOrder(nextSortBy),
+                      }));
+                    }}
+                  >
+                    <SelectTrigger className="w-full border-[#f5f4eb] dark:border-white/10 bg-secondary/80 focus:border-[#e8e6dd] dark:focus:border-white/20">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">
+                        {t('masters.sortDefault')}
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>{t('masters.city')}</Label>
-                <Select
-                  value={query.cityValue || 'all'}
-                  onValueChange={(v) => setQuery((s) => ({ ...s, page: 1, cityValue: v === 'all' ? '' : v }))}
-                  disabled={filters.isLoading}
-                >
-                  <SelectTrigger className="w-full border-[#f5f4eb] dark:border-white/10 bg-secondary/80 focus:border-[#e8e6dd] dark:focus:border-white/20">
-                    <SelectValue placeholder={t('common.all')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t('common.all')}</SelectItem>
-                    {cities.map((c: any) => (
-                      <SelectItem key={c.id ?? c.slug ?? c.name} value={getCityValue(c)}>
-                        {getCityLabel(c)}
+                      <SelectItem value="createdAt">
+                        {t('masters.sortNewest')}
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                      <SelectItem value="rating">
+                        {t('masters.sortRating')}
+                      </SelectItem>
+                      <SelectItem value="price">
+                        {t('masters.sortPrice')}
+                      </SelectItem>
+                      <SelectItem value="totalReviews">
+                        {t('masters.sortReviews')}
+                      </SelectItem>
+                      <SelectItem value="updatedAt">
+                        {t('masters.sortUpdated')}
+                      </SelectItem>
+                      <SelectItem value="views">
+                        {t('masters.sortViews')}
+                      </SelectItem>
+                      <SelectItem value="leadsCount">
+                        {t('masters.sortLeads')}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {/* Advanced toggle */}
+                <div className="flex items-end">
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowAdvanced((v) => !v)}
+                    className="gap-2 text-primary hover:bg-amber-100/80 dark:hover:bg-amber-500/10 w-full sm:w-auto justify-center"
+                  >
+                    <SlidersHorizontal className="h-4 w-4" />
+                    {t('masters.advancedFilters')}
+                    {showAdvanced ? (
+                      <ChevronUp className="h-4 w-4" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4" />
+                    )}
+                  </Button>
+                </div>
               </div>
-              <div className="space-y-2 md:col-span-2 lg:col-span-1">
-                <Label>{t('masters.sortBy')}</Label>
-                <Select
-                  value={query.sortBy}
-                  onValueChange={(v) => {
-                    const nextSortBy = v as SortBy;
-                    setQuery((s) => ({
-                      ...s,
-                      page: 1,
-                      sortBy: nextSortBy,
-                      sortOrder: defaultSortOrder(nextSortBy),
-                    }));
-                  }}
-                >
-                  <SelectTrigger className="w-full border-[#f5f4eb] dark:border-white/10 bg-secondary/80 focus:border-[#e8e6dd] dark:focus:border-white/20">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{t('masters.sortDefault')}</SelectItem>
-                    <SelectItem value="createdAt">{t('masters.sortNewest')}</SelectItem>
-                    <SelectItem value="rating">{t('masters.sortRating')}</SelectItem>
-                    <SelectItem value="views">{t('masters.sortViews')}</SelectItem>
-                    <SelectItem value="leadsCount">{t('masters.sortLeads')}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
+
+              {/* Advanced filters */}
+              <AnimatePresence>
+                {showAdvanced && (
+                  <motion.div
+                    initial={{ height: 0, opacity: 0 }}
+                    animate={{ height: 'auto', opacity: 1 }}
+                    exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-5 pt-5 border-t border-[#f5f4eb] dark:border-white/[0.08]">
+                      {/* Available now */}
+                      <div className="flex items-center justify-between rounded-xl bg-secondary/60 dark:bg-secondary/30 px-4 py-3.5 border border-[#f5f4eb] dark:border-white/[0.06]">
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center justify-center h-9 w-9 rounded-lg bg-green-500/15 dark:bg-green-400/15">
+                            <CircleDot className="h-4.5 w-4.5 text-green-600 dark:text-green-400" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">
+                              {t('masters.availableNow')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {t('masters.availableNowHint')}
+                            </p>
+                          </div>
+                        </div>
+                        <Switch
+                          checked={query.availableNow}
+                          onCheckedChange={(checked) =>
+                            setQuery((s) => ({
+                              ...s,
+                              page: 1,
+                              availableNow: checked,
+                            }))
+                          }
+                        />
+                      </div>
+
+                      {/* Price range */}
+                      <div className="space-y-3 rounded-xl bg-secondary/60 dark:bg-secondary/30 px-4 py-3.5 border border-[#f5f4eb] dark:border-white/[0.06]">
+                        <div className="flex items-center gap-3 mb-1">
+                          <div className="flex items-center justify-center h-9 w-9 rounded-lg bg-amber-500/15 dark:bg-amber-400/15">
+                            <DollarSign className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">
+                              {t('masters.priceRange')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {query.minPrice} – {query.maxPrice}{' '}
+                              {t('masters.currency')}
+                            </p>
+                          </div>
+                        </div>
+                        <Slider
+                          value={[query.minPrice, query.maxPrice]}
+                          onValueChange={([min, max]) =>
+                            setQuery((s) => ({
+                              ...s,
+                              page: 1,
+                              minPrice: min,
+                              maxPrice: max,
+                            }))
+                          }
+                          min={0}
+                          max={5000}
+                          step={50}
+                          className="mt-2"
+                        />
+                        <div className="flex gap-3 mt-2">
+                          <div className="flex-1">
+                            <Label className="text-xs text-muted-foreground">
+                              {t('masters.priceMin')}
+                            </Label>
+                            <Input
+                              type="number"
+                              min={0}
+                              max={query.maxPrice}
+                              value={query.minPrice}
+                              onChange={(e) =>
+                                setQuery((s) => ({
+                                  ...s,
+                                  page: 1,
+                                  minPrice: Math.max(
+                                    0,
+                                    Math.min(Number(e.target.value), s.maxPrice)
+                                  ),
+                                }))
+                              }
+                              className="h-8 text-sm border-[#f5f4eb] dark:border-white/10 bg-background"
+                            />
+                          </div>
+                          <div className="flex-1">
+                            <Label className="text-xs text-muted-foreground">
+                              {t('masters.priceMax')}
+                            </Label>
+                            <Input
+                              type="number"
+                              min={query.minPrice}
+                              max={5000}
+                              value={query.maxPrice}
+                              onChange={(e) =>
+                                setQuery((s) => ({
+                                  ...s,
+                                  page: 1,
+                                  maxPrice: Math.max(
+                                    s.minPrice,
+                                    Math.min(Number(e.target.value), 5000)
+                                  ),
+                                }))
+                              }
+                              className="h-8 text-sm border-[#f5f4eb] dark:border-white/10 bg-background"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </>
           )}
         </CardContent>
       </Card>
 
       <RecentlyViewed limit={6} />
 
+      {/* Results */}
       {list.isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {Array.from({ length: 12 }).map((_, i) => (
-            <CardSkeleton key={i} />
-          ))}
-        </div>
+        viewMode === 'list' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {Array.from({ length: 12 }).map((_, i) => (
+              <CardSkeleton key={i} />
+            ))}
+          </div>
+        ) : (
+          <MapSkeleton />
+        )
       ) : list.isError ? (
         <ErrorState error={list.error as any} onRetry={list.refetch} />
       ) : items.length ? (
         <>
-          <div className="mb-4 rounded-lg bg-amber-100/80 dark:bg-amber-900/15 px-4 py-2">
+          <div className="mb-4 rounded-lg bg-amber-100/80 dark:bg-amber-900/15 px-4 py-2 flex items-center justify-between">
             <p className="text-sm font-semibold text-primary">
               {t('masters.found', { count: total })}
             </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {items.map((m: any, idx: number) => (
-              <ScrollReveal key={m.id ?? m.userId ?? m.slug ?? idx} delay={idx * 0.03} duration={0.4}>
-                <MasterCard
-                  master={{
-                    ...m,
-                    displayName: `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() || 'Master',
-                  }}
-                  compact
-                />
-              </ScrollReveal>
-            ))}
+            {list.isFetching && (
+              <div className="flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                <span className="text-xs text-primary/70">Updating…</span>
+              </div>
+            )}
           </div>
 
+          <AnimatePresence mode="wait">
+            {viewMode === 'list' ? (
+              <motion.div
+                key="list"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                  {items.map((m: any, idx: number) => (
+                    <ScrollReveal
+                      key={m.id ?? m.userId ?? m.slug ?? idx}
+                      delay={idx * 0.03}
+                      duration={0.4}
+                    >
+                      <MasterCard
+                        master={{
+                          ...m,
+                          displayName:
+                            `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() ||
+                            'Master',
+                        }}
+                        compact
+                      />
+                    </ScrollReveal>
+                  ))}
+                </div>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="map"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+                style={{ height: 500 }}
+              >
+                <Suspense fallback={<MapSkeleton />}>
+                  <MastersMap
+                    masters={items.map((m: any) => ({
+                      ...m,
+                      displayName:
+                        `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() ||
+                        'Master',
+                    }))}
+                    className="h-full"
+                  />
+                </Suspense>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Pagination */}
           <Card className="mt-8 mb-4 border-2 border-[#f5f4eb] dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
             <CardContent className="p-4">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <Button
                   variant="outline"
                   disabled={!canPrev || list.isFetching}
-                  onClick={() => setQuery((s) => ({ ...s, page: s.page - 1 }))}
+                  onClick={() =>
+                    setQuery((s) => ({ ...s, page: s.page - 1 }))
+                  }
                   className="min-h-[44px] sm:min-h-11 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:-translate-x-0.5 transition-transform"
                 >
                   {t('common.prev')}
                 </Button>
                 <span className="px-4 py-2 rounded-md bg-amber-100/80 dark:bg-amber-900/15 font-semibold text-primary text-sm md:text-base">
-                  {t('common.page')} {query.page} {totalPages > 0 && t('common.pageOf', { total: totalPages })}
+                  {t('common.page')} {query.page}{' '}
+                  {totalPages > 0 &&
+                    t('common.pageOf', { total: totalPages })}
                 </span>
                 <Button
                   variant="outline"
                   disabled={!canNext || list.isFetching}
-                  onClick={() => setQuery((s) => ({ ...s, page: s.page + 1 }))}
+                  onClick={() =>
+                    setQuery((s) => ({ ...s, page: s.page + 1 }))
+                  }
                   className="min-h-[44px] sm:min-h-11 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 hover:translate-x-0.5 transition-transform"
                 >
                   {t('common.next')}
@@ -322,7 +737,18 @@ export default function MastersPage() {
           title={t('masters.noMastersFound')}
           description={t('masters.noMastersDescription')}
           actionLabel={t('masters.clearFilters')}
-          onAction={() => setQuery((s) => ({ ...s, page: 1, q: '', categoryValue: '', cityValue: '' }))}
+          onAction={() =>
+            setQuery((s) => ({
+              ...s,
+              page: 1,
+              q: '',
+              categoryValue: '',
+              cityValue: '',
+              availableNow: false,
+              minPrice: 0,
+              maxPrice: 5000,
+            }))
+          }
           icon="🔎"
         />
       )}

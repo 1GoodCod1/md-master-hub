@@ -11,7 +11,7 @@ export class CacheService {
   private readonly logger = new Logger(CacheService.name);
   private readonly defaultTTL = 300; // 5 minutes
 
-  constructor(private readonly redis: RedisService) {}
+  constructor(private readonly redis: RedisService) { }
 
   /**
    * Get value from cache
@@ -217,6 +217,9 @@ export class CacheService {
       tariffType?: string | null;
       minRating?: number | null;
       isFeatured?: boolean | null;
+      minPrice?: number | null;
+      maxPrice?: number | null;
+      availableNow?: boolean | null;
     }) => {
       return this.buildKey([
         'cache',
@@ -234,6 +237,9 @@ export class CacheService {
         params.isFeatured !== undefined && params.isFeatured !== null
           ? String(params.isFeatured)
           : 'null',
+        params.minPrice != null ? String(params.minPrice) : 'null',
+        params.maxPrice != null ? String(params.maxPrice) : 'null',
+        params.availableNow != null ? String(params.availableNow) : 'null',
       ]);
     },
 

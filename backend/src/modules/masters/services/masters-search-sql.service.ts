@@ -8,7 +8,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
  */
 @Injectable()
 export class MastersSearchSqlService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async getRankedMasterIds(params: {
     categoryId?: string;
@@ -16,6 +16,9 @@ export class MastersSearchSqlService {
     tariffType?: 'BASIC' | 'VIP' | 'PREMIUM';
     isFeatured?: boolean;
     minRating?: number;
+    minPrice?: number;
+    maxPrice?: number;
+    availableNow?: boolean;
     search?: string;
     skip: number;
     take: number;
@@ -28,6 +31,9 @@ export class MastersSearchSqlService {
       tariffType,
       isFeatured,
       minRating,
+      minPrice,
+      maxPrice,
+      availableNow,
       search,
       skip,
       take,
@@ -48,13 +54,38 @@ export class MastersSearchSqlService {
     if (minRating !== undefined)
       whereClauses.push(Prisma.sql`m."rating" >= ${minRating}`);
 
+    // Фильтр "Доступен сейчас" — isOnline + availabilityStatus = AVAILABLE
+    if (availableNow === true) {
+      whereClauses.push(Prisma.sql`m."isOnline" = true`);
+      whereClauses.push(Prisma.sql`m."availabilityStatus" = 'AVAILABLE'::"AvailabilityStatus"`);
+    }
+
+    // Фильтр по цене из services JSON
+    if (minPrice !== undefined) {
+      whereClauses.push(Prisma.sql`EXISTS (
+        SELECT 1 FROM jsonb_array_elements(m."services") AS s
+        WHERE (s->>'price')::numeric >= ${minPrice}
+      )`);
+    }
+    if (maxPrice !== undefined) {
+      whereClauses.push(Prisma.sql`EXISTS (
+        SELECT 1 FROM jsonb_array_elements(m."services") AS s
+        WHERE (s->>'price')::numeric <= ${maxPrice}
+      )`);
+    }
+
     if (search && search.trim()) {
       const searchPattern = `%${search.trim()}%`;
       whereClauses.push(Prisma.sql`(
         u."firstName" ILIKE ${searchPattern} OR
         u."lastName" ILIKE ${searchPattern} OR
         m."description" ILIKE ${searchPattern} OR
-        m."slug" ILIKE ${searchPattern}
+        m."slug" ILIKE ${searchPattern} OR
+        EXISTS (
+          SELECT 1 FROM jsonb_array_elements(m."services") AS s
+          WHERE (s->>'name') ILIKE ${searchPattern}
+            OR (s->>'description') ILIKE ${searchPattern}
+        )
       )`);
     }
 
@@ -162,11 +193,18 @@ export class MastersSearchSqlService {
     const sortMap: Record<string, Prisma.Sql> = {
       rating: Prisma.sql`m."rating"`,
       reviews: Prisma.sql`m."totalReviews"`,
+      totalReviews: Prisma.sql`m."totalReviews"`,
       experience: Prisma.sql`m."experienceYears"`,
       leads: Prisma.sql`m."leadsCount"`,
       leadsCount: Prisma.sql`m."leadsCount"`,
       views: Prisma.sql`m."views"`,
       createdAt: Prisma.sql`m."createdAt"`,
+      updatedAt: Prisma.sql`m."updatedAt"`,
+      price: Prisma.sql`COALESCE((
+        SELECT MIN((s->>'price')::numeric)
+        FROM jsonb_array_elements(m."services") AS s
+        WHERE s->>'price' IS NOT NULL
+      ), 0)`,
     };
 
     const sortField = sortMap[sortBy] || sortMap.rating;

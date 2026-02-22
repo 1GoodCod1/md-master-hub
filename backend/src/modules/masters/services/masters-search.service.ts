@@ -17,7 +17,7 @@ export class MastersSearchService {
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
     private readonly sqlService: MastersSearchSqlService,
-  ) {}
+  ) { }
 
   private static isUuid(s: string): boolean {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -32,6 +32,9 @@ export class MastersSearchService {
       tariffType,
       isFeatured,
       minRating,
+      minPrice,
+      maxPrice,
+      availableNow,
       search,
       page = 1,
       limit = 20,
@@ -75,6 +78,9 @@ export class MastersSearchService {
       tariffType: tariffType || null,
       minRating: minRating || null,
       isFeatured: isFeatured !== undefined ? isFeatured : null,
+      minPrice: minPrice ?? null,
+      maxPrice: maxPrice ?? null,
+      availableNow: availableNow ?? null,
     });
 
     // Пытаемся получить из кеша
@@ -94,6 +100,10 @@ export class MastersSearchService {
         if (cityId) where.cityId = cityId;
         if (isFeatured !== undefined) where.isFeatured = isFeatured;
         if (minRating !== undefined) where.rating = { gte: Number(minRating) };
+        if (availableNow === true) {
+          where.isOnline = true;
+          where.availabilityStatus = 'AVAILABLE';
+        }
 
         // Поиск по имени и описанию
         if (search && search.trim()) {
@@ -128,6 +138,9 @@ export class MastersSearchService {
           tariffType,
           isFeatured,
           minRating,
+          minPrice,
+          maxPrice,
+          availableNow,
           search,
           skip,
           take,
@@ -186,6 +199,9 @@ export class MastersSearchService {
               effectiveTariffType: eff,
               tariffType: eff,
               avatarUrl: avatarFile?.path ?? null,
+              latitude: (master as any).latitude ?? null,
+              longitude: (master as any).longitude ?? null,
+              services: (master as any).services ?? null,
             };
           }),
           meta: {

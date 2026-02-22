@@ -1,6 +1,7 @@
-export type SortBy = 'all' | 'createdAt' | 'rating' | 'views' | 'leadsCount';
+export type SortBy = 'all' | 'createdAt' | 'rating' | 'views' | 'leadsCount' | 'price' | 'totalReviews' | 'updatedAt';
 export type SortOrder = 'asc' | 'desc';
 
-export function defaultSortOrder(_sortBy: SortBy): SortOrder {
+export function defaultSortOrder(sortBy: SortBy): SortOrder {
+  if (sortBy === 'price') return 'asc';
   return 'desc';
 }

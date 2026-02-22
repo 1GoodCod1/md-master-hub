@@ -401,7 +401,14 @@ export class MastersSearchService {
             take: limit,
           });
 
-          return masters.map((m) => sanitizePublicMaster(m));
+          return masters.map((m) => {
+            const sanitized = sanitizePublicMaster(m);
+            const avatarFile = m.avatarFile as { path?: string } | null | undefined;
+            return {
+              ...sanitized,
+              avatarUrl: avatarFile?.path ?? null,
+            };
+          });
         },
         this.cache.ttl.popularMasters, // 10 minutes
       );
@@ -437,7 +444,14 @@ export class MastersSearchService {
             take: limit,
           });
 
-          return masters.map((m) => sanitizePublicMaster(m));
+          return masters.map((m) => {
+            const sanitized = sanitizePublicMaster(m);
+            const avatarFile = m.avatarFile as { path?: string } | null | undefined;
+            return {
+              ...sanitized,
+              avatarUrl: avatarFile?.path ?? null,
+            };
+          });
         },
         this.cache.ttl.newMasters, // 5 minutes
       );

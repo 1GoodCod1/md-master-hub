@@ -8,7 +8,7 @@ import { mediaUrl } from '@/utils/media';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
-const CLIENT_PHOTO_LIMIT = 2;
+const CLIENT_PHOTO_LIMIT = 1;
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null;
@@ -32,7 +32,9 @@ export function useClientProfile() {
   const photos = useClientsMyPhotosQuery();
   const [removePhoto, removePhotoState] = useClientsRemovePhotoMutation();
 
-  const user = me.data ?? null;
+  const rawMe = me.data;
+  const dataMe = isRecord(rawMe) && 'data' in rawMe ? rawMe.data : rawMe;
+  const user = isRecord(dataMe) && 'user' in dataMe && isRecord(dataMe.user) ? dataMe.user : dataMe;
 
   const statusRaw = statusQuery.data;
   const statusVerified =
@@ -47,24 +49,23 @@ export function useClientProfile() {
 
   const phoneVerified = !!(isRecord(user) && user.phoneVerified === true) || statusVerified;
   const isVerified = Boolean(isRecord(user) && user.isVerified === true);
-  // Для клиента используем только avatarFile пользователя (не masterProfile)
-  const avatarPath =
-    isRecord(user) &&
-    isRecord(user.avatarFile) &&
-    typeof user.avatarFile.path === 'string'
-      ? user.avatarFile.path
-      : undefined;
+
+  // Достаем аватар из двух источников: из профиля пользователя или из списка фото по avatarFileId
+  const avatarFileFromUser = isRecord(user) && isRecord(user.avatarFile) ? user.avatarFile : null;
+  const avatarFileId = (avatarFileFromUser?.id as string) || photos.data?.avatarFileId || null;
+
+  const photoItems = Array.isArray(photos.data?.items) ? photos.data.items : [];
+
+  const avatarFile = avatarFileFromUser || (photoItems.find((p: any) => p.id === avatarFileId) as any);
+  const avatarPath = typeof avatarFile?.path === 'string' ? avatarFile.path : undefined;
   const avatarUrl = avatarPath ? mediaUrl(avatarPath) : null;
 
-  // Данные галереи фото
-  const avatarFileId = photos.data?.avatarFileId ?? null;
-  const photoItems = Array.isArray(photos.data?.items) ? photos.data.items : [];
   const reachedLimit = photoItems.length >= CLIENT_PHOTO_LIMIT;
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!isVerified) {
+    if (!phoneVerified) {
       toast.error(t('clientProfile.uploadDisabledVerification'));
       e.target.value = '';
       return;
@@ -83,23 +84,49 @@ export function useClientProfile() {
       return;
     }
 
-    // Проверка лимита фото
-    if (reachedLimit) {
-      toast.error(t('clientProfile.photoLimitReached', { current: photoItems.length, limit: CLIENT_PHOTO_LIMIT }));
-      e.target.value = '';
-      return;
-    }
+
 
     try {
-      // 1. Загружаем файл на сервер (добавится в галерею через files.service addToClientGalleryIfPossible)
-      await upload({ file }).unwrap();
-      toast.success(t('clientProfile.photoUploaded'));
+      // 1. Capture old ID BEFORE doing anything
+      const oldFileId = avatarFileId;
+      const oldPhotos = [...photoItems];
 
-      // 2. Обновляем галерею и профиль; аватар задаётся только через My Photo Gallery (set/remove)
-      await photos.refetch();
+      // 2. Upload NEW file
+      const uploadResult = await upload({ file }).unwrap() as any;
+      const newFileId = uploadResult?.id || uploadResult?.data?.id;
+
+      if (!newFileId) {
+        throw new Error('Failed to get ID from upload result');
+      }
+
+      // 3. Set as avatar IMMEDIATELY
+      await setAvatar({ fileId: String(newFileId) }).unwrap();
+
+      // 4. Force refetch to update UI ASAP
       await me.refetch();
+      await photos.refetch();
+
+      toast.success(t('clientProfile.avatarUpdated'));
+
+      // 5. CLEANUP OLD PHOTOS (only if they are NOT the new one)
+      // We remove the old avatar and any other leftover photos to keep it strictly 1-photo system
+      const filesToRemove = oldPhotos.map((p: any) => p.id).filter(id => id && id !== newFileId);
+      if (oldFileId && !filesToRemove.includes(oldFileId) && oldFileId !== newFileId) {
+        filesToRemove.push(oldFileId);
+      }
+
+      for (const idToRemove of filesToRemove) {
+        try {
+          await removePhoto({ fileId: String(idToRemove) }).unwrap();
+        } catch (e) {
+          console.warn('Cleanup failed for id:', idToRemove);
+        }
+      }
+
+      // Final refetch after cleanup
+      await photos.refetch();
     } catch (err: unknown) {
-      console.error('Upload error:', err);
+      console.error('Avatar update error:', err);
       toast.error(toErrorMessage(err) ?? t('clientProfile.uploadFailed'));
     } finally {
       e.target.value = '';

@@ -13,7 +13,18 @@ import { setLanguage } from '@/i18n';
 import type { SupportedLanguage } from './types';
 import { cn } from '@/lib/utils';
 
-const SCROLL_THRESHOLD = 300;
+const SCROLL_THRESHOLD = 150;
+
+function getScrollTop(): number {
+  const win =
+    typeof window.scrollY === 'number' ? window.scrollY : 0;
+  const docEl = document.documentElement.scrollTop ?? 0;
+  const body = document.body.scrollTop ?? 0;
+  const main = document.querySelector('main');
+  const mainScroll =
+    main && main.scrollHeight > main.clientHeight ? main.scrollTop : 0;
+  return Math.max(win, docEl, body, mainScroll, 0);
+}
 
 export function useAppShell() {
   const navigate = useNavigate();
@@ -45,14 +56,45 @@ export function useAppShell() {
   }, [restoring, isAuthed, role, isLoadingMe]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(
-        (window.scrollY || document.documentElement.scrollTop) > SCROLL_THRESHOLD
-      );
+    const updateShow = (scrollValue?: number) => {
+      const top = scrollValue ?? getScrollTop();
+      setShowScrollTop(top > SCROLL_THRESHOLD);
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    const onScroll = (e: Event) => {
+      const target = e.target;
+      if (target instanceof Element && typeof (target as HTMLElement).scrollTop === 'number') {
+        updateShow(Math.max(getScrollTop(), (target as HTMLElement).scrollTop));
+      } else {
+        updateShow();
+      }
+    };
+    const rafId = { current: 0 };
+    const scheduleUpdate = () => {
+      if (rafId.current) cancelAnimationFrame(rafId.current);
+      rafId.current = requestAnimationFrame(() => updateShow());
+    };
+    updateShow();
+    const t1 = setTimeout(updateShow, 100);
+    const t2 = setTimeout(updateShow, 400);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('scroll', onScroll, { passive: true, capture: true });
+    document.documentElement.addEventListener('scroll', onScroll, { passive: true });
+    document.body.addEventListener('scroll', onScroll, { passive: true });
+    const main = document.querySelector('main');
+    main?.addEventListener('scroll', onScroll, { passive: true });
+    const interval = setInterval(scheduleUpdate, 120);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('scroll', onScroll, true);
+      document.documentElement.removeEventListener('scroll', onScroll);
+      document.body.removeEventListener('scroll', onScroll);
+      main?.removeEventListener('scroll', onScroll);
+      clearInterval(interval);
+      if (rafId.current) cancelAnimationFrame(rafId.current);
+    };
+  }, [location.pathname]);
 
   const isDashboardOrAdmin =
     location.pathname.startsWith('/dashboard') ||
@@ -79,7 +121,27 @@ export function useAppShell() {
 
   const closeMobileNav = () => setMobileNavOpen(false);
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollToTop = () => {
+    const duration = 600;
+    const start = performance.now();
+    const startY = getScrollTop();
+
+    const step = (now: number) => {
+      const elapsed = now - start;
+      const t = Math.min(elapsed / duration, 1);
+      const easeOut = 1 - (1 - t) * (1 - t);
+      const y = Math.round(startY * (1 - easeOut));
+      window.scrollTo(0, y);
+      document.documentElement.scrollTop = y;
+      document.body.scrollTop = y;
+      const main = document.querySelector('main');
+      if (main && main.scrollHeight > main.clientHeight) {
+        (main as HTMLElement).scrollTop = y;
+      }
+      if (t < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
 
   async function onLogout() {
     setMobileNavOpen(false);

@@ -78,6 +78,8 @@ html {
   -webkit-text-size-adjust: 100%;
   /* Prevent horizontal pull-to-refresh overflow on mobile */
   overscroll-behavior-x: none;
+  /* Always show vertical scrollbar track so layout width never jumps when content length changes */
+  overflow-y: scroll;
 }
 
 html,

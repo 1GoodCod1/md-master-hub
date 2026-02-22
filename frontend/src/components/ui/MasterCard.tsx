@@ -248,7 +248,7 @@ export const MasterCard = React.memo(function MasterCard({
           >
             <div
               className={cn(
-                'h-20 w-20 overflow-hidden rounded-full border-[3px] border-white shadow-md dark:border-white/20 dark:shadow-black/50'
+                'flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-[3px] border-white shadow-md dark:border-white/20 dark:shadow-black/50'
               )}
             >
               {avatarSrc ? (
@@ -258,14 +258,17 @@ export const MasterCard = React.memo(function MasterCard({
                   objectFit="cover"
                   skeletonHeight={80}
                   skeletonWidth={80}
+                  className="h-full w-full shrink-0"
                   style={{ borderRadius: '50%' }}
                 />
               ) : (
-                <AvatarPlaceholder
-                  role="master"
-                  height={80}
-                  variant={placeholderVariant}
-                />
+                <div className="h-full w-full">
+                  <AvatarPlaceholder
+                    role="master"
+                    height={80}
+                    variant={placeholderVariant}
+                  />
+                </div>
               )}
             </div>
           </OnlineStatusBadge>

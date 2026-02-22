@@ -9,10 +9,13 @@ import { RedisModule } from '../shared/redis/redis.module';
 import { WebSocketModule } from '../websocket/websocket.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 
+import { CacheModule } from '../shared/cache/cache.module';
+
 @Module({
   imports: [
     PrismaModule,
     RedisModule,
+    CacheModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
@@ -27,4 +30,4 @@ import { NotificationsModule } from '../notifications/notifications.module';
   providers: [ChatService, ChatGateway],
   exports: [ChatService, ChatGateway],
 })
-export class ChatModule {}
+export class ChatModule { }

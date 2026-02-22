@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next';
-import { Star, Paperclip, Trash2 } from 'lucide-react';
+import { Star, Paperclip, Trash2, MessageSquarePlus } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { cn } from '@/lib/utils';
 
 interface ReviewModalProps {
   isOpen: boolean;
@@ -24,6 +26,8 @@ interface ReviewModalProps {
   onPhotosChange: (photos: File[]) => void;
   onSubmit: () => void;
 }
+
+const RATING_LABELS = ['', 'Ужасно', 'Плохо', 'Нормально', 'Хорошо', 'Отлично'];
 
 export default function ReviewModal({
   isOpen,
@@ -56,109 +60,148 @@ export default function ReviewModal({
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-bold">
-            {t('reviews.leaveReview')} — {masterName}
+          <DialogTitle className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400">
+              <MessageSquarePlus className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <div className="font-bold leading-snug">{t('reviews.leaveReview')}</div>
+              <div className="text-sm text-muted-foreground font-normal truncate">{masterName}</div>
+            </div>
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-6 pt-2">
-          <div>
-            <Label className="mb-1.5 block text-sm text-muted-foreground">
-              {t('reviews.rating')}
-            </Label>
-            <div className="flex gap-0.5">
-              {[1, 2, 3, 4, 5].map((v) => (
-                <button
-                  key={v}
-                  type="button"
-                  className="rounded p-0.5 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-ring"
-                  onClick={() => onRatingChange(v)}
-                  aria-label={`${v} star${v > 1 ? 's' : ''}`}
-                >
-                  <Star
-                    className={`size-8 ${v <= rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/40'}`}
-                  />
-                </button>
-              ))}
+        <DialogBody>
+          <div className="flex flex-col gap-6">
+            {/* Rating */}
+            <div>
+              <Label className="mb-3 block text-sm font-semibold">
+                {t('reviews.rating')}
+              </Label>
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      className="rounded-lg p-1 transition-all duration-150 hover:scale-110 focus:outline-none focus:ring-2 focus:ring-ring"
+                      onClick={() => onRatingChange(v)}
+                      aria-label={`${v} star${v > 1 ? 's' : ''}`}
+                    >
+                      <Star
+                        className={cn(
+                          'size-9 transition-all duration-150',
+                          v <= rating
+                            ? 'fill-amber-400 text-amber-400 drop-shadow-sm'
+                            : 'text-muted-foreground/30 hover:text-amber-300',
+                        )}
+                      />
+                    </button>
+                  ))}
+                </div>
+                {rating > 0 && (
+                  <p className="text-sm font-medium text-amber-600 dark:text-amber-400 animate-in fade-in duration-200">
+                    {RATING_LABELS[rating]}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Comment */}
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="review-comment" className="text-sm font-semibold">
+                {t('reviews.comment')}
+              </Label>
+              <Textarea
+                id="review-comment"
+                rows={4}
+                placeholder={t('reviews.commentPlaceholder')}
+                value={comment}
+                onChange={(e) => onCommentChange(e.target.value)}
+                className="resize-none"
+              />
+            </div>
+
+            {/* Photos */}
+            <div>
+              <input
+                id="review-photos"
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={handleFileSelect}
+              />
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={photos.length >= 5}
+                className={cn(
+                  'gap-2 transition-all duration-150',
+                  photos.length < 5
+                    ? 'border-border text-muted-foreground hover:border-amber-500/50 hover:bg-amber-50/50 hover:text-amber-700 dark:hover:border-amber-500/40 dark:hover:bg-amber-500/10 dark:hover:text-amber-400'
+                    : 'opacity-50',
+                )}
+                asChild={photos.length < 5}
+              >
+                {photos.length < 5 ? (
+                  <label htmlFor="review-photos" className="cursor-pointer">
+                    <Paperclip className="size-4" />
+                    {t('reviews.addPhotos')} ({photos.length}/5)
+                  </label>
+                ) : (
+                  <span>
+                    <Paperclip className="size-4" />
+                    {t('reviews.addPhotos')} (5/5)
+                  </span>
+                )}
+              </Button>
+              {photos.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {photos.map((f, i) => (
+                    <div
+                      key={i}
+                      className="group relative size-16 overflow-hidden rounded-xl border-2 border-border shadow-sm"
+                    >
+                      <img
+                        src={URL.createObjectURL(f)}
+                        alt=""
+                        className="size-full object-cover"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemovePhoto(i)}
+                        className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-150 text-white"
+                        aria-label={t('common.delete')}
+                      >
+                        <Trash2 className="size-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
+        </DialogBody>
 
-          <div className="flex flex-col gap-2">
-            <Label htmlFor="review-comment" className="text-sm text-muted-foreground">
-              {t('reviews.comment')}
-            </Label>
-            <Textarea
-              id="review-comment"
-              rows={3}
-              placeholder={t('reviews.commentPlaceholder')}
-              value={comment}
-              onChange={(e) => onCommentChange(e.target.value)}
-              className="resize-none"
-            />
-          </div>
-
-          <div>
-            <input
-              id="review-photos"
-              type="file"
-              accept="image/*"
-              multiple
-              className="hidden"
-              onChange={handleFileSelect}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              disabled={photos.length >= 5}
-              className="gap-1.5 border-border text-muted-foreground hover:border-primary hover:bg-primary/5 hover:text-primary"
-              asChild={photos.length < 5}
-            >
-              {photos.length < 5 ? (
-                <label htmlFor="review-photos" className="cursor-pointer">
-                  <Paperclip className="size-4" />
-                  {t('reviews.addPhotos')} ({photos.length}/5)
-                </label>
-              ) : (
-                <span>
-                  <Paperclip className="size-4" />
-                  {t('reviews.addPhotos')} (5/5)
-                </span>
-              )}
-            </Button>
-            {photos.length > 0 && (
-              <div className="mt-2 flex flex-wrap gap-1">
-                {photos.map((f, i) => (
-                  <div
-                    key={i}
-                    className="relative size-14 overflow-hidden rounded-md border border-border"
-                  >
-                    <img
-                      src={URL.createObjectURL(f)}
-                      alt=""
-                      className="size-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => handleRemovePhoto(i)}
-                      className="absolute right-0 top-0 flex size-6 items-center justify-center bg-black/50 text-white hover:bg-black/70"
-                      aria-label={t('common.delete')}
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        <DialogFooter className="gap-2 pt-4">
-          <Button variant="ghost" onClick={onClose}>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={isLoading}>
             {t('common.cancel')}
           </Button>
-          <Button onClick={onSubmit} disabled={isLoading}>
-            {isLoading ? t('common.loading') : t('reviews.submit')}
+          <Button
+            onClick={onSubmit}
+            disabled={isLoading || rating === 0}
+            className="gap-2"
+          >
+            {isLoading ? (
+              <>
+                <span className="size-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                {t('common.loading')}
+              </>
+            ) : (
+              t('reviews.submit')
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

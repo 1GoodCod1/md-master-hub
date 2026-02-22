@@ -11,6 +11,7 @@ import { LeadsSpamService } from './services/leads-spam.service';
 import { LeadsAnalyticsService } from './services/leads-analytics.service';
 import { LeadsQueryService } from './services/leads-query.service';
 import { LeadsActionsService } from './services/leads-actions.service';
+import { MastersAvailabilityService } from '../masters/services/masters-availability.service';
 
 @Injectable()
 export class LeadsService {
@@ -23,7 +24,8 @@ export class LeadsService {
     private readonly analyticsService: LeadsAnalyticsService,
     private readonly queryService: LeadsQueryService,
     private readonly actionsService: LeadsActionsService,
-  ) {}
+    private readonly availabilityService: MastersAvailabilityService,
+  ) { }
 
   /**
    * Главный метод создания лида (Координатор)
@@ -110,11 +112,11 @@ export class LeadsService {
         isPremium,
         files: fileIds?.length
           ? {
-              createMany: {
-                data: fileIds.map((id) => ({ fileId: id })),
-                skipDuplicates: true,
-              },
-            }
+            createMany: {
+              data: fileIds.map((id) => ({ fileId: id })),
+              skipDuplicates: true,
+            },
+          }
           : undefined,
       },
       include: {
@@ -122,36 +124,8 @@ export class LeadsService {
       },
     });
 
-    // 6. Увеличение счетчика лидов за день и активных лидов
-    const updatedMaster = await this.prisma.master.update({
-      where: { id: masterId },
-      data: {
-        leadsReceivedToday: {
-          increment: 1,
-        },
-        currentActiveLeads: {
-          increment: 1,
-        },
-      },
-      select: {
-        currentActiveLeads: true,
-        maxActiveLeads: true,
-        availabilityStatus: true,
-      },
-    });
-
-    // Автоматически установить статус BUSY если достигнут лимит
-    if (
-      updatedMaster.currentActiveLeads >= updatedMaster.maxActiveLeads &&
-      updatedMaster.availabilityStatus === 'AVAILABLE'
-    ) {
-      await this.prisma.master.update({
-        where: { id: masterId },
-        data: {
-          availabilityStatus: 'BUSY',
-        },
-      });
-    }
+    // 6. Увеличение счетчика лидов за день и активных лидов (Через централизованный сервис)
+    const updatedMaster = await this.availabilityService.incrementActiveLeads(masterId);
 
     // 7. Пост-процессинг (Аналитика, Счётчики, Кеш)
     await this.analyticsService.handlePostCreation(masterId);
@@ -207,7 +181,7 @@ export class LeadsService {
             .trim() || 'мастеру';
         await this.inAppNotifications
           .notifyLeadSentToClient(clientId, { leadId: lead.id, masterName })
-          .catch(() => {});
+          .catch(() => { });
       } catch (err) {
         console.error('Failed to send lead-sent notification to client:', err);
       }

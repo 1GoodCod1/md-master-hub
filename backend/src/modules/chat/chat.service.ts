@@ -11,6 +11,7 @@ import { CreateConversationDto, SendMessageDto } from './dto';
 import { Prisma, SenderType } from '@prisma/client';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { isOutOfHours } from './utils/is-out-of-hours.util';
+import { CacheService } from '../shared/cache/cache.service';
 
 /** Minimal user for chat - HTTP has full JwtUser, WebSocket has { id, role } */
 type ChatUser = Pick<JwtUser, 'id' | 'role'>;
@@ -56,7 +57,8 @@ export class ChatService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
-  ) {}
+    private readonly cache: CacheService,
+  ) { }
 
   private readonly autoresponderWindowSeconds = 3 * 60 * 60; // 3h
   private readonly defaultAutoresponderMessage =
@@ -428,10 +430,10 @@ export class ChatService {
         content: dto.content,
         files: dto.fileIds?.length
           ? {
-              create: dto.fileIds.map((fileId) => ({
-                fileId,
-              })),
-            }
+            create: dto.fileIds.map((fileId) => ({
+              fileId,
+            })),
+          }
           : undefined,
       },
       include: {
@@ -459,6 +461,9 @@ export class ChatService {
     this.logger.log(
       `Message sent in conversation ${conversationId} by ${senderType}`,
     );
+
+    // Auto-transition lead status NEW -> IN_PROGRESS on first exchange
+    void this.checkLeadTransition(conversationId);
 
     const conversationInfo: ConversationInfo = {
       id: conversation.id,
@@ -535,6 +540,8 @@ export class ChatService {
       where: { id: conversationId },
       data: { lastMessageAt: new Date() },
     });
+
+    void this.checkLeadTransition(conversationId);
 
     return { ...message, conversation: conversationInfo };
   }
@@ -716,6 +723,64 @@ export class ChatService {
       }
     } else {
       throw new ForbiddenException('Invalid role');
+    }
+  }
+
+  /**
+   * Проверка возможности перевода лида NEW -> IN_PROGRESS при обмене сообщениями.
+   */
+  private async checkLeadTransition(conversationId: string) {
+    try {
+      const conversation = await this.prisma.conversation.findUnique({
+        where: { id: conversationId },
+        select: {
+          id: true,
+          leadId: true,
+          masterId: true,
+          lead: {
+            select: { status: true },
+          },
+        },
+      });
+
+      if (!conversation?.leadId || conversation.lead?.status !== 'NEW') {
+        return;
+      }
+
+      // Проверяем наличие сообщений от обеих сторон
+      const [msgMaster, msgClient] = await Promise.all([
+        this.prisma.message.findFirst({
+          where: { conversationId, senderType: SenderType.MASTER },
+          select: { id: true },
+        }),
+        this.prisma.message.findFirst({
+          where: { conversationId, senderType: SenderType.CLIENT },
+          select: { id: true },
+        }),
+      ]);
+
+      if (msgMaster && msgClient) {
+        await this.prisma.lead.update({
+          where: { id: conversation.leadId },
+          data: {
+            status: 'IN_PROGRESS',
+            updatedAt: new Date(),
+          },
+        });
+
+        this.logger.log(
+          `Lead ${conversation.leadId} auto-transitioned to IN_PROGRESS due to chat message exchange`,
+        );
+
+        // Инвалидация кеша (аналогично LeadsActionsService)
+        await this.cache.invalidate(`cache:master:${conversation.masterId}:leads:*`);
+        await this.cache.del(this.cache.keys.masterStats(conversation.masterId));
+      }
+    } catch (error) {
+      this.logger.error(
+        `Failed to check lead transition for conversation ${conversationId}:`,
+        error,
+      );
     }
   }
 }

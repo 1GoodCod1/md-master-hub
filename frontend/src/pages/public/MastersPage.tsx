@@ -12,6 +12,7 @@ import {
   ChevronUp,
   CircleDot,
   DollarSign,
+  Tag,
 } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import {
@@ -19,6 +20,7 @@ import {
   useMastersSearchQuery,
   type MastersQuery,
 } from '@/features/masters/mastersApi';
+import { usePromotionsActiveQuery } from '@/features/promotions/promotionsApi';
 import { useRecommendationsTrackMutation } from '@/features/recommendations/recommendationsApi';
 import { ErrorState } from '@/components/common/States';
 import { MasterCard } from '@/components/ui/MasterCard';
@@ -91,6 +93,15 @@ export default function MastersPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMastersFiltersQuery();
+  const { data: activePromotions = [] } = usePromotionsActiveQuery({ limit: 100 });
+  const promotionDiscountByMasterId = useMemo((): Record<string, number> => {
+    const record: Record<string, number> = {};
+    for (const p of activePromotions) {
+      const id = p.masterId ?? (p.master as { id?: string })?.id;
+      if (id && typeof p.discount === 'number' && record[id] === undefined) record[id] = p.discount;
+    }
+    return record;
+  }, [activePromotions]);
 
   const urlQ = searchParams.get('q');
   const urlSortBy = searchParams.get('sortBy') as SortBy | null;
@@ -98,6 +109,7 @@ export default function MastersPage() {
   const urlCategoryId = searchParams.get('categoryId');
   const urlCityId = searchParams.get('cityId');
   const urlAvailable = searchParams.get('availableNow');
+  const urlHasPromotion = searchParams.get('hasPromotion');
   const urlMinPrice = searchParams.get('minPrice');
   const urlMaxPrice = searchParams.get('maxPrice');
 
@@ -125,16 +137,26 @@ export default function MastersPage() {
       ? urlSortOrder
       : 'desc') as SortOrder,
     availableNow: urlAvailable === 'true',
+    hasPromotion: urlHasPromotion === 'true',
     minPrice: urlMinPrice ? Number(urlMinPrice) : 0,
     maxPrice: urlMaxPrice ? Number(urlMaxPrice) : 5000,
   });
 
   const [showAdvanced, setShowAdvanced] = useState(
-    query.availableNow || query.minPrice > 0 || query.maxPrice < 5000
+    query.availableNow || query.hasPromotion || query.minPrice > 0 || query.maxPrice < 5000
   );
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  // Локальные значения слайдеров — обновляем query только по commit, чтобы не лагало при перетаскивании
+  const [priceMinLocal, setPriceMinLocal] = useState(query.minPrice);
+  const [priceMaxLocal, setPriceMaxLocal] = useState(query.maxPrice);
 
   const isInitialMount = useRef(true);
+
+  // Синхронизация локальных значений слайдеров с query (ввод в поля, сброс фильтров)
+  useEffect(() => {
+    setPriceMinLocal((prev) => (query.minPrice !== prev ? query.minPrice : prev));
+    setPriceMaxLocal((prev) => (query.maxPrice !== prev ? query.maxPrice : prev));
+  }, [query.minPrice, query.maxPrice]);
 
   useEffect(() => {
     if (isInitialMount.current) {
@@ -150,6 +172,7 @@ export default function MastersPage() {
     if (query.categoryValue) params.set('categoryId', query.categoryValue);
     if (query.cityValue) params.set('cityId', query.cityValue);
     if (query.availableNow) params.set('availableNow', 'true');
+    if (query.hasPromotion) params.set('hasPromotion', 'true');
     if (query.minPrice > 0) params.set('minPrice', String(query.minPrice));
     if (query.maxPrice < 5000) params.set('maxPrice', String(query.maxPrice));
     setSearchParams(params, { replace: true });
@@ -160,6 +183,7 @@ export default function MastersPage() {
     query.categoryValue,
     query.cityValue,
     query.availableNow,
+    query.hasPromotion,
     query.minPrice,
     query.maxPrice,
     setSearchParams,
@@ -183,6 +207,18 @@ export default function MastersPage() {
 
   const categories = filters.data?.categories ?? [];
   const cities = filters.data?.cities ?? [];
+  const priceRange = filters.data?.priceRange ?? { min: 0, max: 5000 };
+  const priceMinClamp = (v: number) =>
+    Math.max(priceRange.min, Math.min(v, priceRange.max));
+  const priceMaxClamp = (v: number) =>
+    Math.min(priceRange.max, Math.max(v, priceRange.min));
+  const clampedMinPrice = priceMinClamp(query.minPrice);
+  const clampedMaxPrice = priceMaxClamp(query.maxPrice);
+  const priceStep = useMemo(
+    () => Math.max(1, Math.floor((priceRange.max - priceRange.min) / 100)),
+    [priceRange.min, priceRange.max]
+  );
+  const thumbAmberClass = '!bg-amber-600 !border-amber-700 dark:!bg-amber-500 dark:!border-amber-600';
 
   const getCategoryLabel = (c: MastersFilterItem) => {
     const slug = c?.slug ?? c?.value;
@@ -220,8 +256,9 @@ export default function MastersPage() {
     if (query.cityValue) a.cityId = query.cityValue;
     if (query.sortBy !== 'all') a.sortBy = query.sortBy as MastersQuery['sortBy'];
     if (query.availableNow) a.availableNow = true;
-    if (debouncedMinPrice > 0) a.minPrice = debouncedMinPrice;
-    if (debouncedMaxPrice < 5000) a.maxPrice = debouncedMaxPrice;
+    if (query.hasPromotion) a.hasPromotion = true;
+    if (debouncedMinPrice > priceRange.min) a.minPrice = debouncedMinPrice;
+    if (debouncedMaxPrice < priceRange.max) a.maxPrice = debouncedMaxPrice;
     return a;
   }, [
     query.page,
@@ -231,9 +268,12 @@ export default function MastersPage() {
     query.categoryValue,
     query.cityValue,
     query.availableNow,
+    query.hasPromotion,
     debouncedQ,
     debouncedMinPrice,
     debouncedMaxPrice,
+    priceRange.min,
+    priceRange.max,
   ]);
 
   const list = useMastersSearchQuery(searchArgs);
@@ -254,8 +294,9 @@ export default function MastersPage() {
       sortBy: 'all',
       sortOrder: 'desc',
       availableNow: false,
-      minPrice: 0,
-      maxPrice: 5000,
+      hasPromotion: false,
+      minPrice: priceRange.min,
+      maxPrice: priceRange.max,
     }));
     setShowAdvanced(false);
   };
@@ -264,8 +305,9 @@ export default function MastersPage() {
     query.categoryValue,
     query.cityValue,
     query.availableNow,
-    query.minPrice > 0,
-    query.maxPrice < 5000,
+    query.hasPromotion,
+    query.minPrice > priceRange.min,
+    query.maxPrice < priceRange.max,
     query.q.trim(),
     query.sortBy !== 'all',
   ].filter(Boolean).length;
@@ -525,21 +567,62 @@ export default function MastersPage() {
                             </p>
                           </div>
                         </div>
-                        <Switch
-                          checked={query.availableNow}
-                          onCheckedChange={(checked) =>
-                            setQuery((s) => ({
-                              ...s,
-                              page: 1,
-                              availableNow: checked,
-                            }))
-                          }
-                        />
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                            {query.availableNow ? t('masters.switchOn') : t('masters.switchOff')}
+                          </span>
+                          <Switch
+                            size="large"
+                            variant="green"
+                            checked={query.availableNow}
+                            onCheckedChange={(checked) =>
+                              setQuery((s) => ({
+                                ...s,
+                                page: 1,
+                                availableNow: checked,
+                              }))
+                            }
+                          />
+                        </div>
                       </div>
 
-                      {/* Price range */}
-                      <div className="space-y-3 rounded-xl bg-secondary/60 dark:bg-secondary/30 px-4 py-3.5 border border-[#f5f4eb] dark:border-white/[0.06]">
-                        <div className="flex items-center gap-3 mb-1">
+                      {/* With promotion */}
+                      <div className="flex items-center justify-between rounded-xl bg-secondary/60 dark:bg-secondary/30 px-4 py-3.5 border border-[#f5f4eb] dark:border-white/[0.06]">
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center justify-center h-9 w-9 rounded-lg bg-rose-500/15 dark:bg-rose-400/15">
+                            <Tag className="h-4.5 w-4.5 text-rose-600 dark:text-rose-400" />
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-foreground">
+                              {t('masters.withPromotion')}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {t('masters.withPromotionHint')}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs font-medium text-muted-foreground tabular-nums">
+                            {query.hasPromotion ? t('masters.switchOn') : t('masters.switchOff')}
+                          </span>
+                          <Switch
+                            size="large"
+                            variant="rose"
+                            checked={query.hasPromotion}
+                            onCheckedChange={(checked) =>
+                              setQuery((s) => ({
+                                ...s,
+                                page: 1,
+                                hasPromotion: checked,
+                              }))
+                            }
+                          />
+                        </div>
+                      </div>
+
+                      {/* Price range — отдельные прогресс-бары для мин и макс */}
+                      <div className="space-y-4 rounded-xl bg-secondary/60 dark:bg-secondary/30 px-4 py-3.5 border border-[#f5f4eb] dark:border-white/[0.06]">
+                        <div className="flex items-center gap-3 mb-2">
                           <div className="flex items-center justify-center h-9 w-9 rounded-lg bg-amber-500/15 dark:bg-amber-400/15">
                             <DollarSign className="h-4.5 w-4.5 text-amber-600 dark:text-amber-400" />
                           </div>
@@ -548,70 +631,109 @@ export default function MastersPage() {
                               {t('masters.priceRange')}
                             </p>
                             <p className="text-xs text-muted-foreground">
-                              {query.minPrice} – {query.maxPrice}{' '}
+                              {clampedMinPrice} – {clampedMaxPrice}{' '}
                               {t('masters.currency')}
                             </p>
                           </div>
                         </div>
-                        <Slider
-                          value={[query.minPrice, query.maxPrice]}
-                          onValueChange={([min, max]) =>
-                            setQuery((s) => ({
-                              ...s,
-                              page: 1,
-                              minPrice: min,
-                              maxPrice: max,
-                            }))
-                          }
-                          min={0}
-                          max={5000}
-                          step={50}
-                          className="mt-2"
-                        />
-                        <div className="flex gap-3 mt-2">
-                          <div className="flex-1">
-                            <Label className="text-xs text-muted-foreground">
-                              {t('masters.priceMin')}
-                            </Label>
-                            <Input
-                              type="number"
-                              min={0}
-                              max={query.maxPrice}
-                              value={query.minPrice}
-                              onChange={(e) =>
-                                setQuery((s) => ({
-                                  ...s,
-                                  page: 1,
-                                  minPrice: Math.max(
-                                    0,
-                                    Math.min(Number(e.target.value), s.maxPrice)
-                                  ),
-                                }))
-                              }
-                              className="h-8 text-sm border-[#f5f4eb] dark:border-white/10 bg-background"
-                            />
+                        <div className="space-y-4">
+                          {/* Мин: прогресс-бар + поле */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <Label className="text-xs font-medium text-foreground">
+                                {t('masters.priceMin')}
+                              </Label>
+                              <span className="text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                                {priceMinClamp(Math.min(priceMinLocal, priceMaxLocal))} {t('masters.currency')}
+                              </span>
+                            </div>
+                            <div className="flex gap-2 items-center">
+                              <div className="flex-1 min-w-0 [&_.relative]:!h-2.5 [&_.relative]:!rounded-full [&_.relative>:first-child]:!bg-amber-500">
+                                <Slider
+                                  value={[priceMinClamp(Math.min(priceMinLocal, priceMaxLocal))]}
+                                  onValueChange={([v]) =>
+                                    setPriceMinLocal(priceMinClamp(Math.min(v, priceMaxLocal)))
+                                  }
+                                  onValueCommit={([v]) =>
+                                    setQuery((s) => ({
+                                      ...s,
+                                      page: 1,
+                                      minPrice: priceMinClamp(Math.min(v, s.maxPrice)),
+                                    }))
+                                  }
+                                  min={priceRange.min}
+                                  max={priceMaxLocal}
+                                  step={priceStep}
+                                  thumbClassName={thumbAmberClass}
+                                  className="w-full"
+                                />
+                              </div>
+                              <Input
+                                type="number"
+                                min={priceRange.min}
+                                max={clampedMaxPrice}
+                                value={clampedMinPrice}
+                                onChange={(e) =>
+                                  setQuery((s) => ({
+                                    ...s,
+                                    page: 1,
+                                    minPrice: priceMinClamp(
+                                      Math.min(Number(e.target.value), s.maxPrice)
+                                    ),
+                                  }))
+                                }
+                                className="h-8 w-20 text-sm border-[#f5f4eb] dark:border-white/10 bg-background shrink-0"
+                              />
+                            </div>
                           </div>
-                          <div className="flex-1">
-                            <Label className="text-xs text-muted-foreground">
-                              {t('masters.priceMax')}
-                            </Label>
-                            <Input
-                              type="number"
-                              min={query.minPrice}
-                              max={5000}
-                              value={query.maxPrice}
-                              onChange={(e) =>
-                                setQuery((s) => ({
-                                  ...s,
-                                  page: 1,
-                                  maxPrice: Math.max(
-                                    s.minPrice,
-                                    Math.min(Number(e.target.value), 5000)
-                                  ),
-                                }))
-                              }
-                              className="h-8 text-sm border-[#f5f4eb] dark:border-white/10 bg-background"
-                            />
+                          {/* Макс: прогресс-бар + поле */}
+                          <div className="space-y-1.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <Label className="text-xs font-medium text-foreground">
+                                {t('masters.priceMax')}
+                              </Label>
+                              <span className="text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                                {priceMaxClamp(Math.max(priceMaxLocal, priceMinLocal))} {t('masters.currency')}
+                              </span>
+                            </div>
+                            <div className="flex gap-2 items-center">
+                              <div className="flex-1 min-w-0 [&_.relative]:!h-2.5 [&_.relative]:!rounded-full [&_.relative>:first-child]:!bg-amber-500">
+                                <Slider
+                                  value={[priceMaxClamp(Math.max(priceMaxLocal, priceMinLocal))]}
+                                  onValueChange={([v]) =>
+                                    setPriceMaxLocal(priceMaxClamp(Math.max(v, priceMinLocal)))
+                                  }
+                                  onValueCommit={([v]) =>
+                                    setQuery((s) => ({
+                                      ...s,
+                                      page: 1,
+                                      maxPrice: priceMaxClamp(Math.max(v, s.minPrice)),
+                                    }))
+                                  }
+                                  min={priceMinLocal}
+                                  max={priceRange.max}
+                                  step={priceStep}
+                                  thumbClassName={thumbAmberClass}
+                                  className="w-full"
+                                />
+                              </div>
+                              <Input
+                                type="number"
+                                min={clampedMinPrice}
+                                max={priceRange.max}
+                                value={clampedMaxPrice}
+                                onChange={(e) =>
+                                  setQuery((s) => ({
+                                    ...s,
+                                    page: 1,
+                                    maxPrice: priceMaxClamp(
+                                      Math.max(Number(e.target.value), s.minPrice)
+                                    ),
+                                  }))
+                                }
+                                className="h-8 w-20 text-sm border-[#f5f4eb] dark:border-white/10 bg-background shrink-0"
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -681,6 +803,7 @@ export default function MastersPage() {
                               'Master',
                           }}
                           compact
+                          promotionDiscount={m?.id ? promotionDiscountByMasterId[m.id] : undefined}
                         />
                       </ScrollReveal>
                     );
@@ -758,6 +881,7 @@ export default function MastersPage() {
               categoryValue: '',
               cityValue: '',
               availableNow: false,
+              hasPromotion: false,
               minPrice: 0,
               maxPrice: 5000,
             }))

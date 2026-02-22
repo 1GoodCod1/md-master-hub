@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAppSelector } from '@/app/hooks';
 import { useMastersByIdQuery } from '@/features/masters/mastersApi';
+import { usePromotionForMasterQuery } from '@/features/promotions/promotionsApi';
 import { useReviewsForMasterQuery, useReviewsCanCreateQuery } from '@/features/reviews/reviewsApi';
 import { selectIsAuthed, selectRole } from '@/features/auth/selectors';
 import { useMastersPhotosByIdQuery } from '@/features/masters/masterPhotosApi';
@@ -15,12 +16,12 @@ import { ErrorState } from '@/components/common/States';
 import { DetailSkeleton } from '@/components/common/Skeletons';
 import { MasterProfileHero } from '@/components/masters/MasterProfileHero';
 import { MasterDetailsInfo } from '@/components/masters/MasterDetailsInfo';
+import { MasterDetailsServices } from '@/components/masters/MasterDetailsServices';
 import { MasterDetailsGallery } from '@/components/masters/MasterDetailsGallery';
 import { MasterDetailsReviews } from '@/components/masters/MasterDetailsReviews';
 import { MasterDetailsLeadForm } from '@/components/masters/MasterDetailsLeadForm';
 import { SimilarMasters } from '@/components/home/recommendations/SimilarMasters';
 import { PortfolioSection } from '@/components/portfolio/PortfolioSection';
-import { BookingCalendarWidget } from '@/components/booking/BookingCalendarWidget';
 import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 
 function getCurrentUserMasterId(me: unknown): string | undefined {
@@ -81,12 +82,24 @@ export default function MasterDetailsPage() {
     { masterId: masterId ?? '', userId: me?.id },
     { skip: !isClient || !masterId || !me?.id },
   );
+  const { data: promotionsData } = usePromotionForMasterQuery(
+    { masterId: masterId ?? '' },
+    { skip: !masterId, refetchOnMountOrArgChange: true },
+  );
+  const promotions = useMemo(() => {
+    if (!Array.isArray(promotionsData) || promotionsData.length === 0) return [];
+    return promotionsData.map((p) => ({
+      discount: p.discount,
+      serviceTitle: p.serviceTitle ?? null,
+    }));
+  }, [promotionsData]);
+
   const rawActiveLead = activeLeadData;
   const hasActiveLead = Boolean(
     rawActiveLead &&
-      typeof rawActiveLead === 'object' &&
-      rawActiveLead !== null &&
-      'id' in (rawActiveLead as Record<string, unknown>),
+    typeof rawActiveLead === 'object' &&
+    rawActiveLead !== null &&
+    'id' in (rawActiveLead as Record<string, unknown>),
   );
 
   useEffect(() => {
@@ -126,7 +139,6 @@ export default function MasterDetailsPage() {
   const tariff = typeof m?.tariff === 'string' ? m.tariff : undefined;
   const isVip = m?.vip === true;
   const experienceYears = typeof m?.experienceYears === 'number' ? m.experienceYears : undefined;
-  const masterSlug = typeof m?.slug === 'string' ? m.slug : undefined;
 
   return (
     <motion.div
@@ -143,7 +155,6 @@ export default function MasterDetailsPage() {
         isVerified={Boolean(m?.user?.isVerified)}
         isOnline={isOnline}
         lastActivityAt={lastActivityAt}
-        services={services}
         isFavorite={favorites.isFavorite}
         onToggleFavorite={favorites.toggleFavorite}
         favoriteLoading={favorites.isLoading}
@@ -159,7 +170,7 @@ export default function MasterDetailsPage() {
 
       <div className="container max-w-7xl mx-auto px-4 py-4 sm:py-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
-          <div className="md:col-span-7 space-y-6">
+          <div className={`space-y-6 ${isOwnProfile ? 'md:col-span-12' : 'md:col-span-7'}`}>
             <MasterDetailsInfo
               description={description}
               isVerified={Boolean(m?.user?.isVerified)}
@@ -168,6 +179,13 @@ export default function MasterDetailsPage() {
               showContactInfo={false}
               experienceYears={experienceYears}
             />
+
+            {services && services.length > 0 && (
+              <MasterDetailsServices
+                services={services}
+                promotions={promotions}
+              />
+            )}
 
             <MasterDetailsGallery
               photos={photos}
@@ -199,26 +217,21 @@ export default function MasterDetailsPage() {
             </div>
           </div>
 
-          <div id="lead-form" className="md:col-span-5">
-            <div className="md:sticky md:top-24 space-y-6">
-              {masterId && masterSlug && (
-                <BookingCalendarWidget
-                  masterId={masterId}
-                  masterSlug={masterSlug}
-                  masterName={title}
+          {!isOwnProfile && (
+            <div id="lead-form" className="md:col-span-5">
+              <div className="md:sticky md:top-24 space-y-6">
+                <MasterDetailsLeadForm
+                  isAuthed={isAuthed}
+                  role={role}
+                  masterId={masterId ?? ''}
+                  fullName={fullName}
+                  leadSubmission={leadSubmission}
+                  isMasterAvailable={isMasterAvailable}
+                  availabilityStatus={availabilityStatus}
                 />
-              )}
-              <MasterDetailsLeadForm
-                isAuthed={isAuthed}
-                role={role}
-                masterId={masterId ?? ''}
-                fullName={fullName}
-                leadSubmission={leadSubmission}
-                isMasterAvailable={isMasterAvailable}
-                availabilityStatus={availabilityStatus}
-              />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </motion.div>

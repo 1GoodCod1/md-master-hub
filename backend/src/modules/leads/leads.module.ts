@@ -12,8 +12,10 @@ import { LeadsQueryService } from './services/leads-query.service';
 import { LeadsActionsService } from './services/leads-actions.service';
 import { MasterAvailableListener } from './listeners/master-available.listener';
 
+import { MastersModule } from '../masters/masters.module';
+
 @Module({
-  imports: [PrismaModule, RedisModule, NotificationsModule],
+  imports: [PrismaModule, RedisModule, NotificationsModule, MastersModule],
   controllers: [LeadsController],
   providers: [
     LeadsService,
@@ -27,4 +29,4 @@ import { MasterAvailableListener } from './listeners/master-available.listener';
   ],
   exports: [LeadsService],
 })
-export class LeadsModule {}
+export class LeadsModule { }

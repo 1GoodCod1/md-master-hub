@@ -35,6 +35,7 @@ export class MastersSearchService {
       minPrice,
       maxPrice,
       availableNow,
+      hasPromotion,
       search,
       cursor,
       page = 1,
@@ -89,6 +90,7 @@ export class MastersSearchService {
       minPrice: minPrice ?? null,
       maxPrice: maxPrice ?? null,
       availableNow: availableNow ?? null,
+      hasPromotion: hasPromotion ?? null,
     });
 
     // Пытаемся получить из кеша
@@ -109,6 +111,15 @@ export class MastersSearchService {
         if (availableNow === true) {
           where.isOnline = true;
           where.availabilityStatus = 'AVAILABLE';
+        }
+        if (hasPromotion === true) {
+          where.promotions = {
+            some: {
+              isActive: true,
+              validFrom: { lte: now },
+              validUntil: { gte: now },
+            },
+          };
         }
 
         // Поиск по имени и описанию
@@ -147,6 +158,7 @@ export class MastersSearchService {
           minPrice,
           maxPrice,
           availableNow,
+          hasPromotion,
           search,
           skip,
           take,
@@ -231,7 +243,8 @@ export class MastersSearchService {
     return this.cache.getOrSet(
       cacheKey,
       async () => {
-        const [categories, cities, tariffStats, ratingStats] =
+        const now = new Date();
+        const [categories, cities, tariffStats, ratingStats, priceRangeRaw] =
           await Promise.all([
             this.prisma.category.findMany({
               where: { isActive: true },
@@ -272,7 +285,10 @@ export class MastersSearchService {
               _max: { rating: true },
               _avg: { rating: true },
             }),
+            this.getPriceRangeFromServices(now),
           ]);
+
+        const priceRange = priceRangeRaw ?? { min: 0, max: 5000 };
 
         return {
           categories: categories.map((cat) => ({
@@ -303,10 +319,50 @@ export class MastersSearchService {
             min: 0,
             max: 50, // Максимальный опыт лет
           },
+          priceRange: {
+            min: Math.max(0, Math.floor(priceRange.min)),
+            max: Math.max(100, Math.ceil(priceRange.max)),
+          },
         };
       },
       this.cache.ttl.searchFilters, // 1 hour
     );
+  }
+
+  /**
+   * Минимальная и максимальная цена по всем услугам мастеров с учётом активных скидок.
+   */
+  private async getPriceRangeFromServices(now: Date): Promise<{ min: number; max: number } | null> {
+    try {
+      type Row = { min_val: number | null; max_val: number | null };
+      const result = await this.prisma.$queryRaw<Row[]>`
+        WITH service_prices AS (
+          SELECT
+            m.id AS "masterId",
+            (s->>'price')::numeric AS price,
+            (SELECT pr.discount FROM promotions pr
+             WHERE pr."masterId" = m.id AND pr."isActive" = true
+               AND pr."validFrom" <= ${now}::timestamptz AND pr."validUntil" >= ${now}::timestamptz
+             LIMIT 1) AS discount
+          FROM masters m
+          CROSS JOIN LATERAL jsonb_array_elements(COALESCE(m.services, '[]'::jsonb)) AS s
+          INNER JOIN users u ON u.id = m."userId" AND u."isBanned" = false
+          WHERE s->>'priceType' = 'FIXED' AND (s->>'price') IS NOT NULL AND (s->>'price') ~ '^[0-9.]+$'
+        ),
+        effective AS (
+          SELECT
+            CASE WHEN discount IS NOT NULL THEN ROUND(price * (1 - discount / 100.0)) ELSE price END AS eff
+          FROM service_prices
+        )
+        SELECT MIN(eff)::float8 AS min_val, MAX(eff)::float8 AS max_val FROM effective
+      `;
+      const row = result?.[0];
+      if (!row || row.min_val == null || row.max_val == null) return null;
+      return { min: Number(row.min_val), max: Number(row.max_val) };
+    } catch (e) {
+      this.logger.warn(`getPriceRangeFromServices failed: ${e instanceof Error ? e.message : e}`);
+      return null;
+    }
   }
 
   async getPopularMasters(limit: number = 10) {

@@ -40,9 +40,9 @@ export class PromotionsController {
     }
 
     @Get('master/:masterId')
-    @ApiOperation({ summary: 'Get active promotion for a specific master' })
-    async getActivePromotionForMaster(@Param('masterId') masterId: string) {
-        return this.promotionsService.findActivePromotionForMaster(masterId);
+    @ApiOperation({ summary: 'Get all active promotions for a specific master' })
+    async getActivePromotionsForMaster(@Param('masterId') masterId: string) {
+        return this.promotionsService.findActivePromotionsForMaster(masterId);
     }
 
     @Get('my')

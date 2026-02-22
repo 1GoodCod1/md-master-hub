@@ -2,6 +2,8 @@ import {
     Injectable,
     NotFoundException,
     ForbiddenException,
+    ConflictException,
+    BadRequestException,
     Logger,
 } from '@nestjs/common';
 import { PrismaService } from '../shared/database/prisma.service';
@@ -9,6 +11,8 @@ import { CacheService } from '../shared/cache/cache.service';
 import { CreatePromotionDto } from './dto/create-promotion.dto';
 import { UpdatePromotionDto } from './dto/update-promotion.dto';
 import { InAppNotificationService } from '../notifications/services/in-app-notification.service';
+
+type ServiceItem = { title?: string | null; priceType?: string | null };
 
 @Injectable()
 export class PromotionsService {
@@ -21,15 +25,123 @@ export class PromotionsService {
     ) { }
 
     /**
-     * Создать новую акцию (мастер)
+     * Услуги с фиксированной ценой (договорные игнорируются).
+     */
+    private async getFixedServiceTitles(masterId: string): Promise<string[]> {
+        const master = await this.prisma.master.findUnique({
+            where: { id: masterId },
+            select: { services: true },
+        });
+        const services = (master?.services as ServiceItem[] | null) ?? [];
+        return services
+            .filter(
+                (s) =>
+                    s?.priceType === 'FIXED' &&
+                    typeof s?.title === 'string' &&
+                    String(s.title).trim(),
+            )
+            .map((s) => String(s!.title).trim());
+    }
+
+    /**
+     * Заголовки услуг, на которые уже действует активная акция (одна услуга — одна акция).
+     */
+    private async getServiceTitlesWithActivePromotion(
+        masterId: string,
+        excludePromotionId?: string,
+    ): Promise<string[]> {
+        const now = new Date();
+        const list = await this.prisma.promotion.findMany({
+            where: {
+                masterId,
+                isActive: true,
+                validFrom: { lte: now },
+                validUntil: { gte: now },
+                serviceTitle: { not: null },
+                ...(excludePromotionId ? { id: { not: excludePromotionId } } : {}),
+            },
+            select: { serviceTitle: true },
+        });
+        return list
+            .map((p) => p.serviceTitle)
+            .filter((t): t is string => typeof t === 'string' && t.trim() !== '')
+            .map((t) => t.trim());
+    }
+
+    /**
+     * Проверить, что на данную услугу ещё нет активной акции (одна услуга — одна акция).
+     */
+    private async assertNoActivePromotionForService(
+        masterId: string,
+        serviceTitle: string,
+        excludePromotionId?: string,
+    ) {
+        const now = new Date();
+        const existing = await this.prisma.promotion.findFirst({
+            where: {
+                masterId,
+                isActive: true,
+                validFrom: { lte: now },
+                validUntil: { gte: now },
+                serviceTitle: serviceTitle.trim(),
+                ...(excludePromotionId ? { id: { not: excludePromotionId } } : {}),
+            },
+        });
+        if (existing) {
+            throw new ConflictException(
+                'На эту услугу уже действует акция. Создайте акцию на другую услугу или дождитесь окончания текущей.',
+            );
+        }
+    }
+
+    /**
+     * Акция только на услуги с фиксированной ценой; на договорные не распространяется.
+     * «На все» можно создавать только если есть хотя бы одна услуга с фикс. ценой без своей акции.
+     */
+    private async assertCanCreateOrUpdatePromotion(
+        masterId: string,
+        serviceTitle: string | null,
+        excludePromotionId?: string,
+    ) {
+        const fixedTitles = await this.getFixedServiceTitles(masterId);
+        const takenTitles = await this.getServiceTitlesWithActivePromotion(
+            masterId,
+            excludePromotionId,
+        );
+
+        if (serviceTitle) {
+            const title = serviceTitle.trim();
+            if (!fixedTitles.includes(title)) {
+                throw new BadRequestException(
+                    'Акцию можно применять только к услугам с фиксированной ценой. Этой услуги нет в списке или у неё договорная цена.',
+                );
+            }
+            await this.assertNoActivePromotionForService(masterId, title, excludePromotionId);
+            return;
+        }
+
+        const fixedWithoutPromotion = fixedTitles.filter((t) => !takenTitles.includes(t));
+        if (fixedWithoutPromotion.length === 0) {
+            throw new ConflictException(
+                'Нельзя применить акцию ко всем услугам: на все услуги с фиксированной ценой уже действуют акции. Создайте акцию на одну конкретную услугу или дождитесь окончания текущих.',
+            );
+        }
+    }
+
+    /**
+     * Создать новую акцию (мастер).
+     * Проверки: только услуги с фикс. ценой; одна услуга — одна акция; «на все» только если есть куда применять.
      */
     async create(masterId: string, dto: CreatePromotionDto) {
+        const serviceTitle = dto.serviceTitle?.trim() || null;
+        await this.assertCanCreateOrUpdatePromotion(masterId, serviceTitle);
         const promotion = await this.prisma.promotion.create({
             data: {
                 masterId,
                 title: dto.title,
                 description: dto.description,
                 discount: dto.discount,
+                serviceTitle: dto.serviceTitle?.trim() || null,
                 validFrom: new Date(dto.validFrom),
                 validUntil: new Date(dto.validUntil),
                 isActive: dto.isActive ?? true,
@@ -86,12 +198,16 @@ export class PromotionsService {
         if (!promotion) throw new NotFoundException('Акция не найдена');
         if (promotion.masterId !== masterId) throw new ForbiddenException('Нет доступа');
 
+        const newServiceTitle = dto.serviceTitle !== undefined ? (dto.serviceTitle?.trim() || null) : promotion.serviceTitle;
+        await this.assertCanCreateOrUpdatePromotion(masterId, newServiceTitle, id);
+
         const updated = await this.prisma.promotion.update({
             where: { id },
             data: {
                 ...(dto.title !== undefined && { title: dto.title }),
                 ...(dto.description !== undefined && { description: dto.description }),
                 ...(dto.discount !== undefined && { discount: dto.discount }),
+                ...(dto.serviceTitle !== undefined && { serviceTitle: dto.serviceTitle?.trim() || null }),
                 ...(dto.validFrom !== undefined && { validFrom: new Date(dto.validFrom) }),
                 ...(dto.validUntil !== undefined && { validUntil: new Date(dto.validUntil) }),
                 ...(dto.isActive !== undefined && { isActive: dto.isActive }),
@@ -158,11 +274,11 @@ export class PromotionsService {
     }
 
     /**
-     * Получить активную акцию для мастера (используется на карточке мастера)
+     * Получить все активные акции мастера (для страницы мастера: своя акция на услугу или единая «на все»)
      */
-    async findActivePromotionForMaster(masterId: string) {
+    async findActivePromotionsForMaster(masterId: string) {
         const now = new Date();
-        return this.prisma.promotion.findFirst({
+        return this.prisma.promotion.findMany({
             where: {
                 masterId,
                 isActive: true,

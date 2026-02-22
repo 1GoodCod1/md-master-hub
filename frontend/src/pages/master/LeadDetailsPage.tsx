@@ -8,12 +8,17 @@ import {
   Copy,
   MessageCircle,
   Loader2,
+  AlertCircle,
+  Filter,
 } from 'lucide-react';
+import { useEffect } from 'react';
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { useLeadsByIdQuery } from '@/features/leads/leadsApi';
+import { useLeadsByIdQuery, useLeadsUpdateStatusMutation } from '@/features/leads/leadsApi';
 import { useCreateConversationMutation, useGetConversationByLeadIdQuery } from '@/features/chat/chatApi';
+import { LeadStatusProgress } from '@/components/leads/LeadStatusProgress';
+import { LEAD_STATUS_OPTIONS, type LeadStatus } from '@/types/leads';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { StatusChip } from '@/components/ui/StatusChip';
@@ -23,6 +28,13 @@ import { decodeId } from '@/utils/id-encoder';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 function unwrapLead(data: unknown): Record<string, unknown> | undefined {
   const d = data as { data?: unknown } | undefined;
@@ -43,6 +55,21 @@ export default function LeadDetailsPage() {
   const q = useLeadsByIdQuery({ id: leadId }, { skip: !isValidId });
   const { data: existingConversation } = useGetConversationByLeadIdQuery(leadId, { skip: !isValidId });
   const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
+  const [updateStatus, { isLoading: isUpdatingStatus }] = useLeadsUpdateStatusMutation();
+
+  const lead = unwrapLead(q.data);
+  const status = lead?.status;
+
+  const onChangeStatus = async (next: LeadStatus) => {
+    if (!leadId) return;
+    try {
+      await updateStatus({ id: leadId, body: { status: next } }).unwrap();
+      toast.success(t('leads.statusUpdated'));
+    } catch (e: unknown) {
+      const msg = e && typeof e === 'object' && 'data' in e && (e as { data?: { message?: string } }).data?.message;
+      toast.error((msg as string) || (e instanceof Error ? e.message : t('leads.updateStatusFailed')));
+    }
+  };
 
   const handleOpenChat = async () => {
     try {
@@ -59,13 +86,13 @@ export default function LeadDetailsPage() {
   };
 
   if (!leadId || !isValidId) {
-    return <ErrorState error={{ message: t('leads.invalidLeadId') } as Error} onRetry={() => {}} />;
+    return <ErrorState error={{ message: t('leads.invalidLeadId') } as Error} onRetry={() => { }} />;
   }
   if (q.isLoading) return <LoadingState label={t('leads.loadingLead')} />;
   if (q.isError) return <ErrorState error={q.error as Error} onRetry={q.refetch} />;
 
-  const lead = unwrapLead(q.data);
   const files = Array.isArray(lead?.files) ? lead.files : [];
+  const isClosed = status === 'CLOSED' || status === 'SPAM';
 
   const client = lead?.client as Record<string, string> | undefined;
   const fromClient = client
@@ -130,11 +157,66 @@ export default function LeadDetailsPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <StatusChip kind="lead" value={lead?.status as string} />
+              <StatusChip kind="lead" value={status as string} />
               {typeof lead?.spamScore === 'number' && (
                 <Badge variant="secondary" className="font-semibold">
                   {String(t('leads.spamScore', { score: lead.spamScore }))}
                 </Badge>
+              )}
+            </div>
+
+            <div className="pt-2 max-w-sm">
+              <LeadStatusProgress status={status as string} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+          {sectionHeader(
+            <Filter className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
+            t('leads.management'),
+            t('leads.manageStatusSubtitle', 'Управление статусом и действиями')
+          )}
+          <CardContent className="space-y-4 px-4 py-6 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1.5 flex-1 min-w-[200px]">
+                <h4 className="text-sm font-bold">{t('leads.currentStatus')}</h4>
+                <Select
+                  value={(status as LeadStatus) ?? 'NEW'}
+                  onValueChange={(v) => onChangeStatus(v as LeadStatus)}
+                  disabled={isUpdatingStatus || isClosed}
+                >
+                  <SelectTrigger className="w-full sm:max-w-xs rounded-lg">
+                    <SelectValue placeholder={t('leads.setStatus')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {LEAD_STATUS_OPTIONS.filter(s => s !== 'SPAM').map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {t(`leads.${s.toLowerCase()}` as 'leads.new' | 'leads.in_progress' | 'leads.closed' | 'leads.spam')}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {isClosed && (
+                  <p className="text-xs text-muted-foreground italic pt-1">
+                    {t('leads.statusLocked', 'Этот лид закрыт, изменение статуса невозможно')}
+                  </p>
+                )}
+              </div>
+
+              {!isClosed && (
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    if (window.confirm(t('leads.confirmSpam'))) {
+                      onChangeStatus('SPAM');
+                    }
+                  }}
+                  className="gap-2 shadow-lg"
+                >
+                  <AlertCircle className="size-4" />
+                  {t('leads.markAsSpam', 'Пометить как спам')}
+                </Button>
               )}
             </div>
           </CardContent>

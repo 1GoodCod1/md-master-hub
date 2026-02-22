@@ -6,11 +6,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
+
 import { mediaUrl } from '@/utils/media';
 import { getRoleGradient, getRoleColor, formatRole } from '@/utils/user';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
@@ -97,12 +98,17 @@ export default function UserDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-sm max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>User Details</DialogTitle>
+          <DialogTitle className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400">
+              <Mail className="size-4" />
+            </div>
+            User Details
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <DialogBody>
           <div className="flex items-center gap-4 pb-4 border-b border-slate-200 dark:border-white/[0.08]">
             <Avatar
               className="size-20 rounded-lg shrink-0 border-[3px] border-slate-200 dark:border-white/[0.08] shadow-md"
@@ -235,11 +241,9 @@ export default function UserDetailsDialog({
               </div>
             )}
           </div>
-        </div>
+        </DialogBody>
 
-        <Separator />
-
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter>
           <Button
             onClick={onClose}
             className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40"

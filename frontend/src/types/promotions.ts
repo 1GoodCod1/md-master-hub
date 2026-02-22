@@ -4,6 +4,7 @@ export type PromotionDto = {
   title: string;
   description: string;
   discount: number;
+  serviceTitle?: string | null;
   validFrom: string;
   validUntil: string;
   isActive: boolean;
@@ -26,6 +27,7 @@ export type CreatePromotionRequest = {
   title: string;
   description: string;
   discount: number;
+  serviceTitle?: string | null;
   validFrom: string;
   validUntil: string;
   isActive?: boolean;

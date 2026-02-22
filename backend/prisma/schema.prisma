@@ -1040,17 +1040,18 @@ model MessageFile {
 // ============================================
 
 model Promotion {
-  id          String   @id @default(uuid())
-  masterId    String
-  master      Master   @relation(fields: [masterId], references: [id], onDelete: Cascade)
-  title       String
-  description String
-  discount    Int      // процент скидки
-  validFrom   DateTime
-  validUntil  DateTime
-  isActive    Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           String   @id @default(uuid())
+  masterId     String
+  master       Master   @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  title        String
+  description  String
+  discount     Int      // процент скидки
+  serviceTitle String?   // если задано — скидка только на эту услугу мастера (по title из services JSON)
+  validFrom    DateTime
+  validUntil   DateTime
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   @@index([masterId])
   @@index([isActive])

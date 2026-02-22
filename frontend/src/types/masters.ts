@@ -98,6 +98,7 @@ export type MastersFiltersResponse = {
   tariffTypes: Array<{ type: string; count: number }>;
   ratingRange: { min: number; max: number; avg: number };
   experienceRange: { min: number; max: number };
+  priceRange?: { min: number; max: number };
 };
 
 // ====================

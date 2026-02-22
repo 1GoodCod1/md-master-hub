@@ -68,6 +68,10 @@ export const masterDetails = {
       portfolio: 'Portfolio',
       portfolioSubtitle: '{{count}} before/after works',
       portfolioAllTags: 'All',
+      promotionOnService: '{{discount}}% off on service «{{service}}»',
+      promotionAllServices: '{{discount}}% off on all services',
+      discountOnAll: 'Discount on all services',
+      discountOnThisService: 'Discount on this service',
     },
   },
   ru: {
@@ -139,6 +143,10 @@ export const masterDetails = {
       portfolio: 'Портфолио',
       portfolioSubtitle: '{{count}} работ до/после',
       portfolioAllTags: 'Все',
+      promotionOnService: 'Скидка {{discount}}% на услугу «{{service}}»',
+      promotionAllServices: 'Скидка {{discount}}% на все услуги',
+      discountOnAll: 'Скидка на все услуги',
+      discountOnThisService: 'Скидка на эту услугу',
     },
   },
   ro: {
@@ -210,6 +218,10 @@ export const masterDetails = {
       portfolio: 'Portofoliu',
       portfolioSubtitle: '{{count}} lucrări înainte/după',
       portfolioAllTags: 'Toate',
+      promotionOnService: 'Reducere {{discount}}% la serviciul «{{service}}»',
+      promotionAllServices: 'Reducere {{discount}}% la toate serviciile',
+      discountOnAll: 'Reducere la toate serviciile',
+      discountOnThisService: 'Reducere la acest serviciu',
     },
   },
 };

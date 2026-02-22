@@ -7,6 +7,7 @@ import {
   Check,
   X,
   Hourglass,
+  Lightbulb,
   Wrench,
   Loader2,
 } from 'lucide-react';
@@ -38,6 +39,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogBody,
 } from '@/components/ui/dialog';
 import {
   Select,
@@ -339,39 +341,51 @@ export default function IdeasPage() {
       <Dialog open={createDialogOpen} onOpenChange={(open) => !isCreating && setCreateDialogOpen(open)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{t('ideas.create.title')}</DialogTitle>
+            <DialogTitle className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                <Lightbulb className="size-4" />
+              </div>
+              {t('ideas.create.title')}
+            </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div className="space-y-2">
-              <Label>{t('ideas.create.titleField')}</Label>
-              <Input
-                value={newIdeaTitle}
-                onChange={(e) => setNewIdeaTitle(e.target.value)}
-                placeholder={t('ideas.create.titlePlaceholder')}
-                maxLength={200}
-              />
-              <p className="text-xs text-muted-foreground">
-                {t('ideas.create.titleHelper', { count: newIdeaTitle.length })}
-              </p>
+
+          <DialogBody>
+            <div className="space-y-5">
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold">{t('ideas.create.titleField')}</Label>
+                <Input
+                  value={newIdeaTitle}
+                  onChange={(e) => setNewIdeaTitle(e.target.value)}
+                  placeholder={t('ideas.create.titlePlaceholder')}
+                  maxLength={200}
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('ideas.create.titleHelper', { count: newIdeaTitle.length })}
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label className="text-sm font-semibold">{t('ideas.create.descriptionField')}</Label>
+                <Textarea
+                  value={newIdeaDescription}
+                  onChange={(e) => setNewIdeaDescription(e.target.value)}
+                  placeholder={t('ideas.create.descriptionPlaceholder')}
+                  rows={5}
+                  maxLength={2000}
+                  className="resize-none"
+                />
+                <p className="text-xs text-muted-foreground">
+                  {t('ideas.create.descriptionHelper', { count: newIdeaDescription.length })}
+                </p>
+              </div>
+              <Alert className="rounded-xl border-amber-200/70 bg-amber-50/60 dark:border-amber-500/20 dark:bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                <Lightbulb className="size-4 text-amber-600 dark:text-amber-400" />
+                <AlertDescription className="text-amber-800 dark:text-amber-300">
+                  {t('ideas.create.moderationNote')}
+                </AlertDescription>
+              </Alert>
             </div>
-            <div className="space-y-2">
-              <Label>{t('ideas.create.descriptionField')}</Label>
-              <Textarea
-                value={newIdeaDescription}
-                onChange={(e) => setNewIdeaDescription(e.target.value)}
-                placeholder={t('ideas.create.descriptionPlaceholder')}
-                rows={6}
-                maxLength={2000}
-                className="resize-none"
-              />
-              <p className="text-xs text-muted-foreground">
-                {t('ideas.create.descriptionHelper', { count: newIdeaDescription.length })}
-              </p>
-            </div>
-            <Alert className="rounded-lg">
-              <AlertDescription>{t('ideas.create.moderationNote')}</AlertDescription>
-            </Alert>
-          </div>
+          </DialogBody>
+
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateDialogOpen(false)} disabled={isCreating}>
               {t('ideas.create.cancel')}
@@ -383,8 +397,16 @@ export default function IdeasPage() {
                 newIdeaTitle.trim().length < 5 ||
                 newIdeaDescription.trim().length < 20
               }
+              className="gap-2"
             >
-              {isCreating ? <Loader2 className="size-5 animate-spin" /> : t('ideas.create.submit')}
+              {isCreating ? (
+                <>
+                  <span className="size-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                  {t('common.loading')}
+                </>
+              ) : (
+                t('ideas.create.submit')
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -6,6 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -73,12 +74,17 @@ export default function ReviewDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto animate-in fade-in-0 zoom-in-95 duration-200 data-[state=closed]:zoom-out-95 data-[state=closed]:fade-out-0">
+      <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Review Details</DialogTitle>
+          <DialogTitle className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <MessageSquare className="size-4" />
+            </div>
+            Review Details
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <DialogBody>
           <div className="flex flex-wrap items-center justify-center gap-4 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75">
             <StatusChip kind="review" value={String(review.status ?? '')} />
             <div className="flex items-center gap-2">
@@ -218,9 +224,9 @@ export default function ReviewDetailsDialog({
               </div>
             )}
           </div>
-        </div>
+        </DialogBody>
 
-        <DialogFooter className="gap-2 sm:gap-0">
+        <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Close
           </Button>

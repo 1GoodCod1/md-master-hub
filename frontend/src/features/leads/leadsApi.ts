@@ -51,7 +51,7 @@ export const leadsApi = api.injectEndpoints({
       providesTags: ['Leads'],
       transformResponse: (raw: unknown) => extractList<LeadDto>(raw),
     }),
-    
+
     leadsById: build.query<LeadDto | null, { id: string }>({
       query: ({ id }) => ({ url: `/leads/${id}`, method: 'GET' }),
       providesTags: (_r, _e, a) => [{ type: 'Leads', id: a.id }],
@@ -118,11 +118,11 @@ export const leadsApi = api.injectEndpoints({
   }),
 });
 
-export const { 
-  useLeadsCreateMutation, 
-  useLeadsMyListQuery, 
-  useLeadsStatsQuery, 
-  useLeadsUpdateStatusMutation, 
+export const {
+  useLeadsCreateMutation,
+  useLeadsMyListQuery,
+  useLeadsStatsQuery,
+  useLeadsUpdateStatusMutation,
   useLeadsByIdQuery,
   useLeadsSubscribeToAvailabilityMutation,
   useLeadsUnsubscribeFromAvailabilityMutation,

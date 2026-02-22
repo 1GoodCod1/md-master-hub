@@ -1,4 +1,3 @@
-import { useMemo, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -9,7 +8,6 @@ import {
   Star,
   ShieldCheck,
   Heart,
-  ListChecks,
 } from 'lucide-react';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { AvatarPlaceholder } from '@/components/ui/AvatarPlaceholder';
@@ -25,8 +23,6 @@ import {
 } from '@/components/ui/tooltip';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
-import { MasterServicesModal, type MasterServiceItem } from '@/components/masters/MasterServicesModal';
-
 interface MasterProfileHeroProps {
   title: string;
   avatarUrl?: string | null;
@@ -36,7 +32,6 @@ interface MasterProfileHeroProps {
   isVerified?: boolean;
   isOnline?: boolean;
   lastActivityAt?: string | null;
-  services?: MasterServiceItem[] | unknown;
   isFavorite: boolean;
   onToggleFavorite: () => void;
   favoriteLoading: boolean;
@@ -61,7 +56,6 @@ export const MasterProfileHero = ({
   isVerified,
   isOnline,
   lastActivityAt,
-  services,
   isFavorite,
   onToggleFavorite,
   favoriteLoading,
@@ -76,12 +70,6 @@ export const MasterProfileHero = ({
 }: MasterProfileHeroProps) => {
   const { t } = useTranslation();
   const avatarSrc = mediaUrl(avatarUrl);
-  const [servicesOpen, setServicesOpen] = useState(false);
-
-  const serviceItems = useMemo(() => {
-    return Array.isArray(services) ? (services as MasterServiceItem[]) : [];
-  }, [services]);
-  const hasServices = serviceItems.some((s) => s && typeof s.title === 'string' && s.title.trim().length > 0);
 
   const showUnavailable = !isMasterAvailable || availabilityStatus !== 'AVAILABLE';
   const unavailableLabel =
@@ -225,27 +213,7 @@ export const MasterProfileHero = ({
                   </Button>
                 )}
 
-                {hasServices && (
-                  <>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="lg"
-                      className="w-full sm:w-auto min-h-[48px] gap-2 border-[#f5f4eb] dark:border-white/10 hover:bg-amber-100/80 dark:hover:bg-amber-500/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40"
-                      onClick={() => setServicesOpen(true)}
-                    >
-                      <ListChecks className="h-4 w-4" />
-                      {t('masterDetails.servicesAndPrices')}
-                    </Button>
-                    <MasterServicesModal
-                      open={servicesOpen}
-                      onOpenChange={setServicesOpen}
-                      services={serviceItems}
-                    />
-                  </>
-                )}
-
-                {!isOwnProfile && !hasActiveLead && (
+                {!isOwnProfile && !hasActiveLead && !isClient && (
                   <Button asChild size="lg" className="w-full sm:w-auto min-h-[48px] gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500">
                     <a href="#lead-form">
                       <Send className="h-4 w-4" />

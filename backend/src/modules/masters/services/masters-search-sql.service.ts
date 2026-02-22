@@ -19,6 +19,7 @@ export class MastersSearchSqlService {
     minPrice?: number;
     maxPrice?: number;
     availableNow?: boolean;
+    hasPromotion?: boolean;
     search?: string;
     skip: number;
     take: number;
@@ -34,6 +35,7 @@ export class MastersSearchSqlService {
       minPrice,
       maxPrice,
       availableNow,
+      hasPromotion,
       search,
       skip,
       take,
@@ -58,6 +60,17 @@ export class MastersSearchSqlService {
     if (availableNow === true) {
       whereClauses.push(Prisma.sql`m."isOnline" = true`);
       whereClauses.push(Prisma.sql`m."availabilityStatus" = 'AVAILABLE'::"AvailabilityStatus"`);
+    }
+
+    // Фильтр "С акцией" — у мастера есть активная акция
+    if (hasPromotion === true) {
+      whereClauses.push(Prisma.sql`EXISTS (
+        SELECT 1 FROM "promotions" p
+        WHERE p."masterId" = m."id"
+          AND p."isActive" = true
+          AND p."validFrom" <= ${now}
+          AND p."validUntil" >= ${now}
+      )`);
     }
 
     // Фильтр по цене из services JSON

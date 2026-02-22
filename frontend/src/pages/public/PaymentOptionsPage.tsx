@@ -160,7 +160,7 @@ export default function PaymentOptionsPage() {
             <DialogTitle>{t('paymentOptions.mia.title')}</DialogTitle>
           </DialogHeader>
           {miaState && (
-            <div className="flex flex-col items-center gap-4 py-2">
+            <div className="flex flex-col items-center gap-6">
               <p className="text-sm text-muted-foreground text-center">
                 {t('paymentOptions.mia.scanWithMia')}
               </p>

@@ -51,6 +51,7 @@ export type MastersQuery = {
   minPrice?: number;
   maxPrice?: number;
   availableNow?: boolean;
+  hasPromotion?: boolean;
   cursor?: number;
   page?: number;
   limit?: number;
@@ -116,6 +117,16 @@ export const mastersApi = api.injectEndpoints({
                 max: toNumber(get(experienceRangeRaw, 'max'), 50),
               }
             : { min: 0, max: 50 },
+          priceRange: (() => {
+            const pr = isObject(get(root, 'priceRange'))
+              ? (get(root, 'priceRange') as Record<string, unknown>)
+              : null;
+            if (!pr) return { min: 0, max: 5000 };
+            return {
+              min: Math.max(0, toNumber(get(pr, 'min'), 0)),
+              max: Math.max(100, toNumber(get(pr, 'max'), 5000)),
+            };
+          })(),
         };
       },
     }),

@@ -16,6 +16,11 @@ export class CreatePromotionDto {
     @Max(100)
     discount: number;
 
+    @ApiProperty({ required: false, description: 'Apply to specific service (master services[].title). If empty, applies to all services' })
+    @IsOptional()
+    @IsString()
+    serviceTitle?: string;
+
     @ApiProperty({ description: 'Promotion start date' })
     @IsDateString()
     validFrom: string;

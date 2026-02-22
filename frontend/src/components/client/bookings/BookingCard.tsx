@@ -57,7 +57,7 @@ export default function BookingCard({ booking }: BookingCardProps) {
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <User className="size-4 shrink-0" />
               <strong className="text-foreground">{t('clientDashboard.master')}:</strong>{' '}
-              {booking.master?.user?.firstName} {booking.master?.user?.lastName || '—'}
+              {[booking.master?.user?.firstName, booking.master?.user?.lastName].filter(Boolean).join(' ') || '—'}
             </div>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Clock className="size-4 shrink-0" />

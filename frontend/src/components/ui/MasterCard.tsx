@@ -82,6 +82,8 @@ type MasterCardProps = {
   onlyAvatar?: boolean;
   reasons?: string[];
   sectionBadge?: 'popular' | 'new';
+  /** Override: discount % for promotion badge (e.g. from home page active promotions) */
+  promotionDiscount?: number;
 };
 
 export const MasterCard = React.memo(function MasterCard({
@@ -90,6 +92,7 @@ export const MasterCard = React.memo(function MasterCard({
   onlyAvatar = false,
   reasons,
   sectionBadge,
+  promotionDiscount: promotionDiscountProp,
 }: MasterCardProps) {
   const { t } = useTranslation();
   const nav = useNavigate();
@@ -139,9 +142,11 @@ export const MasterCard = React.memo(function MasterCard({
   const isVerified = (master?.user?.isVerified ?? master?.isVerified) === true;
   const activePromotion = master?.activePromotion ?? master?.promotions?.[0] ?? null;
   const activePromotionDiscount =
-    typeof activePromotion?.discount === 'number'
-      ? activePromotion.discount
-      : null;
+    typeof promotionDiscountProp === 'number'
+      ? promotionDiscountProp
+      : typeof activePromotion?.discount === 'number'
+        ? activePromotion.discount
+        : null;
 
   const badgeStyles = {
     popular: 'bg-amber-600 text-white dark:bg-amber-500',

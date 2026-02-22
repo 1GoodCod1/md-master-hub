@@ -16,11 +16,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
+
 import { StatusChip } from '@/components/ui/StatusChip';
 import { mediaUrl } from '@/utils/media';
 import { getTranslatedCategoryName } from '@/utils/translateCityCategory';
@@ -98,25 +99,28 @@ export default function LeadDetailsDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        className="max-w-md sm:max-w-lg md:max-w-2xl max-h-[90vh] gap-0 p-0 overflow-hidden flex flex-col animate-in fade-in-0 zoom-in-95 duration-200"
+        className="max-w-md sm:max-w-lg md:max-w-2xl"
         onPointerDownOutside={onClose}
         onEscapeKeyDown={onClose}
       >
-        <DialogHeader className="flex flex-row items-center justify-between gap-4 px-6 pt-6 pb-2 shrink-0">
-          <div className="flex items-center gap-3">
-            <DialogTitle className="text-xl font-semibold">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400">
+              <MessageSquare className="size-4" />
+            </div>
+            <div className="flex items-center gap-2 min-w-0">
               {t('leads.leadDetailsTitle', { id: String(leadId).slice(0, 8) })}
-            </DialogTitle>
-            {displayLead?.isPremium && (
-              <Badge className="bg-amber-600 hover:bg-amber-600 text-white gap-1">
-                <Star className="size-4" />
-                Premium
-              </Badge>
-            )}
-          </div>
+              {displayLead?.isPremium && (
+                <Badge className="bg-amber-600 hover:bg-amber-600 text-white gap-1 shrink-0">
+                  <Star className="size-3.5" />
+                  Premium
+                </Badge>
+              )}
+            </div>
+          </DialogTitle>
         </DialogHeader>
 
-        <div className="px-6 pb-6 overflow-y-auto flex-1 min-h-0 space-y-4">
+        <DialogBody className="space-y-4">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <Loader2 className="size-10 animate-spin text-amber-600" />
@@ -159,8 +163,8 @@ export default function LeadDetailsDialog({
                       <p className="text-muted-foreground text-xs">Name</p>
                       <p className="font-medium">
                         displayLead?.clientName ||
-                          pickStringField(displayLead, 'name') ||
-                          '—'
+                        pickStringField(displayLead, 'name') ||
+                        '—'
                       </p>
                     </div>
                   </div>
@@ -170,8 +174,8 @@ export default function LeadDetailsDialog({
                       <p className="text-muted-foreground text-xs">Phone</p>
                       <p className="font-medium">
                         displayLead?.clientPhone ||
-                          pickStringField(displayLead, 'phone') ||
-                          '—'
+                        pickStringField(displayLead, 'phone') ||
+                        '—'
                       </p>
                     </div>
                   </div>
@@ -328,10 +332,9 @@ export default function LeadDetailsDialog({
               </div>
             </>
           )}
-        </div>
+        </DialogBody>
 
-        <Separator className="shrink-0" />
-        <DialogFooter className="px-6 py-4 shrink-0">
+        <DialogFooter>
           <Button
             onClick={onClose}
             className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40"

@@ -14,6 +14,7 @@ import { MastersPhotosService } from './services/masters-photos.service';
 import { MastersStatsService } from './services/masters-stats.service';
 import { MastersTariffService } from './services/masters-tariff.service';
 import { PortfolioService } from './services/portfolio.service';
+import { MastersAvailabilityService } from './services/masters-availability.service';
 
 @Module({
   imports: [PrismaModule, RedisModule, CacheModule],
@@ -28,7 +29,8 @@ import { PortfolioService } from './services/portfolio.service';
     MastersStatsService,
     MastersTariffService,
     PortfolioService,
+    MastersAvailabilityService,
   ],
-  exports: [MastersService, MastersPinsService],
+  exports: [MastersService, MastersPinsService, MastersAvailabilityService],
 })
 export class MastersModule { }

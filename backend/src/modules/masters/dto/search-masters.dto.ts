@@ -74,6 +74,16 @@ export class SearchMastersDto {
   })
   availableNow?: boolean;
 
+  @ApiProperty({ required: false, description: 'Filter masters who have an active promotion' })
+  @IsBoolean()
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) => {
+    if (value === 'true') return true;
+    if (value === 'false') return false;
+    return value as boolean;
+  })
+  hasPromotion?: boolean;
+
   @ApiProperty({ required: false, default: 1 })
   @Type(() => Number)
   @IsNumber()

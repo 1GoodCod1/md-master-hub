@@ -6,10 +6,11 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogBody,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
+
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
 type AuditLogLike = {
@@ -43,19 +44,19 @@ export default function AuditLogDetailsDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
-        className="max-w-md sm:max-w-lg md:max-w-2xl gap-0 p-0 overflow-hidden animate-in fade-in-0 zoom-in-95 duration-200"
+        className="max-w-md sm:max-w-lg md:max-w-2xl"
         onPointerDownOutside={onClose}
         onEscapeKeyDown={onClose}
       >
-        <DialogHeader className="flex flex-row items-center justify-between gap-4 px-6 pt-6 pb-2">
-          <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/80 text-primary-foreground shadow-md">
-              <Shield className="size-6" />
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Shield className="size-4" />
             </div>
-            <DialogTitle className="text-xl font-semibold">Audit Log Details</DialogTitle>
-          </div>
+            Audit Log Details
+          </DialogTitle>
         </DialogHeader>
-        <div className="px-6 pb-6 space-y-4">
+        <DialogBody className="space-y-4">
           <div
             className="flex flex-wrap justify-center gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 fill-mode-backwards"
           >
@@ -124,9 +125,9 @@ export default function AuditLogDetailsDialog({
               {log.createdAt ? formatDateTimeLong(String(log.createdAt), locale) : '—'}
             </p>
           </div>
-        </div>
-        <Separator />
-        <DialogFooter className="px-6 py-4">
+        </DialogBody>
+
+        <DialogFooter>
           <Button variant="outline" onClick={onClose}>
             Close
           </Button>

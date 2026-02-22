@@ -220,6 +220,7 @@ export class CacheService {
       minPrice?: number | null;
       maxPrice?: number | null;
       availableNow?: boolean | null;
+      hasPromotion?: boolean | null;
     }) => {
       return this.buildKey([
         'cache',
@@ -240,6 +241,7 @@ export class CacheService {
         params.minPrice != null ? String(params.minPrice) : 'null',
         params.maxPrice != null ? String(params.maxPrice) : 'null',
         params.availableNow != null ? String(params.availableNow) : 'null',
+        params.hasPromotion != null ? String(params.hasPromotion) : 'null',
       ]);
     },
 

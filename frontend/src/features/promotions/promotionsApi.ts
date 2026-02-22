@@ -15,6 +15,15 @@ function unwrapArray<T>(raw: ApiEnvelope<T[]> | T[]): T[] {
     return Array.isArray(raw) ? raw : [];
 }
 
+function unwrapOne<T>(raw: ApiEnvelope<T> | T | null): T | null {
+    if (raw == null) return null;
+    if (typeof raw === 'object' && 'data' in (raw as object)) {
+        const d = (raw as { data?: T }).data;
+        return d !== undefined && d !== null ? d : null;
+    }
+    return raw as T;
+}
+
 export const promotionsApi = api.injectEndpoints({
     endpoints: (build) => ({
         promotionsActive: build.query<PromotionDto[], { limit?: number } | void>({
@@ -39,8 +48,14 @@ export const promotionsApi = api.injectEndpoints({
             query: (id) => ({ url: `/promotions/${id}`, method: 'DELETE' }),
             invalidatesTags: ['Promotions'],
         }),
-        promotionForMaster: build.query<PromotionDto | null, { masterId: string }>({
+        promotionForMaster: build.query<PromotionDto[], { masterId: string }>({
             query: ({ masterId }) => ({ url: `/promotions/master/${masterId}`, method: 'GET' }),
+            transformResponse: (raw: ApiEnvelope<PromotionDto[]> | PromotionDto[] | null): PromotionDto[] => {
+                const arr = Array.isArray(raw) ? raw : unwrapOne(raw as ApiEnvelope<PromotionDto[]>);
+                if (!Array.isArray(arr)) return [];
+                return arr.filter((d) => d && typeof d.discount === 'number');
+            },
+            providesTags: (_result, _err, { masterId }) => [{ type: 'Promotions', id: `master-${masterId}` }],
         }),
     }),
 });

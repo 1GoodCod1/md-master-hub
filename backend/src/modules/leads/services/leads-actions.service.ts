@@ -4,11 +4,24 @@ import {
   BadRequestException,
   ForbiddenException,
 } from '@nestjs/common';
+import { LeadStatus } from '@prisma/client';
 import type { JwtUser } from '../../../common/interfaces/jwt-user.interface';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 import { UpdateLeadStatusDto } from '../dto/update-lead-status.dto';
+import { MastersAvailabilityService } from '../../masters/services/masters-availability.service';
+
+/**
+ * Допустимые переходы статусов лида.
+ * CLOSED и SPAM — финальные статусы. Возврат из них невозможен.
+ */
+const VALID_LEAD_STATUS_TRANSITIONS: Record<LeadStatus, LeadStatus[]> = {
+  NEW: ['IN_PROGRESS', 'CLOSED', 'SPAM'],
+  IN_PROGRESS: ['CLOSED', 'SPAM'],
+  CLOSED: [],  // финальный
+  SPAM: [],    // финальный
+};
 
 /**
  * Сервис для управления состоянием лидов (Action-часть)
@@ -19,10 +32,11 @@ export class LeadsActionsService {
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
     private readonly inAppNotifications: InAppNotificationService,
-  ) {}
+    private readonly availabilityService: MastersAvailabilityService,
+  ) { }
 
   /**
-   * Обновление статуса лида
+   * Обновление статуса лида с валидацией допустимых переходов.
    */
   async updateStatus(
     leadId: string,
@@ -49,6 +63,22 @@ export class LeadsActionsService {
     const oldStatus = lead.status;
     const newStatus = updateDto.status;
 
+    // Валидация допустимых переходов (только для мастера, не для ADMIN)
+    if (authUser.role !== 'ADMIN') {
+      const allowedTransitions = VALID_LEAD_STATUS_TRANSITIONS[oldStatus] ?? [];
+      if (!allowedTransitions.includes(newStatus)) {
+        const finalStates: LeadStatus[] = ['CLOSED', 'SPAM'];
+        if (finalStates.includes(oldStatus)) {
+          throw new BadRequestException(
+            `Lead is already in a final state (${oldStatus}) and cannot be changed.`,
+          );
+        }
+        throw new BadRequestException(
+          `Invalid status transition from ${oldStatus} to ${newStatus}. Allowed: ${allowedTransitions.join(', ')}`,
+        );
+      }
+    }
+
     const updated = await this.prisma.lead.update({
       where: { id: leadId },
       data: {
@@ -57,48 +87,13 @@ export class LeadsActionsService {
       },
     });
 
-    // Обновление счётчика активных лидов при закрытии
+    // Обновление счётчика активных лидов при закрытии (Через централизованный сервис)
     if (oldStatus !== 'CLOSED' && newStatus === 'CLOSED') {
-      const master = await this.prisma.master.findUnique({
-        where: { id: lead.masterId },
-        select: {
-          id: true,
-          currentActiveLeads: true,
-          maxActiveLeads: true,
-          availabilityStatus: true,
-        },
-      });
+      const updatedMaster = await this.availabilityService.decrementActiveLeads(lead.masterId);
 
-      if (master && master.currentActiveLeads > 0) {
-        const updatedMaster = await this.prisma.master.update({
-          where: { id: lead.masterId },
-          data: {
-            currentActiveLeads: {
-              decrement: 1,
-            },
-          },
-          select: {
-            currentActiveLeads: true,
-            maxActiveLeads: true,
-            availabilityStatus: true,
-          },
-        });
-
-        // Автоматически установить статус AVAILABLE если был BUSY и освободилось место
-        if (
-          updatedMaster.availabilityStatus === 'BUSY' &&
-          updatedMaster.currentActiveLeads < updatedMaster.maxActiveLeads
-        ) {
-          await this.prisma.master.update({
-            where: { id: lead.masterId },
-            data: {
-              availabilityStatus: 'AVAILABLE',
-            },
-          });
-
-          // Отправка уведомлений подписчикам
-          void this.notifySubscribersAboutAvailability(lead.masterId);
-        }
+      // Если статус перешёл в AVAILABLE — отправляем уведомления
+      if (updatedMaster && updatedMaster.availabilityStatus === 'AVAILABLE') {
+        void this.notifySubscribersAboutAvailability(lead.masterId);
       }
     }
 

@@ -19,6 +19,8 @@ interface MastersGridSectionProps {
   horizontalScroll?: boolean;
   sectionBg?: boolean;
   sectionBadge?: 'popular' | 'new';
+  /** Map masterId -> discount % for promotion badge on card */
+  promotionDiscountByMasterId?: Map<string, number>;
 }
 
 function CardSkeleton() {
@@ -48,6 +50,7 @@ export const MastersGridSection = ({
   iconBgColor,
   horizontalScroll = false,
   sectionBadge,
+  promotionDiscountByMasterId,
 }: MastersGridSectionProps) => {
   const { t } = useTranslation();
   const effectiveIconBg =
@@ -98,6 +101,7 @@ export const MastersGridSection = ({
                   }}
                   compact
                   sectionBadge={sectionBadge}
+                  promotionDiscount={m?.id ? promotionDiscountByMasterId?.get(m.id) : undefined}
                 />
               </ScrollReveal>
             ))}
@@ -149,6 +153,7 @@ export const MastersGridSection = ({
                 }}
                 compact
                 sectionBadge={sectionBadge}
+                promotionDiscount={m?.id ? promotionDiscountByMasterId?.get(m.id) : undefined}
               />
             </ScrollReveal>
           ))}

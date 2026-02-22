@@ -10,6 +10,7 @@ import { PrismaService } from '../shared/database/prisma.service';
 import { InAppNotificationService } from '../notifications/services/in-app-notification.service';
 import { CreateBookingDto } from './dto/create-booking.dto';
 import { UpdateBookingStatusDto } from './dto/update-booking-status.dto';
+import { MastersAvailabilityService } from '../masters/services/masters-availability.service';
 
 // Допустимые переходы статусов бронирования
 const VALID_STATUS_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
@@ -24,6 +25,7 @@ export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly inAppNotifications: InAppNotificationService,
+    private readonly availabilityService: MastersAvailabilityService,
   ) { }
 
   async create(
@@ -259,6 +261,8 @@ export class BookingsService {
             user: {
               select: {
                 id: true,
+                firstName: true,
+                lastName: true,
                 isVerified: true,
               },
             },
@@ -290,6 +294,8 @@ export class BookingsService {
             user: {
               select: {
                 id: true,
+                firstName: true,
+                lastName: true,
                 isVerified: true,
               },
             },
@@ -369,41 +375,16 @@ export class BookingsService {
         const leadMasterId = booking.masterId;
 
         if (newStatus === 'CANCELLED') {
-          // При отмене — лид в NEW + уменьшить currentActiveLeads и возможно перевести AVAILABLE
+          // При отмене — лид в NEW + уменьшить currentActiveLeads
           await this.prisma.$transaction(async (tx) => {
             await tx.lead.update({
               where: { id: booking.leadId! },
               data: { status: 'NEW', updatedAt: new Date() },
             });
-
-            const master = await tx.master.findUnique({
-              where: { id: leadMasterId },
-              select: {
-                currentActiveLeads: true,
-                maxActiveLeads: true,
-                availabilityStatus: true,
-              },
-            });
-
-            if (master && master.currentActiveLeads > 0) {
-              const newActiveLeads = master.currentActiveLeads - 1;
-              const availabilityStatus =
-                master.availabilityStatus === 'BUSY' &&
-                  newActiveLeads < master.maxActiveLeads
-                  ? 'AVAILABLE'
-                  : master.availabilityStatus;
-
-              await tx.master.update({
-                where: { id: leadMasterId },
-                data: {
-                  currentActiveLeads: { decrement: 1 },
-                  availabilityStatus,
-                },
-              });
-            }
+            await this.availabilityService.decrementActiveLeads(leadMasterId);
           });
         } else if (newStatus === 'COMPLETED') {
-          // При завершении — закрыть лид, уменьшить счётчик, атомарно обновить availabilityStatus
+          // При завершении — закрыть лид, уменьшить счётчик
           await this.prisma.$transaction(async (tx) => {
             const lead = await tx.lead.findUnique({
               where: { id: booking.leadId! },
@@ -415,32 +396,7 @@ export class BookingsService {
                 where: { id: booking.leadId! },
                 data: { status: LeadStatus.CLOSED, updatedAt: new Date() },
               });
-
-              const master = await tx.master.findUnique({
-                where: { id: lead.masterId },
-                select: {
-                  currentActiveLeads: true,
-                  maxActiveLeads: true,
-                  availabilityStatus: true,
-                },
-              });
-
-              if (master && master.currentActiveLeads > 0) {
-                const newActiveLeads = master.currentActiveLeads - 1;
-                const availabilityStatus =
-                  master.availabilityStatus === 'BUSY' &&
-                    newActiveLeads < master.maxActiveLeads
-                    ? 'AVAILABLE'
-                    : master.availabilityStatus;
-
-                await tx.master.update({
-                  where: { id: lead.masterId },
-                  data: {
-                    currentActiveLeads: { decrement: 1 },
-                    availabilityStatus,
-                  },
-                });
-              }
+              await this.availabilityService.decrementActiveLeads(lead.masterId);
             }
           });
         }

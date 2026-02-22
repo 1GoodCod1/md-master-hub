@@ -56,7 +56,7 @@ export default function CityUpsertDialog({
       >
         {({ values, isSubmitting, submitForm, setFieldValue }) => (
           <>
-            <div className="flex flex-col gap-4 py-2">
+            <div className="flex flex-col gap-4">
               <FormikTextField label="Name" name="name" placeholder="Chișinău" />
               <FormikTextField label="Slug" name="slug" placeholder="chisinau" />
               <div className="flex items-center space-x-2">
@@ -68,7 +68,7 @@ export default function CityUpsertDialog({
                 <Label htmlFor="city-active">Active</Label>
               </div>
             </div>
-            <DialogFooter className="gap-2 sm:gap-0">
+            <DialogFooter className="gap-2">
               <Button
                 onClick={onClose}
                 disabled={isSubmitting}

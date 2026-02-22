@@ -21,7 +21,7 @@ export class ReviewsActionService {
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
     private readonly inAppNotifications: InAppNotificationService,
-  ) { }
+  ) {}
 
   /**
    * Создать новый отзыв
@@ -101,13 +101,13 @@ export class ReviewsActionService {
         reviewCriteria:
           criteria && criteria.length > 0
             ? {
-              createMany: {
-                data: criteria.map((c) => ({
-                  criteria: c.criteria,
-                  rating: c.rating,
-                })),
-              },
-            }
+                createMany: {
+                  data: criteria.map((c) => ({
+                    criteria: c.criteria,
+                    rating: c.rating,
+                  })),
+                },
+              }
             : undefined,
         reviewFiles:
           safeFileIds.length > 0
@@ -299,7 +299,9 @@ export class ReviewsActionService {
       data: { reviewId, userId },
     });
 
-    const votesCount = await this.prisma.reviewVote.count({ where: { reviewId } });
+    const votesCount = await this.prisma.reviewVote.count({
+      where: { reviewId },
+    });
     return { ...vote, votesCount };
   }
 
@@ -316,7 +318,9 @@ export class ReviewsActionService {
       where: { reviewId_userId: { reviewId, userId } },
     });
 
-    const votesCount = await this.prisma.reviewVote.count({ where: { reviewId } });
+    const votesCount = await this.prisma.reviewVote.count({
+      where: { reviewId },
+    });
     return { deleted: true, votesCount };
   }
 

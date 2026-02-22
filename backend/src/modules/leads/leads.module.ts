@@ -29,4 +29,4 @@ import { MastersModule } from '../masters/masters.module';
   ],
   exports: [LeadsService],
 })
-export class LeadsModule { }
+export class LeadsModule {}

@@ -7,9 +7,9 @@ import { CacheModule } from '../shared/cache/cache.module';
 import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-    imports: [PrismaModule, RedisModule, CacheModule, NotificationsModule],
-    controllers: [PromotionsController],
-    providers: [PromotionsService],
-    exports: [PromotionsService],
+  imports: [PrismaModule, RedisModule, CacheModule, NotificationsModule],
+  controllers: [PromotionsController],
+  providers: [PromotionsService],
+  exports: [PromotionsService],
 })
-export class PromotionsModule { }
+export class PromotionsModule {}

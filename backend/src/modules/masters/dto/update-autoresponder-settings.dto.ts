@@ -16,4 +16,3 @@ export class UpdateAutoresponderSettingsDto {
   @MaxLength(1000)
   message?: string | null;
 }
-

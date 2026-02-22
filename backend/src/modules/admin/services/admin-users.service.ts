@@ -26,7 +26,14 @@ export class AdminUsersService {
     limit?: number;
     cursor?: string;
   }) {
-    const { role, verified, banned, page = 1, limit = 20, cursor } = filters || {};
+    const {
+      role,
+      verified,
+      banned,
+      page = 1,
+      limit = 20,
+      cursor,
+    } = filters || {};
 
     let verifiedBoolean: boolean | undefined;
     if (verified !== undefined && verified !== null) {
@@ -56,7 +63,10 @@ export class AdminUsersService {
     const cursorDecoded = decodeCreatedAtIdCursor(cursor);
     const useCursor = Boolean(cursor && cursorDecoded);
     const whereWithCursor: Prisma.UserWhereInput = useCursor
-      ? (buildCreatedAtIdCursorWhereDesc(where as Record<string, unknown>, cursorDecoded!) as Prisma.UserWhereInput)
+      ? (buildCreatedAtIdCursorWhereDesc(
+          where as Record<string, unknown>,
+          cursorDecoded!,
+        ) as Prisma.UserWhereInput)
       : where;
 
     const select = {
@@ -115,9 +125,10 @@ export class AdminUsersService {
     ]);
 
     const users = useCursor ? rawUsers.slice(0, limitNumber) : rawUsers;
-    const nextCursor = useCursor && rawUsers.length > limitNumber
-      ? nextCursorFromLastCreatedAtId(users)
-      : null;
+    const nextCursor =
+      useCursor && rawUsers.length > limitNumber
+        ? nextCursorFromLastCreatedAtId(users)
+        : null;
 
     return {
       users,

@@ -17,4 +17,3 @@ export function isOutOfHours(
   // Fallback for night shifts (e.g. 22..6)
   return hour < start && hour >= end;
 }
-

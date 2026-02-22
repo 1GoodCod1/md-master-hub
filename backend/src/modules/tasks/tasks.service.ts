@@ -20,7 +20,7 @@ export class TasksService {
     private readonly maintenanceTasks: TasksMaintenanceService,
     private readonly activityTasks: TasksActivityService,
     private readonly bookingReminderTasks: TasksBookingReminderService,
-  ) { }
+  ) {}
 
   /**
    * Ежедневные задачи (в полночь)

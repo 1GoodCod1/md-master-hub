@@ -17,7 +17,7 @@ export class MastersSearchService {
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
     private readonly sqlService: MastersSearchSqlService,
-  ) { }
+  ) {}
 
   private static isUuid(s: string): boolean {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -332,7 +332,9 @@ export class MastersSearchService {
   /**
    * Минимальная и максимальная цена по всем услугам мастеров с учётом активных скидок.
    */
-  private async getPriceRangeFromServices(now: Date): Promise<{ min: number; max: number } | null> {
+  private async getPriceRangeFromServices(
+    now: Date,
+  ): Promise<{ min: number; max: number } | null> {
     try {
       type Row = { min_val: number | null; max_val: number | null };
       const result = await this.prisma.$queryRaw<Row[]>`
@@ -360,7 +362,9 @@ export class MastersSearchService {
       if (!row || row.min_val == null || row.max_val == null) return null;
       return { min: Number(row.min_val), max: Number(row.max_val) };
     } catch (e) {
-      this.logger.warn(`getPriceRangeFromServices failed: ${e instanceof Error ? e.message : e}`);
+      this.logger.warn(
+        `getPriceRangeFromServices failed: ${e instanceof Error ? e.message : e}`,
+      );
       return null;
     }
   }
@@ -403,7 +407,10 @@ export class MastersSearchService {
 
           return masters.map((m) => {
             const sanitized = sanitizePublicMaster(m);
-            const avatarFile = m.avatarFile as { path?: string } | null | undefined;
+            const avatarFile = m.avatarFile as
+              | { path?: string }
+              | null
+              | undefined;
             return {
               ...sanitized,
               avatarUrl: avatarFile?.path ?? null,
@@ -446,7 +453,10 @@ export class MastersSearchService {
 
           return masters.map((m) => {
             const sanitized = sanitizePublicMaster(m);
-            const avatarFile = m.avatarFile as { path?: string } | null | undefined;
+            const avatarFile = m.avatarFile as
+              | { path?: string }
+              | null
+              | undefined;
             return {
               ...sanitized,
               avatarUrl: avatarFile?.path ?? null,

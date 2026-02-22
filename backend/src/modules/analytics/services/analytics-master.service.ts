@@ -16,7 +16,7 @@ import {
 
 @Injectable()
 export class AnalyticsMasterService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async getMasterAnalytics(
     masterId: string,
@@ -194,13 +194,9 @@ export class AnalyticsMasterService {
         ? (summary.totalLeads / summary.totalViews) * 100
         : 0;
     const leadsToBookings =
-      summary.totalLeads > 0
-        ? (bookingsCount / summary.totalLeads) * 100
-        : 0;
+      summary.totalLeads > 0 ? (bookingsCount / summary.totalLeads) * 100 : 0;
     const bookingsToReviews =
-      bookingsCount > 0
-        ? (summary.totalReviews / bookingsCount) * 100
-        : 0;
+      bookingsCount > 0 ? (summary.totalReviews / bookingsCount) * 100 : 0;
 
     return {
       viewsToLeads: Math.round(viewsToLeads * 100) / 100,
@@ -385,8 +381,8 @@ export class AnalyticsMasterService {
     const variance =
       values.length > 0
         ? values
-          .map((v) => Math.pow(v - mean, 2))
-          .reduce((sum, v) => sum + v, 0) / values.length
+            .map((v) => Math.pow(v - mean, 2))
+            .reduce((sum, v) => sum + v, 0) / values.length
         : 0;
     const confidence = Math.max(0, Math.min(100, 100 - variance * 10));
 
@@ -480,21 +476,34 @@ export class AnalyticsMasterService {
     const insights: string[] = [];
 
     if (trends.leadsChangePercent > 20) {
-      insights.push(`Ваши лиды выросли на ${trends.leadsChangePercent}% по сравнению с прошлым периодом! 🔥`);
+      insights.push(
+        `Ваши лиды выросли на ${trends.leadsChangePercent}% по сравнению с прошлым периодом! 🔥`,
+      );
     } else if (trends.leadsChangePercent < -20) {
-      insights.push(`Количество лидов снизилось на ${Math.abs(trends.leadsChangePercent)}%. Попробуйте обновить портфолио или добавить акцию.`);
+      insights.push(
+        `Количество лидов снизилось на ${Math.abs(trends.leadsChangePercent)}%. Попробуйте обновить портфолио или добавить акцию.`,
+      );
     }
 
     if (conversion.viewsToLeads < 2) {
-      insights.push('Низкая конверсия из просмотров в лиды. Возможно, стоит улучшить описание профиля или главное фото.');
+      insights.push(
+        'Низкая конверсия из просмотров в лиды. Возможно, стоит улучшить описание профиля или главное фото.',
+      );
     }
 
     if (conversion.leadsToBookings > 50) {
-      insights.push('У вас отличная конверсия из лидов в запись! Клиенты высоко ценят ваше общение.');
+      insights.push(
+        'У вас отличная конверсия из лидов в запись! Клиенты высоко ценят ваше общение.',
+      );
     }
 
-    if (analytics.summary.avgRating < 4.5 && analytics.summary.totalReviews > 0) {
-      insights.push('Ваш средний рейтинг ниже 4.5. Обратите внимание на отзывы и постарайтесь улучшить качество сервиса.');
+    if (
+      analytics.summary.avgRating < 4.5 &&
+      analytics.summary.totalReviews > 0
+    ) {
+      insights.push(
+        'Ваш средний рейтинг ниже 4.5. Обратите внимание на отзывы и постарайтесь улучшить качество сервиса.',
+      );
     }
 
     if (insights.length === 0) {

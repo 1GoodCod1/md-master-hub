@@ -23,7 +23,14 @@ export class AdminMastersService {
     limit?: number;
     cursor?: string;
   }) {
-    const { verified, featured, tariff, page = 1, limit = 20, cursor } = filters || {};
+    const {
+      verified,
+      featured,
+      tariff,
+      page = 1,
+      limit = 20,
+      cursor,
+    } = filters || {};
     const limitNumber = Number(limit) || 20;
 
     const where: Prisma.MasterWhereInput = {
@@ -39,7 +46,10 @@ export class AdminMastersService {
     const cursorDecoded = decodeCreatedAtIdCursor(cursor);
     const useCursor = Boolean(cursor && cursorDecoded);
     const whereWithCursor: Prisma.MasterWhereInput = useCursor
-      ? (buildCreatedAtIdCursorWhereDesc(where as Record<string, unknown>, cursorDecoded!) as Prisma.MasterWhereInput)
+      ? (buildCreatedAtIdCursorWhereDesc(
+          where as Record<string, unknown>,
+          cursorDecoded!,
+        ) as Prisma.MasterWhereInput)
       : where;
 
     const orderBy: Prisma.MasterOrderByWithRelationInput[] = [
@@ -78,9 +88,10 @@ export class AdminMastersService {
     ]);
 
     const masters = useCursor ? rawMasters.slice(0, limitNumber) : rawMasters;
-    const nextCursor = useCursor && rawMasters.length > limitNumber
-      ? nextCursorFromLastCreatedAtId(masters)
-      : null;
+    const nextCursor =
+      useCursor && rawMasters.length > limitNumber
+        ? nextCursorFromLastCreatedAtId(masters)
+        : null;
 
     // Добавляем информацию о lifetimePremium в ответ
     const mastersWithLifetime = masters.map((master) => ({

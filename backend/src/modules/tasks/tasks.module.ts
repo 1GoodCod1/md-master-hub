@@ -22,5 +22,4 @@ import { TasksBookingReminderService } from './services/tasks-booking-reminder.s
   ],
   exports: [TasksService, TasksActivityService],
 })
-export class TasksModule { }
-
+export class TasksModule {}

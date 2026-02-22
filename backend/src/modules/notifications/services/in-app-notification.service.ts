@@ -51,7 +51,7 @@ export class InAppNotificationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly websocketService: WebsocketService,
-  ) { }
+  ) {}
 
   // ─── Универсальный метод ────────────────────────────────────────
 
@@ -453,7 +453,12 @@ export class InAppNotificationService {
   /** Новая акция у мастера */
   async notifyNewPromotion(
     clientUserId: string,
-    data: { masterId: string; masterName: string; promotionId: string; discount: number },
+    data: {
+      masterId: string;
+      masterName: string;
+      promotionId: string;
+      discount: number;
+    },
   ) {
     await this.notify({
       userId: clientUserId,

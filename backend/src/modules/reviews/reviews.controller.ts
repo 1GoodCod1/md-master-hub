@@ -31,7 +31,7 @@ import { ReviewStatus } from '@prisma/client';
 @ApiTags('Reviews')
 @Controller('reviews')
 export class ReviewsController {
-  constructor(private readonly reviewsService: ReviewsService) { }
+  constructor(private readonly reviewsService: ReviewsService) {}
 
   @Get('can-create/:masterId')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -136,10 +136,7 @@ export class ReviewsController {
   @Roles('MASTER')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete reply to a review' })
-  async deleteReply(
-    @Param('id') id: string,
-    @Req() req: RequestWithUser,
-  ) {
+  async deleteReply(@Param('id') id: string, @Req() req: RequestWithUser) {
     const masterId = req.user.masterProfile?.id;
     if (!masterId) throw new BadRequestException('Master profile not found');
     return this.reviewsService.deleteReply(id, masterId);
@@ -154,10 +151,7 @@ export class ReviewsController {
   @Roles('CLIENT')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Vote a review as helpful' })
-  async voteHelpful(
-    @Param('id') id: string,
-    @Req() req: RequestWithUser,
-  ) {
+  async voteHelpful(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.reviewsService.voteHelpful(id, req.user.id);
   }
 
@@ -166,10 +160,7 @@ export class ReviewsController {
   @Roles('CLIENT')
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Remove helpful vote' })
-  async removeVote(
-    @Param('id') id: string,
-    @Req() req: RequestWithUser,
-  ) {
+  async removeVote(@Param('id') id: string, @Req() req: RequestWithUser) {
     return this.reviewsService.removeVote(id, req.user.id);
   }
 }

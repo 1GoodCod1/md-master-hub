@@ -74,7 +74,13 @@ export class ChatController {
   @ApiOperation({ summary: 'Get messages for a conversation' })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
-  @ApiQuery({ name: 'cursor', required: false, type: String, description: 'Cursor-based pagination: pass message id to fetch older messages' })
+  @ApiQuery({
+    name: 'cursor',
+    required: false,
+    type: String,
+    description:
+      'Cursor-based pagination: pass message id to fetch older messages',
+  })
   @ApiResponse({ status: 200, description: 'List of messages with pagination' })
   async getMessages(
     @Param('id') id: string,

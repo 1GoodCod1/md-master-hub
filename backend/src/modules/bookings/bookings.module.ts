@@ -12,4 +12,4 @@ import { MastersModule } from '../masters/masters.module';
   providers: [BookingsService],
   exports: [BookingsService],
 })
-export class BookingsModule { }
+export class BookingsModule {}

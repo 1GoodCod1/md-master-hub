@@ -22,7 +22,14 @@ export class AdminLeadsService {
     limit?: number;
     cursor?: string;
   }) {
-    const { status, dateFrom, dateTo, page = 1, limit = 50, cursor } = filters || {};
+    const {
+      status,
+      dateFrom,
+      dateTo,
+      page = 1,
+      limit = 50,
+      cursor,
+    } = filters || {};
     const limitNumber = Number(limit) || 50;
 
     const where: Prisma.LeadWhereInput = {};
@@ -36,7 +43,10 @@ export class AdminLeadsService {
     const cursorDecoded = decodeCreatedAtIdCursor(cursor);
     const useCursor = Boolean(cursor && cursorDecoded);
     const whereWithCursor: Prisma.LeadWhereInput = useCursor
-      ? (buildCreatedAtIdCursorWhereDesc(where as Record<string, unknown>, cursorDecoded!) as Prisma.LeadWhereInput)
+      ? (buildCreatedAtIdCursorWhereDesc(
+          where as Record<string, unknown>,
+          cursorDecoded!,
+        ) as Prisma.LeadWhereInput)
       : where;
 
     const orderBy: Prisma.LeadOrderByWithRelationInput[] = [
@@ -69,9 +79,10 @@ export class AdminLeadsService {
     ]);
 
     const leads = useCursor ? rawLeads.slice(0, limitNumber) : rawLeads;
-    const nextCursor = useCursor && rawLeads.length > limitNumber
-      ? nextCursorFromLastCreatedAtId(leads)
-      : null;
+    const nextCursor =
+      useCursor && rawLeads.length > limitNumber
+        ? nextCursorFromLastCreatedAtId(leads)
+        : null;
 
     return {
       leads,

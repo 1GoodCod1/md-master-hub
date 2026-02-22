@@ -29,7 +29,10 @@ export class AdminPaymentsService {
     const cursorDecoded = decodeCreatedAtIdCursor(cursor);
     const useCursor = Boolean(cursor && cursorDecoded);
     const whereWithCursor: Prisma.PaymentWhereInput = useCursor
-      ? (buildCreatedAtIdCursorWhereDesc(where as Record<string, unknown>, cursorDecoded!) as Prisma.PaymentWhereInput)
+      ? (buildCreatedAtIdCursorWhereDesc(
+          where as Record<string, unknown>,
+          cursorDecoded!,
+        ) as Prisma.PaymentWhereInput)
       : where;
 
     const orderBy: Prisma.PaymentOrderByWithRelationInput[] = [
@@ -61,10 +64,13 @@ export class AdminPaymentsService {
       this.prisma.payment.count({ where }),
     ]);
 
-    const payments = useCursor ? rawPayments.slice(0, limitNumber) : rawPayments;
-    const nextCursor = useCursor && rawPayments.length > limitNumber
-      ? nextCursorFromLastCreatedAtId(payments)
-      : null;
+    const payments = useCursor
+      ? rawPayments.slice(0, limitNumber)
+      : rawPayments;
+    const nextCursor =
+      useCursor && rawPayments.length > limitNumber
+        ? nextCursorFromLastCreatedAtId(payments)
+        : null;
 
     return {
       payments,

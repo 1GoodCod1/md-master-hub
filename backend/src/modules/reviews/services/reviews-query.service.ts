@@ -9,7 +9,7 @@ export class ReviewsQueryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Получить список отзывов для конкретного мастера

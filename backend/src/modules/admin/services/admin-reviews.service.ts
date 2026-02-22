@@ -29,7 +29,10 @@ export class AdminReviewsService {
     const cursorDecoded = decodeCreatedAtIdCursor(cursor);
     const useCursor = Boolean(cursor && cursorDecoded);
     const whereWithCursor: Prisma.ReviewWhereInput = useCursor
-      ? (buildCreatedAtIdCursorWhereDesc(where as Record<string, unknown>, cursorDecoded!) as Prisma.ReviewWhereInput)
+      ? (buildCreatedAtIdCursorWhereDesc(
+          where as Record<string, unknown>,
+          cursorDecoded!,
+        ) as Prisma.ReviewWhereInput)
       : where;
 
     const orderBy: Prisma.ReviewOrderByWithRelationInput[] = [
@@ -68,9 +71,10 @@ export class AdminReviewsService {
     ]);
 
     const reviews = useCursor ? rawReviews.slice(0, limitNumber) : rawReviews;
-    const nextCursor = useCursor && rawReviews.length > limitNumber
-      ? nextCursorFromLastCreatedAtId(reviews)
-      : null;
+    const nextCursor =
+      useCursor && rawReviews.length > limitNumber
+        ? nextCursorFromLastCreatedAtId(reviews)
+        : null;
 
     return {
       reviews,

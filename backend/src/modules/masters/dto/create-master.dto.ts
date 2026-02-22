@@ -42,13 +42,17 @@ export class MasterServiceDto {
   priceType!: MasterServicePriceType;
 
   @ApiProperty({ required: false })
-  @ValidateIf((o: MasterServiceDto) => o.priceType === MasterServicePriceType.FIXED)
+  @ValidateIf(
+    (o: MasterServiceDto) => o.priceType === MasterServicePriceType.FIXED,
+  )
   @IsNumber()
   @Min(0)
   price?: number;
 
   @ApiProperty({ required: false, enum: MasterServiceCurrency })
-  @ValidateIf((o: MasterServiceDto) => o.priceType === MasterServicePriceType.FIXED)
+  @ValidateIf(
+    (o: MasterServiceDto) => o.priceType === MasterServicePriceType.FIXED,
+  )
   @IsIn(Object.values(MasterServiceCurrency))
   currency?: MasterServiceCurrency;
 }

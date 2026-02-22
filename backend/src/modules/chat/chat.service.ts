@@ -58,7 +58,7 @@ export class ChatService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   private readonly autoresponderWindowSeconds = 3 * 60 * 60; // 3h
   private readonly defaultAutoresponderMessage =
@@ -430,10 +430,10 @@ export class ChatService {
         content: dto.content,
         files: dto.fileIds?.length
           ? {
-            create: dto.fileIds.map((fileId) => ({
-              fileId,
-            })),
-          }
+              create: dto.fileIds.map((fileId) => ({
+                fileId,
+              })),
+            }
           : undefined,
       },
       include: {
@@ -471,12 +471,18 @@ export class ChatService {
       clientId: conversation.clientId,
       masterUserId: conversation.master.userId,
     };
-    const primary: OutgoingChatMessage = { ...message, conversation: conversationInfo };
+    const primary: OutgoingChatMessage = {
+      ...message,
+      conversation: conversationInfo,
+    };
 
     if (
       senderType === 'CLIENT' &&
       conversation.master.autoresponderEnabled === true &&
-      isOutOfHours(conversation.master.workStartHour, conversation.master.workEndHour)
+      isOutOfHours(
+        conversation.master.workStartHour,
+        conversation.master.workEndHour,
+      )
     ) {
       const allowed = await this.reserveAutoresponder(conversationId);
       if (allowed) {
@@ -773,8 +779,12 @@ export class ChatService {
         );
 
         // Инвалидация кеша (аналогично LeadsActionsService)
-        await this.cache.invalidate(`cache:master:${conversation.masterId}:leads:*`);
-        await this.cache.del(this.cache.keys.masterStats(conversation.masterId));
+        await this.cache.invalidate(
+          `cache:master:${conversation.masterId}:leads:*`,
+        );
+        await this.cache.del(
+          this.cache.keys.masterStats(conversation.masterId),
+        );
       }
     } catch (error) {
       this.logger.error(

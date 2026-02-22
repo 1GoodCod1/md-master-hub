@@ -8,7 +8,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
  */
 @Injectable()
 export class MastersSearchSqlService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   async getRankedMasterIds(params: {
     categoryId?: string;
@@ -59,7 +59,9 @@ export class MastersSearchSqlService {
     // Фильтр "Доступен сейчас" — isOnline + availabilityStatus = AVAILABLE
     if (availableNow === true) {
       whereClauses.push(Prisma.sql`m."isOnline" = true`);
-      whereClauses.push(Prisma.sql`m."availabilityStatus" = 'AVAILABLE'::"AvailabilityStatus"`);
+      whereClauses.push(
+        Prisma.sql`m."availabilityStatus" = 'AVAILABLE'::"AvailabilityStatus"`,
+      );
     }
 
     // Фильтр "С акцией" — у мастера есть активная акция

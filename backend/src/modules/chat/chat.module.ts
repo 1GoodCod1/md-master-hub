@@ -30,4 +30,4 @@ import { CacheModule } from '../shared/cache/cache.module';
   providers: [ChatService, ChatGateway],
   exports: [ChatService, ChatGateway],
 })
-export class ChatModule { }
+export class ChatModule {}

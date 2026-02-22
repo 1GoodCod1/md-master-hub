@@ -10,7 +10,6 @@ import {
   Req,
   BadRequestException,
   ForbiddenException,
-  NotFoundException,
 } from '@nestjs/common';
 import {
   ApiTags,
@@ -30,7 +29,7 @@ import type { RequestWithUser } from '../../common/decorators/get-user.decorator
 @ApiTags('Bookings')
 @Controller('bookings')
 export class BookingsController {
-  constructor(private readonly bookingsService: BookingsService) { }
+  constructor(private readonly bookingsService: BookingsService) {}
 
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -156,7 +155,9 @@ export class BookingsController {
   @Get(':id/rebook-info')
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get rebook info from previous booking (for "Book Again" feature)' })
+  @ApiOperation({
+    summary: 'Get rebook info from previous booking (for "Book Again" feature)',
+  })
   async getRebookInfo(
     @Param('id') bookingId: string,
     @Req() req: RequestWithUser,

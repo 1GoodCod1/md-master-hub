@@ -13,7 +13,9 @@ export function encodeCreatedAtIdCursor(cursor: CreatedAtIdCursor): string {
   return Buffer.from(json, 'utf8').toString('base64url');
 }
 
-export function decodeCreatedAtIdCursor(token: string | undefined | null): CreatedAtIdCursor | null {
+export function decodeCreatedAtIdCursor(
+  token: string | undefined | null,
+): CreatedAtIdCursor | null {
   if (!token) return null;
   try {
     const json = Buffer.from(token, 'base64url').toString('utf8');
@@ -31,10 +33,9 @@ export function decodeCreatedAtIdCursor(token: string | undefined | null): Creat
   }
 }
 
-export function buildCreatedAtIdCursorWhereDesc<TWhere extends Record<string, unknown>>(
-  where: TWhere,
-  cursor: CreatedAtIdCursor,
-): TWhere {
+export function buildCreatedAtIdCursorWhereDesc<
+  TWhere extends Record<string, unknown>,
+>(where: TWhere, cursor: CreatedAtIdCursor): TWhere {
   const dt = new Date(cursor.createdAt);
   // createdAt equality is safe in SQL; id tie-breaker keeps stable ordering
   return {
@@ -50,11 +51,13 @@ export function buildCreatedAtIdCursorWhereDesc<TWhere extends Record<string, un
   } as unknown as TWhere;
 }
 
-export function nextCursorFromLastCreatedAtId<TItem extends { id: string; createdAt: Date }>(
-  items: TItem[],
-): string | null {
+export function nextCursorFromLastCreatedAtId<
+  TItem extends { id: string; createdAt: Date },
+>(items: TItem[]): string | null {
   const last = items.at(-1);
   if (!last) return null;
-  return encodeCreatedAtIdCursor({ id: last.id, createdAt: last.createdAt.toISOString() });
+  return encodeCreatedAtIdCursor({
+    id: last.id,
+    createdAt: last.createdAt.toISOString(),
+  });
 }
-

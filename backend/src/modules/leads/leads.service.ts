@@ -25,7 +25,7 @@ export class LeadsService {
     private readonly queryService: LeadsQueryService,
     private readonly actionsService: LeadsActionsService,
     private readonly availabilityService: MastersAvailabilityService,
-  ) { }
+  ) {}
 
   /**
    * Главный метод создания лида (Координатор)
@@ -112,11 +112,11 @@ export class LeadsService {
         isPremium,
         files: fileIds?.length
           ? {
-            createMany: {
-              data: fileIds.map((id) => ({ fileId: id })),
-              skipDuplicates: true,
-            },
-          }
+              createMany: {
+                data: fileIds.map((id) => ({ fileId: id })),
+                skipDuplicates: true,
+              },
+            }
           : undefined,
       },
       include: {
@@ -125,7 +125,7 @@ export class LeadsService {
     });
 
     // 6. Увеличение счетчика лидов за день и активных лидов (Через централизованный сервис)
-    const updatedMaster = await this.availabilityService.incrementActiveLeads(masterId);
+    await this.availabilityService.incrementActiveLeads(masterId);
 
     // 7. Пост-процессинг (Аналитика, Счётчики, Кеш)
     await this.analyticsService.handlePostCreation(masterId);
@@ -181,7 +181,7 @@ export class LeadsService {
             .trim() || 'мастеру';
         await this.inAppNotifications
           .notifyLeadSentToClient(clientId, { leadId: lead.id, masterName })
-          .catch(() => { });
+          .catch(() => {});
       } catch (err) {
         console.error('Failed to send lead-sent notification to client:', err);
       }

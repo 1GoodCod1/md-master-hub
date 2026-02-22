@@ -26,7 +26,7 @@ export class BookingsService {
     private readonly prisma: PrismaService,
     private readonly inAppNotifications: InAppNotificationService,
     private readonly availabilityService: MastersAvailabilityService,
-  ) { }
+  ) {}
 
   async create(
     dto: CreateBookingDto,
@@ -396,7 +396,9 @@ export class BookingsService {
                 where: { id: booking.leadId! },
                 data: { status: LeadStatus.CLOSED, updatedAt: new Date() },
               });
-              await this.availabilityService.decrementActiveLeads(lead.masterId);
+              await this.availabilityService.decrementActiveLeads(
+                lead.masterId,
+              );
             }
           });
         }
@@ -631,7 +633,9 @@ export class BookingsService {
 
     // Calculate duration
     const durationMinutes = Math.round(
-      (new Date(booking.endTime).getTime() - new Date(booking.startTime).getTime()) / 60000,
+      (new Date(booking.endTime).getTime() -
+        new Date(booking.startTime).getTime()) /
+        60000,
     );
 
     const masterName = [

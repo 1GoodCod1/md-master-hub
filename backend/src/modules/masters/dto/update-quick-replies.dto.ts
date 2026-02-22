@@ -17,7 +17,11 @@ export class QuickReplyItemDto {
   @MaxLength(500)
   text: string;
 
-  @ApiProperty({ required: false, description: 'Order in the list', minimum: 0 })
+  @ApiProperty({
+    required: false,
+    description: 'Order in the list',
+    minimum: 0,
+  })
   @IsOptional()
   @IsInt()
   @Min(0)
@@ -32,4 +36,3 @@ export class UpdateQuickRepliesDto {
   @Type(() => QuickReplyItemDto)
   items: QuickReplyItemDto[];
 }
-

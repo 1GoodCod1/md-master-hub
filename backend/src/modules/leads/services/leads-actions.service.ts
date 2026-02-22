@@ -19,8 +19,8 @@ import { MastersAvailabilityService } from '../../masters/services/masters-avail
 const VALID_LEAD_STATUS_TRANSITIONS: Record<LeadStatus, LeadStatus[]> = {
   NEW: ['IN_PROGRESS', 'CLOSED', 'SPAM'],
   IN_PROGRESS: ['CLOSED', 'SPAM'],
-  CLOSED: [],  // финальный
-  SPAM: [],    // финальный
+  CLOSED: [], // финальный
+  SPAM: [], // финальный
 };
 
 /**
@@ -33,7 +33,7 @@ export class LeadsActionsService {
     private readonly cache: CacheService,
     private readonly inAppNotifications: InAppNotificationService,
     private readonly availabilityService: MastersAvailabilityService,
-  ) { }
+  ) {}
 
   /**
    * Обновление статуса лида с валидацией допустимых переходов.
@@ -89,7 +89,9 @@ export class LeadsActionsService {
 
     // Обновление счётчика активных лидов при закрытии (Через централизованный сервис)
     if (oldStatus !== 'CLOSED' && newStatus === 'CLOSED') {
-      const updatedMaster = await this.availabilityService.decrementActiveLeads(lead.masterId);
+      const updatedMaster = await this.availabilityService.decrementActiveLeads(
+        lead.masterId,
+      );
 
       // Если статус перешёл в AVAILABLE — отправляем уведомления
       if (updatedMaster && updatedMaster.availabilityStatus === 'AVAILABLE') {

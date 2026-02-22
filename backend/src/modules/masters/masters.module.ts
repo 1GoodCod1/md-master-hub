@@ -33,4 +33,4 @@ import { MastersAvailabilityService } from './services/masters-availability.serv
   ],
   exports: [MastersService, MastersPinsService, MastersAvailabilityService],
 })
-export class MastersModule { }
+export class MastersModule {}

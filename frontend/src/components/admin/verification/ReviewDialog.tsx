@@ -16,12 +16,13 @@ import { LoadingState, ErrorState } from '@/components/common/States';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { mediaUrl } from '@/utils/media';
+import type { VerificationDetail } from '@/features/verification/verificationApi';
 
 interface ReviewDialogProps {
   open: boolean;
-  detail: any;
+  detail: VerificationDetail | null;
   isLoadingDetail: boolean;
-  detailError: any;
+  detailError: unknown;
   onRefetchDetail: () => void;
   decision: 'APPROVE' | 'REJECT';
   notes: string;

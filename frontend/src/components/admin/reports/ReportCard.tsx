@@ -14,17 +14,30 @@ import { formatDateTimeString, getLocaleFromLanguage } from '@/utils/date';
 import { getStatusColor, getStatusBgColor } from '@/utils/reports';
 import { useIsDark } from '@/hooks/useIsDark';
 
+type ReportLike = {
+  id: string;
+  status?: string | null;
+  createdAt?: string | null;
+  reason?: string | null;
+  description?: string | null;
+  evidence?: string | null;
+  notes?: string | null;
+  client?: { email?: string | null; phone?: string | null } | null;
+  master?: { user?: { firstName?: string | null; lastName?: string | null; email?: string | null } | null } | null;
+} & Record<string, unknown>;
+
 interface ReportCardProps {
-  report: any;
-  onOpenDialog: (report: any) => void;
+  report: ReportLike;
+  onOpenDialog: (report: ReportLike) => void;
 }
 
 export default function ReportCard({ report, onOpenDialog }: ReportCardProps) {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
   const isDark = useIsDark();
-  const statusColor = getStatusColor(report.status);
-  const statusBg = getStatusBgColor(report.status, isDark);
+  const statusKey = report.status ?? 'PENDING';
+  const statusColor = getStatusColor(statusKey);
+  const statusBg = getStatusBgColor(statusKey, isDark);
 
   return (
     <Card

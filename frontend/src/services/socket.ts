@@ -5,6 +5,7 @@ import { setConnected, pushEvent } from '@/features/socket/socketSlice';
 import { selectAccessToken } from '@/features/auth/selectors';
 import { api } from '@/services/api';
 import { playNotificationSound } from '@/utils/audio';
+import type { RootState } from '@/app/store';
 
 let socket: Socket | null = null;
 
@@ -12,7 +13,11 @@ export function getSocket() {
   return socket;
 }
 
-export function connectSocket(store: Store) {
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+export function connectSocket(store: Store<RootState>) {
   // Если socket уже существует и подключен, возвращаем его
   if (socket?.connected) return socket;
 
@@ -23,7 +28,7 @@ export function connectSocket(store: Store) {
     socket = null;
   }
 
-  const token = selectAccessToken(store.getState() as any);
+  const token = selectAccessToken(store.getState());
   const wsBase = (env.wsUrl || '').replace(/\/$/, '');
   const notificationsUrl = wsBase ? `${wsBase}/notifications` : '/notifications';
   socket = io(notificationsUrl, {
@@ -76,8 +81,10 @@ export function connectSocket(store: Store) {
     SYSTEM_UPDATE: 'system_update',
   };
 
-  const handleNotification = (p: any) => {
-    const rawType = p?.type ?? p?.data?.type;
+  const handleNotification = (p: unknown) => {
+    const root = isRecord(p) ? p : {};
+    const data = isRecord(root.data) ? (root.data as Record<string, unknown>) : {};
+    const rawType = root.type ?? data.type;
     // Map backend type or use as-is if already lowercase (from in-app notification service)
     const mapped = rawType
       ? backendTypeMap[String(rawType).toUpperCase()] ?? (rawType as MappedType)
@@ -85,7 +92,7 @@ export function connectSocket(store: Store) {
     if (!mapped) return;
     // Keep full payload when backend sends title/message (in-app and admin notifications)
     const payload =
-      p?.title != null || p?.message != null ? p : (p?.data ?? p);
+      root.title != null || root.message != null ? p : (root.data ?? p);
     store.dispatch(pushEvent({ type: mapped, payload }));
 
     // Cache invalidation by event type. No toasts — all events go to NotificationMenu only.
@@ -113,7 +120,7 @@ export function connectSocket(store: Store) {
 
     // Play sound for all notifications except system maintenance (optional)
     // Check if sound is enabled in store settings
-    const state = store.getState() as any;
+    const state = store.getState();
     const playSoundEnabled = state.socket?.notificationSettings?.playSound ?? true;
 
     if (playSoundEnabled && mapped !== 'system_maintenance' && mapped !== 'system_update') {

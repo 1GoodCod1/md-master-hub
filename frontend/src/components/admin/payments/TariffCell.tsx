@@ -1,7 +1,13 @@
 import { Badge } from '@/components/ui/badge';
 
+type PaymentLike = {
+  tariffType?: unknown;
+  plan?: unknown;
+  type?: unknown;
+} & Record<string, unknown>;
+
 interface TariffCellProps {
-  payment: any;
+  payment: PaymentLike | null;
 }
 
 export default function TariffCell({ payment }: TariffCellProps) {

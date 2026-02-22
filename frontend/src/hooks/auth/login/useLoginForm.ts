@@ -5,6 +5,19 @@ import * as yup from 'yup';
 import { FormikHelpers } from 'formik';
 import { useAuthLoginMutation } from '@/features/auth/authApi';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function toErrorMessage(e: unknown): string | undefined {
+  if (!isRecord(e)) return undefined;
+  const data = isRecord(e.data) ? e.data : undefined;
+  return (
+    (typeof data?.message === 'string' ? data.message : undefined) ??
+    (typeof e.message === 'string' ? e.message : undefined)
+  );
+}
+
 export interface LoginFormValues {
   email: string;
   password: string;
@@ -44,8 +57,8 @@ export function useLoginForm() {
     try {
       await login(values).unwrap();
       toast.success(t('auth.login.loggedIn'));
-    } catch (e: any) {
-      toast.error(e?.data?.message || e?.message || t('auth.login.loginFailed'));
+    } catch (e: unknown) {
+      toast.error(toErrorMessage(e) ?? t('auth.login.loginFailed'));
     } finally {
       helpers.setSubmitting(false);
     }

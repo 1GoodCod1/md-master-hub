@@ -7,10 +7,16 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 
+type AdminUserActionsRow = {
+  id: string;
+  isVerified?: boolean | null;
+  isBanned?: boolean | null;
+} & Record<string, unknown>;
+
 interface ActionsCellProps {
-  user: any;
-  onVerify: (user: any) => void;
-  onBan: (user: any) => void;
+  user: AdminUserActionsRow;
+  onVerify: (user: AdminUserActionsRow) => void;
+  onBan: (user: AdminUserActionsRow) => void;
 }
 
 export default function ActionsCell({ user, onVerify, onBan }: ActionsCellProps) {

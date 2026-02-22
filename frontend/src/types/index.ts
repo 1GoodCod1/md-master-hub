@@ -7,6 +7,13 @@ export * from './reviews';
 export * from './ui';
 export * from './admin';
 export * from './bookings';
+export * from './masters';
+export * from './categories';
+export * from './cities';
+export * from './promotions';
+export * from './portfolio';
+export * from './recommendations';
+export * from './favorites';
 
 export type RegisterDto = {
   email: string;
@@ -105,6 +112,7 @@ export type CreateLeadDto = {
   clientName?: string;
   message: string;
   fileUrl?: string;
+  fileIds?: string[];
 };
 
 export type UpdateLeadStatusDto = {
@@ -159,7 +167,7 @@ export type Role = 'CLIENT' | 'MASTER' | 'ADMIN';
 
 export type PublicRole = 'PUBLIC';
 
-export type MeResponse = Record<string, any> & {
+export type MeResponse = Record<string, unknown> & {
   id?: string;
   email?: string;
   role?: Role;

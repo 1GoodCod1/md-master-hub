@@ -7,6 +7,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { useCategoriesWithCountsQuery } from '@/features/categories/categoriesApi';
 import { cn } from '@/lib/utils';
+import type { CategoryDto } from '@/types';
 import {
     Wrench,
     Smartphone,
@@ -91,7 +92,7 @@ export const PopularCategoriesSection = () => {
     const { data, isLoading } = useCategoriesWithCountsQuery();
     const [expanded, setExpanded] = useState(false);
 
-    const categories: any[] = Array.isArray(data) ? data : data?.data ?? [];
+    const categories = (data ?? []) as CategoryDto[];
     const visibleCategories = expanded ? categories : categories.slice(0, INITIAL_VISIBLE);
     const hasMore = categories.length > INITIAL_VISIBLE;
 
@@ -125,7 +126,7 @@ export const PopularCategoriesSection = () => {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                {visibleCategories.map((cat: any, index: number) => {
+                {visibleCategories.map((cat: CategoryDto, index: number) => {
                     const meta = CATEGORY_META[cat.slug] ?? DEFAULT_META;
                     const Icon = meta.icon;
                     const mastersCount = cat._count?.masters ?? 0;

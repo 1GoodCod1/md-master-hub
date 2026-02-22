@@ -63,7 +63,11 @@ export default function ProfilePage() {
   if (q.isLoading) return <LoadingState />;
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
 
-  const profileData: any = q.data?.data ?? q.data;
+  const rawProfile = q.data as unknown;
+  const profileData: any =
+    rawProfile && typeof rawProfile === 'object' && 'data' in rawProfile
+      ? (rawProfile as { data?: unknown }).data
+      : rawProfile;
   const profileLastEditedAt = profileData?.profileLastEditedAt;
   
   const now = new Date();

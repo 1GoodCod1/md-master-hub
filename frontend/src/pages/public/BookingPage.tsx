@@ -63,7 +63,7 @@ export default function BookingPage() {
   const m: any = root?.data ?? root;
   const masterId = m?.id;
 
-  const slots: SlotData[] = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
+  const slots: SlotData[] = availableSlots.data?.slots ?? [];
 
   const handleBooking = async () => {
     if (!selectedDate || selectedSlotIndex === null) {

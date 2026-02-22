@@ -2,7 +2,7 @@ import { MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface CityCellProps {
-  city: any;
+  city: { name?: string | null } | null;
   cityName?: string;
 }
 

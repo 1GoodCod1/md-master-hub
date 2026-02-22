@@ -5,6 +5,7 @@ import { useRecommendationsSimilarQuery } from '@/features/recommendations/recom
 import { MasterCard } from '@/components/ui/MasterCard';
 import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import type { RecommendedMasterDto } from '@/types';
 
 interface SimilarMastersProps {
   masterId: string;
@@ -21,12 +22,8 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({
     limit,
   });
 
-  const masters = useMemo(() => {
-    if (!data) return [];
-    if (Array.isArray(data)) return data;
-    if (data.items && Array.isArray(data.items)) return data.items;
-    if (data.data && Array.isArray(data.data)) return data.data;
-    return [];
+  const masters = useMemo<RecommendedMasterDto[]>(() => {
+    return Array.isArray(data) ? data : [];
   }, [data]);
 
   if (isLoading) {
@@ -76,7 +73,7 @@ export const SimilarMasters: React.FC<SimilarMastersProps> = ({
       </div>
 
       <div className="grid grid-cols-12 gap-4">
-        {masters.map((master: any) => (
+        {masters.map((master) => (
           <div
             key={master.id}
             className="col-span-12 sm:col-span-6 md:col-span-3"

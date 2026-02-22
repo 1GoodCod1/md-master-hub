@@ -3,7 +3,7 @@ import { api } from '@/services/api';
 export const auditApi = api.injectEndpoints({
   endpoints: (build) => ({
     auditLogs: build.query<
-      any,
+      unknown,
       | {
           userId?: string;
           action?: string;
@@ -18,11 +18,11 @@ export const auditApi = api.injectEndpoints({
       providesTags: ['Audit'],
     }),
 
-    auditStream: build.query<any, { limit?: number } | void>({
+    auditStream: build.query<unknown, { limit?: number } | void>({
       query: (params) => ({ url: '/audit/stream', method: 'GET', params: params ?? {} }),
     }),
 
-    auditStats: build.query<any, { timeframe?: 'day' | 'week' | 'month' } | void>({
+    auditStats: build.query<unknown, { timeframe?: 'day' | 'week' | 'month' } | void>({
       query: (params) => ({ url: '/audit/stats', method: 'GET', params: params ?? {} }),
     }),
   }),

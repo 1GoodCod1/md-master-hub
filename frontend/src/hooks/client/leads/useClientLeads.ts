@@ -11,6 +11,8 @@ export const STATUS_OPTIONS = LEAD_STATUS_OPTIONS;
 export type Status = LeadStatus;
 export type FilterStatus = LeadFilterStatus;
 
+export type ClientLeadListItem = { id: string } & Record<string, unknown>;
+
 export function useClientLeads() {
   const [status, setStatus] = useState<FilterStatus>('ALL');
 
@@ -20,7 +22,7 @@ export function useClientLeads() {
   }, [status]);
 
   const { data, isLoading, isError, error, refetch } = useLeadsMyListQuery(params);
-  const items = extractItems(data);
+  const items = extractItems<ClientLeadListItem>(data);
 
   return {
     items,

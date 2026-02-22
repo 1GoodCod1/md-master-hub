@@ -22,16 +22,30 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import type { LeadSubmissionState } from '@/hooks/leads/useLeadSubmission';
 
 interface MasterDetailsLeadFormProps {
   isAuthed: boolean;
   role: string | null;
   masterId: string;
   fullName: string;
-  leadSubmission: any;
+  leadSubmission: LeadSubmissionState;
   isMasterAvailable: boolean;
   availabilityStatus: string;
   onShowPremium?: () => void;
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function toErrorMessage(error: unknown): string | undefined {
+  if (!isRecord(error)) return undefined;
+  const data = isRecord(error.data) ? error.data : undefined;
+  return (
+    (typeof data?.message === 'string' ? data.message : undefined) ??
+    (typeof error.message === 'string' ? error.message : undefined)
+  );
 }
 
 export const MasterDetailsLeadForm = ({
@@ -58,9 +72,7 @@ export const MasterDetailsLeadForm = ({
     { masterId, userId },
     { skip: !isAuthed || role !== 'CLIENT' || !userId },
   );
-  const rawLead = activeLeadData?.data ?? activeLeadData;
-  const activeLead =
-    rawLead && typeof rawLead === 'object' && rawLead !== null && 'id' in rawLead ? rawLead : null;
+  const activeLead = activeLeadData;
 
   const [createConversation, { isLoading: isCreatingChat }] = useCreateConversationMutation();
   const { data: existingConversation } = useGetConversationByLeadIdQuery(submittedLeadId || activeLead?.id || '', {
@@ -76,8 +88,8 @@ export const MasterDetailsLeadForm = ({
       }
       const conversation = await createConversation({ leadId: submittedLeadId }).unwrap();
       navigate(`/client-dashboard/chat/${conversation.id}`);
-    } catch (error: any) {
-      toast.error(error?.data?.message || 'Failed to open chat');
+    } catch (error: unknown) {
+      toast.error(toErrorMessage(error) ?? 'Failed to open chat');
     }
   };
 
@@ -99,8 +111,8 @@ export const MasterDetailsLeadForm = ({
       await subscribeToAvailability({ masterId }).unwrap();
       setSubscribed(true);
       toast.success(t('masterDetails.subscribedToNotifications', 'You will be notified when this master becomes available'));
-    } catch (error: any) {
-      toast.error(error?.data?.message || 'Failed to subscribe');
+    } catch (error: unknown) {
+      toast.error(toErrorMessage(error) ?? 'Failed to subscribe');
     }
   };
 
@@ -113,8 +125,8 @@ export const MasterDetailsLeadForm = ({
       }
       const conversation = await createConversation({ leadId: activeLead.id }).unwrap();
       navigate(`/client-dashboard/chat/${conversation.id}`);
-    } catch (error: any) {
-      toast.error(error?.data?.message || 'Не удалось открыть чат');
+    } catch (error: unknown) {
+      toast.error(toErrorMessage(error) ?? 'Не удалось открыть чат');
     }
   };
 
@@ -303,7 +315,7 @@ export const MasterDetailsLeadForm = ({
           <div className="rounded-xl border border-[#f5f4eb] dark:border-amber-500/20 bg-amber-50/80 dark:bg-amber-900/15 p-3 space-y-2">
             <p className="text-xs font-semibold text-amber-700 dark:text-amber-400">{attach.length} file(s) selected</p>
             <ul className="space-y-1">
-              {attach.map((file: any, index: number) => (
+              {attach.map((file, index) => (
                 <li
                   key={index}
                   className="flex items-center justify-between gap-2 rounded-lg border border-[#f5f4eb] dark:border-white/10 bg-card px-3 py-2"
@@ -315,7 +327,7 @@ export const MasterDetailsLeadForm = ({
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8 shrink-0 text-muted-foreground"
-                    onClick={() => setAttach(attach.filter((_: any, i: number) => i !== index))}
+                    onClick={() => setAttach(attach.filter((_, i) => i !== index))}
                   >
                     <Trash2 className="h-4 w-4" />
                   </Button>

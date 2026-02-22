@@ -13,6 +13,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { mediaUrl } from '@/utils/media';
+import type { RecommendedMasterDto } from '@/types';
 
 const AVATAR_SIZE = 40;
 
@@ -25,22 +26,18 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
   const navigate = useNavigate();
   const { data, isLoading } = useRecommendationsRecentlyViewedQuery({ limit });
 
-  const masters = useMemo(() => {
-    if (!data) return [];
-    if (Array.isArray(data)) return data;
-    if (data.items && Array.isArray(data.items)) return data.items;
-    if (data.data && Array.isArray(data.data)) return data.data;
-    return [];
+  const masters = useMemo<RecommendedMasterDto[]>(() => {
+    return Array.isArray(data) ? data : [];
   }, [data]);
 
   if (!isLoading && masters.length === 0) return null;
 
-  const slugOrId = (m: any) => m?.slug || m?.id;
-  const displayName = (m: any) =>
-    `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() ||
+  const slugOrId = (m: RecommendedMasterDto) => m.slug || m.id;
+  const displayName = (m: RecommendedMasterDto) =>
+    `${m.user?.firstName || ''} ${m.user?.lastName || ''}`.trim() ||
     t('common.masterCard.masterNameFallback');
-  const tooltipText = (m: any) =>
-    [displayName(m), m?.category?.name].filter(Boolean).join(' · ') ||
+  const tooltipText = (m: RecommendedMasterDto) =>
+    [displayName(m), m.category?.name].filter(Boolean).join(' · ') ||
     displayName(m);
 
   return (
@@ -63,10 +60,10 @@ export const RecentlyViewed: React.FC<RecentlyViewedProps> = ({ limit = 8 }) => 
         </div>
       ) : (
         <div className="flex max-w-full justify-center gap-2 overflow-x-auto px-1 py-0.5">
-          {masters.slice(0, limit).map((m: any) => {
-            const src = mediaUrl(m?.avatarUrl || m?.avatarFile?.path || null);
+          {masters.slice(0, limit).map((m) => {
+            const src = mediaUrl(m.avatarUrl || m.avatarFile?.path || null);
             const firstName =
-              m?.user?.firstName || displayName(m).split(' ')[0] || '?';
+              m.user?.firstName || displayName(m).split(' ')[0] || '?';
             return (
               <TooltipProvider key={m.id} delayDuration={400}>
                 <Tooltip>

@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 type ChartDataItem = {
   date: string;
@@ -73,13 +74,13 @@ export default function AnalyticsPage() {
   const rawData = analyticsData?.data ?? data?.data;
   const chartData: ChartDataItem[] = Array.isArray(rawData)
     ? rawData.map((item: Record<string, unknown>) => ({
-        date: String(item.date ?? ''),
-        leads: Number(item.leadsCount ?? 0),
-        views: Number(item.viewsCount ?? 0),
-        reviews: Number(item.reviewsCount ?? 0),
-        revenue: Number(item.revenue ?? 0),
-        rating: Number(item.rating ?? 0),
-      }))
+      date: String(item.date ?? ''),
+      leads: Number(item.leadsCount ?? 0),
+      views: Number(item.viewsCount ?? 0),
+      reviews: Number(item.reviewsCount ?? 0),
+      revenue: Number(item.revenue ?? 0),
+      rating: Number(item.rating ?? 0),
+    }))
     : [];
 
   const sectionHeader = (title: string, subtitle: string) => (
@@ -167,36 +168,112 @@ export default function AnalyticsPage() {
       </Card>
 
       {/* Conversion (Premium) */}
-      {isPremium && conversion && (
+      {isPremium && Boolean(conversion) && (
         <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
-            t('analyticsPage.conversion', 'Конверсия'),
-            t('analyticsPage.conversionSubtitle', 'Эффективность конверсии')
+            t('analyticsPage.conversion', 'Воронка продаж'),
+            t('analyticsPage.conversionSubtitle', 'Эффективность каждого этапа')
           )}
           <CardContent className="px-4 py-6 sm:px-6">
-            <div className="grid gap-4 md:grid-cols-3">
-              <StatCard
-                title={t('analyticsPage.viewsToLeads', 'Просмотры → Лиды')}
-                value={`${(Number(conversion.viewsToLeads) || 0).toFixed(2)}%`}
-                subtitle={t('analyticsPage.conversionRate', 'Конверсия')}
-              />
-              <StatCard
-                title={t('analyticsPage.leadsToReviews', 'Лиды → Отзывы')}
-                value={`${(Number(conversion.leadsToReviews) || 0).toFixed(2)}%`}
-                subtitle={t('analyticsPage.conversionRate', 'Конверсия')}
-              />
-              <StatCard
-                title={t('analyticsPage.avgResponseTime', 'Среднее время ответа')}
-                value={`${(Number(conversion.avgResponseTime) || 0).toFixed(1)} ч`}
-                subtitle={t('analyticsPage.responseTime', 'Время ответа на лиды')}
-              />
+            <div className="grid gap-4 md:grid-cols-4">
+              <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-border/50">
+                <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.views', 'Просмотры')}</span>
+                <span className="text-2xl font-black">{Number(summary.totalViews) || 0}</span>
+              </div>
+              <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-border/50 relative">
+                <div className="absolute -left-2 top-1/2 -translate-y-1/2 bg-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white z-10">
+                  {Number((conversion as any).viewsToLeads || 0).toFixed(1)}%
+                </div>
+                <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.leads', 'Лиды')}</span>
+                <span className="text-2xl font-black">{Number(summary.totalLeads) || 0}</span>
+              </div>
+              <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-border/50 relative">
+                <div className="absolute -left-2 top-1/2 -translate-y-1/2 bg-amber-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white z-10">
+                  {Number((conversion as any).leadsToBookings || 0).toFixed(1)}%
+                </div>
+                <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.bookings', 'Записи')}</span>
+                <span className="text-2xl font-black">{String(analyticsData.bookingsCount || 0)}</span>
+              </div>
+              <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-border/50 relative">
+                <div className="absolute -left-2 top-1/2 -translate-y-1/2 bg-emerald-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white z-10">
+                  {Number((conversion as any).bookingsToReviews || 0).toFixed(1)}%
+                </div>
+                <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.reviews', 'Отзывы')}</span>
+                <span className="text-2xl font-black">{Number(summary.totalReviews) || 0}</span>
+              </div>
             </div>
           </CardContent>
         </Card>
       )}
 
+      {/* ROI & Insights (Premium) */}
+      {isPremium &&
+        (Boolean(analyticsData.roi) || Boolean(analyticsData.insights)) && (
+        <div className="grid gap-6 md:grid-cols-3 mb-6">
+          {analyticsData.roi != null && (
+            <Card className="overflow-hidden border-emerald-500/20 shadow-sm md:col-span-1">
+              <div className="bg-emerald-500/10 px-4 py-3 border-b border-emerald-500/20">
+                <h3 className="font-bold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+                  <DollarSign className="size-4" />
+                  ROI / Эффективность
+                </h3>
+              </div>
+              <CardContent className="p-6">
+                <div className="space-y-4">
+                  <div className="flex justify-between items-end">
+                    <span className="text-sm text-muted-foreground">Окупаемость:</span>
+                    <span className={cn(
+                      "text-2xl font-black",
+                      (analyticsData.roi as any).roiPercent > 0 ? "text-emerald-600" : "text-amber-500"
+                    )}>
+                      {(analyticsData.roi as any).roiPercent}%
+                    </span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-1.5">
+                    <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${Math.min(100, Math.max(0, (analyticsData.roi as any).roiPercent))}%` }} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <div className="p-2 bg-muted/50 rounded-lg">
+                      <p className="text-muted-foreground mb-1">Потрачено</p>
+                      <p className="font-bold">{(analyticsData.roi as any).spent} MDL</p>
+                    </div>
+                    <div className="p-2 bg-muted/50 rounded-lg">
+                      <p className="text-muted-foreground mb-1">Заработано</p>
+                      <p className="font-bold">{(analyticsData.roi as any).earned} MDL</p>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {Array.isArray(analyticsData.insights) && (
+            <Card className="overflow-hidden border-blue-500/20 shadow-sm md:col-span-2">
+              <div className="bg-blue-500/10 px-4 py-3 border-b border-blue-500/20">
+                <h3 className="font-bold flex items-center gap-2 text-blue-700 dark:text-blue-400">
+                  <TrendingUp className="size-4" />
+                  Персональные инсайты
+                </h3>
+              </div>
+              <CardContent className="p-6">
+                <ul className="space-y-3">
+                  {(analyticsData.insights as string[]).map((insight, idx) => (
+                    <li key={idx} className="text-sm flex gap-3 items-start">
+                      <div className="size-5 rounded-full bg-blue-500/10 flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="text-blue-600 dark:text-blue-400 font-black text-[10px]">{idx + 1}</span>
+                      </div>
+                      <p className="leading-relaxed">{insight}</p>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+        </div>
+      )}
+
       {/* Comparison (Premium) */}
-      {isPremium && comparison && (
+      {isPremium && Boolean(comparison) && (
         <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
           {sectionHeader(
             t('analyticsPage.comparison', 'Сравнение с конкурентами'),

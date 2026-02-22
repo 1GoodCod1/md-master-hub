@@ -191,11 +191,12 @@ export class ChatGateway
       }
       const user = { id: userId, role: userRole };
 
-      const message = await this.chatService.sendMessage(
+      const result = await this.chatService.sendMessage(
         data.conversationId,
         { content: data.content, fileIds: data.fileIds },
         user,
       );
+      const { message, autoReply } = result;
 
       // Broadcast to all clients in the conversation room
       this.server
@@ -207,6 +208,16 @@ export class ChatGateway
 
       // Send notification to offline users
       await this.notifyOfflineUser(message, data.conversationId);
+
+      if (autoReply) {
+        this.server
+          .to(`conversation:${data.conversationId}`)
+          .emit('chat:message', {
+            ...autoReply,
+            conversationId: data.conversationId,
+          });
+        await this.notifyOfflineUser(autoReply, data.conversationId);
+      }
 
       this.logger.log(`Message sent in conversation ${data.conversationId}`);
 

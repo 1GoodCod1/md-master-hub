@@ -35,7 +35,7 @@ function getObserver(rootMargin: string) {
 export function useInView(rootMargin = '50px', once = true) {
   const [isInView, setIsInView] = useState(false);
   const ref = useRef<Element | null>(null);
-  const cbRef = useRef<(v: boolean) => void>();
+  const cbRef = useRef<((v: boolean) => void) | null>(null);
 
   const setRef = useCallback(
     (node: Element | null) => {
@@ -46,10 +46,11 @@ export function useInView(rootMargin = '50px', once = true) {
       }
       ref.current = node;
       if (node) {
-        cbRef.current = (visible) => {
+        const cb = (visible: boolean) => {
           setIsInView((prev) => prev || visible);
         };
-        observed.set(node, { el: node, cb: cbRef.current!, once });
+        cbRef.current = cb;
+        observed.set(node, { el: node, cb, once });
         getObserver(rootMargin).observe(node);
       }
     },

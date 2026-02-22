@@ -4,14 +4,15 @@ import { ErrorState } from '@/components/common/States';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { cn } from '@/lib/utils';
+import type { PublicMaster } from '@/types';
 
 interface MastersGridSectionProps {
   title: string;
   subtitle?: string;
-  masters: any[];
+  masters: PublicMaster[];
   isLoading: boolean;
   isError: boolean;
-  error: any;
+  error: unknown;
   onRetry: () => void;
   icon: React.ComponentType<{ className?: string }>;
   iconBgColor?: string;
@@ -85,10 +86,10 @@ export const MastersGridSection = ({
             ))}
           </div>
         ) : isError ? (
-          <ErrorState error={error as any} onRetry={onRetry} />
+          <ErrorState error={error} onRetry={onRetry} />
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {list.map((m: any, idx: number) => (
+            {list.map((m, idx: number) => (
               <ScrollReveal key={m.id} delay={idx * 0.04} duration={0.4}>
                 <MasterCard
                   master={{
@@ -136,10 +137,10 @@ export const MastersGridSection = ({
           ))}
         </div>
       ) : isError ? (
-        <ErrorState error={error as any} onRetry={onRetry} />
+        <ErrorState error={error} onRetry={onRetry} />
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-          {list.map((m: any, idx: number) => (
+          {list.map((m, idx: number) => (
             <ScrollReveal key={m.id} delay={idx * 0.04} duration={0.4}>
               <MasterCard
                 master={{

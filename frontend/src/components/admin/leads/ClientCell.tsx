@@ -1,13 +1,14 @@
 import { Phone } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import type { LeadDto } from '@/types/leads';
 
 interface ClientCellProps {
-  lead: any;
+  lead: LeadDto;
 }
 
 export default function ClientCell({ lead }: ClientCellProps) {
-  const name = lead.clientName || lead.name || '—';
-  const phone = lead.clientPhone || lead.phone || '';
+  const name = (lead.clientName ?? '').trim() || '—';
+  const phone = lead.clientPhone ?? '';
 
   return (
     <div className="flex items-center gap-3 w-full min-w-0">

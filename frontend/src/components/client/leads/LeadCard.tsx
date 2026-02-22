@@ -22,9 +22,14 @@ const LeadCard = React.memo(function LeadCard({
   const isDark = useIsDark();
   const locale = getLocaleFromLanguage(i18n.language);
 
-  const createdAt = new Date(lead.createdAt);
-  const statusColor = getLeadStatusColor(lead.status, isDark);
-  const statusBgColor = getLeadStatusBgColor(lead.status, isDark);
+  const createdAt = lead.createdAt ? new Date(lead.createdAt) : null;
+  const status = String((lead.status ?? 'NEW')).toUpperCase();
+  const statusColor = getLeadStatusColor(status, isDark);
+  const statusBgColor = getLeadStatusBgColor(status, isDark);
+  const masterSlugOrId =
+    lead.master?.slug ||
+    (lead.master?.id ? encodeId(String(lead.master.id)) : '') ||
+    (lead.masterId ? encodeId(String(lead.masterId)) : '');
 
   return (
     <Card className="overflow-hidden border-border dark:border-white/[0.08] bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-lg hover:border-amber-500/50">
@@ -45,10 +50,10 @@ const LeadCard = React.memo(function LeadCard({
                     borderColor: statusColor,
                   }}
                 >
-                  {t(`leads.${lead.status.toLowerCase()}`)}
+                  {t(`leads.${status.toLowerCase()}`)}
                 </span>
               </div>
-              <p className="mb-4 leading-relaxed text-foreground">{lead.message}</p>
+              <p className="mb-4 leading-relaxed text-foreground">{lead.message ?? '—'}</p>
             </div>
           </div>
 
@@ -57,7 +62,13 @@ const LeadCard = React.memo(function LeadCard({
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Clock className="size-4 shrink-0" />
-              {formatDateShort(createdAt, locale)} {formatTimeOnly(createdAt, locale)}
+              {createdAt ? (
+                <>
+                  {formatDateShort(createdAt, locale)} {formatTimeOnly(createdAt, locale)}
+                </>
+              ) : (
+                '—'
+              )}
             </div>
           </div>
 
@@ -99,7 +110,7 @@ const LeadCard = React.memo(function LeadCard({
               />
               <Button size="sm" asChild className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
                 <RouterLink
-                  to={`/masters/${lead.master.slug || encodeId(lead.master.id)}${lead.status === 'CLOSED' ? '?review=1' : ''}`}
+                  to={`/masters/${masterSlugOrId}${status === 'CLOSED' ? '?review=1' : ''}`}
                 >
                   {t('clientDashboard.viewMaster')}
                 </RouterLink>

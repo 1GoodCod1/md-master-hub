@@ -27,15 +27,23 @@ export type {
   CreateConversationDto,
 };
 
-function unwrap<T>(response: any): T {
-  return response?.data ?? response;
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function unwrap<T>(response: unknown): T {
+  if (isRecord(response) && 'data' in response) {
+    const d = (response as { data?: unknown }).data;
+    if (d !== undefined) return d as T;
+  }
+  return response as T;
 }
 
 export const chatApi = api.injectEndpoints({
   endpoints: (build) => ({
     getConversations: build.query<Conversation[], void>({
       query: () => ({ url: '/conversations', method: 'GET' }),
-      transformResponse: (response: any): Conversation[] => {
+      transformResponse: (response: unknown): Conversation[] => {
         const data = unwrap<Conversation[]>(response);
         return Array.isArray(data) ? data : [];
       },
@@ -43,7 +51,7 @@ export const chatApi = api.injectEndpoints({
     }),
     getUnreadCount: build.query<{ count: number }, void>({
       query: () => ({ url: '/conversations/unread-count', method: 'GET' }),
-      transformResponse: (response: any): { count: number } => {
+      transformResponse: (response: unknown): { count: number } => {
         const data = unwrap<{ count: number }>(response);
         return { count: data?.count ?? 0 };
       },
@@ -51,7 +59,7 @@ export const chatApi = api.injectEndpoints({
     }),
     getConversationByLeadId: build.query<ConversationDetail | null, string>({
       query: (leadId) => ({ url: `/conversations/by-lead/${leadId}`, method: 'GET' }),
-      transformResponse: (response: any): ConversationDetail | null => {
+      transformResponse: (response: unknown): ConversationDetail | null => {
         const data = unwrap<ConversationDetail | null>(response);
         return data || null;
       },
@@ -59,7 +67,7 @@ export const chatApi = api.injectEndpoints({
     }),
     getConversation: build.query<ConversationDetail, string>({
       query: (id) => ({ url: `/conversations/${id}`, method: 'GET' }),
-      transformResponse: (response: any): ConversationDetail => unwrap<ConversationDetail>(response),
+      transformResponse: (response: unknown): ConversationDetail => unwrap<ConversationDetail>(response),
       providesTags: (_r, _e, id) => [{ type: 'Chat', id }],
     }),
     getMessages: build.query<MessagesResponse, { id: string; page?: number; limit?: number }>({
@@ -68,7 +76,7 @@ export const chatApi = api.injectEndpoints({
         method: 'GET',
         params: { page, limit },
       }),
-      transformResponse: (response: any): MessagesResponse => {
+      transformResponse: (response: unknown): MessagesResponse => {
         const data = unwrap<MessagesResponse>(response);
         return {
           messages: Array.isArray(data?.messages) ? data.messages : [],
@@ -79,7 +87,7 @@ export const chatApi = api.injectEndpoints({
     }),
     createConversation: build.mutation<ConversationDetail, CreateConversationDto>({
       query: (body) => ({ url: '/conversations', method: 'POST', data: body }),
-      transformResponse: (response: any): ConversationDetail => unwrap<ConversationDetail>(response),
+      transformResponse: (response: unknown): ConversationDetail => unwrap<ConversationDetail>(response),
       invalidatesTags: ['Chat'],
     }),
     sendMessage: build.mutation<ChatMessage, { conversationId: string } & SendMessageDto>({
@@ -88,7 +96,7 @@ export const chatApi = api.injectEndpoints({
         method: 'POST',
         data: body,
       }),
-      transformResponse: (response: any): ChatMessage => unwrap<ChatMessage>(response),
+      transformResponse: (response: unknown): ChatMessage => unwrap<ChatMessage>(response),
       invalidatesTags: (_r, _e, { conversationId }) => [
         { type: 'ChatMessages', id: conversationId },
         'Chat',
@@ -99,7 +107,7 @@ export const chatApi = api.injectEndpoints({
         url: `/conversations/${conversationId}/read`,
         method: 'PATCH',
       }),
-      transformResponse: (response: any): { count: number } => {
+      transformResponse: (response: unknown): { count: number } => {
         const data = unwrap<{ count: number }>(response);
         return { count: data?.count ?? 0 };
       },
@@ -114,7 +122,7 @@ export const chatApi = api.injectEndpoints({
         url: `/conversations/${conversationId}/close`,
         method: 'PATCH',
       }),
-      transformResponse: (response: any): ConversationDetail => unwrap<ConversationDetail>(response),
+      transformResponse: (response: unknown): ConversationDetail => unwrap<ConversationDetail>(response),
       invalidatesTags: ['Chat'],
     }),
   }),

@@ -140,7 +140,7 @@ export function DashboardLayout() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-0 md:flex-row md:gap-4">
+    <div className="flex h-full min-h-0 min-w-0 flex-col gap-0 overflow-x-hidden md:flex-row md:gap-4">
       {!isMdUp && (
         <div className="flex shrink-0 items-center gap-2 border-b border-border py-2 px-2">
           <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => setMobileOpen(true)} aria-label={t('nav.settings')}>
@@ -164,7 +164,7 @@ export function DashboardLayout() {
         </Sheet>
       )}
 
-      <main className="min-w-0 flex-1 py-6 px-4 md:px-0">
+      <main className="min-w-0 flex-1 overflow-x-hidden py-6 px-4 md:px-0">
         <AppBreadcrumbs />
         {role === 'MASTER' && <VerificationRequiredBanner role="MASTER" isVerified={isVerified} />}
         <Outlet />

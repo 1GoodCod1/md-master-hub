@@ -12,6 +12,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
 export default function PlansPage() {
   const { t } = useTranslation();
   const role = useAppSelector(selectRole);
@@ -33,6 +37,16 @@ export default function PlansPage() {
     onConfirmPendingUpgrade,
     onCancelPendingUpgrade,
   } = usePlansLogic();
+  const pendingUpgradeSafe: { to: string; hoursRemaining?: number } | null =
+    isRecord(pendingUpgrade) && typeof pendingUpgrade.to === 'string'
+      ? {
+          to: pendingUpgrade.to,
+          hoursRemaining:
+            typeof pendingUpgrade.hoursRemaining === 'number'
+              ? pendingUpgrade.hoursRemaining
+              : undefined,
+        }
+      : null;
 
   if (role === 'ADMIN') {
     return (
@@ -125,7 +139,7 @@ export default function PlansPage() {
           isAuthed={isAuthed}
           effectivePlan={effectivePlan}
           isExpired={isExpired}
-          pendingUpgrade={pendingUpgrade}
+          pendingUpgrade={pendingUpgradeSafe}
           lifetimePremium={lifetimePremium}
           confirmLoading={confirmLoading}
           cancelLoading={cancelLoading}

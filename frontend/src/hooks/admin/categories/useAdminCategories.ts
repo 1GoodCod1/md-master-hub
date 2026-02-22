@@ -18,7 +18,7 @@ type Row = {
   icon?: string;
   isActive?: boolean;
   sortOrder?: number;
-  [k: string]: any;
+  [k: string]: unknown;
 };
 
 export function useAdminCategories() {

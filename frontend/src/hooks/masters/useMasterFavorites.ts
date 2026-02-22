@@ -7,6 +7,19 @@ import {
     useFavoritesCheckQuery
 } from '@/features/favorites/favoritesApi';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+    return typeof v === 'object' && v !== null;
+}
+
+function toErrorMessage(error: unknown): string | undefined {
+    if (!isRecord(error)) return undefined;
+    const data = isRecord(error.data) ? error.data : undefined;
+    return (
+        (typeof data?.message === 'string' ? data.message : undefined) ??
+        (typeof error.message === 'string' ? error.message : undefined)
+    );
+}
+
 export function useMasterFavorites(masterId: string | undefined, isClient: boolean) {
     const { t } = useTranslation();
     const [favoriteAnimation, setFavoriteAnimation] = useState(false);
@@ -60,10 +73,10 @@ export function useMasterFavorites(masterId: string | undefined, isClient: boole
                 await addFavorite({ masterId }).unwrap();
                 toast.success(t('favorites.added'));
             }
-        } catch (error: any) {
+        } catch (error: unknown) {
             setLocalFavoriteState(!newFavoriteState);
             setFavoriteAnimation(false);
-            toast.error(error?.data?.message || error?.message || t('favorites.error'));
+            toast.error(toErrorMessage(error) ?? t('favorites.error'));
         }
     };
 

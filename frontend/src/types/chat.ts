@@ -74,6 +74,7 @@ export interface MessagesResponse {
     limit: number;
     total: number;
     totalPages: number;
+    nextCursor?: string | null;
   };
 }
 
@@ -105,6 +106,8 @@ export interface ChatInputProps {
   onTyping?: (isTyping: boolean) => void;
   disabled?: boolean;
   placeholder?: string;
+  quickReplies?: QuickReply[];
+  onManageQuickReplies?: () => void;
 }
 
 export interface ChatMessageProps {
@@ -125,3 +128,33 @@ export interface OtherPartyDisplay {
 export interface ChatBadgeProps {
   dashboardPath: string;
 }
+
+export interface QuickReply {
+  id: string;
+  text: string;
+  order: number;
+}
+
+export interface QuickRepliesResponse {
+  items: QuickReply[];
+}
+
+export interface ReplaceQuickRepliesRequest {
+  items: Array<{
+    text: string;
+    order?: number;
+  }>;
+}
+
+export interface AutoresponderSettings {
+  autoresponderEnabled: boolean;
+  autoresponderMessage: string | null;
+  workStartHour: number;
+  workEndHour: number;
+}
+
+export interface UpdateAutoresponderRequest {
+  enabled?: boolean;
+  message?: string | null;
+}
+

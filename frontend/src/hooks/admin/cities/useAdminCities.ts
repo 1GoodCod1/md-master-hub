@@ -15,7 +15,7 @@ type Row = {
   name?: string;
   slug?: string;
   isActive?: boolean;
-  [k: string]: any;
+  [k: string]: unknown;
 };
 
 export function useAdminCities() {

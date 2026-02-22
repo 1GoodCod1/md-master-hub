@@ -25,42 +25,57 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
 
 type Extracted = {
-  rows: any[];
+  rows: Record<string, unknown>[];
   total?: number;
   page?: number;
   limit?: number;
 };
 
-function firstArrayInObject(obj: any): any[] | undefined {
-  if (!obj || typeof obj !== 'object') return undefined;
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function firstArrayInObject(obj: unknown): unknown[] | undefined {
+  if (!isRecord(obj)) return undefined;
   for (const k of Object.keys(obj)) {
-    const v = (obj as any)[k];
+    const v = obj[k];
     if (Array.isArray(v)) return v;
   }
   return undefined;
 }
 
-export function extractPaged(data: any, fallbackPage = 1, fallbackLimit = 20): Extracted {
+export function extractPaged(data: unknown, fallbackPage = 1, fallbackLimit = 20): Extracted {
   if (Array.isArray(data)) {
-    return { rows: data, total: data.length, page: fallbackPage, limit: fallbackLimit };
+    const rows = data.filter(isRecord);
+    return { rows, total: rows.length, page: fallbackPage, limit: fallbackLimit };
   }
-  if (!data || typeof data !== 'object') {
+  if (!isRecord(data)) {
     return { rows: [], total: 0, page: fallbackPage, limit: fallbackLimit };
   }
   const p = pickPagination(data);
   if (p.rows.length)
-    return { rows: p.rows, total: p.total, page: p.page ?? fallbackPage, limit: p.limit ?? fallbackLimit };
-  const rows = firstArrayInObject(data) || [];
+    return {
+      rows: p.rows.filter(isRecord),
+      total: p.total,
+      page: p.page ?? fallbackPage,
+      limit: p.limit ?? fallbackLimit,
+    };
+  const rowsAny = firstArrayInObject(data) || [];
+  const rows = rowsAny.filter(isRecord);
   return { rows, total: rows.length, page: fallbackPage, limit: fallbackLimit };
 }
 
-function inferId(row: any, index: number): string | number {
-  return row?.id ?? row?._id ?? row?.uuid ?? row?.userId ?? row?.masterId ?? index;
+function inferId(row: Record<string, unknown>, index: number): string | number {
+  const candidate =
+    row.id ?? row._id ?? row.uuid ?? row.userId ?? row.masterId ?? index;
+  return typeof candidate === 'string' || typeof candidate === 'number'
+    ? candidate
+    : index;
 }
 
-export function inferColumns(rows: any[], preferred: string[] = []): GridColDef[] {
+export function inferColumns(rows: Record<string, unknown>[], preferred: string[] = []): GridColDef[] {
   const sample = rows?.[0];
-  if (!sample || typeof sample !== 'object') return [];
+  if (!sample) return [];
   const keys = Object.keys(sample);
   const ordered = [...preferred.filter((k) => keys.includes(k)), ...keys.filter((k) => !preferred.includes(k))];
   return ordered
@@ -72,7 +87,8 @@ export function inferColumns(rows: any[], preferred: string[] = []): GridColDef[
       flex: 1,
       minWidth: 140,
       valueGetter: (params: GridRenderCellParams) => {
-        const v = params?.row?.[field];
+        const row = isRecord(params?.row) ? params.row : {};
+        const v = row[field];
         if (v == null) return '';
         if (typeof v === 'object') return JSON.stringify(v);
         return v;
@@ -84,21 +100,21 @@ export type DataGridExtraProps = {
   onRefresh?: () => void;
   onExport?: () => void;
   exportDisabled?: boolean;
-  onRowDoubleClick?: (row: any) => void;
-  onRowClick?: (row: any) => void;
+  onRowDoubleClick?: (row: Record<string, unknown>) => void;
+  onRowClick?: (row: Record<string, unknown>) => void;
   rowHeight?: number;
-  getRowClassName?: (row: any, index: number) => string;
+  getRowClassName?: (row: Record<string, unknown>, index: number) => string;
   checkboxSelection?: boolean;
   rowSelectionModel?: (string | number)[];
   onRowSelectionModelChange?: (model: (string | number)[]) => void;
   /** Ignored, for API compatibility */
   disableRowSelectionOnClick?: boolean;
   /** Ignored (MUI compatibility) */
-  sx?: any;
+  sx?: unknown;
 };
 
 export type PaginatedDataGridProps = {
-  data: any;
+  data: unknown;
   loading?: boolean;
   error?: unknown;
   page: number;
@@ -128,7 +144,8 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
 
   const extracted = useMemo(() => extractPaged(data, page, limit), [data, page, limit]);
 
-  const rows = useMemo(
+  type RowWithId = Record<string, unknown> & { __rowId: string | number };
+  const rows = useMemo<RowWithId[]>(
     () => extracted.rows.map((r, idx) => ({ ...r, __rowId: inferId(r, idx) })),
     [extracted.rows],
   );
@@ -138,7 +155,7 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
     return inferColumns(extracted.rows, preferredColumns ?? []);
   }, [columns, extracted.rows, preferredColumns]);
 
-  const filteredRows = useMemo(() => {
+  const filteredRows = useMemo<RowWithId[]>(() => {
     if (!quickFilter.trim()) return rows;
     const q = quickFilter.toLowerCase();
     return rows.filter((row) =>
@@ -199,7 +216,7 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
   }
 
   return (
-    <div className="w-full rounded-xl border border-slate-200 dark:border-white/[0.08] overflow-hidden bg-card shadow-sm" style={{ height }}>
+    <div className="w-full max-w-full min-w-0 rounded-xl border border-slate-200 dark:border-white/[0.08] overflow-hidden bg-card shadow-sm" style={{ height }}>
       <DataGridToolbar
         onRefresh={dataGridProps?.onRefresh}
         onExport={dataGridProps?.onExport}
@@ -209,7 +226,7 @@ export function PaginatedDataGrid(props: PaginatedDataGridProps) {
         quickFilterPlaceholder="Search…"
       />
 
-      <div className="relative overflow-auto" style={{ height: height - 52 }}>
+      <div className="relative min-w-0 overflow-auto overscroll-x-contain" style={{ height: height - 52 }}>
         {loading && (
           <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/60">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-amber-500 border-t-transparent" />

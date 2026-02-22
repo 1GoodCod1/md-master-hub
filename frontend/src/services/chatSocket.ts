@@ -11,6 +11,7 @@ import {
 import { selectAccessToken } from '@/features/auth/selectors';
 import { api } from '@/services/api';
 import type { ChatMessage } from '@/features/chat/chatApi';
+import type { RootState } from '@/app/store';
 
 let chatSocket: Socket | null = null;
 
@@ -18,7 +19,7 @@ export function getChatSocket() {
   return chatSocket;
 }
 
-export function connectChatSocket(store: Store) {
+export function connectChatSocket(store: Store<RootState>) {
   // If socket already exists and connected, return it
   if (chatSocket?.connected) return chatSocket;
 
@@ -29,7 +30,7 @@ export function connectChatSocket(store: Store) {
     chatSocket = null;
   }
 
-  const token = selectAccessToken(store.getState() as any);
+  const token = selectAccessToken(store.getState());
 
   if (!token) {
     console.warn('Cannot connect chat socket without token');
@@ -62,7 +63,7 @@ export function connectChatSocket(store: Store) {
     store.dispatch(addMessage(message));
     store.dispatch(api.util.invalidateTags(['Chat', { type: 'ChatMessages', id: message.conversationId }]));
 
-    const state = store.getState() as any;
+    const state = store.getState();
     if (state.chat?.activeConversationId !== message.conversationId) {
       toast('Новое сообщение в чате', { icon: '💬' });
     }
@@ -104,7 +105,7 @@ export function joinConversation(conversationId: string): Promise<{ success: boo
       resolve({ success: false, error: 'Not connected' });
       return;
     }
-    chatSocket.emit('chat:join', { conversationId }, (response: any) => {
+    chatSocket.emit('chat:join', { conversationId }, (response: { success: boolean; error?: string }) => {
       resolve(response);
     });
   });
@@ -117,7 +118,7 @@ export function leaveConversation(conversationId: string): Promise<{ success: bo
       resolve({ success: false });
       return;
     }
-    chatSocket.emit('chat:leave', { conversationId }, (response: any) => {
+    chatSocket.emit('chat:leave', { conversationId }, (response: { success: boolean }) => {
       resolve(response);
     });
   });
@@ -137,7 +138,7 @@ export function sendMessageWs(
     chatSocket.emit(
       'chat:message',
       { conversationId, content, fileIds },
-      (response: any) => {
+      (response: { success: boolean; message?: ChatMessage; error?: string }) => {
         resolve(response);
       },
     );
@@ -157,7 +158,7 @@ export function markAsReadWs(conversationId: string): Promise<{ success: boolean
       resolve({ success: false });
       return;
     }
-    chatSocket.emit('chat:read', { conversationId }, (response: any) => {
+    chatSocket.emit('chat:read', { conversationId }, (response: { success: boolean; count?: number }) => {
       resolve(response);
     });
   });

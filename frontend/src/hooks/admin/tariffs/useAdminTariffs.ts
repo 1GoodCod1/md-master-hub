@@ -13,7 +13,7 @@ import { useAdminInvalidateTariffsCacheMutation } from '@/features/admin/adminAp
 import toast from 'react-hot-toast';
 
 type Row = Tariff & {
-  [k: string]: any;
+  [k: string]: unknown;
 };
 
 const LOG = true; // set to false to disable admin tariffs logs
@@ -129,8 +129,9 @@ export function useAdminTariffs() {
     try {
       const res = await invalidateCache().unwrap();
       toast.success(`Cache invalidated (${res.invalidated} keys). List will refresh.`);
-    } catch (e: any) {
-      toast.error(e?.data?.message ?? e?.message ?? 'Failed to invalidate cache');
+    } catch (e: unknown) {
+      const err = e as { data?: { message?: string }; message?: string } | null;
+      toast.error(err?.data?.message ?? err?.message ?? 'Failed to invalidate cache');
     }
   };
 

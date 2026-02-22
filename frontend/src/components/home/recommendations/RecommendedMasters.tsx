@@ -4,6 +4,7 @@ import { TrendingUp } from 'lucide-react';
 import { useRecommendationsPersonalizedQuery } from '@/features/recommendations/recommendationsApi';
 import { MasterCard } from '@/components/ui/MasterCard';
 import { CardsSkeleton } from '@/components/common/Skeletons';
+import type { RecommendedMasterDto } from '@/types';
 
 interface RecommendedMastersProps {
   limit?: number;
@@ -20,12 +21,8 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
   const { data, isLoading } = useRecommendationsPersonalizedQuery({ limit });
   const sectionTitle = title ?? t('home.recommendedForYou');
 
-  const masters = useMemo(() => {
-    if (!data) return [];
-    if (Array.isArray(data)) return data;
-    if (data.items && Array.isArray(data.items)) return data.items;
-    if (data.data && Array.isArray(data.data)) return data.data;
-    return [];
+  const masters = useMemo<RecommendedMasterDto[]>(() => {
+    return Array.isArray(data) ? data : [];
   }, [data]);
 
   return (
@@ -48,7 +45,7 @@ export const RecommendedMasters: React.FC<RecommendedMastersProps> = ({
         <CardsSkeleton count={4} />
       ) : !masters?.length ? null : (
         <div className="grid grid-cols-12 gap-6">
-          {masters.slice(0, 4).map((m: any) => (
+          {masters.slice(0, 4).map((m) => (
             <div
               key={m.id}
               className="col-span-12 sm:col-span-6 md:col-span-3"

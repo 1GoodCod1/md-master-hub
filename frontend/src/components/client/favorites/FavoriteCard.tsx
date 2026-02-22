@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { mediaUrl } from '@/utils/media';
 import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
+import type { FavoriteDto } from '@/types';
 
 interface FavoriteCardProps {
-  favorite: { master?: any };
+  favorite: FavoriteDto;
   onRemove: (masterId: string) => void;
 }
 

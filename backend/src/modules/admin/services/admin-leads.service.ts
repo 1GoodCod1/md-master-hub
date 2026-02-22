@@ -1,6 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { LeadStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/database/prisma.service';
+import {
+  buildCreatedAtIdCursorWhereDesc,
+  decodeCreatedAtIdCursor,
+  nextCursorFromLastCreatedAtId,
+} from '../../shared/pagination/createdAtIdCursor';
 
 /**
  * Сервис для управления лидами в админке
@@ -15,9 +20,10 @@ export class AdminLeadsService {
     dateTo?: Date;
     page?: number;
     limit?: number;
+    cursor?: string;
   }) {
-    const { status, dateFrom, dateTo, page = 1, limit = 50 } = filters || {};
-    const skip = (page - 1) * limit;
+    const { status, dateFrom, dateTo, page = 1, limit = 50, cursor } = filters || {};
+    const limitNumber = Number(limit) || 50;
 
     const where: Prisma.LeadWhereInput = {};
     if (status) where.status = status as LeadStatus;
@@ -27,9 +33,20 @@ export class AdminLeadsService {
       if (dateTo) where.createdAt.lte = dateTo;
     }
 
-    const [leads, total] = await Promise.all([
+    const cursorDecoded = decodeCreatedAtIdCursor(cursor);
+    const useCursor = Boolean(cursor && cursorDecoded);
+    const whereWithCursor: Prisma.LeadWhereInput = useCursor
+      ? (buildCreatedAtIdCursorWhereDesc(where as Record<string, unknown>, cursorDecoded!) as Prisma.LeadWhereInput)
+      : where;
+
+    const orderBy: Prisma.LeadOrderByWithRelationInput[] = [
+      { createdAt: 'desc' },
+      { id: 'desc' },
+    ];
+
+    const [rawLeads, total] = await Promise.all([
       this.prisma.lead.findMany({
-        where,
+        where: whereWithCursor,
         include: {
           master: {
             select: {
@@ -43,20 +60,27 @@ export class AdminLeadsService {
             },
           },
         },
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
+        orderBy,
+        ...(useCursor
+          ? { take: limitNumber + 1 }
+          : { skip: (Number(page) - 1) * limitNumber, take: limitNumber }),
       }),
       this.prisma.lead.count({ where }),
     ]);
+
+    const leads = useCursor ? rawLeads.slice(0, limitNumber) : rawLeads;
+    const nextCursor = useCursor && rawLeads.length > limitNumber
+      ? nextCursorFromLastCreatedAtId(leads)
+      : null;
 
     return {
       leads,
       pagination: {
         total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
+        page: useCursor ? 1 : page,
+        limit: limitNumber,
+        totalPages: Math.ceil(total / limitNumber),
+        nextCursor,
       },
     };
   }

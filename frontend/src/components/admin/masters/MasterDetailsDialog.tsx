@@ -15,9 +15,38 @@ import { StarRatingDisplay } from '@/components/admin/common/StarRatingDisplay';
 import { mediaUrl } from '@/utils/media';
 import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 
+type MasterDetailsMaster = {
+  id: string;
+  avatarUrl?: string | null;
+  avatarFile?: { path?: string | null } | null;
+  fullName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  tariffType?: string | null;
+  tariff?: string | null;
+  plan?: string | null;
+  avgRating?: number | null;
+  rating?: number | null;
+  isFeatured?: boolean | null;
+  isVerified?: boolean | null;
+  reviewCount?: number | null;
+  views?: number | null;
+  experienceYears?: number | null;
+  description?: string | null;
+  user?: {
+    email?: string | null;
+    firstName?: string | null;
+    lastName?: string | null;
+    avatarFile?: { path?: string | null } | null;
+    isVerified?: boolean | null;
+  } | null;
+  city?: ({ name?: string | null } & Record<string, unknown>) | null;
+  category?: ({ name?: string | null } & Record<string, unknown>) | null;
+} & Record<string, unknown>;
+
 interface MasterDetailsDialogProps {
   open: boolean;
-  master: any;
+  master: MasterDetailsMaster | null;
   isLoading: boolean;
   onClose: () => void;
   onUpdate: () => void;
@@ -54,7 +83,7 @@ export default function MasterDetailsDialog({
             className="flex items-center gap-4 pb-4 border-b animate-in fade-in slide-in-from-bottom-2 duration-300 delay-75 fill-mode-backwards"
           >
             <Avatar className="size-20 rounded-lg border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-2xl font-semibold shadow-md">
-              <AvatarImage src={avatarUrl} className="object-cover" />
+              <AvatarImage src={avatarUrl ?? undefined} className="object-cover" />
               <AvatarFallback>{master.user?.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
             </Avatar>
             <div className="flex-1 min-w-0 space-y-1">

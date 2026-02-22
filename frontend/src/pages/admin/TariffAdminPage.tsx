@@ -92,7 +92,7 @@ export default function TariffAdminPage() {
             <ActionsCell
               id={String(id)}
               name={String((p.row as any)?.name ?? id)}
-              onEdit={setEditRow}
+              onEdit={(row) => setEditRow(row as Row)}
               onDelete={handleDelete}
               row={p.row as any}
             />

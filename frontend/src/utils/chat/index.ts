@@ -87,9 +87,13 @@ export function getOtherPartyFromConversation(
 /** Contact key for grouping: one chat per master (for client) or per client (for master). */
 export function getContactKey(conversation: Conversation | ConversationDetail, userRole: ChatUserRole): string {
   if (userRole === 'CLIENT') {
-    return (conversation as any).master?.id ?? conversation.id;
+    return conversation.master?.id ?? conversation.id;
   }
-  return (conversation as any).clientId ?? (conversation as any).clientPhone ?? (conversation as any).lead?.clientPhone ?? conversation.id;
+  const clientId =
+    'clientId' in conversation
+      ? conversation.clientId
+      : conversation.client?.id ?? null;
+  return clientId ?? conversation.clientPhone ?? conversation.lead?.clientPhone ?? conversation.id;
 }
 
 /** One row per contact: keep the latest conversation per contact. */
@@ -97,19 +101,24 @@ export function groupConversationsByContact(
   conversations: (Conversation | ConversationDetail)[],
   userRole: ChatUserRole
 ): (Conversation | ConversationDetail)[] {
+  const activityTime = (c: Conversation | ConversationDetail): number => {
+    const lastMessageAt =
+      'lastMessage' in c && c.lastMessage ? c.lastMessage.createdAt : undefined;
+    return new Date(lastMessageAt ?? c.updatedAt ?? c.createdAt ?? 0).getTime();
+  };
   const byContact = new Map<string, Conversation | ConversationDetail>();
   for (const c of conversations) {
     const key = getContactKey(c, userRole);
     const existing = byContact.get(key);
-    const cTime = new Date((c as any).lastMessageAt ?? (c as any).createdAt ?? 0).getTime();
-    const exTime = existing ? new Date((existing as any).lastMessageAt ?? (existing as any).createdAt ?? 0).getTime() : 0;
+    const cTime = activityTime(c);
+    const exTime = existing ? activityTime(existing) : 0;
     if (!existing || cTime > exTime) {
       byContact.set(key, c);
     }
   }
   return Array.from(byContact.values()).sort((a, b) => {
-    const aTime = new Date((a as any).lastMessageAt ?? (a as any).createdAt ?? 0).getTime();
-    const bTime = new Date((b as any).lastMessageAt ?? (b as any).createdAt ?? 0).getTime();
+    const aTime = activityTime(a);
+    const bTime = activityTime(b);
     return bTime - aTime;
   });
 }

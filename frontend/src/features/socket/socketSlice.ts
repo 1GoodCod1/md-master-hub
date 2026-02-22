@@ -33,7 +33,7 @@ export type SocketEventType =
   | 'system_maintenance'
   | 'system_update';
 
-export type SocketEvent = { type: SocketEventType; payload: any };
+export type SocketEvent = { type: SocketEventType; payload: unknown };
 
 export type NotificationItem = {
   id: string;
@@ -43,7 +43,7 @@ export type NotificationItem = {
   createdAt: number;
   read: boolean;
   pinned: boolean;
-  payload: any;
+  payload: unknown;
 };
 
 type SocketState = {
@@ -76,16 +76,21 @@ function makeId() {
   return `${now()}_${Math.random().toString(16).slice(2)}`;
 }
 
-function pickId(payload: any): string | undefined {
-  const v = payload?.id ?? payload?.leadId ?? payload?.reviewId ?? payload?.entityId;
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function pickId(payload: unknown): string | undefined {
+  if (!isRecord(payload)) return undefined;
+  const v = payload.id ?? payload.leadId ?? payload.reviewId ?? payload.entityId;
   if (v === undefined || v === null) return undefined;
   return String(v);
 }
 
 /** Key for deduplication: same type + same entity = one notification within DEDUPE_WINDOW_MS */
-function dedupeKey(type: SocketEventType, payload: any): string | null {
-  const p = payload ?? {};
-  const data = p?.data ?? {};
+function dedupeKey(type: SocketEventType, payload: unknown): string | null {
+  const p = isRecord(payload) ? payload : {};
+  const data = isRecord(p.data) ? (p.data as Record<string, unknown>) : {};
   if (type.includes('lead') || type === 'lead_sent' || type === 'lead_status_updated') {
     const leadId = data.leadId ?? p.leadId ?? data.id ?? p.id ?? '';
     return `${type}:${leadId}`;
@@ -102,9 +107,9 @@ function dedupeKey(type: SocketEventType, payload: any): string | null {
   return null;
 }
 
-function stableIdentity(type: SocketEventType, payload: any): string | null {
-  const p = payload ?? {};
-  const data = p?.data ?? {};
+function stableIdentity(type: SocketEventType, payload: unknown): string | null {
+  const p = isRecord(payload) ? payload : {};
+  const data = isRecord(p.data) ? (p.data as Record<string, unknown>) : {};
 
   const eventId = p.notificationId ?? data.notificationId ?? p.eventId ?? data.eventId;
   if (eventId != null) return `${type}:event:${String(eventId)}`;
@@ -199,13 +204,15 @@ function makeTitle(type: SocketEventType): string {
 
 function shouldAutoPin(
   type: SocketEventType,
-  payload: any,
+  payload: unknown,
   settings: { autoPinLeadStatusUpdates: boolean; autoPinReportedReviews: boolean; autoPinSpamClosedOnly: boolean },
 ): boolean {
   try {
+    const p = isRecord(payload) ? payload : {};
     if (type === 'lead_status_updated') {
       if (!settings.autoPinLeadStatusUpdates) return false;
-      const st = String(payload?.status || payload?.newStatus || payload?.lead?.status || '').toUpperCase();
+      const lead = isRecord(p.lead) ? (p.lead as Record<string, unknown>) : {};
+      const st = String(p.status || p.newStatus || lead.status || '').toUpperCase();
       if (settings.autoPinSpamClosedOnly) {
         return st === 'SPAM' || st === 'CLOSED';
       }
@@ -213,62 +220,65 @@ function shouldAutoPin(
     }
     if (type === 'new_review') {
       if (!settings.autoPinReportedReviews) return false;
-      const st = String(payload?.status || payload?.review?.status || '').toUpperCase();
+      const review = isRecord(p.review) ? (p.review as Record<string, unknown>) : {};
+      const st = String(p.status || review.status || '').toUpperCase();
       return st === 'REPORTED';
     }
   } catch { }
   return false;
 }
 
-function makeMessage(type: SocketEventType, payload: any): string | undefined {
+function makeMessage(type: SocketEventType, payload: unknown): string | undefined {
+  const p = isRecord(payload) ? payload : {};
+  const data = isRecord(p.data) ? (p.data as Record<string, unknown>) : {};
   // Use message from backend if present (in-app notification service already sets it)
-  if (payload?.message && typeof payload.message === 'string') {
-    return payload.message;
+  if (typeof p.message === 'string') {
+    return p.message;
   }
 
   if (type === 'new_lead' || type === 'admin_new_lead') {
-    const name = payload?.name ?? payload?.clientName;
-    const phone = payload?.phone ?? payload?.clientPhone ?? payload?.contact;
+    const name = p.name ?? p.clientName;
+    const phone = p.phone ?? p.clientPhone ?? p.contact;
     return [name, phone].filter(Boolean).join(' · ') || undefined;
   }
   if (type === 'new_review' || type === 'admin_new_review') {
-    const rating = payload?.rating;
-    const author = payload?.authorName ?? payload?.name;
+    const rating = p.rating;
+    const author = p.authorName ?? p.name;
     return [author, rating ? `★ ${rating}` : null].filter(Boolean).join(' · ') || undefined;
   }
   if (type === 'lead_status_updated') {
-    const st = payload?.status ?? payload?.newStatus;
-    const id = payload?.id ?? payload?.leadId;
+    const st = p.status ?? p.newStatus;
+    const id = p.id ?? p.leadId;
     return [id ? `#${String(id).slice(0, 8)}` : null, st].filter(Boolean).join(' · ') || undefined;
   }
   if (type === 'lead_sent') {
-    const masterName = payload?.masterName;
+    const masterName = p.masterName;
     return masterName ? `Мастеру ${masterName}` : undefined;
   }
   if (type === 'new_chat_message') {
-    return payload?.conversationId ? 'Открыть чат' : undefined;
+    return p.conversationId ? 'Открыть чат' : undefined;
   }
   if (type === 'subscription_expiring') {
-    const days = payload?.daysLeft ?? payload?.data?.daysLeft;
-    const tariff = payload?.tariffType ?? payload?.data?.tariffType;
+    const days = p.daysLeft ?? data.daysLeft;
+    const tariff = p.tariffType ?? data.tariffType;
     if (days && tariff) return `${tariff} истекает через ${days} дн.`;
     return undefined;
   }
   if (type === 'subscription_expired') {
-    return payload?.tariffType ? `Тариф ${payload.tariffType} истёк` : 'Подписка истекла';
+    return p.tariffType ? `Тариф ${String(p.tariffType)} истёк` : 'Подписка истекла';
   }
   if (type === 'payment_success') {
-    return payload?.tariffType ? `Тариф ${payload.tariffType} оплачен` : 'Оплата прошла успешно';
+    return p.tariffType ? `Тариф ${String(p.tariffType)} оплачен` : 'Оплата прошла успешно';
   }
   if (type === 'payment_failed') {
-    return payload?.tariffType ? `Ошибка оплаты ${payload.tariffType}` : 'Ошибка оплаты';
+    return p.tariffType ? `Ошибка оплаты ${String(p.tariffType)}` : 'Ошибка оплаты';
   }
   if (type === 'verification_approved') return 'Ваш профиль верифицирован ✅';
-  if (type === 'verification_rejected') return payload?.reason ?? 'Верификация отклонена';
-  if (type === 'admin_new_verification') return payload?.masterName ?? 'Новый запрос на верификацию';
-  if (type === 'admin_new_report') return payload?.reason ?? 'Новая жалоба';
+  if (type === 'verification_rejected') return (typeof p.reason === 'string' ? p.reason : undefined) ?? 'Верификация отклонена';
+  if (type === 'admin_new_verification') return (typeof p.masterName === 'string' ? p.masterName : undefined) ?? 'Новый запрос на верификацию';
+  if (type === 'admin_new_report') return (typeof p.reason === 'string' ? p.reason : undefined) ?? 'Новая жалоба';
   if (type === 'admin_new_payment') {
-    return payload?.amount ? `${payload.amount} MDL` : 'Новый платёж';
+    return p.amount ? `${String(p.amount)} MDL` : 'Новый платёж';
   }
   return undefined;
 }
@@ -282,20 +292,24 @@ function pruneRecent(map: Record<string, number>, t: number) {
 const persistedSettings = loadNotificationSettings();
 const persistedData = loadNotifications();
 
-function normalizePersistedNotifications(list: any[] | undefined): NotificationItem[] {
+function normalizePersistedNotifications(list: unknown): NotificationItem[] {
   const arr = Array.isArray(list) ? list : [];
   return arr
     .filter(Boolean)
-    .map((n: any) => ({
-      id: String(n.id ?? makeId()),
-      type: n.type as SocketEventType,
-      title: String(n.title ?? makeTitle(n.type)),
-      message: n.message ? String(n.message) : undefined,
-      createdAt: typeof n.createdAt === 'number' ? n.createdAt : now(),
-      read: Boolean(n.read),
-      pinned: Boolean(n.pinned),
-      payload: n.payload,
-    }));
+    .map((n) => {
+      const obj = isRecord(n) ? n : {};
+      const type = (obj.type as SocketEventType) ?? 'system_update';
+      return {
+        id: String(obj.id ?? makeId()),
+        type,
+        title: String(obj.title ?? makeTitle(type)),
+        message: obj.message ? String(obj.message) : undefined,
+        createdAt: typeof obj.createdAt === 'number' ? obj.createdAt : now(),
+        read: Boolean(obj.read),
+        pinned: Boolean(obj.pinned),
+        payload: obj.payload,
+      };
+    });
 }
 
 const initialState: SocketState = {

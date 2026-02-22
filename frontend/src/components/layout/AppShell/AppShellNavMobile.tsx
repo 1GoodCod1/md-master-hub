@@ -33,7 +33,7 @@ export function AppShellNavMobile({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-[min(85vw,20rem)]">
+      <SheetContent side="right" className="w-[min(85vw,20rem)] max-w-[calc(100vw-2rem)]">
         <SheetHeader>
           <SheetTitle className="text-left">{t('appName')}</SheetTitle>
         </SheetHeader>

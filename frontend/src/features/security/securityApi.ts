@@ -3,24 +3,24 @@ import { api } from '@/services/api';
 export const securityApi = api.injectEndpoints({
   endpoints: (build) => ({
     // Phone Verification
-    phoneVerificationSendCode: build.mutation<any, void>({
+    phoneVerificationSendCode: build.mutation<unknown, void>({
       query: () => ({ url: '/phone-verification/send-code', method: 'POST' }),
     }),
 
-    phoneVerificationVerify: build.mutation<any, { code: string }>({
+    phoneVerificationVerify: build.mutation<unknown, { code: string }>({
       query: (body) => ({ url: '/phone-verification/verify', method: 'POST', data: body }),
       invalidatesTags: ['Me'],
     }),
 
-    phoneVerificationStatus: build.query<any, void>({
+    phoneVerificationStatus: build.query<unknown, void>({
       query: () => ({ url: '/phone-verification/status', method: 'GET' }),
     }),
 
-    securityLoginHistory: build.query<any, void>({
+    securityLoginHistory: build.query<unknown, void>({
       query: () => ({ url: '/security/login-history', method: 'GET' }),
     }),
 
-    changePassword: build.mutation<any, { currentPassword: string; newPassword: string }>({
+    changePassword: build.mutation<unknown, { currentPassword: string; newPassword: string }>({
       query: (body) => ({
         url: '/security/change-password',
         method: 'POST',
@@ -30,7 +30,7 @@ export const securityApi = api.injectEndpoints({
     }),
 
     // Security Management (Admin)
-    securityBanUser: build.mutation<any, { userId: string; reason: string }>({
+    securityBanUser: build.mutation<unknown, { userId: string; reason: string }>({
       query: ({ userId, reason }) => ({
         url: `/security/ban-user/${userId}`,
         method: 'POST',
@@ -39,7 +39,7 @@ export const securityApi = api.injectEndpoints({
       invalidatesTags: ['Users', 'Admin'],
     }),
 
-    securityUnbanUser: build.mutation<any, { userId: string }>({
+    securityUnbanUser: build.mutation<unknown, { userId: string }>({
       query: ({ userId }) => ({
         url: `/security/unban-user/${userId}`,
         method: 'POST',
@@ -47,7 +47,10 @@ export const securityApi = api.injectEndpoints({
       invalidatesTags: ['Users', 'Admin'],
     }),
 
-    securityBlacklistIp: build.mutation<any, { ipAddress: string; reason: string; expiresAt?: Date }>({
+    securityBlacklistIp: build.mutation<
+      unknown,
+      { ipAddress: string; reason: string; expiresAt?: Date }
+    >({
       query: (body) => ({
         url: '/security/blacklist-ip',
         method: 'POST',
@@ -55,7 +58,7 @@ export const securityApi = api.injectEndpoints({
       }),
     }),
 
-    securityRemoveIpBlacklist: build.mutation<any, { ipAddress: string }>({
+    securityRemoveIpBlacklist: build.mutation<unknown, { ipAddress: string }>({
       query: ({ ipAddress }) => ({
         url: `/security/remove-ip-blacklist/${ipAddress}`,
         method: 'POST',

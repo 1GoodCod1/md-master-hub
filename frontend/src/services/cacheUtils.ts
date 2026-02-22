@@ -1,6 +1,37 @@
-export function patchInListResponse(draft: any, predicate: (item: any) => boolean, patch: (item: any) => void) {
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+type ListContainer<T> =
+  | T[]
+  | { items: T[] }
+  | { data: T[] }
+  | { results: T[] }
+  | { rows: T[] }
+  | Record<string, unknown>;
+
+function tryGetArrayField<T>(obj: Record<string, unknown>): T[] | null {
+  const candidates = ['items', 'data', 'results', 'rows'] as const;
+  for (const k of candidates) {
+    const v = obj[k];
+    if (Array.isArray(v)) return v as T[];
+  }
+  // fallback: first array field
+  for (const k of Object.keys(obj)) {
+    const v = obj[k];
+    if (Array.isArray(v)) return v as T[];
+  }
+  return null;
+}
+
+export function patchInListResponse<T>(
+  draft: ListContainer<T> | undefined,
+  predicate: (item: T) => boolean,
+  patch: (item: T) => void,
+): void {
   if (!draft) return;
-  const apply = (arr: any[]) => {
+
+  const apply = (arr: T[]) => {
     for (const it of arr) {
       if (predicate(it)) {
         patch(it);
@@ -15,28 +46,14 @@ export function patchInListResponse(draft: any, predicate: (item: any) => boolea
     return;
   }
 
-  const candidates = ['items', 'data', 'results', 'rows'];
-  for (const k of candidates) {
-    const v = (draft as any)[k];
-    if (Array.isArray(v)) {
-      apply(v);
-      return;
-    }
-  }
-
-  // fallback: first array field
-  if (typeof draft === 'object') {
-    for (const k of Object.keys(draft)) {
-      const v = (draft as any)[k];
-      if (Array.isArray(v)) {
-        apply(v);
-        return;
-      }
-    }
+  if (isRecord(draft)) {
+    const arr = tryGetArrayField<T>(draft);
+    if (arr) apply(arr);
   }
 }
 
-export function idMatches(item: any, id: string) {
-  const v = item?.id ?? item?._id ?? item?.uuid;
+export function idMatches(item: unknown, id: string): boolean {
+  if (!isRecord(item)) return false;
+  const v = item.id ?? item._id ?? item.uuid;
   return v != null && String(v) === String(id);
 }

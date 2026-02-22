@@ -3,6 +3,7 @@ import { Copy, ExternalLink, User, Phone, Clock, Filter, Download } from 'lucide
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import { Virtuoso } from 'react-virtuoso';
 import { encodeId } from '@/utils/id-encoder';
 import { useAppDispatch, useAppSelector } from '@/app/hooks';
 import { clearUnreadLeads, RECENT_TTL } from '@/features/socket/socketSlice';
@@ -163,100 +164,107 @@ export default function LeadsPage() {
           {items.length === 0 ? (
             <EmptyState title={t('leads.noLeadsYet')} description={t('leads.noLeadsDescription')} />
           ) : (
-            <div className="space-y-4">
-              {items.map((lead) => (
-                <Card
-                  key={lead.id}
-                  className={cn(
-                    'cursor-default border-border dark:border-white/[0.08] transition-all duration-200 hover:border-amber-500/50 hover:shadow-md',
-                    isRecent(String(lead.id)) && 'bg-amber-500/5',
-                  )}
-                  onMouseEnter={() => {
-                    if (lead?.id) {
-                      dispatch(leadsApi.util.prefetch('leadsById', { id: String(lead.id) }, { force: false }));
-                    }
-                  }}
-                >
-                  <CardContent className="space-y-4 p-4 sm:p-6">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <User className="size-5 text-primary opacity-70" />
-                          <span className="text-lg font-bold">{lead?.clientName ?? 'Lead'}</span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                          {lead?.clientPhone && (
-                            <span className="flex items-center gap-1">
-                              <Phone className="size-4 opacity-70" />
-                              {lead.clientPhone}
-                            </span>
-                          )}
-                          {lead?.createdAt && (
-                            <span className="flex items-center gap-1">
-                              <Clock className="size-4 opacity-70" />
-                              {formatDateTimeString(lead.createdAt, locale)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+            <Virtuoso
+              useWindowScroll
+              totalCount={items.length}
+              itemContent={(index) => {
+                const lead = items[index];
+                return (
+                  <div className={index === 0 ? '' : 'mt-4'}>
+                    <Card
+                      key={lead.id}
+                      className={cn(
+                        'cursor-default border-border dark:border-white/[0.08] transition-all duration-200 hover:border-amber-500/50 hover:shadow-md',
+                        isRecent(String(lead.id)) && 'bg-amber-500/5',
+                      )}
+                      onMouseEnter={() => {
+                        if (lead?.id) {
+                          dispatch(leadsApi.util.prefetch('leadsById', { id: String(lead.id) }, { force: false }));
+                        }
+                      }}
+                    >
+                      <CardContent className="space-y-4 p-4 sm:p-6">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <User className="size-5 text-primary opacity-70" />
+                              <span className="text-lg font-bold">{lead?.clientName ?? 'Lead'}</span>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                              {lead?.clientPhone && (
+                                <span className="flex items-center gap-1">
+                                  <Phone className="size-4 opacity-70" />
+                                  {lead.clientPhone}
+                                </span>
+                              )}
+                              {lead?.createdAt && (
+                                <span className="flex items-center gap-1">
+                                  <Clock className="size-4 opacity-70" />
+                                  {formatDateTimeString(lead.createdAt, locale)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusChip kind="lead" value={lead?.status} />
-                        <Select
-                          value={(lead?.status as LeadStatus) ?? 'NEW'}
-                          onValueChange={(v) => onChangeStatus(String(lead.id), v as LeadStatus)}
-                          disabled={isUpdating}
-                        >
-                          <SelectTrigger className="min-w-[160px] rounded-lg">
-                            <SelectValue placeholder={t('leads.setStatus')} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {LEAD_STATUS_OPTIONS.map((s) => (
-                              <SelectItem key={s} value={s}>
-                                {t(`leads.${s.toLowerCase()}` as 'leads.new' | 'leads.in_progress' | 'leads.closed' | 'leads.spam')}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
-
-                    {lead?.message && (
-                      <>
-                        <Separator />
-                        <div className="rounded-lg border border-border bg-muted/50 p-4">
-                          <p className="font-medium leading-relaxed">{lead.message}</p>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <StatusChip kind="lead" value={lead?.status} />
+                            <Select
+                              value={(lead?.status as LeadStatus) ?? 'NEW'}
+                              onValueChange={(v) => onChangeStatus(String(lead.id), v as LeadStatus)}
+                              disabled={isUpdating}
+                            >
+                              <SelectTrigger className="min-w-[160px] rounded-lg">
+                                <SelectValue placeholder={t('leads.setStatus')} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {LEAD_STATUS_OPTIONS.map((s) => (
+                                  <SelectItem key={s} value={s}>
+                                    {t(`leads.${s.toLowerCase()}` as 'leads.new' | 'leads.in_progress' | 'leads.closed' | 'leads.spam')}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </div>
-                      </>
-                    )}
 
-                    {lead?.id && (
-                      <div className="flex flex-wrap gap-2 pt-2">
-                        <Button
-                          size="sm"
-                          onClick={() => {
-                            navigator.clipboard.writeText(String(lead.id));
-                            toast.success(t('common.copied'));
-                          }}
-                          className="border-0 font-semibold bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40"
-                        >
-                          <Copy className="mr-2 size-4" />
-                          {t('leads.copyId')}
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={() => nav(`/dashboard/leads/${encodeId(String(lead.id))}`)}
-                          className="border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
-                        >
-                          {t('leads.open')}
-                          <ExternalLink className="ml-2 size-4" />
-                        </Button>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+                        {lead?.message && (
+                          <>
+                            <Separator />
+                            <div className="rounded-lg border border-border bg-muted/50 p-4">
+                              <p className="font-medium leading-relaxed">{lead.message}</p>
+                            </div>
+                          </>
+                        )}
+
+                        {lead?.id && (
+                          <div className="flex flex-wrap gap-2 pt-2">
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                navigator.clipboard.writeText(String(lead.id));
+                                toast.success(t('common.copied'));
+                              }}
+                              className="border-0 font-semibold bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40"
+                            >
+                              <Copy className="mr-2 size-4" />
+                              {t('leads.copyId')}
+                            </Button>
+                            <Button
+                              size="sm"
+                              onClick={() => nav(`/dashboard/leads/${encodeId(String(lead.id))}`)}
+                              className="border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
+                            >
+                              {t('leads.open')}
+                              <ExternalLink className="ml-2 size-4" />
+                            </Button>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </div>
+                );
+              }}
+            />
           )}
         </CardContent>
       </Card>

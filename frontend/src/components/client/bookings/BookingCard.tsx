@@ -5,16 +5,12 @@ import { Separator } from '@/components/ui/separator';
 import { useIsDark } from '@/hooks/useIsDark';
 import { formatDateShort, formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 import { getBookingStatusColor, getBookingStatusBgColor } from '@/utils/statusColors';
+import { BookAgainButton } from '@/components/booking/BookAgainButton';
 import { cn } from '@/lib/utils';
+import type { BookingDto } from '@/types';
 
 interface BookingCardProps {
-  booking: {
-    startTime: string;
-    endTime: string;
-    status: string;
-    master?: { user?: { firstName?: string; lastName?: string } };
-    notes?: string;
-  };
+  booking: BookingDto;
 }
 
 export default function BookingCard({ booking }: BookingCardProps) {
@@ -78,6 +74,24 @@ export default function BookingCard({ booking }: BookingCardProps) {
                   <strong className="text-foreground">{t('bookings.notes')}:</strong>{' '}
                   {booking.notes}
                 </p>
+              </div>
+            </>
+          )}
+
+          {(booking.status === 'COMPLETED' || booking.status === 'CANCELLED') && (
+            <>
+              <Separator className="bg-border" />
+              <div className="flex justify-end">
+                <BookAgainButton
+                  booking={{
+                    id: booking.id,
+                    masterId: booking.masterId || booking.master?.id || '',
+                    masterSlug: booking.master?.slug ?? undefined,
+                    masterName: [booking.master?.user?.firstName, booking.master?.user?.lastName].filter(Boolean).join(' '),
+                    serviceName: booking.serviceName ?? undefined,
+                  }}
+                  size="sm"
+                />
               </div>
             </>
           )}

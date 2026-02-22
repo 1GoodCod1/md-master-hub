@@ -25,6 +25,17 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 
+type PaymentListItem = {
+  id: string;
+  tariffType?: string;
+  amount?: string | number;
+  currency?: string;
+  status?: string;
+  paidAt?: string;
+  expiresAt?: string;
+  createdAt?: string;
+};
+
 export default function PaymentsPage() {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
@@ -33,14 +44,14 @@ export default function PaymentsPage() {
   
   const q = usePaymentsMyQuery();
 
-  const allItems = unwrapList(q.data);
+  const allItems = unwrapList<PaymentListItem>(q.data);
   
   const filteredAndSortedItems = useMemo(() => {
     let filtered = allItems;
     if (statusFilter !== 'ALL') {
-      filtered = allItems.filter((p: { status?: string }) => p.status === statusFilter);
+      filtered = allItems.filter((p) => p.status === statusFilter);
     }
-    const sorted = [...filtered].sort((a: any, b: any) => {
+    const sorted = [...filtered].sort((a, b) => {
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       
@@ -111,7 +122,7 @@ export default function PaymentsPage() {
             <EmptyState title={t('payments.noPaymentsYet')} description={t('payments.noPaymentsDescription')} />
           ) : (
             <div className="space-y-4">
-              {filteredAndSortedItems.map((payment: { id: string; tariffType?: string; amount?: string | number; currency?: string; status?: string; paidAt?: string; expiresAt?: string; createdAt?: string }) => (
+              {filteredAndSortedItems.map((payment) => (
                 <Card
                   key={payment.id}
                   className="border-border dark:border-white/[0.08] transition-all duration-200 hover:border-amber-500/50 hover:shadow-md"

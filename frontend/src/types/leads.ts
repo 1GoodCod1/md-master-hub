@@ -2,9 +2,41 @@ export const LEAD_STATUS_OPTIONS = ['NEW', 'IN_PROGRESS', 'CLOSED', 'SPAM'] as c
 export type LeadStatus = (typeof LEAD_STATUS_OPTIONS)[number];
 export type LeadFilterStatus = LeadStatus | 'ALL';
 
+export type LeadDto = {
+  id: string;
+  status?: LeadStatus | string | null;
+  createdAt?: string | null;
+  message?: string | null;
+  clientName?: string | null;
+  clientPhone?: string | null;
+  masterId?: string | null;
+  master?: {
+    id?: string;
+    slug?: string | null;
+    avatarUrl?: string | null;
+    avatarFile?: { path?: string | null } | null;
+    user?: {
+      firstName?: string | null;
+      lastName?: string | null;
+      phone?: string | null;
+      email?: string | null;
+    } | null;
+    category?: { name?: string | null } | null;
+  } | null;
+  files?: Array<{ id?: string; path?: string | null }> | null;
+  isPremium?: boolean | null;
+} & Record<string, unknown>;
+
+export type ActiveLeadToMasterResponse = LeadDto | null;
+
+export type LeadStatsResponse = {
+  total: number;
+  byStatus: { newLeads: number; inProgress: number; closed: number; spam: number };
+};
+
 export interface LeadCardProps {
-  lead: any;
-  onOpenReviewModal: (lead: any) => void;
+  lead: LeadDto;
+  onOpenReviewModal: (lead: LeadDto) => void;
   reviewsSubmittedMasterIds: Set<string>;
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useMemo } from 'react';
+import { useEffect, useRef, useMemo, useState } from 'react';
 import { ArrowLeft, MoreVertical } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector, useAppDispatch } from '@/app/hooks';
@@ -25,6 +25,13 @@ import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
 import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { cn } from '@/lib/utils';
+import {
+  useMastersGetQuickRepliesQuery,
+  useMastersReplaceQuickRepliesMutation,
+  useMastersGetAutoresponderSettingsQuery,
+  useMastersUpdateAutoresponderSettingsMutation,
+} from '@/features/masters/mastersApi';
+import { MasterChatSettingsDialog } from './MasterChatSettingsDialog';
 
 export default function ChatWindow({
   conversationId,
@@ -51,6 +58,22 @@ export default function ChatWindow({
   );
   const [sendMessage] = useSendMessageMutation();
   const [markAsRead] = useMarkAsReadMutation();
+
+  const isMaster = currentUserRole === 'MASTER';
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const { data: quickRepliesData } = useMastersGetQuickRepliesQuery(undefined, {
+    skip: !isMaster,
+  });
+  const [replaceQuickReplies, { isLoading: savingQuickReplies }] =
+    useMastersReplaceQuickRepliesMutation();
+
+  const { data: autoresponderSettings } = useMastersGetAutoresponderSettingsQuery(
+    undefined,
+    { skip: !isMaster },
+  );
+  const [updateAutoresponder, { isLoading: savingAutoresponder }] =
+    useMastersUpdateAutoresponderSettingsMutation();
 
   useEffect(() => {
     if (!isValid || !validConversationId) return;
@@ -179,9 +202,20 @@ export default function ChatWindow({
             ) : null}
           </div>
 
-          <Button variant="ghost" size="icon">
-            <MoreVertical className="size-5" />
-          </Button>
+          {isMaster ? (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setSettingsOpen(true)}
+              aria-label={t('chat.settings', 'Настройки чата')}
+            >
+              <MoreVertical className="size-5" />
+            </Button>
+          ) : (
+            <Button variant="ghost" size="icon" aria-label={t('common.more', 'Ещё')}>
+              <MoreVertical className="size-5" />
+            </Button>
+          )}
         </div>
       </div>
 
@@ -234,6 +268,27 @@ export default function ChatWindow({
           onSend={handleSend}
           onTyping={handleTyping}
           disabled={loadingMessages}
+          quickReplies={isMaster ? (quickRepliesData?.items ?? []) : undefined}
+          onManageQuickReplies={isMaster ? () => setSettingsOpen(true) : undefined}
+        />
+      )}
+
+      {isMaster && (
+        <MasterChatSettingsDialog
+          open={settingsOpen}
+          onClose={() => setSettingsOpen(false)}
+          quickReplies={quickRepliesData?.items ?? []}
+          autoresponder={autoresponderSettings}
+          isSavingQuickReplies={savingQuickReplies}
+          isSavingAutoresponder={savingAutoresponder}
+          onSaveQuickReplies={async (items) => {
+            await replaceQuickReplies({ items }).unwrap();
+            setSettingsOpen(false);
+          }}
+          onSaveAutoresponder={async (input) => {
+            await updateAutoresponder(input).unwrap();
+            setSettingsOpen(false);
+          }}
         />
       )}
 

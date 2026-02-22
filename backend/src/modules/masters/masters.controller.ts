@@ -27,6 +27,8 @@ import { UpdateOnlineStatusDto } from './dto/update-online-status.dto';
 import { UpdateAvailabilityStatusDto } from './dto/update-availability-status.dto';
 import { UpdateNotificationSettingsDto } from './dto/update-notification-settings.dto';
 import { UpdateScheduleSettingsDto } from './dto/update-schedule-settings.dto';
+import { UpdateQuickRepliesDto } from './dto/update-quick-replies.dto';
+import { UpdateAutoresponderSettingsDto } from './dto/update-autoresponder-settings.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PlansGuard } from '../../common/guards/plans.guard';
 import { Plans } from '../../common/decorators/plans.decorator';
@@ -256,6 +258,48 @@ export class MastersController {
     @Body() dto: UpdateScheduleSettingsDto,
   ) {
     return await this.mastersService.updateScheduleSettings(user.id, dto);
+  }
+
+  @Get('quick-replies/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get my quick replies (master)' })
+  async getMyQuickReplies(@GetUser() user: JwtUser) {
+    return this.mastersService.getQuickReplies(user.id);
+  }
+
+  @Put('quick-replies/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Replace my quick replies list (master)' })
+  async replaceMyQuickReplies(
+    @GetUser() user: JwtUser,
+    @Body() dto: UpdateQuickRepliesDto,
+  ) {
+    return this.mastersService.replaceQuickReplies(user.id, dto);
+  }
+
+  @Get('autoresponder/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Get my autoresponder settings (master)' })
+  async getMyAutoresponderSettings(@GetUser() user: JwtUser) {
+    return this.mastersService.getAutoresponderSettings(user.id);
+  }
+
+  @Patch('autoresponder/me')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER', 'ADMIN')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Update my autoresponder settings (master)' })
+  async updateMyAutoresponderSettings(
+    @GetUser() user: JwtUser,
+    @Body() dto: UpdateAutoresponderSettingsDto,
+  ) {
+    return this.mastersService.updateAutoresponderSettings(user.id, dto);
   }
 
   @Get(':slug')

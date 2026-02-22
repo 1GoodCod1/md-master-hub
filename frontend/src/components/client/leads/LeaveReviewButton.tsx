@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { useReviewsCanCreateQuery } from '@/features/reviews/reviewsApi';
 import { Button } from '@/components/ui/button';
+import type { LeadDto } from '@/types/leads';
 
 interface LeaveReviewButtonProps {
-  lead: { master?: { id?: string }; status?: string };
-  onOpenModal: (lead: unknown) => void;
+  lead: LeadDto;
+  onOpenModal: (lead: LeadDto) => void;
   reviewsSubmittedMasterIds: Set<string>;
 }
 

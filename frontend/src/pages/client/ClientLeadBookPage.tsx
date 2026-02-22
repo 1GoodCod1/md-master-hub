@@ -41,7 +41,7 @@ export default function ClientLeadBookPage() {
   const [notes, setNotes] = useState('');
 
   const leadQuery = useLeadsByIdQuery({ id: leadId ?? '' }, { skip: !leadId });
-  const lead = leadQuery.data?.data ?? leadQuery.data;
+  const lead = leadQuery.data;
   const masterId = (lead as { masterId?: string })?.masterId ?? '';
   const master = (lead as { master?: { user?: { firstName?: string; lastName?: string } } })?.master;
 
@@ -51,7 +51,7 @@ export default function ClientLeadBookPage() {
   );
   const [createBooking, createState] = useBookingsCreateMutation();
 
-  const slots: SlotData[] = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
+  const slots: SlotData[] = availableSlots.data?.slots ?? [];
   const masterName = master?.user
     ? [master.user.firstName, master.user.lastName].filter(Boolean).join(' ').trim()
     : '';

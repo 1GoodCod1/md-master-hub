@@ -97,9 +97,13 @@ export class CategoriesController {
   @ApiOperation({ summary: 'Toggle category active status (admin only)' })
   async toggleActive(
     @Param('id') id: string,
-    @Body('isActive') isActive: boolean,
+    @Body('isActive') isActive?: boolean,
   ) {
-    return this.categoriesService.update(id, { isActive });
+    if (typeof isActive === 'boolean') {
+      return this.categoriesService.update(id, { isActive });
+    }
+    const current = await this.categoriesService.findOne(id);
+    return this.categoriesService.update(id, { isActive: !current.isActive });
   }
 
   @Get('stats/overview')

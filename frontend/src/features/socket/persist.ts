@@ -1,10 +1,12 @@
+import type { NotificationItem } from './socketSlice';
+
 const KEY_DATA = 'mm_notifications_v1';
 const KEY_SETTINGS = 'mm_notif_settings_v1';
 
 export type PersistedNotifications = {
   unreadLeads: number;
   unreadReviews: number;
-  notifications: any[];
+  notifications: NotificationItem[];
 };
 
 export type PersistedNotificationSettings = {

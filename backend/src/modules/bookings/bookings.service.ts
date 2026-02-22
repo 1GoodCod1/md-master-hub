@@ -689,8 +689,8 @@ export class BookingsService {
     return {
       masterId: booking.masterId,
       masterName: masterName || undefined,
-      masterSlug: (booking.master as any).slug,
-      serviceName: (booking as any).serviceName || undefined,
+      masterSlug: booking.master.slug,
+      serviceName: booking.serviceName || undefined,
       notes: booking.notes || undefined,
       clientPhone: booking.clientPhone,
       clientName: booking.clientName || undefined,

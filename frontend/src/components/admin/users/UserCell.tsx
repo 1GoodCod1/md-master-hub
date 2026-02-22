@@ -4,17 +4,32 @@ import { mediaUrl } from '@/utils/media';
 import { getRoleGradient, getRoleColor } from '@/utils/user';
 import { useIsDark } from '@/hooks/useIsDark';
 
+type AdminUserCellUser = {
+  role?: string | null;
+  avatarUrl?: string | null;
+  avatarFile?: { path?: string | null } | null;
+  masterProfile?: { avatarFile?: { path?: string | null } | null } | null;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+} & Record<string, unknown>;
+
 interface UserCellProps {
-  user: any;
+  user: AdminUserCellUser;
 }
 
 export default function UserCell({ user }: UserCellProps) {
   const isDark = useIsDark();
+  const role = (user.role ?? 'USER') as string;
   const avatarPath = user.avatarFile?.path || user.masterProfile?.avatarFile?.path;
-  const avatarUrl = avatarPath ? mediaUrl(avatarPath) : user.avatarUrl;
+  const avatarUrl =
+    typeof avatarPath === 'string' && avatarPath
+      ? mediaUrl(avatarPath)
+      : user.avatarUrl ?? undefined;
   const hasAvatar = Boolean(avatarUrl);
   const fallbackBg =
-    hasAvatar ? 'transparent' : (getRoleGradient(user.role, isDark) || getRoleColor(user.role, isDark));
+    hasAvatar ? 'transparent' : (getRoleGradient(role, isDark) || getRoleColor(role, isDark));
   const initial =
     user.email?.[0]?.toUpperCase() || user.firstName?.[0]?.toUpperCase() || 'U';
 

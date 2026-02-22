@@ -6,6 +6,12 @@ import { NotificationIcon } from './NotificationIcon';
 import { routeFor } from './utils';
 import { cn } from '@/lib/utils';
 
+type RoutePayload = { conversationId?: string; masterId?: string; data?: { masterId?: string } };
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
 type Props = {
   item: NotificationItemType;
   role: string;
@@ -18,9 +24,22 @@ export function NotificationItem({ item, role, onMarkRead, onClose }: Props) {
   const navigate = useNavigate();
 
   const handleClick = () => {
+    const payload: RoutePayload | undefined = (() => {
+      const p = item.payload;
+      if (!isRecord(p)) return undefined;
+      const data = isRecord(p.data) ? p.data : undefined;
+      return {
+        conversationId: typeof p.conversationId === 'string' ? p.conversationId : undefined,
+        masterId: typeof p.masterId === 'string' ? p.masterId : undefined,
+        data:
+          data && typeof data.masterId === 'string'
+            ? { masterId: data.masterId }
+            : undefined,
+      };
+    })();
     onMarkRead(item.id);
     onClose();
-    navigate(routeFor(item.type, role, item.payload));
+    navigate(routeFor(item.type, role, payload));
   };
 
   return (

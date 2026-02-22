@@ -1,7 +1,8 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import type { ReviewDto } from '@/types/reviews';
 
 interface ClientCellProps {
-  review: any;
+  review: ReviewDto;
 }
 
 export default function ClientCell({ review }: ClientCellProps) {

@@ -5,6 +5,7 @@ import { CardsSkeleton } from '@/components/common/Skeletons';
 import { useClientFavorites } from '@/hooks/client/favorites/useClientFavorites';
 import FavoriteCard from '@/components/client/favorites/FavoriteCard';
 import FavoritesEmptyState from '@/components/client/favorites/FavoritesEmptyState';
+import type { FavoriteDto } from '@/types';
 
 export default function ClientFavoritesPage() {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export default function ClientFavoritesPage() {
         <FavoritesEmptyState />
       ) : (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
-          {favoritesList.map((fav: { id: string; master?: unknown }) => (
+          {favoritesList.map((fav: FavoriteDto) => (
             <FavoriteCard key={fav.id} favorite={fav} onRemove={handleRemove} />
           ))}
         </div>

@@ -11,6 +11,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
 interface PhoneVerificationProps {
   onVerified?: () => void;
   onAlreadyVerified?: () => void;
@@ -41,7 +45,12 @@ export function PhoneVerification({ onVerified, onAlreadyVerified }: PhoneVerifi
     setSuccess(null);
     try {
       const response = await sendCodeMutation().unwrap();
-      setExpiresAt(new Date(response.expiresAt));
+      const expRaw = isRecord(response) ? response.expiresAt : undefined;
+      const exp =
+        typeof expRaw === 'string' || typeof expRaw === 'number'
+          ? new Date(expRaw)
+          : null;
+      setExpiresAt(exp && !Number.isNaN(exp.getTime()) ? exp : null);
       setStep('code');
       setSuccess(t('security.codeSent'));
     } catch (err: unknown) {

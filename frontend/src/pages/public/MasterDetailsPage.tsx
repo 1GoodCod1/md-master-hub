@@ -19,7 +19,22 @@ import { MasterDetailsGallery } from '@/components/masters/MasterDetailsGallery'
 import { MasterDetailsReviews } from '@/components/masters/MasterDetailsReviews';
 import { MasterDetailsLeadForm } from '@/components/masters/MasterDetailsLeadForm';
 import { SimilarMasters } from '@/components/home/recommendations/SimilarMasters';
+import { PortfolioSection } from '@/components/portfolio/PortfolioSection';
+import { BookingCalendarWidget } from '@/components/booking/BookingCalendarWidget';
 import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
+
+function getCurrentUserMasterId(me: unknown): string | undefined {
+  if (!me || typeof me !== 'object') return undefined;
+  const rec = me as {
+    masterProfile?: { id?: unknown } | null;
+    master?: { id?: unknown } | null;
+  };
+  const id1 = rec.masterProfile?.id;
+  if (typeof id1 === 'string') return id1;
+  const id2 = rec.master?.id;
+  if (typeof id2 === 'string') return id2;
+  return undefined;
+}
 
 export default function MasterDetailsPage() {
   const { t } = useTranslation();
@@ -34,15 +49,17 @@ export default function MasterDetailsPage() {
   const isClient = isAuthed && role === 'CLIENT';
 
   const masterQuery = useMastersByIdQuery(
-    { id: slugOrId } as any,
+    { id: slugOrId },
     { skip: !slugOrId, refetchOnFocus: true }
   );
-  const galleryQuery = useMastersPhotosByIdQuery({ id: slugOrId, limit: 15 }, { skip: !slugOrId } as any);
+  const galleryQuery = useMastersPhotosByIdQuery(
+    { id: slugOrId, limit: 15 },
+    { skip: !slugOrId },
+  );
 
-  const root: any = masterQuery.data;
-  const m: any = root?.data ?? root;
+  const m = masterQuery.data;
   const masterId = m?.id;
-  const currentUserMasterId = me?.masterProfile?.id ?? (me as any)?.master?.id;
+  const currentUserMasterId = getCurrentUserMasterId(me);
   const isOwnProfile = Boolean(isAuthed && masterId && currentUserMasterId === masterId);
 
   const availabilityStatus = m?.availabilityStatus || 'AVAILABLE';
@@ -51,10 +68,10 @@ export default function MasterDetailsPage() {
   const isMasterAvailable = availabilityStatus === 'AVAILABLE' && currentActiveLeads < maxActiveLeads;
 
   const reviewsQuery = useReviewsForMasterQuery(
-    { masterId, status: 'VISIBLE' },
+    { masterId: masterId ?? '', status: 'VISIBLE' },
     { skip: !masterId }
   );
-  const canCreateReviewQuery = useReviewsCanCreateQuery(masterId, { skip: !isClient || !masterId });
+  const canCreateReviewQuery = useReviewsCanCreateQuery(masterId ?? '', { skip: !isClient || !masterId });
 
   const favorites = useMasterFavorites(masterId, isClient);
   const reviewSubmission = useReviewSubmission(masterId);
@@ -64,9 +81,12 @@ export default function MasterDetailsPage() {
     { masterId: masterId ?? '', userId: me?.id },
     { skip: !isClient || !masterId || !me?.id },
   );
-  const rawActiveLead = activeLeadData?.data ?? activeLeadData;
+  const rawActiveLead = activeLeadData;
   const hasActiveLead = Boolean(
-    rawActiveLead && typeof rawActiveLead === 'object' && rawActiveLead !== null && 'id' in rawActiveLead,
+    rawActiveLead &&
+      typeof rawActiveLead === 'object' &&
+      rawActiveLead !== null &&
+      'id' in (rawActiveLead as Record<string, unknown>),
   );
 
   useEffect(() => {
@@ -81,17 +101,32 @@ export default function MasterDetailsPage() {
     return () => clearTimeout(timer);
   }, [searchParams, masterId, isClient, canCreateReviewQuery.isLoading, setSearchParams]);
 
-  if (!slugOrId) return <ErrorState error={{ message: t('masterDetails.invalidId') } as any} onRetry={() => {}} />;
-  if (masterQuery.isError) return <ErrorState error={masterQuery.error as any} onRetry={masterQuery.refetch} />;
+  if (!slugOrId) return <ErrorState error={t('masterDetails.invalidId')} />;
+  if (masterQuery.isError) return <ErrorState error={masterQuery.error} onRetry={masterQuery.refetch} />;
 
   const hasCachedData = masterQuery.data && !masterQuery.isLoading;
   const isLoadingWithoutCache = masterQuery.isLoading && !hasCachedData;
   if (isLoadingWithoutCache) return <DetailSkeleton />;
-  if (!m) return <ErrorState error={{ message: t('masterDetails.notFound') } as any} onRetry={masterQuery.refetch} />;
+  if (!m) return <ErrorState error={t('masterDetails.notFound')} onRetry={masterQuery.refetch} />;
 
   const fullName = [m?.user?.firstName, m?.user?.lastName].filter(Boolean).join(' ').trim();
   const title = fullName || m?.displayName || m?.name || t('masterDetails.masterLabel');
-  const photos = Array.isArray(galleryQuery.data?.items) ? galleryQuery.data.items.slice(0, 15) : [];
+  const photos = galleryQuery.data?.items?.slice(0, 15) ?? [];
+  const rating =
+    typeof m?.rating === 'number'
+      ? m.rating
+      : typeof m?.avgRating === 'number'
+        ? m.avgRating
+        : undefined;
+  const avatarUrl = m?.avatarUrl ?? m?.avatarFile?.path ?? undefined;
+  const isOnline = typeof m?.isOnline === 'boolean' ? m.isOnline : undefined;
+  const lastActivityAt = m?.lastActivityAt ?? undefined;
+  const services = Array.isArray(m?.services) ? m.services : undefined;
+  const description = typeof m?.description === 'string' ? m.description : '';
+  const tariff = typeof m?.tariff === 'string' ? m.tariff : undefined;
+  const isVip = m?.vip === true;
+  const experienceYears = typeof m?.experienceYears === 'number' ? m.experienceYears : undefined;
+  const masterSlug = typeof m?.slug === 'string' ? m.slug : undefined;
 
   return (
     <motion.div
@@ -101,14 +136,14 @@ export default function MasterDetailsPage() {
     >
       <MasterProfileHero
         title={title}
-        avatarUrl={m?.avatarUrl || m?.avatarFile?.path}
+        avatarUrl={avatarUrl}
         categoryName={m?.category ? getTranslatedCategoryName(t, m.category) : undefined}
         cityName={m?.city ? getTranslatedCityName(t, m.city) : undefined}
-        rating={m?.rating ?? m?.avgRating}
+        rating={rating}
         isVerified={Boolean(m?.user?.isVerified)}
-        isOnline={m?.isOnline}
-        lastActivityAt={m?.lastActivityAt}
-        services={m?.services}
+        isOnline={isOnline}
+        lastActivityAt={lastActivityAt}
+        services={services}
         isFavorite={favorites.isFavorite}
         onToggleFavorite={favorites.toggleFavorite}
         favoriteLoading={favorites.isLoading}
@@ -126,12 +161,12 @@ export default function MasterDetailsPage() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
           <div className="md:col-span-7 space-y-6">
             <MasterDetailsInfo
-              description={m?.description}
+              description={description}
               isVerified={Boolean(m?.user?.isVerified)}
-              tariff={m?.tariff}
-              isVip={m?.vip}
+              tariff={tariff}
+              isVip={isVip}
               showContactInfo={false}
-              experienceYears={m?.experienceYears}
+              experienceYears={experienceYears}
             />
 
             <MasterDetailsGallery
@@ -143,12 +178,16 @@ export default function MasterDetailsPage() {
             />
 
             {masterId && (
+              <PortfolioSection masterId={masterId} />
+            )}
+
+            {masterId && (
               <SimilarMasters masterId={masterId} limit={4} />
             )}
 
             <div ref={reviewsSectionRef}>
               <MasterDetailsReviews
-                reviews={reviewsQuery.data?.data ?? reviewsQuery.data ?? []}
+                reviews={reviewsQuery.data ?? []}
                 isLoading={reviewsQuery.isLoading}
                 isError={reviewsQuery.isError}
                 error={reviewsQuery.error}
@@ -161,11 +200,18 @@ export default function MasterDetailsPage() {
           </div>
 
           <div id="lead-form" className="md:col-span-5">
-            <div className="md:sticky md:top-24">
+            <div className="md:sticky md:top-24 space-y-6">
+              {masterId && masterSlug && (
+                <BookingCalendarWidget
+                  masterId={masterId}
+                  masterSlug={masterSlug}
+                  masterName={title}
+                />
+              )}
               <MasterDetailsLeadForm
                 isAuthed={isAuthed}
                 role={role}
-                masterId={masterId}
+                masterId={masterId ?? ''}
                 fullName={fullName}
                 leadSubmission={leadSubmission}
                 isMasterAvailable={isMasterAvailable}

@@ -2,6 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, UserRole } from '@prisma/client';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
+import {
+  buildCreatedAtIdCursorWhereDesc,
+  decodeCreatedAtIdCursor,
+  nextCursorFromLastCreatedAtId,
+} from '../../shared/pagination/createdAtIdCursor';
 
 /**
  * Сервис для управления пользователями в админке
@@ -19,8 +24,9 @@ export class AdminUsersService {
     banned?: string | boolean;
     page?: number;
     limit?: number;
+    cursor?: string;
   }) {
-    const { role, verified, banned, page = 1, limit = 20 } = filters || {};
+    const { role, verified, banned, page = 1, limit = 20, cursor } = filters || {};
 
     let verifiedBoolean: boolean | undefined;
     if (verified !== undefined && verified !== null) {
@@ -42,25 +48,42 @@ export class AdminUsersService {
     const pageNumber = Number(page) || 1;
     const limitNumber = Number(limit) || 20;
 
-    const skip = (pageNumber - 1) * limitNumber;
-
     const where: Prisma.UserWhereInput = {};
     if (role) where.role = role as UserRole;
     if (verifiedBoolean !== undefined) where.isVerified = verifiedBoolean;
     if (bannedBoolean !== undefined) where.isBanned = bannedBoolean;
 
-    const [users, total] = await Promise.all([
-      this.prisma.user.findMany({
-        where,
+    const cursorDecoded = decodeCreatedAtIdCursor(cursor);
+    const useCursor = Boolean(cursor && cursorDecoded);
+    const whereWithCursor: Prisma.UserWhereInput = useCursor
+      ? (buildCreatedAtIdCursorWhereDesc(where as Record<string, unknown>, cursorDecoded!) as Prisma.UserWhereInput)
+      : where;
+
+    const select = {
+      id: true,
+      email: true,
+      phone: true,
+      role: true,
+      isVerified: true,
+      isBanned: true,
+      lastLoginAt: true,
+      createdAt: true,
+      avatarFile: {
         select: {
           id: true,
-          email: true,
-          phone: true,
-          role: true,
-          isVerified: true,
-          isBanned: true,
-          lastLoginAt: true,
-          createdAt: true,
+          path: true,
+          filename: true,
+        },
+      },
+      masterProfile: {
+        select: {
+          id: true,
+          tariffType: true,
+          tariffExpiresAt: true,
+          lifetimePremium: true,
+          views: true,
+          rating: true,
+          experienceYears: true,
           avatarFile: {
             select: {
               id: true,
@@ -68,41 +91,42 @@ export class AdminUsersService {
               filename: true,
             },
           },
-          masterProfile: {
-            select: {
-              id: true,
-              tariffType: true,
-              tariffExpiresAt: true,
-              lifetimePremium: true,
-              views: true,
-              rating: true,
-              experienceYears: true,
-              avatarFile: {
-                select: {
-                  id: true,
-                  path: true,
-                  filename: true,
-                },
-              },
-              category: { select: { name: true } },
-              city: { select: { name: true } },
-            },
-          },
+          category: { select: { name: true } },
+          city: { select: { name: true } },
         },
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limitNumber,
+      },
+    } satisfies Prisma.UserSelect;
+
+    const orderBy: Prisma.UserOrderByWithRelationInput[] = [
+      { createdAt: 'desc' },
+      { id: 'desc' },
+    ];
+
+    const [rawUsers, total] = await Promise.all([
+      this.prisma.user.findMany({
+        where: whereWithCursor,
+        select,
+        orderBy,
+        ...(useCursor
+          ? { take: limitNumber + 1 }
+          : { skip: (pageNumber - 1) * limitNumber, take: limitNumber }),
       }),
       this.prisma.user.count({ where }),
     ]);
+
+    const users = useCursor ? rawUsers.slice(0, limitNumber) : rawUsers;
+    const nextCursor = useCursor && rawUsers.length > limitNumber
+      ? nextCursorFromLastCreatedAtId(users)
+      : null;
 
     return {
       users,
       pagination: {
         total,
-        page,
-        limit,
+        page: useCursor ? 1 : page,
+        limit: limitNumber,
         totalPages: Math.ceil(total / limitNumber),
+        nextCursor,
       },
     };
   }

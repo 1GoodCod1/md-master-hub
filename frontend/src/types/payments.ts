@@ -2,6 +2,19 @@ export const PAYMENT_STATUS_OPTIONS = ['PENDING', 'SUCCESS', 'FAILED', 'REFUNDED
 export type PaymentStatus = (typeof PAYMENT_STATUS_OPTIONS)[number];
 export type PaymentFilterStatus = PaymentStatus | 'ALL';
 
+export type PaymentDto = {
+  id: string;
+  tariffType?: string | null;
+  amount?: string | number | null;
+  currency?: string | null;
+  status?: PaymentStatus | string | null;
+  paidAt?: string | null;
+  expiresAt?: string | null;
+  createdAt?: string | null;
+  masterId?: string | null;
+  master?: unknown;
+} & Record<string, unknown>;
+
 export interface PlanCardProps {
   plan: unknown;
   onSelect?: () => void;

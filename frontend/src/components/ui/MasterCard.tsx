@@ -25,6 +25,7 @@ import { OnlineStatusBadge } from '@/components/ui/OnlineStatusBadge';
 import { mastersApi } from '@/features/masters/mastersApi';
 import { useAppDispatch } from '@/app/hooks';
 import { cn } from '@/lib/utils';
+import type { PublicMaster } from '@/types';
 
 function StarRating({ value }: { value: number }) {
   const fullStars = Math.floor(value);
@@ -66,24 +67,34 @@ function StarRating({ value }: { value: number }) {
   );
 }
 
+type TariffType = 'BASIC' | 'VIP' | 'PREMIUM';
+
+function normalizeTariffType(v: unknown): TariffType {
+  if (typeof v !== 'string') return 'BASIC';
+  const x = v.toUpperCase();
+  if (x === 'VIP' || x === 'PREMIUM' || x === 'BASIC') return x;
+  return 'BASIC';
+}
+
+type MasterCardProps = {
+  master: PublicMaster;
+  compact?: boolean;
+  onlyAvatar?: boolean;
+  reasons?: string[];
+  sectionBadge?: 'popular' | 'new';
+};
+
 export const MasterCard = React.memo(function MasterCard({
   master,
   compact = false,
   onlyAvatar = false,
   reasons,
   sectionBadge,
-}: {
-  master: any;
-  compact?: boolean;
-  onlyAvatar?: boolean;
-  reasons?: string[];
-  popularBadge?: boolean;
-  sectionBadge?: 'popular' | 'new';
-}) {
+}: MasterCardProps) {
   const { t } = useTranslation();
   const nav = useNavigate();
   const dispatch = useAppDispatch();
-  const masterId = master.slug || master.id;
+  const masterId = master.slug ?? master.id;
 
   const handleMouseEnter = () => {
     if (masterId) {
@@ -106,21 +117,31 @@ export const MasterCard = React.memo(function MasterCard({
     master?.avatarUrl || master?.avatarFile?.path || null
   );
 
-  const rawTariff = (master?.effectiveTariffType ??
-    master?.tariffType ??
-    master?.tariff ??
-    'BASIC') as 'BASIC' | 'VIP' | 'PREMIUM';
-  const expRaw = master?.tariffExpiresAt ?? master?.planExpiresAt ?? null;
-  const expMs = expRaw ? new Date(expRaw).getTime() : 0;
+  const rawTariff = normalizeTariffType(
+    master?.effectiveTariffType ??
+      master?.tariffType ??
+      (typeof master?.tariff === 'string' ? master.tariff : null) ??
+      'BASIC'
+  );
+  const expRaw: unknown = master?.tariffExpiresAt ?? master?.planExpiresAt ?? null;
+  const expMs =
+    typeof expRaw === 'string' || expRaw instanceof Date
+      ? new Date(expRaw).getTime()
+      : 0;
   const isActivePaid =
     rawTariff !== 'BASIC' && !!expMs && expMs > Date.now();
-  const effectiveTariff: 'BASIC' | 'VIP' | 'PREMIUM' =
+  const effectiveTariff: TariffType =
     rawTariff === 'BASIC' ? 'BASIC' : isActivePaid ? rawTariff : 'BASIC';
 
   const isVip = effectiveTariff === 'VIP';
   const isPremium = effectiveTariff === 'PREMIUM';
   const placeholderVariant = isVip ? 'vip' : isPremium ? 'premium' : 'default';
-  const isVerified = master?.user?.isVerified ?? master?.isVerified;
+  const isVerified = (master?.user?.isVerified ?? master?.isVerified) === true;
+  const activePromotion = master?.activePromotion ?? master?.promotions?.[0] ?? null;
+  const activePromotionDiscount =
+    typeof activePromotion?.discount === 'number'
+      ? activePromotion.discount
+      : null;
 
   const badgeStyles = {
     popular: 'bg-amber-600 text-white dark:bg-amber-500',
@@ -166,18 +187,27 @@ export const MasterCard = React.memo(function MasterCard({
       <div
         role="button"
         tabIndex={0}
-        onClick={() => nav(`/masters/${master.slug || master.id}`)}
+        onClick={() => nav(`/masters/${master.slug ?? master.id}`)}
         onMouseEnter={handleMouseEnter}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
-            nav(`/masters/${master.slug || master.id}`);
+            nav(`/masters/${master.slug ?? master.id}`);
           }
         }}
         className="relative flex h-full flex-col p-5 text-left outline-none focus-visible:ring-2 focus-visible:ring-amber-500/50"
       >
         {/* Corner badges */}
         <div className="absolute right-2 top-2 z-10 flex flex-col items-end gap-1.5">
+          {activePromotionDiscount !== null &&
+            cornerIconBox(
+              <div className="flex items-center gap-1 px-1">
+                <Flame className="h-4 w-4 fill-white" />
+                <span className="text-xs font-bold">-{activePromotionDiscount}%</span>
+              </div>,
+              'bg-rose-500 text-white w-auto px-2 min-w-[3.5rem]',
+              t('home.promotionBadge', 'Акция!')
+            )}
           {sectionBadge === 'popular' &&
             cornerIconBox(
               <Flame className="h-5 w-5" />,
@@ -207,7 +237,7 @@ export const MasterCard = React.memo(function MasterCard({
         {/* Avatar with online ring */}
         <div className="relative z-[1] mb-2 flex justify-center">
           <OnlineStatusBadge
-            isOnline={master?.isOnline}
+            isOnline={master?.isOnline === true}
             lastActivityAt={master?.lastActivityAt}
             variant="ring"
           >

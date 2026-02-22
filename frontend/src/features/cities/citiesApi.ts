@@ -1,40 +1,68 @@
 import { api } from '@/services/api';
-import type { CreateCityDto, UpdateCityDto } from '@/types';
+import type {
+  CityDto,
+  CityMastersResponse,
+  CityOverviewStatDto,
+  CityWithStatsDto,
+  CreateCityDto,
+  UpdateCityDto,
+} from '@/types';
 import { patchInListResponse, idMatches } from '@/services/cacheUtils';
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function unwrapObject<T>(raw: unknown): T {
+  if (isRecord(raw) && 'data' in raw) {
+    const d = (raw as { data?: T }).data;
+    if (d !== undefined) return d;
+  }
+  return raw as T;
+}
+
+function unwrapArray<T>(raw: unknown): T[] {
+  const inner = unwrapObject<unknown>(raw);
+  if (Array.isArray(inner)) return inner as T[];
+  return [];
+}
 
 export const citiesApi = api.injectEndpoints({
   endpoints: (build) => ({
-    citiesList: build.query<any, { isActive?: boolean } | void>({
+    citiesList: build.query<CityDto[], { isActive?: boolean } | void>({
       query: (params) => ({ url: '/cities', method: 'GET', params: params ?? {} }),
+      transformResponse: (raw: unknown) => unwrapArray<CityDto>(raw),
       providesTags: ['Cities'],
     }),
-    citiesCreate: build.mutation<any, CreateCityDto>({
+    citiesCreate: build.mutation<CityDto, CreateCityDto>({
       query: (body) => ({ url: '/cities', method: 'POST', data: body }),
       invalidatesTags: ['Cities'],
     }),
-    citiesById: build.query<any, { id: string }>({
+    citiesById: build.query<CityWithStatsDto, { id: string }>({
       query: ({ id }) => ({ url: `/cities/${id}`, method: 'GET' }),
+      transformResponse: (raw: unknown) => unwrapObject<CityWithStatsDto>(raw),
     }),
-    citiesUpdate: build.mutation<any, { id: string; body: UpdateCityDto }>({
+    citiesUpdate: build.mutation<CityDto, { id: string; body: UpdateCityDto }>({
       query: ({ id, body }) => ({ url: `/cities/${id}`, method: 'PUT', data: body }),
       invalidatesTags: ['Cities'],
     }),
-    citiesDelete: build.mutation<any, { id: string }>({
+    citiesDelete: build.mutation<CityDto, { id: string }>({
       query: ({ id }) => ({ url: `/cities/${id}`, method: 'DELETE' }),
       invalidatesTags: ['Cities'],
     }),
-    citiesMasters: build.query<any, { id: string }>({
+    citiesMasters: build.query<CityMastersResponse, { id: string }>({
       query: ({ id }) => ({ url: `/cities/${id}/masters`, method: 'GET' }),
+      transformResponse: (raw: unknown) => unwrapObject<CityMastersResponse>(raw),
     }),
-    citiesToggle: build.mutation<any, { id: string }>({
-      query: ({ id }) => ({ url: `/cities/${id}/toggle`, method: 'PUT' }),
+    citiesToggle: build.mutation<CityDto, { id: string }>({
+      query: ({ id }) => ({ url: `/cities/${id}/toggle`, method: 'PUT', data: {} }),
       invalidatesTags: ['Cities'],
       async onQueryStarted({ id }, { dispatch, queryFulfilled }) {
-        const patcher = (args: any) =>
+        const patcher = (args: { isActive?: boolean } | void) =>
           dispatch(
             citiesApi.util.updateQueryData('citiesList', args, (draft) => {
-              patchInListResponse(draft, (it) => idMatches(it, id), (it) => {
-                if (typeof (it as any).isActive === 'boolean') (it as any).isActive = !(it as any).isActive;
+              patchInListResponse<CityDto>(draft, (it) => idMatches(it, id), (it) => {
+                it.isActive = !it.isActive;
               });
             }),
           );
@@ -46,8 +74,9 @@ export const citiesApi = api.injectEndpoints({
         }
       },
     }),
-    citiesStats: build.query<any, void>({
+    citiesStats: build.query<CityOverviewStatDto[], void>({
       query: () => ({ url: '/cities/stats/overview', method: 'GET' }),
+      transformResponse: (raw: unknown) => unwrapArray<CityOverviewStatDto>(raw),
     }),
   }),
 });

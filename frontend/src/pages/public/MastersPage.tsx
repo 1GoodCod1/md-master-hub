@@ -1,7 +1,8 @@
-import { useMemo, useState, useEffect, useRef, lazy, Suspense } from 'react';
+import { useMemo, useState, useEffect, useRef, lazy, Suspense, type ComponentProps } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { VirtuosoGrid } from 'react-virtuoso';
 import {
   Search,
   SlidersHorizontal,
@@ -16,12 +17,13 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import {
   useMastersFiltersQuery,
   useMastersSearchQuery,
+  type MastersQuery,
 } from '@/features/masters/mastersApi';
 import { useRecommendationsTrackMutation } from '@/features/recommendations/recommendationsApi';
 import { ErrorState } from '@/components/common/States';
 import { MasterCard } from '@/components/ui/MasterCard';
 import { EmptyState } from '@/components/ui/EmptyState';
-import { unwrapList } from '@/utils/data';
+import type { MastersFilterItem, PublicMaster } from '@/types';
 import { useDebounce } from '@/hooks/useDebounce';
 import { SortBy, SortOrder, defaultSortOrder } from '@/types/sort';
 import { RecentlyViewed } from '@/components/home/recommendations/RecentlyViewed';
@@ -73,6 +75,17 @@ function MapSkeleton() {
     </div>
   );
 }
+
+const VirtualizedGridList = (props: ComponentProps<'div'>) => (
+  <div
+    {...props}
+    className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+  />
+);
+
+const VirtualizedGridItem = (props: ComponentProps<'div'>) => (
+  <div {...props} className="min-w-0" />
+);
 
 export default function MastersPage() {
   const { t } = useTranslation();
@@ -168,12 +181,10 @@ export default function MastersPage() {
     }
   }, [debouncedQ, query.categoryValue, query.cityValue, track]);
 
-  const fRoot: any = filters.data;
-  const f: any = fRoot?.data ?? fRoot;
-  const categories = unwrapList(f?.categories);
-  const cities = unwrapList(f?.cities);
+  const categories = filters.data?.categories ?? [];
+  const cities = filters.data?.cities ?? [];
 
-  const getCategoryLabel = (c: any) => {
+  const getCategoryLabel = (c: MastersFilterItem) => {
     const slug = c?.slug ?? c?.value;
     return slug
       ? t(`categories.${slug}`, {
@@ -184,7 +195,7 @@ export default function MastersPage() {
       ''
       : c?.name ?? c?.value ?? '';
   };
-  const getCityLabel = (c: any) => {
+  const getCityLabel = (c: MastersFilterItem) => {
     const slug = c?.slug ?? c?.value;
     return slug
       ? t(`cities.${slug}`, { defaultValue: c?.name ?? c?.value ?? '' }) ||
@@ -193,13 +204,13 @@ export default function MastersPage() {
       ''
       : c?.name ?? c?.value ?? '';
   };
-  const getCategoryValue = (c: any) =>
+  const getCategoryValue = (c: MastersFilterItem) =>
     String(c?.value ?? c?.slug ?? c?.id ?? c?.name ?? '');
-  const getCityValue = (c: any) =>
+  const getCityValue = (c: MastersFilterItem) =>
     String(c?.value ?? c?.slug ?? c?.id ?? c?.name ?? '');
 
   const searchArgs = useMemo(() => {
-    const a: any = {
+    const a: MastersQuery = {
       page: query.page,
       limit: query.limit,
       sortOrder: query.sortOrder,
@@ -207,7 +218,7 @@ export default function MastersPage() {
     if (debouncedQ.trim()) a.search = debouncedQ.trim();
     if (query.categoryValue) a.categoryId = query.categoryValue;
     if (query.cityValue) a.cityId = query.cityValue;
-    if (query.sortBy !== 'all') a.sortBy = query.sortBy;
+    if (query.sortBy !== 'all') a.sortBy = query.sortBy as MastersQuery['sortBy'];
     if (query.availableNow) a.availableNow = true;
     if (debouncedMinPrice > 0) a.minPrice = debouncedMinPrice;
     if (debouncedMaxPrice < 5000) a.maxPrice = debouncedMaxPrice;
@@ -226,15 +237,11 @@ export default function MastersPage() {
   ]);
 
   const list = useMastersSearchQuery(searchArgs);
-  const lRoot: any = list.data;
-  const l: any = lRoot?.data ?? lRoot;
-  const items: any[] = unwrapList(l?.items ?? l?.rows ?? l?.masters ?? l);
-  const total: number = Number(
-    l?.total ?? l?.count ?? l?.meta?.total ?? items.length
-  );
+  const items: PublicMaster[] = list.data?.items ?? [];
+  const total = list.data?.meta?.total ?? items.length;
 
   const canPrev = query.page > 1;
-  const totalPages = Math.ceil(total / query.limit);
+  const totalPages = list.data?.meta?.totalPages ?? Math.ceil(total / query.limit);
   const canNext = query.page < totalPages;
 
   const resetFilters = () => {
@@ -655,25 +662,30 @@ export default function MastersPage() {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25 }}
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-                  {items.map((m: any, idx: number) => (
-                    <ScrollReveal
-                      key={m.id ?? m.userId ?? m.slug ?? idx}
-                      delay={idx * 0.03}
-                      duration={0.4}
-                    >
-                      <MasterCard
-                        master={{
-                          ...m,
-                          displayName:
-                            `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() ||
-                            'Master',
-                        }}
-                        compact
-                      />
-                    </ScrollReveal>
-                  ))}
-                </div>
+                <VirtuosoGrid
+                  useWindowScroll
+                  totalCount={items.length}
+                  components={{
+                    List: VirtualizedGridList as any,
+                    Item: VirtualizedGridItem as any,
+                  }}
+                  itemContent={(idx) => {
+                    const m: any = items[idx];
+                    return (
+                      <ScrollReveal delay={idx * 0.03} duration={0.4}>
+                        <MasterCard
+                          master={{
+                            ...m,
+                            displayName:
+                              `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() ||
+                              'Master',
+                          }}
+                          compact
+                        />
+                      </ScrollReveal>
+                    );
+                  }}
+                />
               </motion.div>
             ) : (
               <motion.div
@@ -686,8 +698,9 @@ export default function MastersPage() {
               >
                 <Suspense fallback={<MapSkeleton />}>
                   <MastersMap
-                    masters={items.map((m: any) => ({
+                    masters={items.map((m) => ({
                       ...m,
+                      slug: m.slug ?? undefined,
                       displayName:
                         `${m?.user?.firstName || ''} ${m?.user?.lastName || ''}`.trim() ||
                         'Master',

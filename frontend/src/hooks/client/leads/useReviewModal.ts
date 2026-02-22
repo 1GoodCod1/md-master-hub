@@ -6,6 +6,19 @@ import { useFilesUploadManyMutation } from '@/features/files/filesApi';
 
 type ReviewModalMaster = { id: string; user?: { firstName?: string; lastName?: string } } | null;
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function toErrorMessage(e: unknown): string | undefined {
+  if (!isRecord(e)) return undefined;
+  const data = isRecord(e.data) ? e.data : undefined;
+  return (
+    (typeof data?.message === 'string' ? data.message : undefined) ??
+    (typeof e.message === 'string' ? e.message : undefined)
+  );
+}
+
 export function useReviewModal() {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
@@ -22,11 +35,19 @@ export function useReviewModal() {
     ? [master.user?.firstName, master.user?.lastName].filter(Boolean).join(' ').trim() || 'Master'
     : '';
 
-  const openModal = (masterData: ReviewModalMaster | any) => {
+  const openModal = (masterData: unknown) => {
     // Support both direct master object and lead object with master property
-    const master = masterData?.master || masterData;
-    if (!master?.id) return;
-    setMaster({ id: master.id, user: { firstName: master.user?.firstName, lastName: master.user?.lastName } });
+    const m =
+      isRecord(masterData) && isRecord(masterData.master) ? masterData.master : masterData;
+    if (!isRecord(m) || typeof m.id !== 'string') return;
+    const user = isRecord(m.user) ? m.user : undefined;
+    setMaster({
+      id: m.id,
+      user: {
+        firstName: typeof user?.firstName === 'string' ? user.firstName : undefined,
+        lastName: typeof user?.lastName === 'string' ? user.lastName : undefined,
+      },
+    });
     setRating(5);
     setComment('');
     setPhotos([]);
@@ -48,10 +69,14 @@ export function useReviewModal() {
     if (photos.length) {
       try {
         const uploadResult = await uploadMany({ files: photos }).unwrap();
-        const items = uploadResult?.data?.items ?? uploadResult?.items ?? [];
-        fileIds = items.map((x: any) => x.id).filter(Boolean);
-      } catch (e: any) {
-        toast.error(e?.data?.message || e?.message || t('reviews.errorCreate'));
+        const items = uploadResult?.items ?? [];
+        fileIds = (Array.isArray(items) ? items : [])
+          .map((x) =>
+            isRecord(x) && 'id' in x ? String((x as { id?: unknown }).id ?? '') : '',
+          )
+          .filter(Boolean);
+      } catch (e: unknown) {
+        toast.error(toErrorMessage(e) ?? t('reviews.errorCreate'));
         return;
       }
     }
@@ -66,8 +91,8 @@ export function useReviewModal() {
       setSubmittedMasterIds((s) => new Set(s).add(master.id));
       toast.success(t('reviews.created'));
       closeModal();
-    } catch (e: any) {
-      toast.error(e?.data?.message || e?.message || t('reviews.errorCreate'));
+    } catch (e: unknown) {
+      toast.error(toErrorMessage(e) ?? t('reviews.errorCreate'));
     }
   };
 

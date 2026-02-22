@@ -83,6 +83,7 @@ export class AdminService {
     banned?: string | boolean;
     page?: number;
     limit?: number;
+    cursor?: string;
   }) {
     return this.usersService.getUsers(filters);
   }
@@ -106,6 +107,7 @@ export class AdminService {
     tariff?: string;
     page?: number;
     limit?: number;
+    cursor?: string;
   }) {
     return this.mastersService.getMasters(filters);
   }
@@ -128,6 +130,7 @@ export class AdminService {
     dateTo?: Date;
     page?: number;
     limit?: number;
+    cursor?: string;
   }) {
     return this.leadsService.getLeads(filters);
   }
@@ -136,6 +139,7 @@ export class AdminService {
     status?: string;
     page?: number;
     limit?: number;
+    cursor?: string;
   }) {
     return this.reviewsService.getReviews(filters);
   }
@@ -148,6 +152,7 @@ export class AdminService {
     status?: string;
     page?: number;
     limit?: number;
+    cursor?: string;
   }) {
     return this.paymentsService.getPayments(filters);
   }

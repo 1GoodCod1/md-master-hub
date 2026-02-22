@@ -6,16 +6,24 @@ import { Card, CardContent } from '@/components/ui/card';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { formatTimeOnly, getLocaleFromLanguage } from '@/utils/date';
 
+type AuditStreamLog = {
+  id?: string;
+  action?: string | null;
+  entity?: string | null;
+  ip?: string | null;
+  createdAt?: string | number | null;
+} & Record<string, unknown>;
+
 interface StreamTabProps {
   streamLimit: number;
   onStreamLimitChange: (limit: number) => void;
   stream: {
     isLoading: boolean;
     isError: boolean;
-    error?: any;
+    error?: unknown;
     refetch: () => void;
   };
-  streamData: any[];
+  streamData: AuditStreamLog[];
 }
 
 export default function StreamTab({
@@ -61,7 +69,7 @@ export default function StreamTab({
           </p>
           {streamData.length > 0 ? (
             <div className="space-y-2">
-              {streamData.map((log: any, idx: number) => (
+              {streamData.map((log, idx) => (
                 <Card
                   key={log.id || idx}
                   className="p-4 rounded-lg border transition-colors hover:bg-primary/5 hover:border-primary/30"
@@ -82,7 +90,7 @@ export default function StreamTab({
                         )}
                       </div>
                       <span className="text-xs text-muted-foreground shrink-0">
-                        {log.createdAt ? formatTimeOnly(log.createdAt, locale) : '—'}
+                        {log.createdAt ? formatTimeOnly(String(log.createdAt), locale) : '—'}
                       </span>
                     </div>
                   </CardContent>

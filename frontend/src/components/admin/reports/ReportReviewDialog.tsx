@@ -22,9 +22,17 @@ import { Separator } from '@/components/ui/separator';
 import { getStatusColor, getStatusBgColor } from '@/utils/reports';
 import { useIsDark } from '@/hooks/useIsDark';
 
+type ReportLike = {
+  id: string;
+  status?: string | null;
+  reason?: string | null;
+  description?: string | null;
+  notes?: string | null;
+} & Record<string, unknown>;
+
 interface ReportReviewDialogProps {
   open: boolean;
-  selectedReport: any;
+  selectedReport: ReportLike | null;
   action: string;
   notes: string;
   isLoading: boolean;
@@ -47,6 +55,7 @@ export default function ReportReviewDialog({
 }: ReportReviewDialogProps) {
   const { t } = useTranslation();
   const isDark = useIsDark();
+  const statusKey = selectedReport?.status ?? 'PENDING';
 
   return (
     <Dialog open={open} onOpenChange={(open) => !open && onClose()}>
@@ -56,10 +65,10 @@ export default function ReportReviewDialog({
             className="size-11 rounded-lg flex items-center justify-center shrink-0"
             style={{
               backgroundColor: selectedReport
-                ? getStatusColor(selectedReport.status)
+                ? getStatusColor(statusKey)
                 : '#DC143C',
               boxShadow: selectedReport
-                ? `0 3px 10px ${getStatusColor(selectedReport.status)}60`
+                ? `0 3px 10px ${getStatusColor(statusKey)}60`
                 : '0 3px 10px #DC143C60',
             }}
           >
@@ -75,8 +84,8 @@ export default function ReportReviewDialog({
             <div
               className="p-4 rounded-lg border"
               style={{
-                backgroundColor: getStatusBgColor(selectedReport.status, isDark),
-                borderColor: `${getStatusColor(selectedReport.status)}40`,
+                backgroundColor: getStatusBgColor(statusKey, isDark),
+                borderColor: `${getStatusColor(statusKey)}40`,
               }}
             >
               <p className="text-sm font-bold text-foreground mb-2">
@@ -89,7 +98,7 @@ export default function ReportReviewDialog({
                 <Badge
                   className="font-semibold"
                   style={{
-                    backgroundColor: getStatusColor(selectedReport.status),
+                    backgroundColor: getStatusColor(statusKey),
                     color: '#fff',
                   }}
                 >

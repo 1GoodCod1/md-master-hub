@@ -25,14 +25,14 @@ export function AppShellMain({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           className={cn(
-            'flex min-h-[calc(100vh-3.5rem)] flex-col bg-background transition-colors',
+            'flex min-h-[calc(100vh-3.5rem)] min-w-0 flex-col overflow-x-hidden bg-background transition-colors',
             !fullWidth && 'py-6 md:py-8'
           )}
         >
           {fullWidth ? (
             <Outlet />
           ) : (
-            <div className="container max-w-7xl mx-auto flex-1 px-4">
+            <div className="container mx-auto min-w-0 max-w-7xl flex-1 px-4 sm:px-6">
               <Outlet />
             </div>
           )}

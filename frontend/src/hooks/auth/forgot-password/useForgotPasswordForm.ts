@@ -6,6 +6,19 @@ import * as yup from 'yup';
 import { FormikHelpers } from 'formik';
 import { useForgotPasswordMutation } from '@/features/auth/authApi';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function toErrorMessage(e: unknown): string | undefined {
+  if (!isRecord(e)) return undefined;
+  const data = isRecord(e.data) ? e.data : undefined;
+  return (
+    (typeof data?.message === 'string' ? data.message : undefined) ??
+    (typeof e.message === 'string' ? e.message : undefined)
+  );
+}
+
 export interface ForgotPasswordFormValues {
   email: string;
 }
@@ -41,10 +54,9 @@ export function useForgotPasswordForm() {
       await forgotPassword(values).unwrap();
       toast.success(t('auth.forgotPassword.success'));
       navigate('/login');
-    } catch (e: any) {
+    } catch (e: unknown) {
       toast.error(
-        e?.data?.message ||
-          e?.message ||
+        toErrorMessage(e) ||
           t('auth.forgotPassword.error')
       );
     } finally {

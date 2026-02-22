@@ -2,7 +2,7 @@ import { LayoutGrid } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface CategoryCellProps {
-  category: any;
+  category: { name?: string | null } | null;
   categoryName?: string;
 }
 

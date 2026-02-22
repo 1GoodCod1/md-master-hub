@@ -10,6 +10,19 @@ import { useTranslation } from 'react-i18next';
 
 const CLIENT_PHOTO_LIMIT = 2;
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function toErrorMessage(e: unknown): string | undefined {
+  if (!isRecord(e)) return undefined;
+  const data = isRecord(e.data) ? e.data : undefined;
+  return (
+    (typeof data?.message === 'string' ? data.message : undefined) ??
+    (typeof e.message === 'string' ? e.message : undefined)
+  );
+}
+
 export function useClientProfile() {
   const { t } = useTranslation();
   const me = useAuthMeQuery();
@@ -19,15 +32,28 @@ export function useClientProfile() {
   const photos = useClientsMyPhotosQuery();
   const [removePhoto, removePhotoState] = useClientsRemovePhotoMutation();
 
-  // Unwrap: API returns { data: { user } } from TransformInterceptor
-  const raw = me.data?.data ?? me.data;
-  const user = raw?.user ?? raw;
-  // status returns { data: { phoneVerified } } from TransformInterceptor
-  const statusVerified = statusQuery.data?.data?.phoneVerified === true || statusQuery.data?.phoneVerified === true;
-  const phoneVerified = !!(user?.phoneVerified === true || statusVerified);
-  const isVerified = Boolean(user?.isVerified);
+  const user = me.data ?? null;
+
+  const statusRaw = statusQuery.data;
+  const statusVerified =
+    (isRecord(statusRaw) &&
+      typeof statusRaw.phoneVerified === 'boolean' &&
+      statusRaw.phoneVerified) ||
+    (isRecord(statusRaw) &&
+      isRecord(statusRaw.data) &&
+      typeof statusRaw.data.phoneVerified === 'boolean' &&
+      statusRaw.data.phoneVerified) ||
+    false;
+
+  const phoneVerified = !!(isRecord(user) && user.phoneVerified === true) || statusVerified;
+  const isVerified = Boolean(isRecord(user) && user.isVerified === true);
   // Для клиента используем только avatarFile пользователя (не masterProfile)
-  const avatarPath = user?.avatarFile?.path;
+  const avatarPath =
+    isRecord(user) &&
+    isRecord(user.avatarFile) &&
+    typeof user.avatarFile.path === 'string'
+      ? user.avatarFile.path
+      : undefined;
   const avatarUrl = avatarPath ? mediaUrl(avatarPath) : null;
 
   // Данные галереи фото
@@ -72,9 +98,9 @@ export function useClientProfile() {
       // 2. Обновляем галерею и профиль; аватар задаётся только через My Photo Gallery (set/remove)
       await photos.refetch();
       await me.refetch();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Upload error:', err);
-      toast.error(err?.data?.message ?? err?.message ?? t('clientProfile.uploadFailed'));
+      toast.error(toErrorMessage(err) ?? t('clientProfile.uploadFailed'));
     } finally {
       e.target.value = '';
     }
@@ -86,8 +112,8 @@ export function useClientProfile() {
       toast.success(t('clientProfile.avatarUpdated'));
       await photos.refetch();
       await me.refetch();
-    } catch (e: any) {
-      toast.error(e?.data?.message ?? e?.message ?? t('clientProfile.failedToSetAvatar'));
+    } catch (e: unknown) {
+      toast.error(toErrorMessage(e) ?? t('clientProfile.failedToSetAvatar'));
     }
   };
 
@@ -100,8 +126,8 @@ export function useClientProfile() {
       if (fileId === avatarFileId) {
         await me.refetch();
       }
-    } catch (e: any) {
-      toast.error(e?.data?.message ?? e?.message ?? t('clientProfile.failedToRemovePhoto'));
+    } catch (e: unknown) {
+      toast.error(toErrorMessage(e) ?? t('clientProfile.failedToRemovePhoto'));
     }
   };
 
@@ -136,9 +162,9 @@ export function useClientProfile() {
     uploadLoading: uploadState.isLoading,
     setAvatarLoading: setAvatarState.isLoading,
     removePhotoLoading: removePhotoState.isLoading,
-    busyFileId: (setAvatarState.isLoading || removePhotoState.isLoading) 
-      ? ((setAvatarState as any)?.originalArgs?.fileId || (removePhotoState as any)?.originalArgs?.fileId || null)
-      : null,
+    busyFileId: (setAvatarState.isLoading ? setAvatarState.originalArgs?.fileId : null) ??
+      (removePhotoState.isLoading ? removePhotoState.originalArgs?.fileId : null) ??
+      null,
     handleFileUpload,
     handleSetAvatar,
     handleRemovePhoto,

@@ -81,12 +81,14 @@ export function LazyImage({
           alt={alt}
           onLoad={handleLoad}
           onError={handleError}
+          loading="lazy"
+          decoding="async"
           className={cn(
             'absolute left-0 top-0 h-full w-full object-cover transition-opacity duration-300',
-            isLoaded ? 'opacity-100' : 'opacity-0'
+            isLoaded ? 'opacity-100' : 'opacity-0',
+            props.onClick && 'cursor-pointer',
           )}
           style={{ objectFit }}
-          {...(props.onClick && { cursor: 'pointer' })}
           {...Object.fromEntries(
             Object.entries(props).filter(
               ([key]) =>

@@ -27,7 +27,7 @@ export function DataGridToolbar({
             placeholder={quickFilterPlaceholder}
             value={quickFilterValue}
             onChange={(e) => onQuickFilterChange(e.target.value)}
-            className="max-w-xs h-8"
+            className="max-w-full sm:max-w-xs h-8 min-w-0"
           />
         )}
       </div>

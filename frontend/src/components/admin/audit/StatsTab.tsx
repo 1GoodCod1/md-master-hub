@@ -15,8 +15,8 @@ interface StatsTabProps {
   stats: {
     isLoading: boolean;
     isError: boolean;
-    error?: any;
-    data?: any;
+    error?: unknown;
+    data?: unknown;
     refetch: () => void;
   };
 }

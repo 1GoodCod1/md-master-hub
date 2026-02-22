@@ -3,9 +3,11 @@ import { PromotionsService } from './promotions.service';
 import { PromotionsController } from './promotions.controller';
 import { PrismaModule } from '../shared/database/prisma.module';
 import { RedisModule } from '../shared/redis/redis.module';
+import { CacheModule } from '../shared/cache/cache.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
-    imports: [PrismaModule, RedisModule],
+    imports: [PrismaModule, RedisModule, CacheModule, NotificationsModule],
     controllers: [PromotionsController],
     providers: [PromotionsService],
     exports: [PromotionsService],

@@ -74,18 +74,21 @@ export class ChatController {
   @ApiOperation({ summary: 'Get messages for a conversation' })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String, description: 'Cursor-based pagination: pass message id to fetch older messages' })
   @ApiResponse({ status: 200, description: 'List of messages with pagination' })
   async getMessages(
     @Param('id') id: string,
     @Req() req: RequestWithUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
   ) {
     return this.chatService.getMessages(
       id,
       req.user,
       page ? parseInt(page, 10) : 1,
       limit ? parseInt(limit, 10) : 50,
+      cursor,
     );
   }
 
@@ -109,13 +112,24 @@ export class ChatController {
     @Body() dto: SendMessageDto,
     @Req() req: RequestWithUser,
   ) {
-    const result = await this.chatService.sendMessage(id, dto, req.user);
+    const { message: primary, autoReply } = await this.chatService.sendMessage(
+      id,
+      dto,
+      req.user,
+    );
     this.chatGateway.emitToConversation(id, 'chat:message', {
-      ...result,
+      ...primary,
       conversationId: id,
     });
-    this.chatGateway.notifyNewMessage(result, id);
-    return result;
+    this.chatGateway.notifyNewMessage(primary, id);
+    if (autoReply) {
+      this.chatGateway.emitToConversation(id, 'chat:message', {
+        ...autoReply,
+        conversationId: id,
+      });
+      this.chatGateway.notifyNewMessage(autoReply, id);
+    }
+    return primary;
   }
 
   @Patch(':id/read')

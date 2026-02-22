@@ -3,6 +3,19 @@ import { useGetPendingVerificationsQuery, useGetVerificationDetailsQuery, useGet
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function toErrorMessage(error: unknown): string | undefined {
+  if (!isRecord(error)) return undefined;
+  const data = isRecord(error.data) ? error.data : undefined;
+  return (
+    (typeof data?.message === 'string' ? data.message : undefined) ??
+    (typeof error.message === 'string' ? error.message : undefined)
+  );
+}
+
 export function useAdminVerificationRequests() {
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
@@ -17,12 +30,11 @@ export function useAdminVerificationRequests() {
   const detailQuery = useGetVerificationDetailsQuery(selectedId!, { skip: !selectedId });
   const [reviewVerification, { isLoading: isReviewing }] = useReviewVerificationMutation();
 
-  const responseData = (q.data as any)?.data || q.data;
-  const verifications = responseData?.verifications || [];
-  const meta = responseData?.meta || { total: 0, page: 1, limit: 20, totalPages: 0 };
+  const responseData = q.data;
+  const verifications = responseData?.verifications ?? [];
+  const meta = responseData?.meta ?? { total: 0, page: 1, limit: 20, totalPages: 0 };
 
-  const detailData = detailQuery.data as any;
-  const detail = detailData?.data || detailData;
+  const detail = detailQuery.data ?? null;
   const isLoadingDetail = Boolean(detailQuery.isLoading && selectedId);
 
   const handleReview = async () => {
@@ -35,8 +47,8 @@ export function useAdminVerificationRequests() {
       setSelectedId(null);
       setNotes('');
       await Promise.all([q.refetch(), statsQuery.refetch()]);
-    } catch (error: any) {
-      toast.error(error?.data?.message || error?.message || t('verification.reviewError'));
+    } catch (error: unknown) {
+      toast.error(toErrorMessage(error) ?? t('verification.reviewError'));
     }
   };
 

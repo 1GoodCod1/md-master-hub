@@ -16,12 +16,20 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
 export default function AnalyticsAdminPage() {
   const { t } = useTranslation();
   const [timeframe, setTimeframe] = useState<'day' | 'week' | 'month'>('week');
   const q = useAdminAnalyticsQuery({ timeframe } as any);
 
-  const analyticsData = q.data?.data || q.data;
+  const analyticsData = (() => {
+    const raw = q.data as unknown;
+    if (isRecord(raw) && isRecord(raw.data)) return raw.data;
+    return raw;
+  })();
 
   const timeframeLabel =
     timeframe === 'day'

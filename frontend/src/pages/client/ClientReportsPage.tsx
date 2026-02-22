@@ -23,6 +23,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
 export default function ClientReportsPage() {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
@@ -39,8 +43,13 @@ export default function ClientReportsPage() {
   const leads = useLeadsMyListQuery();
   const [createReport, createState] = useReportsCreateMutation();
 
-  const reportsList = reports.data?.data ?? reports.data ?? [];
-  const leadsList = leads.data?.data ?? leads.data ?? [];
+  const reportsList = (() => {
+    const raw = reports.data as unknown;
+    if (Array.isArray(raw)) return raw;
+    if (isRecord(raw) && Array.isArray(raw.data)) return raw.data;
+    return [];
+  })();
+  const leadsList = leads.data ?? [];
 
   const handleOpenSelectMasterDialog = () => {
     if (leadsList.length === 0) {
@@ -51,7 +60,7 @@ export default function ClientReportsPage() {
   };
 
   const handleOpenDialog = (master: { id: string; user?: { firstName?: string; lastName?: string } }) => {
-    const hasLead = leadsList.some((lead: { masterId?: string }) => lead.masterId === master.id);
+    const hasLead = leadsList.some((lead) => lead.masterId === master.id);
     if (!hasLead) {
       toast.error(t('reports.noLeadError'));
       return;
@@ -69,7 +78,7 @@ export default function ClientReportsPage() {
       return;
     }
     try {
-      const lead = leadsList.find((l: { masterId?: string }) => l.masterId === selectedMaster.id);
+      const lead = leadsList.find((l) => l.masterId === selectedMaster.id);
       await createReport({
         masterId: selectedMaster.id,
         leadId: lead?.id,
@@ -88,7 +97,7 @@ export default function ClientReportsPage() {
   };
 
   const mastersFromLeads = leadsList
-    .map((lead: { master?: { id: string; user?: { firstName?: string; lastName?: string }; category?: { name: string } } }) => lead.master)
+    .map((lead) => lead.master)
     .filter(
       (master: unknown, index: number, self: unknown[]) =>
         master && typeof master === 'object' && 'id' in master &&

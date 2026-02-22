@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect, KeyboardEvent } from 'react';
-import { Send, Paperclip, X } from 'lucide-react';
+import { Send, Paperclip, X, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,11 +13,17 @@ import { useFilesUploadManyMutation } from '@/features/files/filesApi';
 import { TYPING_DEBOUNCE_MS, MAX_ATTACH_FILES } from '@/features/chat/constants';
 import type { ChatInputProps } from '@/types/chat';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
 export default function ChatInput({
   onSend,
   onTyping,
   disabled = false,
   placeholder,
+  quickReplies,
+  onManageQuickReplies,
 }: ChatInputProps) {
   const { t } = useTranslation();
   const [message, setMessage] = useState('');
@@ -64,8 +70,12 @@ export default function ChatInput({
           result;
         if (Array.isArray(items)) {
           const ids = items
-            .map((f: { id?: string }) => f.id)
-            .filter((id): id is string => Boolean(id));
+            .map((f) => {
+              if (!isRecord(f)) return undefined;
+              const id = f.id;
+              return typeof id === 'string' ? id : undefined;
+            })
+            .filter((id): id is string => typeof id === 'string' && id.length > 0);
           fileIds = [...fileIds, ...ids];
         }
       } catch {
@@ -110,6 +120,35 @@ export default function ChatInput({
 
   return (
     <div className="border-t border-border/60 bg-muted/20 p-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
+      {(onManageQuickReplies || (quickReplies && quickReplies.length > 0)) && (
+        <div className="mb-2 flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="flex items-center gap-2">
+            {(quickReplies ?? []).map((qr) => (
+              <button
+                key={qr.id}
+                type="button"
+                className="max-w-[240px] shrink-0 rounded-full border border-amber-500/25 bg-amber-500/10 px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-500/15 dark:text-amber-200"
+                onClick={() => setMessage(qr.text)}
+                title={qr.text}
+              >
+                <span className="truncate">{qr.text}</span>
+              </button>
+            ))}
+          </div>
+          {onManageQuickReplies && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="ml-auto shrink-0 gap-2"
+              onClick={onManageQuickReplies}
+            >
+              <Sparkles className="size-4" />
+              {t('common.templates', 'Шаблоны')}
+            </Button>
+          )}
+        </div>
+      )}
       {files.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-2">
           {files.map((file, index) => (

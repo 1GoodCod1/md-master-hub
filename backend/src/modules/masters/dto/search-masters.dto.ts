@@ -81,6 +81,18 @@ export class SearchMastersDto {
   @IsOptional()
   page?: number = 1;
 
+  @ApiProperty({
+    required: false,
+    description:
+      'Cursor-based pagination offset (number of items to skip). If provided, overrides page.',
+    minimum: 0,
+  })
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @IsOptional()
+  cursor?: number;
+
   @ApiProperty({ required: false, default: 20, maximum: 100 })
   @Type(() => Number)
   @IsNumber()

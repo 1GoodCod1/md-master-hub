@@ -1,8 +1,15 @@
 import { Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
+type TariffMasterLike = {
+  tariffType?: unknown;
+  tariff?: unknown;
+  plan?: unknown;
+  lifetimePremium?: boolean | null;
+} & Record<string, unknown>;
+
 interface TariffCellProps {
-  master: any;
+  master: TariffMasterLike | null;
 }
 
 export default function TariffCell({ master }: TariffCellProps) {

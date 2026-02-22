@@ -15,9 +15,29 @@ import { StatusChip } from '@/components/ui/StatusChip';
 import { mediaUrl } from '@/utils/media';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
+type PaymentDetailsPayment = {
+  id?: string;
+  status?: string | null;
+  amount?: string | number | null;
+  currency?: string | null;
+  tariffType?: string | null;
+  plan?: string | null;
+  type?: string | null;
+  stripeSessionId?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  paidAt?: string | null;
+  expiresAt?: string | null;
+  master?: {
+    avatarUrl?: string | null;
+    avatarFile?: { path?: string | null } | null;
+    user?: { firstName?: string | null; lastName?: string | null; email?: string | null } | null;
+  } | null;
+} & Record<string, unknown>;
+
 interface PaymentDetailsDialogProps {
   open: boolean;
-  payment: any;
+  payment: PaymentDetailsPayment | null;
   onClose: () => void;
 }
 
@@ -48,7 +68,10 @@ export default function PaymentDetailsDialog({
 
   const tariff = payment.tariffType || payment.plan || payment.type || 'BASIC';
   const avatarPath = payment.master?.avatarFile?.path;
-  const avatarUrl = avatarPath ? mediaUrl(avatarPath) : payment.master?.avatarUrl;
+  const avatarUrl =
+    typeof avatarPath === 'string' && avatarPath
+      ? mediaUrl(avatarPath)
+      : payment.master?.avatarUrl ?? undefined;
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -84,7 +107,7 @@ export default function PaymentDetailsDialog({
               <p className="text-sm font-semibold text-foreground mb-3">Master Information</p>
               <div className="flex items-center gap-3">
                 <Avatar className="size-14 rounded-lg border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-lg font-semibold">
-                  <AvatarImage src={avatarUrl} className="object-cover" />
+                  <AvatarImage src={avatarUrl ?? undefined} className="object-cover" />
                   <AvatarFallback>{payment.master.user?.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">

@@ -148,7 +148,9 @@ function MemoryUsageChart({ data }: { data: SystemStats['system']['memory'] }) {
           outerRadius={100}
           paddingAngle={5}
           dataKey="value"
-          label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(1)}%`}
+          label={({ name, percent }) =>
+            `${name}: ${(((percent ?? 0) as number) * 100).toFixed(1)}%`
+          }
         >
           {chartData.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={entry.fill} />
@@ -160,8 +162,9 @@ function MemoryUsageChart({ data }: { data: SystemStats['system']['memory'] }) {
             border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.12)' : '#e0e0e0'}`,
             borderRadius: 8,
           }}
-          formatter={(value: number) => {
-            const mb = value / (1024 ** 2);
+          formatter={(value) => {
+            const n = typeof value === 'number' ? value : Number(value ?? 0);
+            const mb = n / (1024 ** 2);
             return `${mb.toFixed(2)} MB`;
           }}
         />
@@ -288,7 +291,10 @@ function CpuLoadChart({ load }: { load: number[] }) {
             borderRadius: 8,
           }}
           labelStyle={{ color: isDark ? '#e8e8e8' : '#1a1a1a' }}
-          formatter={(value: number) => `${value.toFixed(1)}%`}
+          formatter={(value) => {
+            const n = typeof value === 'number' ? value : Number(value ?? 0);
+            return `${n.toFixed(1)}%`;
+          }}
         />
         <Bar dataKey="load" radius={[0, 8, 8, 0]}>
           {chartData.map((entry, index) => (
@@ -330,12 +336,31 @@ export default function SystemPage() {
     pollingInterval: 30000, // Update backups every 30 seconds
   });
 
+  const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
   // Извлекаем массив backup'ов из ответа
   // API возвращает: { success: true, data: [...], timestamp, path }
-  const backupsList = backups.data?.data || (Array.isArray(backups.data) ? backups.data : []);
+  const backupsList = (() => {
+    const raw = backups.data as unknown;
+    if (Array.isArray(raw)) return raw;
+    if (isRecord(raw) && Array.isArray(raw.data)) return raw.data;
+    return [];
+  })();
   const [createBackup, { isLoading: isCreatingBackup }] = useAdminCreateBackupMutation();
 
-  const stats: SystemStats | undefined = info.data?.stats || (info.data as any)?.data?.stats;
+  const infoRaw = info.data as unknown;
+  const infoObj = isRecord(infoRaw) ? infoRaw : undefined;
+  const infoPayload = infoObj && isRecord(infoObj.data) ? infoObj.data : infoObj;
+  const stats: SystemStats | undefined =
+    isRecord(infoPayload) && isRecord(infoPayload.stats)
+      ? (infoPayload.stats as unknown as SystemStats)
+      : undefined;
+  const lastUpdatedRaw =
+    (infoObj && (infoObj.timestamp ?? (isRecord(infoPayload) ? infoPayload.timestamp : undefined))) ?? undefined;
+  const lastUpdated =
+    typeof lastUpdatedRaw === 'string' || typeof lastUpdatedRaw === 'number'
+      ? new Date(lastUpdatedRaw)
+      : null;
 
   const handleCreateBackup = async () => {
     try {
@@ -424,16 +449,19 @@ export default function SystemPage() {
         </div>
       )}
 
-      {info.data && (
+      {Boolean(infoObj) && (
         <div className="mb-6">
           <Badge variant="secondary" className="gap-1.5 font-semibold">
             <span className="size-2 rounded-full bg-green-500 animate-pulse" />
-            🔴 {t('admin.system.liveLastUpdated')}: {info.data.timestamp ? new Date(info.data.timestamp).toLocaleTimeString() : t('admin.system.justNow')}
+            🔴 {t('admin.system.liveLastUpdated')}:{' '}
+            {lastUpdated && !Number.isNaN(lastUpdated.getTime())
+              ? lastUpdated.toLocaleTimeString()
+              : t('admin.system.justNow')}
           </Badge>
         </div>
       )}
 
-      {!stats && info.data && (
+      {!stats && Boolean(infoObj) && (
         <ShadcnCard className="mb-6 border-amber-500/30 bg-amber-500/5">
           <ShadcnCardContent className="pt-6 text-center">
             <p className="font-semibold text-amber-600 dark:text-amber-400 mb-1">
@@ -443,14 +471,14 @@ export default function SystemPage() {
               {t('admin.system.systemDataCouldNotLoad')}
             </p>
             <p className="text-xs text-muted-foreground mb-4">
-              Expected: info.data.stats, but got: {Object.keys(info.data || {}).join(', ') || 'empty object'}
+              Expected: info.data.stats, but got: {Object.keys(infoObj || {}).join(', ') || 'empty object'}
             </p>
             <ShadcnButton variant="outline" onClick={() => info.refetch()}>
               {t('admin.system.retry')}
             </ShadcnButton>
             <div className="mt-4 max-h-[300px] overflow-auto text-left">
               <pre className="text-xs text-muted-foreground">
-                {JSON.stringify(info.data, null, 2)}
+                {JSON.stringify(infoRaw, null, 2)}
               </pre>
             </div>
           </ShadcnCardContent>

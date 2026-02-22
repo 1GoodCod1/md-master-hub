@@ -116,7 +116,7 @@ export function ClientDashboardLayout() {
   );
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-0 md:flex-row md:gap-4">
+    <div className="flex h-full min-h-0 min-w-0 flex-col gap-0 overflow-x-hidden md:flex-row md:gap-4">
       {!isMdUp && (
         <div className="flex shrink-0 items-center gap-2 border-b border-border py-2 px-2">
           <Button variant="ghost" size="icon" className="size-11 shrink-0" onClick={() => setMobileOpen(true)} aria-label={t('nav.settings')}>
@@ -140,8 +140,8 @@ export function ClientDashboardLayout() {
         </Sheet>
       )}
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-auto">
-        <div className="flex-1 px-4 md:px-0">
+      <main className="flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+        <div className="min-w-0 flex-1 px-4 md:px-0">
           <AppBreadcrumbs />
           {role === 'CLIENT' && <VerificationRequiredBanner role="CLIENT" isVerified={isVerified} />}
           <Outlet />

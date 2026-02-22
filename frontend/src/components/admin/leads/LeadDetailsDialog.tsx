@@ -36,15 +36,21 @@ import {
 } from '@/components/ui/select';
 import { LEAD_STATUS_OPTIONS, type LeadStatus } from '@/types/leads';
 import { Card } from '@/components/ui/card';
+import type { LeadDto } from '@/types/leads';
 
-function unwrapLead(data: unknown): Record<string, unknown> | undefined {
-  const d = data as { data?: unknown } | undefined;
-  return (d?.data ?? d) as Record<string, unknown> | undefined;
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function pickDateLikeField(obj: unknown, key: string): string | number | undefined {
+  if (!isRecord(obj)) return undefined;
+  const v = obj[key];
+  return typeof v === 'string' || typeof v === 'number' ? v : undefined;
 }
 
 interface LeadDetailsDialogProps {
   open: boolean;
-  lead: { id?: string; [k: string]: unknown } | null;
+  lead: LeadDto | null;
   onClose: () => void;
   onStatusUpdated?: () => void;
 }
@@ -65,16 +71,15 @@ export default function LeadDetailsDialog({
   );
   const [updateStatus, { isLoading: isUpdating }] = useLeadsUpdateStatusMutation();
 
-  const fullLead = unwrapLead(fullLeadData);
-  const displayLead = fullLead ?? lead;
+  const displayLead = fullLeadData ?? lead;
 
   if (!lead) return null;
 
   const files = Array.isArray(displayLead?.files) ? displayLead.files : [];
-  const avatarPath = (displayLead?.master as any)?.avatarFile?.path;
+  const avatarPath = displayLead?.master?.avatarFile?.path ?? undefined;
   const avatarUrl = avatarPath
     ? mediaUrl(avatarPath)
-    : (displayLead?.master as any)?.avatarUrl;
+    : displayLead?.master?.avatarUrl;
 
   const handleStatusChange = async (next: LeadStatus) => {
     if (!leadId) return;
@@ -102,7 +107,7 @@ export default function LeadDetailsDialog({
             <DialogTitle className="text-xl font-semibold">
               {t('leads.leadDetailsTitle', { id: String(leadId).slice(0, 8) })}
             </DialogTitle>
-            {(displayLead as any)?.isPremium && (
+            {displayLead?.isPremium && (
               <Badge className="bg-amber-600 hover:bg-amber-600 text-white gap-1">
                 <Star className="size-4" />
                 Premium
@@ -134,7 +139,7 @@ export default function LeadDetailsDialog({
                       <SelectContent>
                         {LEAD_STATUS_OPTIONS.map((s) => (
                           <SelectItem key={s} value={s}>
-                            {t(`leads.${s.toLowerCase()}` as any)}
+                            {t(`leads.${s.toLowerCase()}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -153,9 +158,9 @@ export default function LeadDetailsDialog({
                     <div>
                       <p className="text-muted-foreground text-xs">Name</p>
                       <p className="font-medium">
-                        {(displayLead as any)?.clientName ||
-                          (displayLead as any)?.name ||
-                          '—'}
+                        displayLead?.clientName ||
+                          pickStringField(displayLead, 'name') ||
+                          '—'
                       </p>
                     </div>
                   </div>
@@ -164,9 +169,9 @@ export default function LeadDetailsDialog({
                     <div>
                       <p className="text-muted-foreground text-xs">Phone</p>
                       <p className="font-medium">
-                        {(displayLead as any)?.clientPhone ||
-                          (displayLead as any)?.phone ||
-                          '—'}
+                        displayLead?.clientPhone ||
+                          pickStringField(displayLead, 'phone') ||
+                          '—'
                       </p>
                     </div>
                   </div>
@@ -180,18 +185,18 @@ export default function LeadDetailsDialog({
                   </p>
                   <div className="flex items-center gap-3">
                     <Avatar className="size-14 rounded-lg border-2 border-slate-200 dark:border-white/[0.08] bg-amber-600 text-lg font-semibold">
-                      <AvatarImage src={avatarUrl} className="object-cover" />
+                      <AvatarImage src={avatarUrl ?? undefined} className="object-cover" />
                       <AvatarFallback className="text-white">
-                        {((displayLead.master as any)?.user?.firstName?.[0] ?? 'M').toUpperCase()}
+                        {String(displayLead.master?.user?.firstName?.[0] ?? 'M').toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="font-semibold text-foreground truncate">
-                        {`${(displayLead.master as any)?.user?.firstName || ''} ${(displayLead.master as any)?.user?.lastName || ''}`.trim() || '—'}
+                        {`${displayLead.master?.user?.firstName || ''} ${displayLead.master?.user?.lastName || ''}`.trim() || '—'}
                       </p>
-                      {(displayLead.master as any)?.category && (
+                      {displayLead.master?.category && (
                         <p className="text-sm text-muted-foreground truncate">
-                          {getTranslatedCategoryName(t, (displayLead.master as any)?.category)}
+                          {getTranslatedCategoryName(t, displayLead.master.category)}
                         </p>
                       )}
                     </div>
@@ -312,11 +317,11 @@ export default function LeadDetailsDialog({
                       : '—'}
                   </p>
                 </div>
-                {(displayLead as any)?.updatedAt && (
+                {pickDateLikeField(displayLead, 'updatedAt') && (
                   <div className="rounded-lg border border-slate-200 dark:border-white/[0.08] bg-amber-500/5 dark:bg-amber-500/10 p-3 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-250 fill-mode-backwards">
                     <p className="text-muted-foreground text-xs mb-0.5">{t('common.updated')}</p>
                     <p className="text-sm font-semibold">
-                      {formatDateTimeLong((displayLead as any).updatedAt, locale)}
+                      {formatDateTimeLong(String(pickDateLikeField(displayLead, 'updatedAt')), locale)}
                     </p>
                   </div>
                 )}

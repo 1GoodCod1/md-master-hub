@@ -1,5 +1,7 @@
+import type { VerificationDetail } from '@/features/verification/verificationApi';
+
 interface MasterCellProps {
-  master: any;
+  master: VerificationDetail['master'] | null;
 }
 
 export default function MasterCell({ master }: MasterCellProps) {

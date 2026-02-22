@@ -85,9 +85,13 @@ export class CitiesController {
   @ApiOperation({ summary: 'Toggle city active status (admin only)' })
   async toggleActive(
     @Param('id') id: string,
-    @Body('isActive') isActive: boolean,
+    @Body('isActive') isActive?: boolean,
   ) {
-    return this.citiesService.update(id, { isActive });
+    if (typeof isActive === 'boolean') {
+      return this.citiesService.update(id, { isActive });
+    }
+    const current = await this.citiesService.findOne(id);
+    return this.citiesService.update(id, { isActive: !current.isActive });
   }
 
   @Get('stats/overview')

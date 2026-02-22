@@ -12,10 +12,22 @@ import { mediaUrl } from '@/utils/media';
 import { getRoleGradient, getRoleColor } from '@/utils/user';
 import { useIsDark } from '@/hooks/useIsDark';
 
+type ConfirmUser = {
+  role?: string | null;
+  isVerified?: boolean | null;
+  isBanned?: boolean | null;
+  avatarUrl?: string | null;
+  avatarFile?: { path?: string | null } | null;
+  masterProfile?: { avatarFile?: { path?: string | null } | null } | null;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+} & Record<string, unknown>;
+
 interface ConfirmationDialogProps {
   open: boolean;
   action: 'verify' | 'ban' | null;
-  user: any;
+  user: ConfirmUser | null;
   onClose: () => void;
   onConfirm: () => void;
 }
@@ -28,15 +40,16 @@ export default function ConfirmationDialog({
   onConfirm,
 }: ConfirmationDialogProps) {
   const isDark = useIsDark();
+  const role = (user?.role ?? 'USER') as string;
 
   if (!action || !user) return null;
 
   const avatarUrl =
-    user?.avatarFile?.path
+    typeof user?.avatarFile?.path === 'string' && user.avatarFile.path
       ? mediaUrl(user.avatarFile.path)
-      : user?.masterProfile?.avatarFile?.path
+      : typeof user?.masterProfile?.avatarFile?.path === 'string' && user.masterProfile.avatarFile.path
         ? mediaUrl(user.masterProfile.avatarFile.path)
-        : user?.avatarUrl;
+        : user?.avatarUrl ?? undefined;
 
   const isVerify = action === 'verify';
   const isUnverify = isVerify && user?.isVerified;
@@ -105,7 +118,7 @@ export default function ConfirmationDialog({
             <Avatar
               className="size-12 rounded-lg shrink-0"
               style={{
-                background: getRoleGradient(user?.role, isDark) || getRoleColor(user?.role, isDark),
+                background: getRoleGradient(role, isDark) || getRoleColor(role, isDark),
               }}
             >
               {avatarUrl && <AvatarImage src={avatarUrl} className="object-cover" />}

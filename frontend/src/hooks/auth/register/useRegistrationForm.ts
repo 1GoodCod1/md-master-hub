@@ -7,6 +7,23 @@ import { FormikHelpers } from 'formik';
 
 import { useAuthRegisterMutation, useAuthRegistrationOptionsQuery } from '@/features/auth/authApi';
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function toErrorMessage(e: unknown): string | undefined {
+  if (!isRecord(e)) return undefined;
+  const data = isRecord(e.data) ? e.data : undefined;
+  return (
+    (typeof data?.message === 'string' ? data.message : undefined) ??
+    (typeof e.message === 'string' ? e.message : undefined)
+  );
+}
+
+function unwrapEnvelope(raw: unknown): unknown {
+  return isRecord(raw) && 'data' in raw ? (raw as { data: unknown }).data : raw;
+}
+
 export type RegisterRole = 'CLIENT' | 'MASTER';
 
 export interface RegisterFormValues {
@@ -29,12 +46,18 @@ export function useRegistrationForm(selectedRole: RegisterRole) {
   const { data: optionsData, isLoading: optionsLoading } = useAuthRegistrationOptionsQuery();
 
   const cities = useMemo(
-    () => (Array.isArray(optionsData?.data?.cities) ? optionsData.data.cities : []),
+    () => {
+      const u = unwrapEnvelope(optionsData);
+      return isRecord(u) && Array.isArray(u.cities) ? u.cities : [];
+    },
     [optionsData]
   );
 
   const categories = useMemo(
-    () => (Array.isArray(optionsData?.data?.categories) ? optionsData.data.categories : []),
+    () => {
+      const u = unwrapEnvelope(optionsData);
+      return isRecord(u) && Array.isArray(u.categories) ? u.categories : [];
+    },
     [optionsData]
   );
 
@@ -90,8 +113,8 @@ export function useRegistrationForm(selectedRole: RegisterRole) {
       } else {
         navigate('/dashboard', { replace: true });
       }
-    } catch (err: any) {
-      toast.error(err?.data?.message || err?.message || t('Registration failed'));
+    } catch (err: unknown) {
+      toast.error(toErrorMessage(err) ?? t('Registration failed'));
     } finally {
       helpers.setSubmitting(false);
     }

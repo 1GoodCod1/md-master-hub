@@ -45,6 +45,21 @@ interface PinItem {
   expiresAt?: string;
 }
 
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function pickNumber(obj: unknown, key: string): number {
+  if (!isRecord(obj)) return 0;
+  const v = obj[key];
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string') {
+    const n = Number(v);
+    return Number.isFinite(n) ? n : 0;
+  }
+  return 0;
+}
+
 export default function PinsPage() {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
@@ -69,8 +84,15 @@ export default function PinsPage() {
         days,
       }).unwrap();
 
-      if (result.url) {
-        window.location.href = result.url;
+      const url =
+        isRecord(result) && typeof result.url === 'string'
+          ? result.url
+          : isRecord(result) && isRecord(result.data) && typeof result.data.url === 'string'
+            ? result.data.url
+            : undefined;
+
+      if (url) {
+        window.location.href = url;
       } else {
         toast.error('Failed to create checkout session');
       }
@@ -95,6 +117,11 @@ export default function PinsPage() {
   if (pinsError) return <ErrorState error={pinsError as Error} onRetry={() => {}} />;
 
   const activePins: PinItem[] = Array.isArray(pinsData) ? pinsData : [];
+  const statsRaw = stats as unknown;
+  const statsPayload = isRecord(statsRaw) && isRecord(statsRaw.data) ? statsRaw.data : statsRaw;
+  const activeCount = pickNumber(statsPayload, 'active');
+  const expiredCount = pickNumber(statsPayload, 'expired');
+  const totalCount = pickNumber(statsPayload, 'total');
   const fRoot = filters as { data?: { categories?: unknown; cities?: unknown }; categories?: unknown; cities?: unknown } | undefined;
   const f = fRoot?.data ?? fRoot;
   const categories = unwrapList(f?.categories) as { id: string; name: string }[];
@@ -135,19 +162,19 @@ export default function PinsPage() {
           <CardContent className="space-y-4 px-4 py-6 sm:px-6">
             <StatCard
               title={t('pins.active', 'Активные')}
-              value={stats?.active ?? 0}
+              value={activeCount}
               icon={<Pin className="size-5 text-emerald-600 opacity-70 dark:text-emerald-400" />}
             />
             <Separator />
             <StatCard
               title={t('pins.expired', 'Истекшие')}
-              value={stats?.expired ?? 0}
+              value={expiredCount}
               icon={<Pin className="size-5 text-muted-foreground opacity-70" />}
             />
             <Separator />
             <StatCard
               title={t('pins.total', 'Всего')}
-              value={stats?.total ?? 0}
+              value={totalCount}
               icon={<BarChart3 className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />}
             />
           </CardContent>

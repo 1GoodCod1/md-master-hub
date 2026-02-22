@@ -65,6 +65,9 @@ export const masterDetails = {
       noServices: 'No services provided yet.',
       negotiable: 'Negotiable',
       fixedPrice: 'Fixed price',
+      portfolio: 'Portfolio',
+      portfolioSubtitle: '{{count}} before/after works',
+      portfolioAllTags: 'All',
     },
   },
   ru: {
@@ -133,6 +136,9 @@ export const masterDetails = {
       noServices: 'Пока нет добавленных услуг.',
       negotiable: 'Договорная',
       fixedPrice: 'Фиксированная цена',
+      portfolio: 'Портфолио',
+      portfolioSubtitle: '{{count}} работ до/после',
+      portfolioAllTags: 'Все',
     },
   },
   ro: {
@@ -201,6 +207,9 @@ export const masterDetails = {
       noServices: 'Nu sunt servicii adăugate încă.',
       negotiable: 'Negociabil',
       fixedPrice: 'Preț fix',
+      portfolio: 'Portofoliu',
+      portfolioSubtitle: '{{count}} lucrări înainte/după',
+      portfolioAllTags: 'Toate',
     },
   },
 };

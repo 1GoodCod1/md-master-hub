@@ -3,7 +3,8 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
 // Fix default marker icons for Leaflet + bundlers
-delete (L.Icon.Default.prototype as any)._getIconUrl;
+const leafletDefaultIconProto = L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown };
+delete leafletDefaultIconProto._getIconUrl;
 L.Icon.Default.mergeOptions({
     iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
     iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
@@ -12,17 +13,17 @@ L.Icon.Default.mergeOptions({
 
 interface Master {
     id?: string;
-    slug?: string;
+    slug?: string | null;
     userId?: string;
     latitude?: number | null;
     longitude?: number | null;
-    rating?: number;
-    isOnline?: boolean;
-    availabilityStatus?: string;
-    user?: { firstName?: string; lastName?: string };
-    displayName?: string;
-    city?: { name?: string };
-    category?: { name?: string };
+    rating?: number | null;
+    isOnline?: boolean | null;
+    availabilityStatus?: string | null;
+    user?: { firstName?: string | null; lastName?: string | null } | null;
+    displayName?: string | null;
+    city?: { name?: string | null } | null;
+    category?: { name?: string | null } | null;
 }
 
 interface MastersMapProps {
@@ -31,7 +32,7 @@ interface MastersMapProps {
 }
 
 function createCustomIcon(master: Master) {
-    const isOnline = master.isOnline && master.availabilityStatus === 'AVAILABLE';
+    const isOnline = master.isOnline === true && master.availabilityStatus === 'AVAILABLE';
     const color = isOnline ? '#22c55e' : '#f59e0b';
     const borderColor = isOnline ? '#16a34a' : '#d97706';
 

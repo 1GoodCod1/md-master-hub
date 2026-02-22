@@ -83,6 +83,16 @@ const FILE_FILTER = (
             forcePathStyle: true,
           });
 
+          // B2 rejects all canned ACL values; strip the ACL param before the request is serialized
+          s3.middlewareStack.add(
+            (next) => (args) => {
+              const input = args.input as Record<string, unknown> | undefined;
+              if (input && 'ACL' in input) delete input.ACL;
+              return next(args);
+            },
+            { step: 'initialize', name: 'stripACL' },
+          );
+
           logger.log(
             `Storage: Backblaze B2 (bucket=${b2Bucket}, region=${b2Region}, endpoint=${endpoint})`,
           );
@@ -92,7 +102,7 @@ const FILE_FILTER = (
             storage: multerS3({
               s3,
               bucket: b2Bucket,
-              acl: 'public-read',
+              // B2 does not support per-object ACLs — bucket publicity is set in the B2 dashboard
               key: (
                 _req: Express.Request,
                 file: Express.Multer.File,

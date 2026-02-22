@@ -24,6 +24,32 @@ function getIsPendingFromSearchParams(searchParams: URLSearchParams): boolean {
   return searchParams.get('pending') === '1';
 }
 
+function getMyMasterIdFromProfile(raw: unknown): string | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const root = raw as Record<string, unknown>;
+  const unwrapped =
+    root.data && typeof root.data === 'object' ? (root.data as Record<string, unknown>) : root;
+  const id = unwrapped.id ?? (unwrapped.master && typeof unwrapped.master === 'object' ? (unwrapped.master as Record<string, unknown>).id : null);
+  return typeof id === 'string' && id ? id : null;
+}
+
+function getErrorMessage(e: unknown): string | null {
+  if (!e) return null;
+  if (typeof e === 'string') return e;
+  if (e instanceof Error) return e.message;
+  if (typeof e === 'object' && 'data' in e) {
+    const data = (e as { data?: unknown }).data;
+    if (data && typeof data === 'object' && 'message' in data) {
+      const msg = (data as { message?: unknown }).message;
+      if (typeof msg === 'string') return msg;
+    }
+  }
+  if (typeof e === 'object' && 'message' in e && typeof (e as { message?: unknown }).message === 'string') {
+    return (e as { message: string }).message;
+  }
+  return null;
+}
+
 export function usePaymentOptionsPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -37,11 +63,7 @@ export function usePaymentOptionsPage() {
   const isPendingUpgrade = getIsPendingFromSearchParams(searchParams);
 
   const myProfile = useMastersMyProfileQuery(undefined, { skip: !isMaster });
-  const myMasterId: string | null =
-    (myProfile.data as any)?.data?.id ??
-    (myProfile.data as any)?.id ??
-    (myProfile.data as any)?.master?.id ??
-    null;
+  const myMasterId: string | null = getMyMasterIdFromProfile(myProfile.data);
 
   const [createCheckout, checkoutCreateState] = usePaymentsCreateCheckoutMutation();
   const [createMiaCheckout, miaCheckoutState] = usePaymentsCreateMiaCheckoutMutation();
@@ -70,18 +92,13 @@ export function usePaymentOptionsPage() {
     if (isPendingUpgrade) {
       try {
         const res = await confirmPendingUpgrade().unwrap();
-        const url =
-          (res as any)?.data?.checkoutUrl ??
-          (res as any)?.data?.url ??
-          (res as any)?.checkoutUrl ??
-          (res as any)?.url;
-        if (url) {
-          window.location.href = url;
+        if (res.url) {
+          window.location.href = res.url;
           return;
         }
         toast.error(t('plans.noCheckoutUrl'));
-      } catch (e: any) {
-        toast.error(e?.data?.message || e?.message || t('plans.confirmFailed'));
+      } catch (e: unknown) {
+        toast.error(getErrorMessage(e) ?? t('plans.confirmFailed'));
       }
       return;
     }
@@ -92,24 +109,19 @@ export function usePaymentOptionsPage() {
     }
     try {
       const res = await createCheckout({ masterId: myMasterId, tariffType: planKey }).unwrap();
-      if ((res as any)?.data?.pendingUpgrade ?? (res as any)?.pendingUpgrade) {
+      if (res.pendingUpgrade === true) {
         toast.success(t('plans.pendingUpgradeCreated'));
         myProfile.refetch();
         navigate('/plans', { replace: true });
         return;
       }
-      const url =
-        (res as any)?.data?.checkoutUrl ??
-        (res as any)?.data?.url ??
-        (res as any)?.checkoutUrl ??
-        (res as any)?.url;
-      if (url) {
-        window.location.href = url;
+      if (res.url) {
+        window.location.href = res.url;
         return;
       }
       toast.error(t('plans.noCheckoutUrl'));
-    } catch (e: any) {
-      toast.error(e?.data?.message || e?.message || t('plans.checkoutFailed'));
+    } catch (e: unknown) {
+      toast.error(getErrorMessage(e) ?? t('plans.checkoutFailed'));
     }
   };
 
@@ -124,14 +136,13 @@ export function usePaymentOptionsPage() {
         masterId: myMasterId,
         tariffType: planKey,
       }).unwrap();
-      const raw = (res as any)?.data ?? res;
-      const qrUrl = raw?.qrUrl;
-      const paymentId = raw?.paymentId ?? raw?.orderId;
+      const qrUrl = res.qrUrl;
+      const paymentId = res.paymentId ?? res.orderId;
       if (qrUrl) return { qrUrl, paymentId: paymentId ?? '' };
       toast.error(t('plans.noCheckoutUrl'));
       return null;
-    } catch (e: any) {
-      toast.error(e?.data?.message || e?.message || t('plans.checkoutFailed'));
+    } catch (e: unknown) {
+      toast.error(getErrorMessage(e) ?? t('plans.checkoutFailed'));
       return null;
     }
   };

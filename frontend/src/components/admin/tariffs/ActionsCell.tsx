@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/button';
 interface ActionsCellProps {
   id: string;
   name: string | undefined;
-  onEdit: (row: any) => void;
+  onEdit: (row: Record<string, unknown>) => void;
   onDelete: (id: string, name?: string) => void;
-  row: any;
+  row: Record<string, unknown>;
 }
 
 export default function ActionsCell({ id, name, onEdit, onDelete, row }: ActionsCellProps) {

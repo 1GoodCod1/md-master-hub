@@ -36,6 +36,7 @@ export class MastersSearchService {
       maxPrice,
       availableNow,
       search,
+      cursor,
       page = 1,
       limit = 20,
       sortBy = 'rating',
@@ -66,12 +67,19 @@ export class MastersSearchService {
       cityId = city?.id;
     }
 
-    // Строим ключ кеша
+    const take = Math.min(100, Math.max(1, Number(limit) || 20));
+    const skip =
+      cursor !== undefined && cursor !== null
+        ? Math.max(0, Number(cursor) || 0)
+        : (Math.max(1, Number(page) || 1) - 1) * take;
+    const effectivePage = Math.floor(skip / Math.max(1, take)) + 1;
+
+    // Строим ключ кеша (cursor приводим к page для совместимости)
     const cacheKey = this.cache.keys.searchMasters({
       categoryId: categoryId || null,
       cityId: cityId || null,
-      page,
-      limit,
+      page: effectivePage,
+      limit: take,
       sortBy,
       sortOrder,
       search: search || null,
@@ -87,8 +95,6 @@ export class MastersSearchService {
     return this.cache.getOrSet(
       cacheKey,
       async () => {
-        const take = Math.min(100, Math.max(1, Number(limit) || 20));
-        const skip = (Math.max(1, Number(page) || 1) - 1) * take;
         const now = new Date();
 
         // Prisma where для total
@@ -186,6 +192,8 @@ export class MastersSearchService {
           .map((id) => byId.get(id))
           .filter((m): m is NonNullable<typeof m> => m != null);
 
+        const nextCursor = skip + take < total ? skip + take : null;
+
         return {
           items: ordered.map((master) => {
             const sanitized = sanitizePublicMaster(master);
@@ -199,16 +207,17 @@ export class MastersSearchService {
               effectiveTariffType: eff,
               tariffType: eff,
               avatarUrl: avatarFile?.path ?? null,
-              latitude: (master as any).latitude ?? null,
-              longitude: (master as any).longitude ?? null,
-              services: (master as any).services ?? null,
+              latitude: master.latitude ?? null,
+              longitude: master.longitude ?? null,
+              services: master.services ?? null,
             };
           }),
           meta: {
             total,
-            page,
+            page: effectivePage,
             limit: take,
             totalPages: Math.ceil(total / take),
+            nextCursor,
           },
         };
       },

@@ -234,6 +234,8 @@ model Master {
   whatsappPhone   String?
   workStartHour  Int         @default(9)
   workEndHour    Int         @default(18)
+  autoresponderEnabled Boolean @default(false)
+  autoresponderMessage String?
   slotDurationMinutes Int    @default(60)
   latitude       Float?
   longitude      Float?
@@ -261,6 +263,7 @@ model Master {
   availabilitySubscriptions MasterAvailabilitySubscription[]
   conversations  Conversation[]
   promotions     Promotion[]
+  quickReplies   QuickReply[]
 
   @@index([cityId])
   @@index([categoryId])
@@ -285,6 +288,21 @@ model Master {
   @@index([availabilityStatus, currentActiveLeads])
   @@index([latitude, longitude])
   @@map("masters")
+}
+
+model QuickReply {
+  id        String   @id @default(uuid())
+  masterId  String
+  text      String   @db.VarChar(500)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  master Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+
+  @@index([masterId])
+  @@index([masterId, order])
+  @@map("quick_replies")
 }
 
 model MasterPhoto {

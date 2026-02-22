@@ -15,8 +15,7 @@ function pick(...vals: Array<string | undefined | null>): string | undefined {
 
 function fromWindow(key: string): string | undefined {
   try {
-    const w = window as any;
-    const v = w?.[key];
+    const v = (window as unknown as Record<string, unknown>)?.[key];
     if (typeof v === 'string' && v.trim()) return v.trim();
   } catch {}
   return undefined;
@@ -26,7 +25,7 @@ function fromWindow(key: string): string | undefined {
 // Fallback: allow injecting values at runtime (optional) by setting window.__MOLDMASTERS_ENV__ = { apiUrl, wsUrl, envName }
 const runtime = (() => {
   try {
-    return (window as any)?.__MOLDMASTERS_ENV__ as Partial<AppEnv> | undefined;
+    return window.__MOLDMASTERS_ENV__ as Partial<AppEnv> | undefined;
   } catch {
     return undefined;
   }

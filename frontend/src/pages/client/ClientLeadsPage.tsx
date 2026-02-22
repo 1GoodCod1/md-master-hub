@@ -44,7 +44,7 @@ export default function ClientLeadsPage() {
         <LeadsEmptyState />
       ) : (
         <div className="flex flex-col gap-6">
-          {items.map((lead: { id: string }) => (
+          {items.map((lead) => (
             <LeadCard
               key={lead.id}
               lead={lead}

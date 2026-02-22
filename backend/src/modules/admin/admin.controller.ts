@@ -48,12 +48,14 @@ export class AdminController {
   @ApiQuery({ name: 'banned', required: false, type: Boolean })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
   async getUsers(
     @Query('role') role?: string,
     @Query('verified') verified?: string,
     @Query('banned') banned?: string,
     @Query('page') page = 1,
     @Query('limit') limit = 20,
+    @Query('cursor') cursor?: string,
   ) {
     return this.adminService.getUsers({
       role,
@@ -65,6 +67,7 @@ export class AdminController {
         banned !== undefined && banned !== null ? banned === 'true' : undefined,
       page: Number(page),
       limit: Number(limit),
+      cursor,
     });
   }
 
@@ -81,12 +84,14 @@ export class AdminController {
   @ApiQuery({ name: 'tariff', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
   async getMasters(
     @Query('verified') verified?: string,
     @Query('featured') featured?: string,
     @Query('tariff') tariff?: string,
     @Query('page') page = 1,
     @Query('limit') limit = 20,
+    @Query('cursor') cursor?: string,
   ) {
     return this.adminService.getMasters({
       verified: verified ? verified === 'true' : undefined,
@@ -94,6 +99,7 @@ export class AdminController {
       tariff,
       page: Number(page),
       limit: Number(limit),
+      cursor,
     });
   }
 
@@ -113,12 +119,14 @@ export class AdminController {
   @ApiQuery({ name: 'dateTo', required: false, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
   async getLeads(
     @Query('status') status?: string,
     @Query('dateFrom') dateFrom?: string,
     @Query('dateTo') dateTo?: string,
     @Query('page') page = 1,
     @Query('limit') limit = 50,
+    @Query('cursor') cursor?: string,
   ) {
     return this.adminService.getLeads({
       status,
@@ -126,6 +134,7 @@ export class AdminController {
       dateTo: dateTo ? new Date(dateTo) : undefined,
       page: Number(page),
       limit: Number(limit),
+      cursor,
     });
   }
 
@@ -134,15 +143,18 @@ export class AdminController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
   async getReviews(
     @Query('status') status?: string,
     @Query('page') page = 1,
     @Query('limit') limit = 50,
+    @Query('cursor') cursor?: string,
   ) {
     return this.adminService.getReviews({
       status,
       page: Number(page),
       limit: Number(limit),
+      cursor,
     });
   }
 
@@ -161,15 +173,18 @@ export class AdminController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
   async getPayments(
     @Query('status') status?: string,
     @Query('page') page = 1,
     @Query('limit') limit = 50,
+    @Query('cursor') cursor?: string,
   ) {
     return this.adminService.getPayments({
       status,
       page: Number(page),
       limit: Number(limit),
+      cursor,
     });
   }
 

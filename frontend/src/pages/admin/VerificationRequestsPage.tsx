@@ -15,11 +15,21 @@ import CreatedAtCell from '@/components/admin/common/CreatedAtCell';
 import ActionsCell from '@/components/admin/verification/ActionsCell';
 import { useGetVerificationStatsQuery } from '@/features/verification/verificationApi';
 import { useTranslation } from 'react-i18next';
+import type { VerificationDetail, VerificationStats } from '@/features/verification/verificationApi';
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
 
 export default function VerificationRequestsPage() {
   const { t } = useTranslation();
   const { data: statsData } = useGetVerificationStatsQuery();
-  const stats = (statsData as any)?.data ?? statsData;
+  const stats: VerificationStats | null = (() => {
+    const raw = statsData as unknown;
+    if (isRecord(raw) && isRecord(raw.data)) return raw.data as unknown as VerificationStats;
+    if (isRecord(raw)) return raw as unknown as VerificationStats;
+    return null;
+  })();
   const approvedCount = stats?.approvedCount ?? 0;
   const first100Limit = stats?.first100Limit ?? 100;
 
@@ -55,57 +65,66 @@ export default function VerificationRequestsPage() {
       headerName: t('admin.masters.master'),
       minWidth: 200,
       flex: 1,
-      renderCell: (params) => <MasterCell master={params.row.master} />,
+      renderCell: (params) => {
+        const row = params.row as unknown as VerificationDetail;
+        return <MasterCell master={row.master} />;
+      },
     },
     {
       field: 'email',
       headerName: t('admin.users.email'),
       minWidth: 200,
       flex: 1,
-      renderCell: (params) => (
-        <EmailCell email={params.row.master?.user?.email} />
-      ),
+      renderCell: (params) => {
+        const row = params.row as unknown as VerificationDetail;
+        return <EmailCell email={row.master?.user?.email} />;
+      },
     },
     {
       field: 'phone',
       headerName: t('verification.phone'),
       minWidth: 150,
-      renderCell: (params) => (
-        <PhoneCell phone={params.row.phone} />
-      ),
+      renderCell: (params) => {
+        const row = params.row as unknown as VerificationDetail;
+        return <PhoneCell phone={row.phone} />;
+      },
     },
     {
       field: 'documentType',
       headerName: t('verification.documentType'),
       minWidth: 150,
-      renderCell: (params) => (
-        <DocumentTypeCell documentType={params.row.documentType} />
-      ),
+      renderCell: (params) => {
+        const row = params.row as unknown as VerificationDetail;
+        return <DocumentTypeCell documentType={row.documentType} />;
+      },
     },
     {
       field: 'documentNumber',
       headerName: t('verification.documentNumber'),
       minWidth: 150,
-      renderCell: (params) => (
-        <DocumentNumberCell documentNumber={params.row.documentNumber} />
-      ),
+      renderCell: (params) => {
+        const row = params.row as unknown as VerificationDetail;
+        return <DocumentNumberCell documentNumber={row.documentNumber} />;
+      },
     },
     {
       field: 'submittedAt',
       headerName: t('verification.submittedAt'),
       minWidth: 180,
-      renderCell: (params) => (
-        <CreatedAtCell createdAt={params.row.submittedAt} />
-      ),
+      renderCell: (params) => {
+        const row = params.row as unknown as VerificationDetail;
+        return <CreatedAtCell createdAt={row.submittedAt} />;
+      },
     },
     {
       field: 'actions',
       headerName: t('admin.users.actions'),
       width: 150,
       sortable: false,
-      renderCell: (params) => (
-        <ActionsCell id={params.row.id} onReview={handleOpenDetails} />
-      ),
+      renderCell: (params) => {
+        const row = params.row as unknown as VerificationDetail;
+        return <ActionsCell id={row.id} onReview={handleOpenDetails} />;
+      },
     },
   ];
 

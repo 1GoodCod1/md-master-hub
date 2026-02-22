@@ -12,9 +12,21 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 
+type AuditLogLike = {
+  action?: string | null;
+  entity?: string | null;
+  actorId?: string | null;
+  entityId?: string | null;
+  ip?: string | null;
+  userAgent?: string | null;
+  ua?: string | null;
+  data?: unknown;
+  createdAt?: string | number | null;
+} & Record<string, unknown>;
+
 interface AuditLogDetailsDialogProps {
   open: boolean;
-  log: any;
+  log: AuditLogLike | null;
   onClose: () => void;
 }
 
@@ -109,7 +121,7 @@ export default function AuditLogDetailsDialog({
           >
             <p className="text-muted-foreground text-xs mb-0.5">Created At</p>
             <p className="text-sm font-semibold">
-              {log.createdAt ? formatDateTimeLong(log.createdAt, locale) : '—'}
+              {log.createdAt ? formatDateTimeLong(String(log.createdAt), locale) : '—'}
             </p>
           </div>
         </div>

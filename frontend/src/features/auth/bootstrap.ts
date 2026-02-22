@@ -1,10 +1,14 @@
-import type { Store } from '@reduxjs/toolkit';
 import { env } from '@/services/env';
 import { loadPersistedRefreshToken, persistRefreshToken, takeLogoutFlag } from './persist';
 import { setTokens, clearAuth, setRestoring } from './authSlice';
 import { authApi } from './authApi';
+import type { AppDispatch, RootState } from '@/app/store';
 
-export async function bootstrapAuth(store: Store) {
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+export async function bootstrapAuth(store: { dispatch: AppDispatch; getState: () => RootState }) {
   const useHttpOnly = env.useHttpOnly;
   const rt = loadPersistedRefreshToken();
   const justLoggedOut = takeLogoutFlag();
@@ -23,29 +27,37 @@ export async function bootstrapAuth(store: Store) {
 
   store.dispatch(setRestoring(true));
   if (rt) {
-    store.dispatch(setTokens({ accessToken: '', refreshToken: rt } as any));
+    store.dispatch(setTokens({ accessToken: '', refreshToken: rt }));
   }
 
   try {
     const result = await store.dispatch(
       authApi.endpoints.authRefresh.initiate(
-        useHttpOnly ? ({} as any) : { refreshToken: rt ?? '' }
-      ) as any
+        useHttpOnly ? undefined : { refreshToken: rt ?? '' },
+      ),
     );
 
-    if (result.error) {
-      const errorStatus = (result.error as any)?.status;
+    const r = result as unknown;
+    if (isRecord(r) && r.error) {
+      const err = isRecord(r.error) ? r.error : {};
+      const errorStatus = typeof err.status === 'number' ? err.status : undefined;
       if (errorStatus === 401 || errorStatus === 403) {
         store.dispatch(clearAuth());
         persistRefreshToken(null);
       } else {
-        console.warn('Bootstrap auth: Temporary error', result.error);
+        console.warn('Bootstrap auth: Temporary error', err);
       }
     } else if (useHttpOnly) {
       persistRefreshToken(null);
     }
-  } catch (e: any) {
-    if (e?.status === 401 || e?.response?.status === 401) {
+  } catch (e: unknown) {
+    const err = isRecord(e) ? e : {};
+    const status =
+      (typeof err.status === 'number' ? err.status : undefined) ??
+      (isRecord(err.response) && typeof err.response.status === 'number'
+        ? err.response.status
+        : undefined);
+    if (status === 401) {
       store.dispatch(clearAuth());
       persistRefreshToken(null);
     }

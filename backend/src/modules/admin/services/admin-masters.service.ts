@@ -2,6 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, TariffType } from '@prisma/client';
 import { ReviewStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
+import {
+  buildCreatedAtIdCursorWhereDesc,
+  decodeCreatedAtIdCursor,
+  nextCursorFromLastCreatedAtId,
+} from '../../shared/pagination/createdAtIdCursor';
 
 /**
  * Сервис для управления мастерами в админке
@@ -16,9 +21,10 @@ export class AdminMastersService {
     tariff?: string;
     page?: number;
     limit?: number;
+    cursor?: string;
   }) {
-    const { verified, featured, tariff, page = 1, limit = 20 } = filters || {};
-    const skip = (page - 1) * limit;
+    const { verified, featured, tariff, page = 1, limit = 20, cursor } = filters || {};
+    const limitNumber = Number(limit) || 20;
 
     const where: Prisma.MasterWhereInput = {
       user: {
@@ -30,9 +36,20 @@ export class AdminMastersService {
     if (featured !== undefined) where.isFeatured = featured;
     if (tariff) where.tariffType = tariff as TariffType;
 
-    const [masters, total] = await Promise.all([
+    const cursorDecoded = decodeCreatedAtIdCursor(cursor);
+    const useCursor = Boolean(cursor && cursorDecoded);
+    const whereWithCursor: Prisma.MasterWhereInput = useCursor
+      ? (buildCreatedAtIdCursorWhereDesc(where as Record<string, unknown>, cursorDecoded!) as Prisma.MasterWhereInput)
+      : where;
+
+    const orderBy: Prisma.MasterOrderByWithRelationInput[] = [
+      { createdAt: 'desc' },
+      { id: 'desc' },
+    ];
+
+    const [rawMasters, total] = await Promise.all([
       this.prisma.master.findMany({
-        where,
+        where: whereWithCursor,
         include: {
           user: {
             select: {
@@ -52,12 +69,18 @@ export class AdminMastersService {
             },
           },
         },
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
+        orderBy,
+        ...(useCursor
+          ? { take: limitNumber + 1 }
+          : { skip: (Number(page) - 1) * limitNumber, take: limitNumber }),
       }),
       this.prisma.master.count({ where }),
     ]);
+
+    const masters = useCursor ? rawMasters.slice(0, limitNumber) : rawMasters;
+    const nextCursor = useCursor && rawMasters.length > limitNumber
+      ? nextCursorFromLastCreatedAtId(masters)
+      : null;
 
     // Добавляем информацию о lifetimePremium в ответ
     const mastersWithLifetime = masters.map((master) => ({
@@ -69,9 +92,10 @@ export class AdminMastersService {
       masters: mastersWithLifetime,
       pagination: {
         total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
+        page: useCursor ? 1 : page,
+        limit: limitNumber,
+        totalPages: Math.ceil(total / limitNumber),
+        nextCursor,
       },
     };
   }

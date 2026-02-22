@@ -2,9 +2,20 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
+import { visualizer } from 'rollup-plugin-visualizer';
 
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    mode === 'analyze' &&
+      visualizer({
+        filename: 'dist/stats.html',
+        gzipSize: true,
+        brotliSize: true,
+        open: true,
+      }),
+  ].filter(Boolean),
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -29,10 +40,11 @@ export default defineConfig({
           'redux-vendor': ['@reduxjs/toolkit', 'react-redux'],
           'form-vendor': ['formik', 'yup'],
           'chart-vendor': ['recharts'],
+          'motion-vendor': ['framer-motion'],
         },
       },
     },
     // Увеличиваем лимит предупреждений для больших чанков
     chunkSizeWarningLimit: 1000,
   },
-});
+}));

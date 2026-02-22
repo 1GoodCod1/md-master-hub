@@ -50,7 +50,7 @@ export function AppShellHeader({
         'shadow-[0_1px_0_hsl(var(--border)/0.5)]'
       )}
     >
-      <div className={cn('flex h-14 items-center gap-2 px-4 md:px-6', isNavCentered && 'relative')}>
+      <div className={cn('flex h-14 min-w-0 items-center gap-2 px-4 sm:px-4 md:px-6', isNavCentered && 'relative')}>
         <RouterLink
           to="/"
           className="flex items-center gap-2 text-foreground no-underline hover:opacity-90 transition-opacity shrink-0"

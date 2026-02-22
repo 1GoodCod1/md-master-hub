@@ -261,7 +261,7 @@ export default function ReviewsAdminPage() {
           open={Boolean(selectedReview)}
           review={selectedReview}
           onClose={() => setSelectedReview(null)}
-          onToggleVisibility={() => handleToggleVisibility(selectedReview)}
+          onToggleVisibility={() => selectedReview && handleToggleVisibility(selectedReview)}
         />
     </div>
   );

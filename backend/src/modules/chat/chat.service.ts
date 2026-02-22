@@ -10,9 +10,44 @@ import { RedisService } from '../shared/redis/redis.service';
 import { CreateConversationDto, SendMessageDto } from './dto';
 import { Prisma, SenderType } from '@prisma/client';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
+import { isOutOfHours } from './utils/is-out-of-hours.util';
 
 /** Minimal user for chat - HTTP has full JwtUser, WebSocket has { id, role } */
 type ChatUser = Pick<JwtUser, 'id' | 'role'>;
+
+type MessageWithFiles = Prisma.MessageGetPayload<{
+  include: {
+    files: {
+      include: {
+        file: {
+          select: {
+            id: true;
+            filename: true;
+            path: true;
+            mimetype: true;
+            size: true;
+          };
+        };
+      };
+    };
+  };
+}>;
+
+type ConversationInfo = {
+  id: string;
+  masterId: string;
+  clientId: string | null;
+  masterUserId: string;
+};
+
+export type OutgoingChatMessage = MessageWithFiles & {
+  conversation: ConversationInfo;
+};
+
+export type SendMessageOutcome = {
+  message: OutgoingChatMessage;
+  autoReply?: OutgoingChatMessage;
+};
 
 @Injectable()
 export class ChatService {
@@ -22,6 +57,10 @@ export class ChatService {
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
   ) {}
+
+  private readonly autoresponderWindowSeconds = 3 * 60 * 60; // 3h
+  private readonly defaultAutoresponderMessage =
+    'Спасибо за обращение! Сейчас я вне рабочих часов и отвечу в ближайшее время.';
 
   /**
    * Get all conversations for a user (master or client)
@@ -179,6 +218,7 @@ export class ChatService {
     user: ChatUser,
     page: number = 1,
     limit: number = 50,
+    cursor?: string,
   ) {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
@@ -193,40 +233,73 @@ export class ChatService {
 
     this.checkConversationAccess(conversation, user);
 
-    const skip = (page - 1) * limit;
+    const safeLimit = Math.min(200, Math.max(1, Number(limit) || 50));
+    const skip = (Math.max(1, Number(page) || 1) - 1) * safeLimit;
 
-    const [messages, total] = await Promise.all([
-      this.prisma.message.findMany({
-        where: { conversationId },
+    const baseWhere: Prisma.MessageWhereInput = { conversationId };
+    let where: Prisma.MessageWhereInput = baseWhere;
+
+    // Cursor-based: pass message id to fetch older messages
+    if (cursor && typeof cursor === 'string' && cursor.length >= 8) {
+      const cursorMsg = await this.prisma.message.findUnique({
+        where: { id: cursor },
+        select: { id: true, createdAt: true },
+      });
+      if (cursorMsg) {
+        where = {
+          ...baseWhere,
+          OR: [
+            { createdAt: { lt: cursorMsg.createdAt } },
+            { createdAt: cursorMsg.createdAt, id: { lt: cursorMsg.id } },
+          ],
+        };
+      }
+    }
+
+    const includeFiles = {
+      files: {
         include: {
-          files: {
-            include: {
-              file: {
-                select: {
-                  id: true,
-                  filename: true,
-                  path: true,
-                  mimetype: true,
-                  size: true,
-                },
-              },
+          file: {
+            select: {
+              id: true,
+              filename: true,
+              path: true,
+              mimetype: true,
+              size: true,
             },
           },
         },
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
+      },
+    } as const;
+
+    const [messagesDesc, total] = await Promise.all([
+      this.prisma.message.findMany({
+        where,
+        include: includeFiles,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        ...(cursor ? { take: safeLimit + 1 } : { skip, take: safeLimit }),
       }),
       this.prisma.message.count({ where: { conversationId } }),
     ]);
 
+    // If cursor-based, we fetched limit+1 to know if there's more.
+    let nextCursor: string | null = null;
+    let pageMessages = messagesDesc;
+    if (cursor) {
+      if (pageMessages.length > safeLimit) {
+        pageMessages = pageMessages.slice(0, safeLimit);
+        nextCursor = pageMessages.at(-1)?.id ?? null;
+      }
+    }
+
     return {
-      messages: messages.reverse(),
+      messages: pageMessages.reverse(),
       pagination: {
-        page,
-        limit,
+        page: cursor ? Math.floor(skip / safeLimit) + 1 : page,
+        limit: safeLimit,
         total,
-        totalPages: Math.ceil(total / limit),
+        totalPages: Math.ceil(total / safeLimit),
+        nextCursor,
       },
     };
   }
@@ -315,11 +388,20 @@ export class ChatService {
     conversationId: string,
     dto: SendMessageDto,
     user: ChatUser,
-  ) {
+  ): Promise<SendMessageOutcome> {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id: conversationId },
       include: {
-        master: { select: { id: true, userId: true } },
+        master: {
+          select: {
+            id: true,
+            userId: true,
+            workStartHour: true,
+            workEndHour: true,
+            autoresponderEnabled: true,
+            autoresponderMessage: true,
+          },
+        },
       },
     });
 
@@ -338,7 +420,7 @@ export class ChatService {
         ? 'MASTER'
         : 'CLIENT';
 
-    const message = await this.prisma.message.create({
+    const message: MessageWithFiles = await this.prisma.message.create({
       data: {
         conversationId,
         senderId: user.id,
@@ -378,15 +460,83 @@ export class ChatService {
       `Message sent in conversation ${conversationId} by ${senderType}`,
     );
 
-    return {
-      ...message,
-      conversation: {
-        id: conversation.id,
-        masterId: conversation.masterId,
-        clientId: conversation.clientId,
-        masterUserId: conversation.master.userId,
-      },
+    const conversationInfo: ConversationInfo = {
+      id: conversation.id,
+      masterId: conversation.masterId,
+      clientId: conversation.clientId,
+      masterUserId: conversation.master.userId,
     };
+    const primary: OutgoingChatMessage = { ...message, conversation: conversationInfo };
+
+    if (
+      senderType === 'CLIENT' &&
+      conversation.master.autoresponderEnabled === true &&
+      isOutOfHours(conversation.master.workStartHour, conversation.master.workEndHour)
+    ) {
+      const allowed = await this.reserveAutoresponder(conversationId);
+      if (allowed) {
+        const content =
+          conversation.master.autoresponderMessage?.trim() ||
+          this.defaultAutoresponderMessage;
+        if (content) {
+          const autoReply = await this.createMasterMessage(
+            conversationId,
+            conversation.master.userId,
+            content,
+            conversationInfo,
+          );
+          return { message: primary, autoReply };
+        }
+      }
+    }
+
+    return { message: primary };
+  }
+
+  private async reserveAutoresponder(conversationId: string): Promise<boolean> {
+    const key = `cache:chat:autoresponder:${conversationId}`;
+    const n = await this.redis.incr(key);
+    if (n !== 1) return false;
+    await this.redis.expire(key, this.autoresponderWindowSeconds);
+    return true;
+  }
+
+  private async createMasterMessage(
+    conversationId: string,
+    masterUserId: string,
+    content: string,
+    conversationInfo: ConversationInfo,
+  ): Promise<OutgoingChatMessage> {
+    const message: MessageWithFiles = await this.prisma.message.create({
+      data: {
+        conversationId,
+        senderId: masterUserId,
+        senderType: SenderType.MASTER,
+        content,
+      },
+      include: {
+        files: {
+          include: {
+            file: {
+              select: {
+                id: true,
+                filename: true,
+                path: true,
+                mimetype: true,
+                size: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    await this.prisma.conversation.update({
+      where: { id: conversationId },
+      data: { lastMessageAt: new Date() },
+    });
+
+    return { ...message, conversation: conversationInfo };
   }
 
   /**

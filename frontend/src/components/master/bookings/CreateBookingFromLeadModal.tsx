@@ -61,7 +61,7 @@ export function CreateBookingFromLeadModal({
   );
   const [createBooking, createState] = useBookingsCreateMutation();
 
-  const slots: SlotData[] = availableSlots.data?.data?.slots ?? availableSlots.data?.slots ?? [];
+  const slots: SlotData[] = availableSlots.data?.slots ?? [];
 
   const handleSubmit = async () => {
     if (!selectedDate || selectedSlotIndex === null) {

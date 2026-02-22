@@ -86,10 +86,10 @@ export default function SubscriptionPage() {
     const cancelAtPeriodEnd = tariffData?.tariffCancelAtPeriodEnd ?? false;
 
 
-    const paymentsArray = Array.isArray(paymentsRaw) ? paymentsRaw : (paymentsRaw as any)?.data ?? [];
+    const paymentsArray = paymentsRaw ?? [];
     const recentPayments = paymentsArray
-        .filter((p: any) => p?.status === 'SUCCESS')
-        .sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+        .filter((p) => p?.status === 'SUCCESS')
+        .sort((a, b) => new Date(b.createdAt ?? 0).getTime() - new Date(a.createdAt ?? 0).getTime())
         .slice(0, 5);
 
     const effectivePlan: TariffPlan = lifetimePremium

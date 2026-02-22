@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { UpdateMasterDto } from '../dto/update-master.dto';
 import { ReviewStatus } from '../../../common/constants';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { CacheService } from '../../shared/cache/cache.service';
 import { sanitizePublicMaster } from '../../../common/helpers/plans';
@@ -243,10 +244,10 @@ export class MastersProfileService {
 
     const oldSlug = master.slug;
     const { firstName, lastName, ...masterFields } = updateDto;
-    const data: typeof masterFields & {
-      slug?: string;
-      profileLastEditedAt?: Date;
-    } = { ...masterFields, profileLastEditedAt: new Date() };
+    const data: Prisma.MasterUncheckedUpdateInput = {
+      ...(masterFields as Prisma.MasterUncheckedUpdateInput),
+      profileLastEditedAt: new Date(),
+    };
 
     // Если обновляется имя, обновляем User и генерируем новый slug
     if (firstName || lastName) {

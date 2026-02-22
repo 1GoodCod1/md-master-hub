@@ -17,9 +17,38 @@ import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
 import { useIsDark } from '@/hooks/useIsDark';
 
+type UserDetailsUser = {
+  role?: string | null;
+  isVerified?: boolean | null;
+  isBanned?: boolean | null;
+  avatarUrl?: string | null;
+  avatarFile?: { path?: string | null } | null;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+  createdAt?: string | null;
+  lastLoginAt?: string | null;
+  masterProfile?: {
+    avatarFile?: { path?: string | null } | null;
+    city?: { name?: string | null } | null;
+    category?: { name?: string | null } | null;
+    views?: number | null;
+    rating?: number | null;
+    avgRating?: number | null;
+    experienceYears?: number | null;
+    effectiveTariffType?: string | null;
+    tariffType?: string | null;
+    tariff?: string | null;
+    tariffExpiresAt?: string | number | null;
+    planExpiresAt?: string | number | null;
+    lifetimePremium?: boolean | null;
+  } | null;
+} & Record<string, unknown>;
+
 interface UserDetailsDialogProps {
   open: boolean;
-  user: any;
+  user: UserDetailsUser | null;
   onClose: () => void;
   onVerify: () => void;
   onBan: () => void;
@@ -37,10 +66,14 @@ export default function UserDetailsDialog({
   const isDark = useIsDark();
 
   if (!user) return null;
+  const role = (user.role ?? 'USER') as string;
 
   const avatarPath = user.avatarFile?.path || user.masterProfile?.avatarFile?.path;
-  const avatarUrl = avatarPath ? mediaUrl(avatarPath) : user.avatarUrl;
-  const fallbackBg = getRoleGradient(user.role, isDark) || getRoleColor(user.role, isDark);
+  const avatarUrl =
+    typeof avatarPath === 'string' && avatarPath
+      ? mediaUrl(avatarPath)
+      : user.avatarUrl ?? undefined;
+  const fallbackBg = getRoleGradient(role, isDark) || getRoleColor(role, isDark);
   const initial =
     user.email?.[0]?.toUpperCase() || user.firstName?.[0]?.toUpperCase() || 'U';
   const displayName =
@@ -87,11 +120,11 @@ export default function UserDetailsDialog({
                 <Badge
                   className="font-semibold text-white border-0"
                   style={{
-                    background: getRoleGradient(user.role, isDark) || getRoleColor(user.role, isDark),
+                    background: getRoleGradient(role, isDark) || getRoleColor(role, isDark),
                     boxShadow: user.role?.toUpperCase() === 'ADMIN' ? '0 2px 8px rgba(220, 20, 60, 0.4)' : undefined,
                   }}
                 >
-                  {formatRole(user.role)}
+                  {formatRole(role)}
                 </Badge>
                 {user.isVerified && !user.isBanned && (
                   <Badge className="gap-1 bg-emerald-600 text-white border-0 font-semibold">

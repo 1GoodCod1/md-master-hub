@@ -14,10 +14,48 @@ import { StarRatingDisplay } from '@/components/admin/common/StarRatingDisplay';
 import { mediaUrl } from '@/utils/media';
 import { formatDateTimeLong, getLocaleFromLanguage } from '@/utils/date';
 import { getTranslatedCategoryName } from '@/utils/translateCityCategory';
+import type { ReviewCriteriaDto, ReviewFileDto } from '@/types/reviews';
+
+type WithSlugAndName = { slug?: string | null; name?: string | null } | null | undefined;
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+function isWithSlugAndName(v: unknown): v is WithSlugAndName {
+  if (!isRecord(v)) return v === null || v === undefined;
+  const slug = v.slug;
+  const name = v.name;
+  const slugOk = slug === undefined || slug === null || typeof slug === 'string';
+  const nameOk = name === undefined || name === null || typeof name === 'string';
+  return slugOk && nameOk;
+}
+
+type ReviewDetailsMaster = {
+  avatarUrl?: string | null;
+  avatarFile?: { path?: string | null } | null;
+  category?: unknown;
+  user?: { firstName?: string | null; lastName?: string | null } | null;
+} & Record<string, unknown>;
+
+type ReviewDetails = {
+  id: string;
+  status?: string | null;
+  rating?: number | null;
+  clientName?: string | null;
+  clientPhone?: string | null;
+  comment?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+  reviewFiles?: ReviewFileDto[] | null;
+  reviewCriteria?: ReviewCriteriaDto[] | null;
+  master?: ReviewDetailsMaster | null;
+} & Record<string, unknown>;
+
 
 interface ReviewDetailsDialogProps {
   open: boolean;
-  review: any;
+  review: ReviewDetails | null;
   onClose: () => void;
   onToggleVisibility: () => void;
 }
@@ -89,8 +127,10 @@ export default function ReviewDetailsDialog({
                   <p className="text-sm font-semibold text-foreground">
                     {`${review.master.user?.firstName ?? ''} ${review.master.user?.lastName ?? ''}`.trim() || '—'}
                   </p>
-                  {review.master.category && (
-                    <p className="text-xs text-muted-foreground">{getTranslatedCategoryName(t, review.master.category)}</p>
+                  {isWithSlugAndName(review.master.category) && !!review.master.category && (
+                    <p className="text-xs text-muted-foreground">
+                      {getTranslatedCategoryName(t, review.master.category)}
+                    </p>
                   )}
                 </div>
               </div>
@@ -109,14 +149,14 @@ export default function ReviewDetailsDialog({
             </section>
           )}
 
-          {review.reviewFiles?.length > 0 && (
+          {Array.isArray(review.reviewFiles) && review.reviewFiles.length > 0 && (
             <section className="p-4 rounded-lg border border-border bg-muted/30 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200">
               <div className="flex items-center gap-2 mb-3">
                 <Paperclip className="size-5 text-primary" />
                 <span className="text-sm font-bold text-foreground">Attached files</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
-                {review.reviewFiles.map((rf: any) => {
+                {review.reviewFiles.map((rf: ReviewFileDto) => {
                   const f = rf?.file;
                   if (!f?.path) return null;
                   const url = mediaUrl(f.path);
@@ -147,11 +187,11 @@ export default function ReviewDetailsDialog({
             </section>
           )}
 
-          {review.reviewCriteria?.length > 0 && (
+          {Array.isArray(review.reviewCriteria) && review.reviewCriteria.length > 0 && (
             <section className="p-4 rounded-lg border border-amber-500/20 bg-amber-500/10 animate-in fade-in slide-in-from-bottom-2 duration-300 delay-200">
               <h3 className="text-sm font-bold text-foreground mb-3">Rating Criteria</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {review.reviewCriteria.map((crit: any) => (
+                {review.reviewCriteria.map((crit: ReviewCriteriaDto) => (
                   <div key={crit.id} className="flex items-center justify-between">
                     <span className="text-sm text-muted-foreground">{crit.criteria}</span>
                     <div className="flex items-center gap-1">

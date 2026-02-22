@@ -1,8 +1,11 @@
 import { api } from '@/services/api';
+import type { FileDto } from '@/types';
+
+export type UploadManyResponse = { items: FileDto[] };
 
 export const filesApi = api.injectEndpoints({
   endpoints: (build) => ({
-    filesUpload: build.mutation<any, { file: File }>({
+    filesUpload: build.mutation<FileDto, { file: File }>({
       query: ({ file }) => {
         const fd = new FormData();
         fd.append('file', file);
@@ -15,7 +18,7 @@ export const filesApi = api.injectEndpoints({
       invalidatesTags: ['Files', 'Me'],
     }),
     filesUploadMany: build.mutation<
-      any,
+      UploadManyResponse,
       { files: File[]; forLead?: boolean }
     >({
       query: ({ files, forLead }) => {

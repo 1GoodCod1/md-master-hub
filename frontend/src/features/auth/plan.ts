@@ -15,14 +15,26 @@ export function hasMinPlan(current: TariffPlan, min: TariffPlan): boolean {
   return PLAN_RANK[current] >= PLAN_RANK[min];
 }
 
-export function effectivePlanFromMasterProfile(mp: any): TariffPlan {
-  const raw = mp?.tariffType ?? mp?.plan ?? mp?.tariff ?? 'BASIC';
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null;
+}
+
+export function effectivePlanFromMasterProfile(mp: unknown): TariffPlan {
+  if (!isRecord(mp)) return 'BASIC';
+  const raw = mp.tariffType ?? mp.plan ?? mp.tariff ?? 'BASIC';
   const plan: TariffPlan = isPlan(raw) ? raw : 'BASIC';
 
   if (plan === 'BASIC') return 'BASIC';
 
-  const expRaw = mp?.tariffExpiresAt ?? mp?.planExpiresAt ?? null;
-  const exp = expRaw ? new Date(expRaw) : null;
+  const expRaw = mp.tariffExpiresAt ?? mp.planExpiresAt ?? null;
+  if (
+    expRaw === null ||
+    expRaw === undefined ||
+    (typeof expRaw !== 'string' && typeof expRaw !== 'number' && !(expRaw instanceof Date))
+  ) {
+    return 'BASIC';
+  }
+  const exp = new Date(expRaw);
 
   if (!exp) return 'BASIC';
   if (Number.isNaN(exp.getTime())) return 'BASIC';
@@ -31,9 +43,10 @@ export function effectivePlanFromMasterProfile(mp: any): TariffPlan {
   return plan;
 }
 
-export function effectivePlanFromMe(me: any): TariffPlan | null {
+export function effectivePlanFromMe(me: unknown): TariffPlan | null {
   if (!me) return null;
-  const mp = me?.masterProfile ?? me?.master ?? null;
+  if (!isRecord(me)) return null;
+  const mp = me.masterProfile ?? me.master ?? null;
   if (!mp) return 'BASIC';
   return effectivePlanFromMasterProfile(mp);
 }

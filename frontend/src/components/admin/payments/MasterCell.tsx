@@ -1,8 +1,18 @@
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { mediaUrl } from '@/utils/media';
 
+type PaymentMaster = {
+  avatarUrl?: string | null;
+  avatarFile?: { path?: string | null } | null;
+  user?: {
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+  } | null;
+} & Record<string, unknown>;
+
 interface MasterCellProps {
-  master: any;
+  master: PaymentMaster | null;
 }
 
 export default function MasterCell({ master }: MasterCellProps) {
@@ -15,7 +25,7 @@ export default function MasterCell({ master }: MasterCellProps) {
   return (
     <div className="flex items-center gap-3 w-full min-w-0">
       <Avatar className="size-12 rounded-lg shrink-0 border-2 border-border bg-gradient-to-br from-primary to-primary/80 text-base font-semibold shadow-sm">
-        <AvatarImage src={avatarUrl} className="object-cover" />
+        <AvatarImage src={avatarUrl ?? undefined} className="object-cover" />
         <AvatarFallback>{master.user?.firstName?.[0]?.toUpperCase() || 'M'}</AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1 flex flex-col gap-0.5">

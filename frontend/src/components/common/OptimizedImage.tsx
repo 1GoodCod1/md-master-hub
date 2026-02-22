@@ -23,7 +23,13 @@ export default function OptimizedImage({
   return (
     <picture>
       <source srcSet={assetUrl(`${basePath}.webp`)} type="image/webp" />
-      <img src={assetUrl(`${basePath}.${fallbackExt}`)} alt={alt} {...rest} />
+      <img
+        src={assetUrl(`${basePath}.${fallbackExt}`)}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        {...rest}
+      />
     </picture>
   );
 }

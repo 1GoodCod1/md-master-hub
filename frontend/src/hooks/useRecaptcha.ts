@@ -1,11 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 
-declare global {
-  interface Window {
-    grecaptcha: any;
-  }
-}
-
 const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
 
 export const useRecaptcha = () => {

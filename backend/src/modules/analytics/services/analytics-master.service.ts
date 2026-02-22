@@ -16,7 +16,7 @@ import {
 
 @Injectable()
 export class AnalyticsMasterService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   async getMasterAnalytics(
     masterId: string,
@@ -62,6 +62,9 @@ export class AnalyticsMasterService {
     masterId: string,
     days: number = 30,
   ): Promise<AdvancedAnalyticsResponse> {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
     const basicAnalytics = await this.getMasterAnalytics(masterId, days);
 
     const master = await this.prisma.master.findUnique({
@@ -76,7 +79,16 @@ export class AnalyticsMasterService {
       throw new Error('Master not found');
     }
 
-    const conversion = this.calculateConversion(basicAnalytics);
+    const bookingsCount = await this.prisma.booking.count({
+      where: { masterId, createdAt: { gte: startDate } },
+    });
+
+    const totalSpent = await this.prisma.payment.aggregate({
+      where: { masterId, status: 'SUCCESS' },
+      _sum: { amount: true },
+    });
+
+    const conversion = this.calculateConversion(basicAnalytics, bookingsCount);
     const trends = this.calculateTrends(basicAnalytics.data);
     const comparison = await this.calculateComparison(
       masterId,
@@ -86,7 +98,13 @@ export class AnalyticsMasterService {
     );
     const forecast = this.calculateForecast(basicAnalytics.data);
     const peakHours = await this.getPeakHours(masterId, days);
+    const heatmap = await this.getActivityHeatmap(masterId, days);
     const topSources = await this.getTopSources(masterId, days);
+
+    // ROI Calculation
+    const revenue = basicAnalytics.summary.totalRevenue;
+    const spent = decimalToNumber(totalSpent._sum.amount || 0);
+    const roi = spent > 0 ? ((revenue - spent) / spent) * 100 : 0;
 
     return {
       ...basicAnalytics,
@@ -95,7 +113,14 @@ export class AnalyticsMasterService {
       comparison,
       forecast,
       peakHours,
+      heatmap,
       topSources,
+      roi: {
+        spent,
+        earned: revenue,
+        roiPercent: Math.round(roi * 100) / 100,
+      },
+      insights: this.generateInsights(basicAnalytics, trends, conversion),
     };
   }
 
@@ -161,20 +186,26 @@ export class AnalyticsMasterService {
 
   private calculateConversion(
     analytics: MasterAnalyticsResponse,
+    bookingsCount: number,
   ): ConversionMetrics {
     const summary = analytics.summary;
     const viewsToLeads =
       summary.totalViews > 0
         ? (summary.totalLeads / summary.totalViews) * 100
         : 0;
-    const leadsToReviews =
+    const leadsToBookings =
       summary.totalLeads > 0
-        ? (summary.totalReviews / summary.totalLeads) * 100
+        ? (bookingsCount / summary.totalLeads) * 100
+        : 0;
+    const bookingsToReviews =
+      bookingsCount > 0
+        ? (summary.totalReviews / bookingsCount) * 100
         : 0;
 
     return {
       viewsToLeads: Math.round(viewsToLeads * 100) / 100,
-      leadsToReviews: Math.round(leadsToReviews * 100) / 100,
+      leadsToBookings: Math.round(leadsToBookings * 100) / 100,
+      bookingsToReviews: Math.round(bookingsToReviews * 100) / 100,
       avgResponseTime: 2.5,
     };
   }
@@ -354,8 +385,8 @@ export class AnalyticsMasterService {
     const variance =
       values.length > 0
         ? values
-            .map((v) => Math.pow(v - mean, 2))
-            .reduce((sum, v) => sum + v, 0) / values.length
+          .map((v) => Math.pow(v - mean, 2))
+          .reduce((sum, v) => sum + v, 0) / values.length
         : 0;
     const confidence = Math.max(0, Math.min(100, 100 - variance * 10));
 
@@ -388,7 +419,7 @@ export class AnalyticsMasterService {
       .map(([hour, stats]) => ({
         hour: parseInt(hour),
         leadsCount: stats.leads,
-        viewsCount: 0, // Упрощенно
+        viewsCount: 0,
       }))
       .sort((a, b) => b.leadsCount - a.leadsCount)
       .slice(0, 5);
@@ -407,5 +438,69 @@ export class AnalyticsMasterService {
       { source: 'Search', leads: Math.floor(leads * 0.3), views: 0 },
       { source: 'Referral', leads: Math.floor(leads * 0.1), views: 0 },
     ];
+  }
+
+  private async getActivityHeatmap(masterId: string, days: number) {
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - days);
+
+    // Get leads with their day and hour
+    const leads = await this.prisma.lead.findMany({
+      where: { masterId, createdAt: { gte: startDate } },
+      select: { createdAt: true },
+    });
+
+    const heatmapData: Record<string, number> = {};
+
+    // Initialize
+    for (let d = 0; d < 7; d++) {
+      for (let h = 0; h < 24; h++) {
+        heatmapData[`${d}-${h}`] = 0;
+      }
+    }
+
+    leads.forEach((lead) => {
+      const date = new Date(lead.createdAt);
+      const day = date.getDay(); // 0-6 (Sun-Sat)
+      const hour = date.getHours(); // 0-23
+      heatmapData[`${day}-${hour}`]++;
+    });
+
+    return Object.entries(heatmapData).map(([key, intensity]) => {
+      const [dayOfWeek, hour] = key.split('-').map(Number);
+      return { dayOfWeek, hour, intensity };
+    });
+  }
+
+  private generateInsights(
+    analytics: MasterAnalyticsResponse,
+    trends: TrendAnalysis,
+    conversion: ConversionMetrics,
+  ): string[] {
+    const insights: string[] = [];
+
+    if (trends.leadsChangePercent > 20) {
+      insights.push(`Ваши лиды выросли на ${trends.leadsChangePercent}% по сравнению с прошлым периодом! 🔥`);
+    } else if (trends.leadsChangePercent < -20) {
+      insights.push(`Количество лидов снизилось на ${Math.abs(trends.leadsChangePercent)}%. Попробуйте обновить портфолио или добавить акцию.`);
+    }
+
+    if (conversion.viewsToLeads < 2) {
+      insights.push('Низкая конверсия из просмотров в лиды. Возможно, стоит улучшить описание профиля или главное фото.');
+    }
+
+    if (conversion.leadsToBookings > 50) {
+      insights.push('У вас отличная конверсия из лидов в запись! Клиенты высоко ценят ваше общение.');
+    }
+
+    if (analytics.summary.avgRating < 4.5 && analytics.summary.totalReviews > 0) {
+      insights.push('Ваш средний рейтинг ниже 4.5. Обратите внимание на отзывы и постарайтесь улучшить качество сервиса.');
+    }
+
+    if (insights.length === 0) {
+      insights.push('Ваша статистика стабильна. Продолжайте в том же духе!');
+    }
+
+    return insights;
   }
 }

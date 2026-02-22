@@ -21,7 +21,7 @@ export class ReviewsActionService {
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
     private readonly inAppNotifications: InAppNotificationService,
-  ) {}
+  ) { }
 
   /**
    * Создать новый отзыв
@@ -101,13 +101,13 @@ export class ReviewsActionService {
         reviewCriteria:
           criteria && criteria.length > 0
             ? {
-                createMany: {
-                  data: criteria.map((c) => ({
-                    criteria: c.criteria,
-                    rating: c.rating,
-                  })),
-                },
-              }
+              createMany: {
+                data: criteria.map((c) => ({
+                  criteria: c.criteria,
+                  rating: c.rating,
+                })),
+              },
+            }
             : undefined,
         reviewFiles:
           safeFileIds.length > 0
@@ -220,6 +220,104 @@ export class ReviewsActionService {
         );
       }
     }
+  }
+
+  // ============================================
+  // REVIEW REPLIES
+  // ============================================
+
+  /**
+   * Ответить на отзыв (мастер)
+   */
+  async replyToReview(reviewId: string, masterId: string, content: string) {
+    const review = await this.prisma.review.findUnique({
+      where: { id: reviewId },
+    });
+    if (!review) throw new NotFoundException('Отзыв не найден');
+    if (review.masterId !== masterId) {
+      throw new ForbiddenException('Вы не можете ответить на этот отзыв');
+    }
+
+    // Check if reply already exists
+    const existingReply = await this.prisma.reviewReply.findUnique({
+      where: { reviewId },
+    });
+    if (existingReply) {
+      // Update existing reply
+      return this.prisma.reviewReply.update({
+        where: { reviewId },
+        data: { content },
+      });
+    }
+
+    return this.prisma.reviewReply.create({
+      data: {
+        reviewId,
+        masterId,
+        content,
+      },
+    });
+  }
+
+  /**
+   * Удалить ответ на отзыв
+   */
+  async deleteReply(reviewId: string, masterId: string) {
+    const reply = await this.prisma.reviewReply.findUnique({
+      where: { reviewId },
+    });
+    if (!reply) throw new NotFoundException('Ответ не найден');
+    if (reply.masterId !== masterId) {
+      throw new ForbiddenException('Нет доступа');
+    }
+
+    await this.prisma.reviewReply.delete({ where: { reviewId } });
+    return { deleted: true };
+  }
+
+  // ============================================
+  // REVIEW VOTES
+  // ============================================
+
+  /**
+   * Голосование "полезный отзыв"
+   */
+  async voteHelpful(reviewId: string, userId: string) {
+    const review = await this.prisma.review.findUnique({
+      where: { id: reviewId },
+    });
+    if (!review) throw new NotFoundException('Отзыв не найден');
+
+    const existingVote = await this.prisma.reviewVote.findUnique({
+      where: { reviewId_userId: { reviewId, userId } },
+    });
+    if (existingVote) {
+      throw new BadRequestException('Вы уже голосовали за этот отзыв');
+    }
+
+    const vote = await this.prisma.reviewVote.create({
+      data: { reviewId, userId },
+    });
+
+    const votesCount = await this.prisma.reviewVote.count({ where: { reviewId } });
+    return { ...vote, votesCount };
+  }
+
+  /**
+   * Убрать голос
+   */
+  async removeVote(reviewId: string, userId: string) {
+    const vote = await this.prisma.reviewVote.findUnique({
+      where: { reviewId_userId: { reviewId, userId } },
+    });
+    if (!vote) throw new NotFoundException('Голос не найден');
+
+    await this.prisma.reviewVote.delete({
+      where: { reviewId_userId: { reviewId, userId } },
+    });
+
+    const votesCount = await this.prisma.reviewVote.count({ where: { reviewId } });
+    return { deleted: true, votesCount };
   }
 
   private async invalidateMasterCache(masterId: string) {

@@ -24,7 +24,7 @@ export class BookingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly inAppNotifications: InAppNotificationService,
-  ) {}
+  ) { }
 
   async create(
     dto: CreateBookingDto,
@@ -389,7 +389,7 @@ export class BookingsService {
               const newActiveLeads = master.currentActiveLeads - 1;
               const availabilityStatus =
                 master.availabilityStatus === 'BUSY' &&
-                newActiveLeads < master.maxActiveLeads
+                  newActiveLeads < master.maxActiveLeads
                   ? 'AVAILABLE'
                   : master.availabilityStatus;
 
@@ -429,7 +429,7 @@ export class BookingsService {
                 const newActiveLeads = master.currentActiveLeads - 1;
                 const availabilityStatus =
                   master.availabilityStatus === 'BUSY' &&
-                  newActiveLeads < master.maxActiveLeads
+                    newActiveLeads < master.maxActiveLeads
                     ? 'AVAILABLE'
                     : master.availabilityStatus;
 
@@ -632,5 +632,73 @@ export class BookingsService {
     ]);
 
     return { bookings, leadsWithoutBooking };
+  }
+
+  /**
+   * Get rebook info from a previous completed booking.
+   * Returns master info, service name, and time preferences for "Book Again" flow.
+   */
+  async getRebookInfo(bookingId: string, userId: string) {
+    const booking = await this.prisma.booking.findUnique({
+      where: { id: bookingId },
+      include: {
+        master: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                isVerified: true,
+              },
+            },
+            city: true,
+            category: true,
+          },
+        },
+      },
+    });
+
+    if (!booking) {
+      throw new NotFoundException('Booking not found');
+    }
+
+    // Only the client who booked can rebook
+    if (booking.clientId !== userId) {
+      throw new ForbiddenException('You can only rebook your own appointments');
+    }
+
+    // Calculate preferred time (same hour/minute as original)
+    const originalStart = new Date(booking.startTime);
+    const preferredHour = originalStart.getHours();
+    const preferredMinute = originalStart.getMinutes();
+
+    // Calculate duration
+    const durationMinutes = Math.round(
+      (new Date(booking.endTime).getTime() - new Date(booking.startTime).getTime()) / 60000,
+    );
+
+    const masterName = [
+      booking.master.user.firstName,
+      booking.master.user.lastName,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+
+    return {
+      masterId: booking.masterId,
+      masterName: masterName || undefined,
+      masterSlug: (booking.master as any).slug,
+      serviceName: (booking as any).serviceName || undefined,
+      notes: booking.notes || undefined,
+      clientPhone: booking.clientPhone,
+      clientName: booking.clientName || undefined,
+      preferredHour,
+      preferredMinute,
+      durationMinutes,
+      category: booking.master.category,
+      city: booking.master.city,
+    };
   }
 }

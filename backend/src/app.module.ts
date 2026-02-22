@@ -46,6 +46,7 @@ import { CacheWarmingModule } from './modules/cache-warming/cache-warming.module
 import { EmailModule } from './modules/email/email.module';
 import { IdeasModule } from './modules/ideas/ideas.module';
 import { ChatModule } from './modules/chat/chat.module';
+import { PromotionsModule } from './modules/promotions/promotions.module';
 import { AppModule as AppRootModule } from './app/app.module';
 
 @Module({
@@ -161,6 +162,7 @@ import { AppModule as AppRootModule } from './app/app.module';
     CacheWarmingModule,
     IdeasModule,
     ChatModule,
+    PromotionsModule,
   ],
 })
 export class AppModule implements NestModule {

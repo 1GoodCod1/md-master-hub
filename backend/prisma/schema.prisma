@@ -66,6 +66,11 @@ enum NotificationCategory {
   MASTER_AVAILABLE
   BOOKING_CONFIRMED
   BOOKING_CANCELLED
+  BOOKING_REMINDER
+
+  // Promotions
+  NEW_PROMOTION
+  PROMOTION_STARTED
 
   // System
   SYSTEM_MAINTENANCE
@@ -181,6 +186,7 @@ model User {
   ideas         Idea[]
   ideaVotes     IdeaVote[]
   conversations Conversation[] @relation("ClientConversations")
+  reviewVotes   ReviewVote[]
   
   @@index([avatarFileId])
   @@index([phoneVerified])
@@ -231,6 +237,7 @@ model Master {
   slotDurationMinutes Int    @default(60)
   latitude       Float?
   longitude      Float?
+  googleCalendarId String?
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
@@ -243,6 +250,7 @@ model Master {
 
   leads          Lead[]
   photos         MasterPhoto[]
+  portfolio      PortfolioItem[]
   reviews        Review[]
   payments       Payment[]
   analytics      MasterAnalytics[]
@@ -252,6 +260,7 @@ model Master {
   reports        Report[]
   availabilitySubscriptions MasterAvailabilitySubscription[]
   conversations  Conversation[]
+  promotions     Promotion[]
 
   @@index([cityId])
   @@index([categoryId])
@@ -294,6 +303,28 @@ model MasterPhoto {
   @@index([order])
   @@index([createdAt])
   @@map("master_photos")
+}
+
+model PortfolioItem {
+  id            String   @id @default(uuid())
+  masterId      String
+  title         String?
+  description   String?
+  beforeFileId  String
+  afterFileId   String
+  serviceTags   String[] @default([])
+  order         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  master     Master @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  beforeFile File   @relation("PortfolioBefore", fields: [beforeFileId], references: [id], onDelete: Cascade)
+  afterFile  File   @relation("PortfolioAfter", fields: [afterFileId], references: [id], onDelete: Cascade)
+
+  @@index([masterId])
+  @@index([masterId, order])
+  @@index([createdAt])
+  @@map("portfolio_items")
 }
 
 enum VerificationStatus {
@@ -369,6 +400,8 @@ model File {
   verificationDocBack  MasterVerification[] @relation("VerificationDocumentBack")
   verificationSelfie   MasterVerification[] @relation("VerificationSelfie")
   messageFiles         MessageFile[]
+  portfolioBefore      PortfolioItem[]      @relation("PortfolioBefore")
+  portfolioAfter       PortfolioItem[]      @relation("PortfolioAfter")
   
   @@index([mimetype])
   @@index([uploadedById])
@@ -472,6 +505,8 @@ model Review {
   @@unique([masterId, clientPhone])
   reviewCriteria ReviewCriteria[]
   reviewFiles    ReviewFile[]
+  replies        ReviewReply[]
+  votes          ReviewVote[]
 
   @@index([masterId])
   @@index([clientPhone])
@@ -718,8 +753,11 @@ model Booking {
   endTime     DateTime
   status      BookingStatus @default(PENDING)
   notes       String?
+  serviceName String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+
+  reminders   BookingReminder[]
 
   @@index([masterId])
   @@index([leadId])
@@ -734,6 +772,21 @@ model Booking {
   @@index([masterId, startTime, endTime])
   @@index([clientId, status, createdAt])
   @@map("bookings")
+}
+
+model BookingReminder {
+  id         String   @id @default(uuid())
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  type       String   // '24h' or '1h'
+  sentAt     DateTime?
+  createdAt  DateTime @default(now())
+
+  @@unique([bookingId, type])
+  @@index([bookingId])
+  @@index([sentAt])
+  @@index([type])
+  @@map("booking_reminders")
 }
 
 
@@ -962,4 +1015,60 @@ model MessageFile {
   @@index([messageId])
   @@index([fileId])
   @@map("message_files")
+}
+
+// ============================================
+// PROMOTION MODELS
+// ============================================
+
+model Promotion {
+  id          String   @id @default(uuid())
+  masterId    String
+  master      Master   @relation(fields: [masterId], references: [id], onDelete: Cascade)
+  title       String
+  description String
+  discount    Int      // процент скидки
+  validFrom   DateTime
+  validUntil  DateTime
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([masterId])
+  @@index([isActive])
+  @@index([validFrom, validUntil])
+  @@index([masterId, isActive, validUntil])
+  @@map("promotions")
+}
+
+// ============================================
+// REVIEW REPLY & VOTE MODELS
+// ============================================
+
+model ReviewReply {
+  id        String   @id @default(uuid())
+  reviewId  String   @unique
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  masterId  String
+  content   String   @db.VarChar(1000)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([reviewId])
+  @@index([masterId])
+  @@map("review_replies")
+}
+
+model ReviewVote {
+  id        String   @id @default(uuid())
+  reviewId  String
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([reviewId, userId])
+  @@index([reviewId])
+  @@index([userId])
+  @@map("review_votes")
 }

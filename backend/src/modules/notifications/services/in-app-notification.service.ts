@@ -51,7 +51,7 @@ export class InAppNotificationService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly websocketService: WebsocketService,
-  ) {}
+  ) { }
 
   // ─── Универсальный метод ────────────────────────────────────────
 
@@ -450,6 +450,21 @@ export class InAppNotificationService {
     });
   }
 
+  /** Новая акция у мастера */
+  async notifyNewPromotion(
+    clientUserId: string,
+    data: { masterId: string; masterName: string; promotionId: string; discount: number },
+  ) {
+    await this.notify({
+      userId: clientUserId,
+      category: 'NEW_PROMOTION',
+      title: 'Новая акция! 🔥',
+      message: `Мастер ${data.masterName} запустил акцию: -${data.discount}%! Успейте записаться.`,
+      metadata: data,
+      priority: 'high',
+    });
+  }
+
   // ─── BOOKING HELPERS ──────────────────────────────────────────
 
   /** Бронирование подтверждено (мастеру + клиенту) */
@@ -556,6 +571,9 @@ export class InAppNotificationService {
       MASTER_AVAILABLE: 'master_available',
       BOOKING_CONFIRMED: 'booking_confirmed',
       BOOKING_CANCELLED: 'booking_cancelled',
+      BOOKING_REMINDER: 'booking_reminder',
+      NEW_PROMOTION: 'new_promotion',
+      PROMOTION_STARTED: 'promotion_started',
       SYSTEM_MAINTENANCE: 'system_maintenance',
       SYSTEM_UPDATE: 'system_update',
     };

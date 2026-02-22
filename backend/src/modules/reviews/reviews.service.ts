@@ -14,13 +14,10 @@ export class ReviewsService {
   constructor(
     private readonly actionService: ReviewsActionService,
     private readonly queryService: ReviewsQueryService,
-  ) {}
+  ) { }
 
   /**
    * Оставить новый отзыв о мастере
-   * @param createReviewDto Объект с данными отзыва
-   * @param clientId ID клиента
-   * @param authUser Данные авторизованного пользователя
    */
   async create(
     createReviewDto: CreateReviewDto,
@@ -32,8 +29,6 @@ export class ReviewsService {
 
   /**
    * Получить список всех отзывов мастера
-   * @param masterId ID мастера
-   * @param status Необязательный фильтр по статусу
    */
   async findAllForMaster(masterId: string, status?: string) {
     return this.queryService.findAllForMaster(masterId, status);
@@ -41,9 +36,6 @@ export class ReviewsService {
 
   /**
    * Обновить статус отзыва (подтвердить, скрыть и т.д.)
-   * @param id ID отзыва
-   * @param status Новый статус (ReviewStatus)
-   * @param moderatedBy ID администратора
    */
   async updateReviewStatus(
     id: string,
@@ -55,16 +47,13 @@ export class ReviewsService {
 
   /**
    * Проверить, имеет ли право клиент оставить отзыв мастеру сейчас
-   * @param masterId ID мастера
-   * @param clientId ID клиента
    */
   async canCreateReview(masterId: string, clientId: string) {
     return this.queryService.canCreateReview(masterId, clientId);
   }
 
   /**
-   * Получить общую статистику отзывов (количество, распределение по звездам)
-   * @param masterId ID мастера
+   * Получить общую статистику отзывов
    */
   async getStats(masterId: string) {
     return this.queryService.getStats(masterId);
@@ -75,5 +64,41 @@ export class ReviewsService {
    */
   async updateMasterRating(masterId: string) {
     return this.actionService.updateMasterRating(masterId);
+  }
+
+  // ============================================
+  // REVIEW REPLIES
+  // ============================================
+
+  /**
+   * Ответить на отзыв (мастер)
+   */
+  async replyToReview(reviewId: string, masterId: string, content: string) {
+    return this.actionService.replyToReview(reviewId, masterId, content);
+  }
+
+  /**
+   * Удалить ответ на отзыв
+   */
+  async deleteReply(reviewId: string, masterId: string) {
+    return this.actionService.deleteReply(reviewId, masterId);
+  }
+
+  // ============================================
+  // REVIEW VOTES
+  // ============================================
+
+  /**
+   * Голосование "полезный отзыв"
+   */
+  async voteHelpful(reviewId: string, userId: string) {
+    return this.actionService.voteHelpful(reviewId, userId);
+  }
+
+  /**
+   * Убрать голос
+   */
+  async removeVote(reviewId: string, userId: string) {
+    return this.actionService.removeVote(reviewId, userId);
   }
 }

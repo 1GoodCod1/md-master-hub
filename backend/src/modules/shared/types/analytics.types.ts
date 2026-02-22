@@ -112,7 +112,8 @@ export interface SystemAnalyticsResponse {
 // Расширенная аналитика для PREMIUM
 export interface ConversionMetrics {
   viewsToLeads: number;
-  leadsToReviews: number;
+  leadsToBookings: number;
+  bookingsToReviews: number;
   avgResponseTime: number;
 }
 
@@ -159,9 +160,20 @@ export interface AdvancedAnalyticsResponse extends MasterAnalyticsResponse {
     leadsCount: number;
     viewsCount: number;
   }>;
+  heatmap: Array<{
+    dayOfWeek: number;
+    hour: number;
+    intensity: number;
+  }>;
   topSources: Array<{
     source: string;
     leads: number;
     views: number;
   }>;
+  roi: {
+    spent: number;
+    earned: number;
+    roiPercent: number;
+  };
+  insights: string[];
 }

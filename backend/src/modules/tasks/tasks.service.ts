@@ -4,6 +4,7 @@ import { TasksTariffService } from './services/tasks-tariff.service';
 import { TasksAnalyticsService } from './services/tasks-analytics.service';
 import { TasksMaintenanceService } from './services/tasks-maintenance.service';
 import { TasksActivityService } from './services/tasks-activity.service';
+import { TasksBookingReminderService } from './services/tasks-booking-reminder.service';
 
 /**
  * TasksService — координатор фоновых задач системы.
@@ -18,7 +19,8 @@ export class TasksService {
     private readonly analyticsTasks: TasksAnalyticsService,
     private readonly maintenanceTasks: TasksMaintenanceService,
     private readonly activityTasks: TasksActivityService,
-  ) {}
+    private readonly bookingReminderTasks: TasksBookingReminderService,
+  ) { }
 
   /**
    * Ежедневные задачи (в полночь)
@@ -51,6 +53,7 @@ export class TasksService {
       this.maintenanceTasks.checkSystemHealth(),
       this.tariffTasks.checkPendingUpgradeTimeouts(),
       this.tariffTasks.sendTariffExpirationReminders(),
+      this.bookingReminderTasks.sendBookingReminders(),
     ]);
   }
 

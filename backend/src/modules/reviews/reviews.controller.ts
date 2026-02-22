@@ -3,6 +3,7 @@ import {
   Get,
   Post,
   Put,
+  Delete,
   Body,
   Param,
   Query,
@@ -21,6 +22,7 @@ import type { RequestWithUser } from '../../common/decorators/get-user.decorator
 import { ReviewsService } from './reviews.service';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { UpdateReviewStatusDto } from './dto/update-review-status.dto';
+import { CreateReviewReplyDto } from './dto/create-review-reply.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -29,7 +31,7 @@ import { ReviewStatus } from '@prisma/client';
 @ApiTags('Reviews')
 @Controller('reviews')
 export class ReviewsController {
-  constructor(private readonly reviewsService: ReviewsService) {}
+  constructor(private readonly reviewsService: ReviewsService) { }
 
   @Get('can-create/:masterId')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -108,5 +110,66 @@ export class ReviewsController {
     const masterId = req.user.masterProfile?.id;
     if (!masterId) throw new BadRequestException('Master profile not found');
     return this.reviewsService.findAllForMaster(masterId, ReviewStatus.VISIBLE);
+  }
+
+  // ============================================
+  // REVIEW REPLIES (Master replies to reviews)
+  // ============================================
+
+  @Post(':id/reply')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Reply to a review (master only)' })
+  async replyToReview(
+    @Param('id') id: string,
+    @Body() dto: CreateReviewReplyDto,
+    @Req() req: RequestWithUser,
+  ) {
+    const masterId = req.user.masterProfile?.id;
+    if (!masterId) throw new BadRequestException('Master profile not found');
+    return this.reviewsService.replyToReview(id, masterId, dto.content);
+  }
+
+  @Delete(':id/reply')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Delete reply to a review' })
+  async deleteReply(
+    @Param('id') id: string,
+    @Req() req: RequestWithUser,
+  ) {
+    const masterId = req.user.masterProfile?.id;
+    if (!masterId) throw new BadRequestException('Master profile not found');
+    return this.reviewsService.deleteReply(id, masterId);
+  }
+
+  // ============================================
+  // REVIEW VOTES (Helpful review voting)
+  // ============================================
+
+  @Post(':id/vote')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CLIENT')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Vote a review as helpful' })
+  async voteHelpful(
+    @Param('id') id: string,
+    @Req() req: RequestWithUser,
+  ) {
+    return this.reviewsService.voteHelpful(id, req.user.id);
+  }
+
+  @Delete(':id/vote')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('CLIENT')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Remove helpful vote' })
+  async removeVote(
+    @Param('id') id: string,
+    @Req() req: RequestWithUser,
+  ) {
+    return this.reviewsService.removeVote(id, req.user.id);
   }
 }

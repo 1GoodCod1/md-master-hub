@@ -58,7 +58,7 @@ export const LoginHistory: React.FC = () => {
         <li
           key={record.id}
           className={cn(
-            'rounded-lg border border-border bg-card p-3',
+            'rounded-lg border border-slate-100 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.04] p-3',
           )}
         >
           <div className="flex flex-wrap items-center gap-2">

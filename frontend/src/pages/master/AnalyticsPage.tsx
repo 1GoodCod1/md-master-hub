@@ -83,16 +83,22 @@ export default function AnalyticsPage() {
     }))
     : [];
 
-  const sectionHeader = (title: string, subtitle: string) => (
-    <div className="border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
-      <h2 className="text-lg font-bold text-foreground">{title}</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
+  const sectionHeader = (icon: React.ReactNode, title: string, subtitle: string) => (
+    <div className="border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5">
+      <div className="flex items-center gap-3">
+        <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-500">{icon}</div>
+        <div>
+          <h2 className="text-lg font-semibold text-foreground tracking-tight">{title}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
+        </div>
+      </div>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 md:py-8">
-      <PageHeader
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8 lg:px-8">
+      <div className="mb-8">
+        <PageHeader
         title={t('analyticsPage.title', 'Аналитика')}
         subtitle={
           isPremium
@@ -110,7 +116,7 @@ export default function AnalyticsPage() {
             {isPremium && masterId && (
               <Button
                 size="sm"
-                className="gap-1.5 border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
+                className="gap-1.5 border-0 bg-amber-600 text-white shadow-md transition-all hover:bg-amber-700 hover:shadow-lg dark:bg-amber-600 dark:hover:bg-amber-500"
                 onClick={async () => {
                   try {
                     await exportService.exportAnalyticsPDF(masterId, accessToken ?? undefined);
@@ -127,15 +133,17 @@ export default function AnalyticsPage() {
             )}
           </div>
         }
-      />
+        />
+      </div>
 
       {/* Summary */}
-      <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+      <Card className="mb-6 overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
         {sectionHeader(
+          <BarChart3 className="size-5" />,
           t('analyticsPage.summary', 'Основные показатели'),
           t('analyticsPage.summarySubtitle', 'За последние {{days}} дней', { days: defaultDays })
         )}
-        <CardContent className="px-4 py-6 sm:px-6">
+        <CardContent className="p-6">
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <StatCard
               title={t('analyticsPage.totalLeads', 'Всего лидов')}
@@ -169,37 +177,38 @@ export default function AnalyticsPage() {
 
       {/* Conversion (Premium) */}
       {isPremium && Boolean(conversion) && (
-        <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <Card className="mb-6 overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
           {sectionHeader(
+            <TrendingUp className="size-5" />,
             t('analyticsPage.conversion', 'Воронка продаж'),
             t('analyticsPage.conversionSubtitle', 'Эффективность каждого этапа')
           )}
-          <CardContent className="px-4 py-6 sm:px-6">
+          <CardContent className="p-6">
             <div className="grid gap-4 md:grid-cols-4">
-              <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-border/50">
+              <div className="flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-white/[0.04] rounded-xl border border-slate-100 dark:border-white/[0.08]">
                 <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.views', 'Просмотры')}</span>
-                <span className="text-2xl font-black">{Number(summary.totalViews) || 0}</span>
+                <span className="text-2xl font-black">{Number(summary?.totalViews ?? 0)}</span>
               </div>
-              <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-border/50 relative">
+              <div className="flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-white/[0.04] rounded-xl border border-slate-100 dark:border-white/[0.08] relative">
                 <div className="absolute -left-2 top-1/2 -translate-y-1/2 bg-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white z-10">
                   {Number((conversion as any).viewsToLeads || 0).toFixed(1)}%
                 </div>
                 <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.leads', 'Лиды')}</span>
-                <span className="text-2xl font-black">{Number(summary.totalLeads) || 0}</span>
+                <span className="text-2xl font-black">{Number(summary?.totalLeads ?? 0)}</span>
               </div>
-              <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-border/50 relative">
+              <div className="flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-white/[0.04] rounded-xl border border-slate-100 dark:border-white/[0.08] relative">
                 <div className="absolute -left-2 top-1/2 -translate-y-1/2 bg-amber-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white z-10">
                   {Number((conversion as any).leadsToBookings || 0).toFixed(1)}%
                 </div>
                 <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.bookings', 'Записи')}</span>
-                <span className="text-2xl font-black">{String(analyticsData.bookingsCount || 0)}</span>
+                <span className="text-2xl font-black">{Number(analyticsData.bookingsCount ?? 0)}</span>
               </div>
-              <div className="flex flex-col items-center justify-center p-4 bg-muted/30 rounded-xl border border-border/50 relative">
+              <div className="flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-white/[0.04] rounded-xl border border-slate-100 dark:border-white/[0.08] relative">
                 <div className="absolute -left-2 top-1/2 -translate-y-1/2 bg-emerald-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white z-10">
                   {Number((conversion as any).bookingsToReviews || 0).toFixed(1)}%
                 </div>
                 <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.reviews', 'Отзывы')}</span>
-                <span className="text-2xl font-black">{Number(summary.totalReviews) || 0}</span>
+                <span className="text-2xl font-black">{Number(summary?.totalReviews ?? 0)}</span>
               </div>
             </div>
           </CardContent>
@@ -211,17 +220,17 @@ export default function AnalyticsPage() {
         (Boolean(analyticsData.roi) || Boolean(analyticsData.insights)) && (
         <div className="grid gap-6 md:grid-cols-3 mb-6">
           {analyticsData.roi != null && (
-            <Card className="overflow-hidden border-emerald-500/20 shadow-sm md:col-span-1">
-              <div className="bg-emerald-500/10 px-4 py-3 border-b border-emerald-500/20">
+            <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300 border-emerald-200/50 dark:border-emerald-600/30 md:col-span-1">
+              <div className="border-b border-slate-100 dark:border-white/[0.08] bg-emerald-500/10 dark:bg-emerald-500/20 px-6 py-4">
                 <h3 className="font-bold flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
                   <DollarSign className="size-4" />
-                  ROI / Эффективность
+                  {t('analyticsPage.roiTitle', 'ROI / Эффективность')}
                 </h3>
               </div>
               <CardContent className="p-6">
                 <div className="space-y-4">
                   <div className="flex justify-between items-end">
-                    <span className="text-sm text-muted-foreground">Окупаемость:</span>
+                    <span className="text-sm text-muted-foreground">{t('analyticsPage.roiPayback', 'Окупаемость')}:</span>
                     <span className={cn(
                       "text-2xl font-black",
                       (analyticsData.roi as any).roiPercent > 0 ? "text-emerald-600" : "text-amber-500"
@@ -233,12 +242,12 @@ export default function AnalyticsPage() {
                     <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${Math.min(100, Math.max(0, (analyticsData.roi as any).roiPercent))}%` }} />
                   </div>
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="p-2 bg-muted/50 rounded-lg">
-                      <p className="text-muted-foreground mb-1">Потрачено</p>
+                    <div className="p-2 bg-slate-50 dark:bg-white/[0.06] rounded-lg">
+                      <p className="text-muted-foreground mb-1">{t('analyticsPage.roiSpent', 'Потрачено')}</p>
                       <p className="font-bold">{(analyticsData.roi as any).spent} MDL</p>
                     </div>
-                    <div className="p-2 bg-muted/50 rounded-lg">
-                      <p className="text-muted-foreground mb-1">Заработано</p>
+                    <div className="p-2 bg-slate-50 dark:bg-white/[0.06] rounded-lg">
+                      <p className="text-muted-foreground mb-1">{t('analyticsPage.roiEarned', 'Заработано')}</p>
                       <p className="font-bold">{(analyticsData.roi as any).earned} MDL</p>
                     </div>
                   </div>
@@ -248,11 +257,11 @@ export default function AnalyticsPage() {
           )}
 
           {Array.isArray(analyticsData.insights) && (
-            <Card className="overflow-hidden border-blue-500/20 shadow-sm md:col-span-2">
-              <div className="bg-blue-500/10 px-4 py-3 border-b border-blue-500/20">
+            <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300 border-blue-200/50 dark:border-blue-600/30 md:col-span-2">
+              <div className="border-b border-slate-100 dark:border-white/[0.08] bg-blue-500/10 dark:bg-blue-500/20 px-6 py-4">
                 <h3 className="font-bold flex items-center gap-2 text-blue-700 dark:text-blue-400">
                   <TrendingUp className="size-4" />
-                  Персональные инсайты
+                  {t('analyticsPage.insightsTitle', 'Персональные инсайты')}
                 </h3>
               </div>
               <CardContent className="p-6">
@@ -274,15 +283,16 @@ export default function AnalyticsPage() {
 
       {/* Comparison (Premium) */}
       {isPremium && Boolean(comparison) && (
-        <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <Card className="mb-6 overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
           {sectionHeader(
+            <Eye className="size-5" />,
             t('analyticsPage.comparison', 'Сравнение с конкурентами'),
             t('analyticsPage.comparisonSubtitle', 'Ваша позиция в категории и городе')
           )}
-          <CardContent className="px-4 py-6 sm:px-6">
+          <CardContent className="p-6">
             <div className="grid gap-4 md:grid-cols-2">
-              <Card className="border-border dark:border-white/[0.08] transition-shadow hover:border-amber-500/50 hover:shadow-md">
-                <CardContent className="pt-6">
+              <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/30 dark:backdrop-blur-sm shadow-[0_2px_10px_-3px_rgba(6,81,237,0.06)] hover:shadow-[0_6px_24px_rgb(0,0,0,0.06)] dark:shadow-none dark:hover:bg-white/[0.03] transition-all duration-300">
+                <CardContent className="p-6">
                   <h3 className="mb-4 text-base font-bold">
                     {t('analyticsPage.categoryAverage', 'Средние показатели в категории')}
                   </h3>
@@ -297,13 +307,13 @@ export default function AnalyticsPage() {
                     </div>
                     <div>
                       <p className="mb-0.5 text-sm text-muted-foreground">{t('analyticsPage.yourPosition', 'Ваша позиция')}</p>
-                      <p className="text-xl font-bold text-amber-600 dark:text-amber-500">#{String((comparison.position as { inCategory?: string })?.inCategory ?? 'N/A')}</p>
+                      <p className="text-xl font-bold text-amber-600 dark:text-amber-500">#{String((comparison.position as { inCategory?: number })?.inCategory ?? '—')}</p>
                     </div>
                   </div>
                 </CardContent>
               </Card>
-              <Card className="border-border dark:border-white/[0.08] transition-shadow hover:border-amber-500/50 hover:shadow-md">
-                <CardContent className="pt-6">
+              <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/30 dark:backdrop-blur-sm shadow-[0_2px_10px_-3px_rgba(6,81,237,0.06)] hover:shadow-[0_6px_24px_rgb(0,0,0,0.06)] dark:shadow-none dark:hover:bg-white/[0.03] transition-all duration-300">
+                <CardContent className="p-6">
                   <h3 className="mb-4 text-base font-bold">
                     {t('analyticsPage.cityAverage', 'Средние показатели в городе')}
                   </h3>
@@ -318,7 +328,7 @@ export default function AnalyticsPage() {
                     </div>
                     <div>
                       <p className="mb-0.5 text-sm text-muted-foreground">{t('analyticsPage.yourPosition', 'Ваша позиция')}</p>
-                      <p className="text-xl font-bold text-amber-600 dark:text-amber-500">#{String((comparison.position as { inCity?: string })?.inCity ?? 'N/A')}</p>
+                      <p className="text-xl font-bold text-amber-600 dark:text-amber-500">#{String((comparison.position as { inCity?: number })?.inCity ?? '—')}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -330,12 +340,13 @@ export default function AnalyticsPage() {
 
       {/* Forecast (Premium) */}
       {isPremium && forecast && (
-        <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <Card className="mb-6 overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
           {sectionHeader(
+            <TrendingUp className="size-5" />,
             t('analyticsPage.forecast', 'Прогноз на следующую неделю'),
             t('analyticsPage.forecastSubtitle', 'Прогнозируемые показатели')
           )}
-          <CardContent className="px-4 py-6 sm:px-6">
+          <CardContent className="p-6">
             <div className="grid gap-4 md:grid-cols-3">
               <StatCard
                 title={t('analyticsPage.forecastLeads', 'Прогноз лидов')}
@@ -356,12 +367,13 @@ export default function AnalyticsPage() {
       )}
 
       {/* Charts */}
-      <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+      <Card className="mb-6 overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
         {sectionHeader(
+          <BarChart3 className="size-5" />,
           t('analyticsPage.charts', 'Графики'),
           t('analyticsPage.chartsSubtitle', 'Визуализация данных')
         )}
-        <CardContent className="px-4 py-6 sm:px-6">
+        <CardContent className="p-6">
           <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as 'overview' | 'details')} className="mb-6">
             <TabsList>
               <TabsTrigger value="overview">{t('analyticsPage.tabOverview', 'Обзор')}</TabsTrigger>
@@ -426,7 +438,7 @@ export default function AnalyticsPage() {
       </Card>
 
       {!isPremium && !isVip && (
-        <Alert className="rounded-lg">
+        <Alert className="rounded-lg border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.04]">
           <AlertDescription>
             {t('analyticsPage.upgradeMessage', 'Обновите тариф до VIP или PREMIUM для доступа к аналитике')}
           </AlertDescription>

@@ -18,7 +18,6 @@ import { useLeadsSubscribeToAvailabilityMutation, useLeadsActiveToMasterQuery } 
 import { useCreateConversationMutation, useGetConversationByLeadIdQuery } from '@/features/chat/chatApi';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -63,8 +62,6 @@ export const MasterDetailsLeadForm = ({
 
   const { attach, setAttach, handleSendLead, isLoading: isSubmitting, submittedLeadId } = leadSubmission;
 
-  const [clientName, setClientName] = useState('');
-  const [clientPhone, setClientPhone] = useState('');
   const [message, setMessage] = useState('');
 
   const userId = useAppSelector((state) => state.auth.me?.id ?? '');
@@ -97,9 +94,7 @@ export const MasterDetailsLeadForm = ({
 
   const handleSubmitLead = async () => {
     try {
-      await handleSendLead({ clientName, clientPhone, message });
-      setClientName('');
-      setClientPhone('');
+      await handleSendLead({ message });
       setMessage('');
     } catch {
       // keep form values on error
@@ -255,26 +250,6 @@ export const MasterDetailsLeadForm = ({
         )}
 
         <div className="space-y-2">
-          <Label htmlFor="lead_name">{t('masterDetails.yourName')}</Label>
-          <Input
-            id="lead_name"
-            value={clientName}
-            onChange={(e) => setClientName(e.target.value)}
-            disabled={!isMasterAvailable}
-            className="rounded-xl"
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="lead_phone">{t('masterDetails.phone')}</Label>
-          <Input
-            id="lead_phone"
-            value={clientPhone}
-            onChange={(e) => setClientPhone(e.target.value)}
-            disabled={!isMasterAvailable}
-            className="rounded-xl"
-          />
-        </div>
-        <div className="space-y-2">
           <Label htmlFor="lead_message">{t('masterDetails.message')}</Label>
           <Textarea
             id="lead_message"
@@ -341,7 +316,7 @@ export const MasterDetailsLeadForm = ({
           size="lg"
           className="w-full gap-2 font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all bg-amber-600 hover:bg-amber-700 text-white dark:bg-amber-600 dark:hover:bg-amber-500"
           onClick={handleSubmitLead}
-          disabled={isSubmitting || !isMasterAvailable || !clientPhone.trim()}
+          disabled={isSubmitting || !isMasterAvailable || !message.trim()}
         >
           <Send className="h-4 w-4" />
           {isSubmitting ? t('masterDetails.sendSending') : t('masterDetails.send')}

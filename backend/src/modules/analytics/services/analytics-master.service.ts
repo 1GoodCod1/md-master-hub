@@ -108,6 +108,7 @@ export class AnalyticsMasterService {
 
     return {
       ...basicAnalytics,
+      bookingsCount,
       conversion,
       trends,
       comparison,

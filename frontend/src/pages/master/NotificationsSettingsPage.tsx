@@ -16,14 +16,16 @@ export default function NotificationsSettingsPage() {
   if (isError) return <ErrorState onRetry={refetch} />;
 
   return (
-    <div className="mx-auto max-w-6xl py-6 md:py-8">
-      <PageHeader
-        title={t('notificationSettings.title')}
-        subtitle={t('notificationSettings.subtitle')}
-      />
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8 lg:px-8">
+      <div className="mb-8">
+        <PageHeader
+          title={t('notificationSettings.title')}
+          subtitle={t('notificationSettings.subtitle')}
+        />
+      </div>
 
       {!isPremium ? (
-        <Card className="border-amber-500/30 bg-amber-500/5">
+        <Card className="overflow-hidden border-amber-200/60 dark:border-amber-600/30 bg-amber-500/5 dark:bg-amber-500/10 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] dark:shadow-none transition-all duration-300">
           <CardContent className="flex flex-col items-center gap-4 py-10 text-center sm:flex-row sm:text-left">
             <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-amber-500/20">
               <Crown className="size-7 text-amber-600 dark:text-amber-400" />
@@ -35,7 +37,7 @@ export default function NotificationsSettingsPage() {
               <p className="text-sm text-muted-foreground">
                 {t('notificationSettings.premiumRequiredDesc')}
               </p>
-              <Button asChild className="mt-4 border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
+              <Button asChild className="mt-4 border-0 bg-amber-600 text-white shadow-md transition-all hover:bg-amber-700 hover:shadow-lg dark:bg-amber-600 dark:hover:bg-amber-500">
                 <RouterLink to="/plans">{t('notificationSettings.viewPlans')}</RouterLink>
               </Button>
             </div>

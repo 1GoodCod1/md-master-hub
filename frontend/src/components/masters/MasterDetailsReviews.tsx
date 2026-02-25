@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Star, MessageSquare, Paperclip, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -6,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { ErrorState } from '@/components/common/States';
+import { ImageLightboxModal } from '@/components/common/ImageLightboxModal';
 import { mediaUrl } from '@/utils/media';
 import { formatDateShort, getLocaleFromLanguage } from '@/utils/date';
 import { cn } from '@/lib/utils';
@@ -33,6 +35,20 @@ export const MasterDetailsReviews = ({
 }: MasterDetailsReviewsProps) => {
   const { t, i18n } = useTranslation();
   const locale = getLocaleFromLanguage(i18n.language);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxImages, setLightboxImages] = useState<string[]>([]);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
+
+  const openReviewPhotos = (reviewFiles: any[], index: number) => {
+    const urls = reviewFiles
+      .map((rf: any) => mediaUrl(rf.file?.path ?? rf.file?.url))
+      .filter(Boolean);
+    if (urls.length > 0) {
+      setLightboxImages(urls);
+      setLightboxIndex(Math.min(index, urls.length - 1));
+      setLightboxOpen(true);
+    }
+  };
 
   const {
     reviewRating,
@@ -203,19 +219,19 @@ export const MasterDetailsReviews = ({
 
                   {review.reviewFiles?.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {review.reviewFiles.map((rf: any) => {
+                      {review.reviewFiles.map((rf: any, idx: number) => {
                         const src = mediaUrl(rf.file?.path ?? rf.file?.url);
                         return (
                           <button
                             key={rf.id}
                             type="button"
-                            className="rounded-lg overflow-hidden border border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 transition-colors text-left cursor-pointer"
-                            onClick={() => window.open(src, '_blank')}
+                            className="rounded-lg overflow-hidden border border-[#f5f4eb] dark:border-white/10 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 active:scale-[0.98] transition-colors text-left cursor-pointer touch-manipulation"
+                            onClick={() => openReviewPhotos(review.reviewFiles, idx)}
                           >
                             <img
                               src={src}
                               alt="Review"
-                              className="w-full h-24 object-cover"
+                              className="w-full h-20 sm:h-24 object-cover"
                             />
                           </button>
                         );
@@ -228,6 +244,12 @@ export const MasterDetailsReviews = ({
           </div>
         )}
       </CardContent>
+      <ImageLightboxModal
+        open={lightboxOpen}
+        onOpenChange={setLightboxOpen}
+        images={lightboxImages}
+        initialIndex={lightboxIndex}
+      />
     </Card>
   );
 };

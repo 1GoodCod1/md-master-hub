@@ -7,9 +7,8 @@ import { useNavigate } from 'react-router-dom';
 import type { CreateLeadDto } from '@/types';
 
 export type LeadSubmissionFormData = {
-    clientName?: string;
-    clientPhone: string;
-    message: string;
+  message: string;
+  clientName?: string;
 };
 
 export type LeadSubmissionState = {
@@ -70,12 +69,11 @@ export function useLeadSubmission(masterId: string | undefined, isAuthed: boolea
             }
 
             const payload: CreateLeadDto = {
-                masterId,
-                clientName: formData.clientName?.trim() || undefined,
-                clientPhone: formData.clientPhone || '',
-                message: formData.message || '',
-                fileIds,
-                // premiumPaymentSessionId: premiumSessionId || undefined, // PREMIUM LEAD: commented out
+              masterId,
+              clientName: formData.clientName?.trim() || undefined,
+              message: formData.message || '',
+              fileIds,
+              // premiumPaymentSessionId: premiumSessionId || undefined, // PREMIUM LEAD: commented out
             };
 
             const result = await createLead(payload).unwrap();

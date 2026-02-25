@@ -141,6 +141,7 @@ async function main() {
   console.log('🏙️ Cities created');
 
   // Create tariffs
+  // Feature lists must match backend logic (files.service, analytics, export, masters, plan.ts)
   const tariffs = [
     {
       name: 'BASIC Plan',
@@ -188,6 +189,8 @@ async function main() {
         'Up to 15 photos',
         'Auto-boost profile',
         'Advanced analytics',
+        'Availability status & leads limit',
+        'Export leads & analytics (CSV, Excel, PDF)',
         'Telegram / WhatsApp button',
       ],
       isActive: true,

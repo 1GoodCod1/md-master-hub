@@ -130,48 +130,52 @@ export default function PinsPage() {
   const totalPrice = Math.ceil((price * days) / 30);
 
   const sectionHeader = (icon: React.ReactNode, title: string, subtitle: string) => (
-    <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
-      {icon}
-      <div>
-        <h2 className="text-base font-bold">{title}</h2>
-        <p className="text-sm text-muted-foreground">{subtitle}</p>
+    <div className="border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5">
+      <div className="flex items-center gap-3">
+        <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-500">{icon}</div>
+        <div>
+          <h2 className="text-lg font-semibold text-foreground tracking-tight">{title}</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>
+        </div>
       </div>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 md:py-8">
-      <PageHeader
-        title={t('pins.title', 'Закрепление в топ-3')}
-        subtitle={t('pins.subtitle', 'Закрепите свой профиль в топ-3 результатов поиска')}
-        actions={
-          <Button onClick={() => setOpenDialog(true)} className="gap-2 border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8 lg:px-8">
+      <div className="mb-8">
+        <PageHeader
+          title={t('pins.title', 'Закрепление в топ-3')}
+          subtitle={t('pins.subtitle', 'Закрепите свой профиль в топ-3 результатов поиска')}
+          actions={
+            <Button onClick={() => setOpenDialog(true)} className="gap-2 border-0 font-semibold bg-amber-600 text-white shadow-md transition-all hover:bg-amber-700 hover:shadow-lg dark:bg-amber-600 dark:hover:bg-amber-500">
             <Plus className="size-4" />
             {t('pins.create', 'Создать закрепление')}
           </Button>
         }
-      />
+        />
+      </div>
 
       <div className="grid gap-6 md:grid-cols-3">
-        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
+        <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
           {sectionHeader(
-            <BarChart3 className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
+            <BarChart3 className="size-5" />,
             t('pins.stats', 'Статистика'),
             t('pins.statsSubtitle', 'Общая информация')
           )}
-          <CardContent className="space-y-4 px-4 py-6 sm:px-6">
+          <CardContent className="space-y-4 p-6">
             <StatCard
               title={t('pins.active', 'Активные')}
               value={activeCount}
               icon={<Pin className="size-5 text-emerald-600 opacity-70 dark:text-emerald-400" />}
             />
-            <Separator />
+            <Separator className="bg-slate-100 dark:bg-white/[0.08]" />
             <StatCard
               title={t('pins.expired', 'Истекшие')}
               value={expiredCount}
               icon={<Pin className="size-5 text-muted-foreground opacity-70" />}
             />
-            <Separator />
+            <Separator className="bg-slate-100 dark:bg-white/[0.08]" />
             <StatCard
               title={t('pins.total', 'Всего')}
               value={totalCount}
@@ -180,21 +184,21 @@ export default function PinsPage() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-border shadow-sm md:col-span-2">
+        <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300 md:col-span-2">
           {sectionHeader(
-            <Pin className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
+            <Pin className="size-5" />,
             t('pins.activePins', 'Активные закрепления'),
             t('pins.activePinsSubtitle', 'Ваши текущие закрепления')
           )}
-          <CardContent className="px-4 py-6 sm:px-6">
+          <CardContent className="p-6">
             {activePins.length === 0 ? (
-              <Alert className="rounded-lg">
+              <Alert className="rounded-lg border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.04]">
                 <AlertDescription>{t('pins.noPins', 'У вас пока нет активных закреплений')}</AlertDescription>
               </Alert>
             ) : (
               <div className="space-y-4">
                 {activePins.map((pin) => (
-                  <Card key={pin.id} className="border-border dark:border-white/[0.08] transition-all hover:border-amber-500/50 hover:shadow-md">
+                  <Card key={pin.id} className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/30 dark:backdrop-blur-sm shadow-[0_2px_10px_-3px_rgba(6,81,237,0.06)] hover:shadow-[0_6px_24px_rgb(0,0,0,0.06)] dark:shadow-none dark:hover:bg-white/[0.03] transition-all duration-300">
                     <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center gap-2">
@@ -323,7 +327,7 @@ export default function PinsPage() {
               <p className="text-xs text-muted-foreground">{t('pins.minDuration', 'Минимум 30 дней')}</p>
             </div>
 
-            <Alert className="rounded-lg">
+            <Alert className="rounded-lg border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.04]">
               <AlertDescription>
                 {t('pins.priceInfo', 'Стоимость')}: {totalPrice} MDL за {days} {t('pins.days', 'дней')}
                 <br />

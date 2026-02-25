@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { User, Star, Clock, Filter } from 'lucide-react';
+import { User, Star, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAppDispatch } from '@/app/hooks';
 import { clearUnreadReviews } from '@/features/socket/socketSlice';
@@ -57,18 +57,22 @@ export default function ReviewsPage() {
   if (q.isError) return <ErrorState error={q.error} onRetry={q.refetch} />;
 
   return (
-    <div className="max-w-4xl mx-auto py-6 md:py-8 px-4">
-      <PageHeader title={t('reviews.title')} subtitle={t('reviews.subtitle')} />
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8 lg:px-8">
+      <div className="mb-8">
+        <PageHeader title={t('reviews.title')} subtitle={t('reviews.subtitle')} />
+      </div>
 
-      <div className="rounded-2xl border border-border dark:border-white/[0.08] bg-card overflow-hidden shadow-sm animate-in fade-in duration-200">
-        <div className="px-4 sm:px-6 py-6 border-b border-border dark:border-white/[0.08] bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <Filter className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
-            <h2 className="text-lg font-bold text-foreground">{t('reviews.myReviews')}</h2>
+      <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300 animate-in fade-in duration-200">
+        <div className="border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-500">
+              <Star className="size-5" />
+            </div>
+            <h2 className="text-lg font-semibold text-foreground tracking-tight">{t('reviews.myReviews')}</h2>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as ReviewFilterStatus)}>
-              <SelectTrigger className="w-[180px] h-9" aria-label={t('reviews.status')}>
+              <SelectTrigger className="w-[180px] h-9 border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.06]" aria-label={t('reviews.status')}>
                 <SelectValue placeholder={t('reviews.status')} />
               </SelectTrigger>
               <SelectContent>
@@ -81,7 +85,7 @@ export default function ReviewsPage() {
               </SelectContent>
             </Select>
             <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrderNewestOldest)}>
-              <SelectTrigger className="w-[180px] h-9" aria-label={t('reviews.sortBy')}>
+              <SelectTrigger className="w-[180px] h-9 border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.06]" aria-label={t('reviews.sortBy')}>
                 <SelectValue placeholder={t('reviews.sortBy')} />
               </SelectTrigger>
               <SelectContent>
@@ -92,7 +96,7 @@ export default function ReviewsPage() {
           </div>
         </div>
 
-        <div className="px-4 sm:px-6 py-6">
+        <CardContent className="p-6">
           {!filteredAndSortedItems.length ? (
             <EmptyState
               title={t('reviews.noReviewsYet')}
@@ -103,10 +107,10 @@ export default function ReviewsPage() {
               {filteredAndSortedItems.map((review: any, idx: number) => (
                 <Card
                   key={review.id}
-                  className="rounded-xl border transition-all duration-200 hover:shadow-md hover:border-primary animate-in fade-in slide-in-from-bottom-2 duration-300 fill-mode-backwards"
+                  className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/30 dark:backdrop-blur-sm shadow-[0_2px_10px_-3px_rgba(6,81,237,0.06)] hover:shadow-[0_6px_24px_rgb(0,0,0,0.06)] dark:shadow-none dark:hover:bg-white/[0.03] transition-all duration-300 animate-in fade-in slide-in-from-bottom-2 duration-300 fill-mode-backwards"
                   style={{ animationDelay: `${Math.min(idx * 50, 300)}ms` }}
                 >
-                  <CardContent className="p-4 sm:p-6">
+                  <CardContent className="p-5 sm:p-6">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -136,7 +140,7 @@ export default function ReviewsPage() {
 
                     {review?.reviewCriteria?.length > 0 && (
                       <>
-                        <div className="my-3 border-t" />
+                        <div className="my-3 border-t border-slate-100 dark:border-white/[0.08]" />
                         <div>
                           <p className="text-sm font-semibold text-muted-foreground mb-2">
                             {t('reviews.detailedRatings')}
@@ -145,7 +149,7 @@ export default function ReviewsPage() {
                             {review.reviewCriteria.map((crit: any) => (
                               <div
                                 key={crit.id}
-                                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50 border"
+                                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.06] border border-slate-100 dark:border-white/[0.06]"
                               >
                                 <span className="text-sm font-semibold capitalize">
                                   {t(`reviews.criteria.${crit.criteria}`)}
@@ -165,8 +169,8 @@ export default function ReviewsPage() {
 
                     {review?.comment && (
                       <>
-                        <div className="my-3 border-t" />
-                        <div className="p-4 rounded-lg bg-muted/30 border">
+                        <div className="my-3 border-t border-slate-100 dark:border-white/[0.08]" />
+                        <div className="p-4 rounded-lg bg-slate-50/80 dark:bg-white/[0.04] border border-slate-100 dark:border-white/[0.06]">
                           <p className="text-sm font-medium leading-relaxed whitespace-pre-wrap">
                             {review.comment}
                           </p>
@@ -178,8 +182,8 @@ export default function ReviewsPage() {
               ))}
             </div>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

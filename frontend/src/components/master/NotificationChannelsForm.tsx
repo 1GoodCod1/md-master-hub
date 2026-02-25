@@ -23,8 +23,8 @@ export function NotificationChannelsForm() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card className="border-border dark:border-white/[0.08]">
-          <CardContent className="pt-6">
+        <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
+          <CardContent className="p-6">
             <div className="mb-4 flex items-center gap-2">
               <MessageCircle className={iconClass} />
               <h2 className="text-lg font-semibold">{t('notificationSettings.telegram.title')}</h2>
@@ -53,8 +53,8 @@ export function NotificationChannelsForm() {
           </CardContent>
         </Card>
 
-        <Card className="border-border dark:border-white/[0.08]">
-          <CardContent className="pt-6">
+        <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
+          <CardContent className="p-6">
             <div className="mb-4 flex items-center gap-2">
               <Send className={iconClass} />
               <h2 className="text-lg font-semibold">{t('notificationSettings.whatsapp.title')}</h2>

@@ -100,11 +100,11 @@ export default function LeadsPage() {
         <PageHeader title={t('leads.title')} subtitle={t('leads.subtitle')} />
       </div>
 
-      <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5">
+      <Card className="overflow-hidden rounded-xl border border-slate-200 dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl transition-all duration-300">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-white/[0.08] bg-amber-500/5 dark:bg-amber-500/10 px-5 py-4 sm:px-6 sm:py-5">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-500">
-              <Filter className="size-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400">
+              <Filter className="size-4" />
             </div>
             <h2 className="text-lg font-semibold text-foreground tracking-tight">{t('leads.myLeads')}</h2>
           </div>
@@ -113,7 +113,7 @@ export default function LeadsPage() {
             <div className="flex items-center gap-2">
               <Label className="sr-only">{t('leads.status')}</Label>
               <Select value={status} onValueChange={(v) => setStatus(v as LeadFilterStatus)}>
-                <SelectTrigger className="min-w-[180px] rounded-lg border-slate-200 dark:border-white/[0.1] bg-white dark:bg-black/40 dark:backdrop-blur-xl">
+                <SelectTrigger className="min-w-[140px] h-8 rounded-lg border-slate-200 dark:border-white/[0.08] bg-white dark:bg-black/40">
                   <SelectValue placeholder={t('leads.status')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -139,9 +139,9 @@ export default function LeadsPage() {
                       toast.error(err instanceof Error ? err.message : t('export.exportFailed'));
                     }
                   }}
-                  className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
+                  className="h-8 gap-1.5 border-0 bg-amber-600 text-white text-sm hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600"
                 >
-                  <Download className="mr-2 size-4" />
+                  <Download className="size-3.5" />
                   {t('export.exportCSV')}
                 </Button>
                 <Button
@@ -154,9 +154,9 @@ export default function LeadsPage() {
                       toast.error(err instanceof Error ? err.message : t('export.exportFailed'));
                     }
                   }}
-                  className="border-0 bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600"
+                  className="h-8 gap-1.5 border-0 bg-amber-600 text-white text-sm hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600"
                 >
-                  <Download className="mr-2 size-4" />
+                  <Download className="size-3.5" />
                   {t('export.exportExcel')}
                 </Button>
               </>
@@ -164,7 +164,7 @@ export default function LeadsPage() {
           </div>
         </div>
 
-        <CardContent className="px-6 py-6 sm:px-8">
+        <CardContent className="px-5 py-5 sm:px-6 sm:py-6">
           {items.length === 0 ? (
             <EmptyState title={t('leads.noLeadsYet')} description={t('leads.noLeadsDescription')} />
           ) : (
@@ -180,11 +180,12 @@ export default function LeadsPage() {
                     <Card
                       key={lead.id}
                       className={cn(
-                        'group relative overflow-hidden transition-all duration-500',
-                        'border border-slate-200/60 dark:border-white/[0.06] bg-white dark:bg-[#0c0c0e]',
-                        'hover:border-amber-500/40 hover:shadow-[0_8px_30px_-4px_rgba(245,158,11,0.15)] dark:hover:border-amber-500/30 dark:hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.5)]',
-                        isRecent(String(lead.id)) && 'bg-amber-50/30 dark:bg-amber-500/[0.02]',
-                        isClosed && 'opacity-75 grayscale-[0.3]'
+                        'group relative overflow-hidden transition-all duration-300',
+                        'rounded-xl border border-slate-200 dark:border-white/[0.08]',
+                        'bg-white dark:bg-[#0c0c0e]',
+                        'hover:border-amber-500/30 dark:hover:border-amber-500/30',
+                        isRecent(String(lead.id)) && 'ring-1 ring-amber-500/20 dark:ring-amber-500/10',
+                        isClosed && 'opacity-80'
                       )}
                       onMouseEnter={() => {
                         if (lead?.id) {
@@ -192,51 +193,39 @@ export default function LeadsPage() {
                         }
                       }}
                     >
-                      {/* Accent top border on hover */}
-                      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 to-orange-500 opacity-0 transition-opacity duration-500 group-hover:opacity-100 dark:from-amber-600 dark:to-orange-700" />
-
-                      <CardContent className="flex flex-col gap-6 p-6 sm:p-7">
-                        {/* Header Row: Info + Status Actions */}
-                        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-
-                          {/* Left: Avatar & Main Info */}
-                          <div className="flex gap-4 sm:gap-5 flex-1 min-w-0">
-                            {/* Avatar */}
-                            <div className="flex shrink-0 items-center justify-center p-3 rounded-2xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/50 dark:border-white/[0.05] transition-colors group-hover:bg-amber-100 group-hover:dark:bg-amber-500/10 h-14 w-14 sm:h-16 sm:w-16">
-                              <User className="size-6 text-slate-500 transition-colors group-hover:text-amber-600 dark:text-slate-400 dark:group-hover:text-amber-500" />
+                      <CardContent className="flex flex-col gap-4 p-5 sm:p-6">
+                        {/* Header: Avatar + Info + Status (like LeadDetailsDialog) */}
+                        <div className="flex flex-wrap items-start justify-between gap-4">
+                          <div className="flex gap-4 flex-1 min-w-0">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400">
+                              <User className="size-5" />
                             </div>
-
-                            {/* Details */}
-                            <div className="flex flex-col justify-center space-y-1.5 min-w-0">
-                              <div className="flex items-center gap-3">
-                                <h3 className="truncate text-xl font-bold tracking-tight text-slate-900 transition-colors group-hover:text-amber-700 dark:text-slate-100 dark:group-hover:text-amber-400">
+                            <div className="flex flex-col justify-center space-y-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <h3 className="truncate text-lg font-semibold text-foreground">
                                   {lead?.clientName || t('leads.client')}
                                 </h3>
-                                {/* Mobile Status */}
-                                <div className="sm:hidden shrink-0 mt-0.5">
+                                <div className="sm:hidden shrink-0">
                                   <StatusChip kind="lead" value={lead?.status} />
                                 </div>
                               </div>
-
-                              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-slate-500 dark:text-slate-400">
+                              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                                 {lead?.clientPhone && (
-                                  <div className="flex items-center gap-1.5 transition-colors hover:text-slate-800 dark:hover:text-slate-200">
-                                    <Phone className="size-4 opacity-70" />
-                                    <span>{lead.clientPhone}</span>
-                                  </div>
+                                  <span className="flex items-center gap-1.5">
+                                    <Phone className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                                    {lead.clientPhone}
+                                  </span>
                                 )}
                                 {lead?.createdAt && (
-                                  <div className="flex items-center gap-1.5 transition-colors hover:text-slate-800 dark:hover:text-slate-200">
-                                    <Clock className="size-4 opacity-70" />
-                                    <span>{formatDateTimeString(lead.createdAt, locale)}</span>
-                                  </div>
+                                  <span className="flex items-center gap-1.5">
+                                    <Clock className="size-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                                    {formatDateTimeString(lead.createdAt, locale)}
+                                  </span>
                                 )}
                               </div>
                             </div>
                           </div>
-
-                          {/* Right: Status Dropdown */}
-                          <div className="flex flex-row items-center justify-end gap-3 sm:flex-col sm:items-end w-full sm:w-auto mt-2 sm:mt-0 pt-4 sm:pt-0 border-t border-slate-100 dark:border-white/[0.05] sm:border-0 pl-1 sm:pl-0">
+                          <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-3">
                             <div className="hidden sm:block">
                               <StatusChip kind="lead" value={lead?.status} />
                             </div>
@@ -245,7 +234,7 @@ export default function LeadsPage() {
                               onValueChange={(v) => onChangeStatus(String(lead.id), v as LeadStatus)}
                               disabled={isUpdating || isClosed}
                             >
-                              <SelectTrigger className="h-10 w-[140px] rounded-xl border-slate-200 dark:border-white/[0.08] bg-slate-50/50 dark:bg-black/40 shadow-sm transition-all hover:bg-white focus:ring-amber-500/20 dark:hover:bg-white/[0.02] dark:focus:ring-amber-500/30">
+                              <SelectTrigger className="h-8 w-[140px] rounded-lg border-slate-200 dark:border-white/[0.08]">
                                 <SelectValue placeholder={t('leads.setStatus')} />
                               </SelectTrigger>
                               <SelectContent>
@@ -259,39 +248,35 @@ export default function LeadsPage() {
                           </div>
                         </div>
 
-                        {/* Progress Bar Container */}
-                        <div className="ml-0 sm:ml-20 -mt-2">
-                          {/* sm:ml-20 simulates the avatar width offset (w-16 + gap-5 ≈ 5rem/20) so the bar starts aligned with text on desktop */}
-                          <div className="max-w-md pt-1 pb-1">
-                            <LeadStatusProgress status={lead?.status} compact />
-                          </div>
+                        {/* Progress */}
+                        <div className="max-w-md">
+                          <LeadStatusProgress status={lead?.status} compact />
                         </div>
 
-                        {/* Message Box */}
+                        {/* Message (like LeadDetailsDialog) */}
                         {lead?.message && (
-                          <div className="relative rounded-2xl border border-slate-100 dark:border-white/[0.04] bg-slate-50/50 dark:bg-white/[0.02] p-5 shadow-inner transition-colors group-hover:bg-slate-50 dark:group-hover:bg-white/[0.03]">
-                            <MessageSquare className="absolute right-4 top-4 size-10 text-slate-200/50 opacity-50 dark:text-white/[0.02] dark:opacity-100 pointer-events-none" />
-                            <p className="relative z-10 text-[15px] font-medium leading-relaxed text-slate-700 dark:text-slate-300 line-clamp-3 hover:line-clamp-none transition-all">
+                          <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-muted/30 dark:bg-white/[0.03] p-4">
+                            <div className="flex items-center gap-2 mb-2">
+                              <MessageSquare className="size-5 text-amber-600 dark:text-amber-400 shrink-0" />
+                              <p className="text-sm font-semibold text-foreground">{t('leads.message')}</p>
+                            </div>
+                            <p className="text-sm text-muted-foreground whitespace-pre-wrap leading-relaxed line-clamp-3 group-hover:line-clamp-none transition-all">
                               {lead.message}
                             </p>
                           </div>
                         )}
 
-                        {/* Footer / Actions */}
+                        {/* Actions (like LeadDetailsDialog buttons) */}
                         {lead?.id && (
-                          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                            <div className="flex gap-3">
-
-                              <Button
-                                size="sm"
-                                onClick={() => nav(`/dashboard/leads/${encodeId(String(lead.id))}`)}
-                                className="h-9 gap-2 rounded-lg border-0 bg-amber-600 px-5 font-bold text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-lg dark:bg-amber-500 dark:text-amber-950 dark:hover:bg-amber-400"
-                              >
-                                {t('leads.open')}
-                                <ExternalLink className="size-4 opacity-80" />
-                              </Button>
-                            </div>
-
+                          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <Button
+                              size="sm"
+                              onClick={() => nav(`/dashboard/leads/${encodeId(String(lead.id))}`)}
+                              className="h-8 gap-1.5 border-0 bg-amber-600 text-white text-sm hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600"
+                            >
+                              <ExternalLink className="size-3.5" />
+                              {t('leads.open')}
+                            </Button>
                             {!isClosed && (
                               <Button
                                 size="sm"
@@ -301,9 +286,9 @@ export default function LeadsPage() {
                                     onChangeStatus(String(lead.id), 'SPAM');
                                   }
                                 }}
-                                className="h-9 gap-2 rounded-lg px-3 font-semibold text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600 dark:text-slate-500 dark:hover:bg-rose-950/30 dark:hover:text-rose-400"
+                                className="h-8 gap-1.5 px-3 text-sm text-muted-foreground hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/30 dark:hover:text-rose-400"
                               >
-                                <AlertCircle className="size-4 opacity-80" />
+                                <AlertCircle className="size-3.5" />
                                 <span className="hidden sm:inline">{t('leads.markAsSpam')}</span>
                                 <span className="sm:hidden">{t('leads.spamLabel')}</span>
                               </Button>

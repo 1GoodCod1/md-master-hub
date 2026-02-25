@@ -108,9 +108,8 @@ export type UpdateCityDto = {
 
 export type CreateLeadDto = {
   masterId: string;
-  clientPhone: string;
-  clientName?: string;
   message: string;
+  clientName?: string;
   fileUrl?: string;
   fileIds?: string[];
 };

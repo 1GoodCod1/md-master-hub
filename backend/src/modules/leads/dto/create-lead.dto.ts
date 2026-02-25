@@ -3,7 +3,6 @@ import {
   IsString,
   IsNotEmpty,
   IsOptional,
-  Matches,
   MaxLength,
   IsArray,
   ArrayMaxSize,
@@ -17,14 +16,15 @@ export class CreateLeadDto {
   @IsNotEmpty()
   masterId: string;
 
-  @ApiProperty({ example: '+37360000000' })
-  @IsString()
-  @IsNotEmpty()
-  @Matches(/^(\+373|0)\d{8}$/, {
-    message:
-      'Phone number must be in Moldovan format (+373XXXXXXXX or 0XXXXXXXX)',
+  @ApiProperty({
+    example: '+37360000000',
+    required: false,
+    description:
+      'Deprecated: client phone is now taken from authenticated client profile',
   })
-  clientPhone: string;
+  @IsString()
+  @IsOptional()
+  clientPhone?: string;
 
   @ApiProperty({ required: false })
   @IsString()

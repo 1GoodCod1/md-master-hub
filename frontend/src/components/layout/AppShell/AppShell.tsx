@@ -6,7 +6,6 @@ import { getVisibleNavItems } from './navUtils';
 import { AppShellHeader } from './AppShellHeader';
 import { AppShellNavMobile } from './AppShellNavMobile';
 import { AppShellMain } from './AppShellMain';
-import { ScrollToTopButton } from './ScrollToTopButton';
 
 export function AppShell() {
   const {
@@ -15,7 +14,6 @@ export function AppShell() {
     colorMode,
     mobileNavOpen,
     setMobileNavOpen,
-    showScrollTop,
     isLoggingOut,
     showNavbar,
     isDashboardOrAdmin,
@@ -24,7 +22,6 @@ export function AppShell() {
     navLinkClass,
     isNavCentered,
     closeMobileNav,
-    scrollToTop,
     onLogout,
     handleLanguageChange,
     handleToggleColorMode,
@@ -72,10 +69,6 @@ export function AppShell() {
       </AnimatePresence>
 
       <CookieConsentBanner />
-
-      <AnimatePresence>
-        {showScrollTop && <ScrollToTopButton onClick={scrollToTop} />}
-      </AnimatePresence>
     </TooltipProvider>
   );
 }

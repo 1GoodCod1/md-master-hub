@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Images } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LazyImage } from '@/components/ui/LazyImage';
 import { ErrorState } from '@/components/common/States';
+import { ImageLightboxModal } from '@/components/common/ImageLightboxModal';
 import { mediaUrl } from '@/utils/media';
 
 interface MasterDetailsGalleryProps {
@@ -21,6 +23,15 @@ export const MasterDetailsGallery = ({
   onRetry,
 }: MasterDetailsGalleryProps) => {
   const { t } = useTranslation();
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
+
+  const imageUrls = photos.map((f: { path?: string; url?: string }) => mediaUrl(f.path ?? f.url)).filter(Boolean);
+
+  const openLightbox = (index: number) => {
+    setLightboxIndex(index);
+    setLightboxOpen(true);
+  };
 
   return (
     <Card className="bg-card border-2 border-[#f5f4eb] dark:border-white/[0.08] shadow-xl shadow-amber-900/20 dark:shadow-none">
@@ -47,21 +58,21 @@ export const MasterDetailsGallery = ({
             <p className="text-muted-foreground">{t('masterDetails.noPhotosYet')}</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {photos.map((f: any) => {
+          <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-4">
+            {photos.map((f: any, index: number) => {
               const src = mediaUrl(f.path ?? f.url);
               return (
                 <Card
                   key={f.id}
-                  className="overflow-hidden border border-[#f5f4eb] dark:border-white/[0.08] transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 hover:border-[#e8e6dd] dark:hover:border-amber-500/40 cursor-pointer"
-                  onClick={() => window.open(src, '_blank')}
+                  className="overflow-hidden border border-[#f5f4eb] dark:border-white/[0.08] transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] hover:border-[#e8e6dd] dark:hover:border-amber-500/40 cursor-pointer touch-manipulation"
+                  onClick={() => openLightbox(index)}
                 >
                   <LazyImage
                     src={src}
                     alt={f.filename ?? 'photo'}
                     objectFit="cover"
                     skeletonHeight={180}
-                    style={{ height: 180, width: '100%' }}
+                    style={{ height: 'clamp(120px, 40vw, 180px)', width: '100%' }}
                   />
                 </Card>
               );
@@ -69,6 +80,12 @@ export const MasterDetailsGallery = ({
           </div>
         )}
       </CardContent>
+      <ImageLightboxModal
+        open={lightboxOpen}
+        onOpenChange={setLightboxOpen}
+        images={imageUrls}
+        initialIndex={lightboxIndex}
+      />
     </Card>
   );
 };

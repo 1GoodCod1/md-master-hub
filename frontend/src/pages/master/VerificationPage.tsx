@@ -108,10 +108,12 @@ export default function VerificationPage() {
 
   if (isVerified && !pendingVerification) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
-        <PageHeader title={t('verification.title')} subtitle={t('verification.verifiedSubtitle')} />
-        <Card className="overflow-hidden border-border dark:border-white/[0.08] text-center">
-          <CardContent className="flex flex-col items-center pt-10 pb-10">
+      <div className="mx-auto max-w-2xl px-4 py-6 md:py-8 lg:px-8">
+        <div className="mb-8">
+          <PageHeader title={t('verification.title')} subtitle={t('verification.verifiedSubtitle')} />
+        </div>
+        <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300 text-center">
+          <CardContent className="flex flex-col items-center px-6 pt-10 pb-10">
             <CheckCircle className="mb-4 size-20 text-emerald-600 dark:text-emerald-500" />
             <h2 className="text-xl font-bold">{t('verification.verified')}</h2>
             <p className="mt-2 text-muted-foreground">{t('verification.verifiedMessage')}</p>
@@ -136,10 +138,12 @@ export default function VerificationPage() {
     };
 
     return (
-      <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
-        <PageHeader title={t('verification.title')} subtitle={t('verification.pendingSubtitle')} />
+      <div className="mx-auto max-w-2xl px-4 py-6 md:py-8 lg:px-8">
+        <div className="mb-8">
+          <PageHeader title={t('verification.title')} subtitle={t('verification.pendingSubtitle')} />
+        </div>
 
-        <Card className="overflow-hidden border-border dark:border-white/[0.08]">
+        <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
           <CardContent className="space-y-6 p-6">
             <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
               <Hourglass className="size-14 shrink-0 text-amber-500 dark:text-amber-400" />
@@ -151,11 +155,11 @@ export default function VerificationPage() {
               </div>
             </div>
 
-            <Alert className="rounded-lg">
+            <Alert className="rounded-lg border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.04]">
               <AlertDescription>{t('verification.pendingMessage')}</AlertDescription>
             </Alert>
 
-            <Separator />
+            <Separator className="bg-slate-100 dark:bg-white/[0.08]" />
 
             <div className="space-y-4">
               <h3 className="text-base font-semibold">{t('verification.requestDetails')}</h3>
@@ -183,12 +187,12 @@ export default function VerificationPage() {
                 </div>
               </div>
 
-              <Separator />
+              <Separator className="bg-slate-100 dark:bg-white/[0.08]" />
 
               <h3 className="text-base font-semibold">{t('verification.uploadedDocuments')}</h3>
               <div className="grid gap-4 sm:grid-cols-2">
                 {verification?.documentFront && (
-                  <Card className="overflow-hidden border-border dark:border-white/[0.08]">
+                  <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/30 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.06)] dark:shadow-none">
                     <button
                       type="button"
                       className="block w-full cursor-pointer border-0 bg-transparent p-0"
@@ -206,7 +210,7 @@ export default function VerificationPage() {
                   </Card>
                 )}
                 {verification?.documentBack && (
-                  <Card className="overflow-hidden border-border dark:border-white/[0.08]">
+                  <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/30 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.06)] dark:shadow-none">
                     <button
                       type="button"
                       className="block w-full cursor-pointer border-0 bg-transparent p-0"
@@ -224,7 +228,7 @@ export default function VerificationPage() {
                   </Card>
                 )}
                 {verification?.selfie && (
-                  <Card className="overflow-hidden border-border dark:border-white/[0.08]">
+                  <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/30 shadow-[0_2px_10px_-3px_rgba(6,81,237,0.06)] dark:shadow-none">
                     <button
                       type="button"
                       className="block w-full cursor-pointer border-0 bg-transparent p-0"
@@ -256,8 +260,10 @@ export default function VerificationPage() {
   const canSubmit = !pendingVerification || verification?.status === 'REJECTED';
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6 md:py-8">
-      <PageHeader title={t('verification.title')} subtitle={t('verification.subtitle')} />
+    <div className="mx-auto max-w-2xl px-4 py-6 md:py-8 lg:px-8">
+      <div className="mb-8">
+        <PageHeader title={t('verification.title')} subtitle={t('verification.subtitle')} />
+      </div>
 
       {verification?.status === 'REJECTED' && (
         <Alert variant="destructive" className="mb-6 rounded-lg">
@@ -272,7 +278,7 @@ export default function VerificationPage() {
         </Alert>
       )}
 
-      <Card className="overflow-hidden border-border dark:border-white/[0.08]">
+      <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
         <CardContent className="p-6">
           <Formik
             initialValues={{
@@ -310,7 +316,7 @@ export default function VerificationPage() {
               <>
                 <UnsavedChangesPrompt when={dirty} message={t('unsaved.leaveConfirm')} />
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  <Alert className="rounded-lg">
+                  <Alert className="rounded-lg border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.04]">
                     <AlertDescription>{t('verification.info')}</AlertDescription>
                   </Alert>
 
@@ -328,7 +334,7 @@ export default function VerificationPage() {
 
                   <FormikTextField name="documentNumber" label={t('verification.documentNumber')} placeholder={t('verification.documentNumber')} />
 
-                  <Separator />
+                  <Separator className="bg-slate-100 dark:bg-white/[0.08]" />
 
                   <div className="space-y-2">
                     <Label className="font-semibold">{t('verification.documentFrontSide')} *</Label>
@@ -349,7 +355,7 @@ export default function VerificationPage() {
                         </Label>
                       </Button>
                       {documentFrontPreview && (
-                        <div className="size-24 overflow-hidden rounded-md border border-border">
+                        <div className="size-24 overflow-hidden rounded-md border border-slate-200 dark:border-white/[0.08]">
                           <img
                             src={documentFrontPreview.startsWith('http') ? documentFrontPreview : mediaUrl(documentFrontPreview)}
                             alt="Document front"
@@ -384,7 +390,7 @@ export default function VerificationPage() {
                         </Label>
                       </Button>
                       {documentBackPreview && (
-                        <div className="size-24 overflow-hidden rounded-md border border-border">
+                        <div className="size-24 overflow-hidden rounded-md border border-slate-200 dark:border-white/[0.08]">
                           <img
                             src={documentBackPreview.startsWith('http') ? documentBackPreview : mediaUrl(documentBackPreview)}
                             alt="Document back"
@@ -416,7 +422,7 @@ export default function VerificationPage() {
                         </Label>
                       </Button>
                       {selfiePreview && (
-                        <div className="size-24 overflow-hidden rounded-md border border-border">
+                        <div className="size-24 overflow-hidden rounded-md border border-slate-200 dark:border-white/[0.08]">
                           <img
                             src={selfiePreview.startsWith('http') ? selfiePreview : mediaUrl(selfiePreview)}
                             alt="Selfie"
@@ -427,7 +433,7 @@ export default function VerificationPage() {
                     </div>
                   </div>
 
-                  <Separator />
+                  <Separator className="bg-slate-100 dark:bg-white/[0.08]" />
 
                   <Button
                     type="submit"

@@ -47,7 +47,7 @@ export default function ChatPage() {
     return (
       <div className="flex flex-col" style={{ height: layoutHeight }}>
         <PageHeader title={t('dashboard.chat')} subtitle={t('dashboard.chatSubtitle')} />
-        <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl border-2 border-[#f5f4eb] bg-card shadow-sm dark:border-white/[0.08] dark:bg-card/95">
+        <div className="mt-4 flex flex-1 flex-col overflow-hidden rounded-2xl border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] dark:shadow-none">
           {selectedConversation ? (
             <ChatWindow
               conversationId={selectedConversation}
@@ -73,8 +73,8 @@ export default function ChatPage() {
     <div className="flex flex-col gap-4" style={{ height: layoutHeight }}>
       <PageHeader title={t('dashboard.chat')} subtitle={t('dashboard.chatSubtitle')} />
       <div className="flex flex-1 gap-4 overflow-hidden rounded-2xl" style={{ minHeight: 0 }}>
-        <div className="flex w-[340px] min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border-2 border-[#f5f4eb] bg-card shadow-sm dark:border-white/[0.08] dark:bg-card/95">
-          <div className="border-b border-border/60 bg-muted/30 px-4 py-3 dark:border-white/[0.06] dark:bg-white/[0.03]">
+        <div className="flex w-[340px] min-w-0 shrink-0 flex-col overflow-hidden rounded-2xl border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] dark:shadow-none">
+          <div className="border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-4 py-3">
             <h2 className="font-bold tracking-tight text-foreground">{t('dashboard.allChats')}</h2>
           </div>
           <div className="min-h-0 flex-1 overflow-auto">
@@ -86,7 +86,7 @@ export default function ChatPage() {
           </div>
         </div>
 
-        <div className="min-w-0 flex-1 overflow-hidden rounded-2xl border-2 border-[#f5f4eb] bg-card shadow-sm dark:border-white/[0.08] dark:bg-card/95">
+        <div className="min-w-0 flex-1 overflow-hidden rounded-2xl border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] dark:shadow-none">
           {selectedConversation ? (
             <ChatWindow
               conversationId={selectedConversation}

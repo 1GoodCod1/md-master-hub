@@ -152,8 +152,9 @@ export default function SubscriptionPage() {
 
             {/* Current Plan Card */}
             <Card className={cn(
-                'border-2 overflow-hidden relative',
-                colors.border
+                'overflow-hidden relative border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300',
+                effectivePlan === 'VIP' && 'border-amber-200/50 dark:border-amber-600/30',
+                effectivePlan === 'PREMIUM' && 'border-violet-200/50 dark:border-violet-600/30'
             )}>
                 <div className={cn('absolute inset-0 opacity-50', colors.bg)} />
                 <CardContent className="relative p-6 md:p-8">
@@ -277,8 +278,8 @@ export default function SubscriptionPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Upgrade Section */}
                 {!lifetimePremium && effectivePlan !== 'PREMIUM' && !pendingUpgrade && (
-                    <Card className="border-2 border-violet-200 dark:border-violet-700/40 overflow-hidden">
-                        <div className="absolute inset-0 bg-gradient-to-br from-violet-50/50 to-purple-50/50 dark:from-violet-950/20 dark:to-purple-950/20" />
+                    <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300 border-violet-200/50 dark:border-violet-600/30">
+                        <div className="absolute inset-0 bg-gradient-to-br from-violet-50/50 to-purple-50/50 dark:from-violet-950/20 dark:to-purple-950/20 pointer-events-none" />
                         <CardHeader className="relative">
                             <CardTitle className="flex items-center gap-2 text-violet-700 dark:text-violet-300">
                                 <ArrowUpCircle className="h-5 w-5" />
@@ -309,7 +310,7 @@ export default function SubscriptionPage() {
 
                 {/* Cancel Subscription Section */}
                 {isActive && !lifetimePremium && (
-                    <Card className="border-2 border-[#f5f4eb] dark:border-white/[0.08]">
+                    <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-foreground">
                                 <XCircle className="h-5 w-5 text-muted-foreground" />
@@ -362,7 +363,7 @@ export default function SubscriptionPage() {
                 )}
 
                 {/* Plan Benefits */}
-                <Card className="border-2 border-[#f5f4eb] dark:border-white/[0.08]">
+                <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-foreground">
                             <CheckCircle className="h-5 w-5 text-green-500" />
@@ -391,7 +392,7 @@ export default function SubscriptionPage() {
                 </Card>
 
                 {/* Payment History Card */}
-                <Card className="border-2 border-[#f5f4eb] dark:border-white/[0.08]">
+                <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-foreground">
                             <CreditCard className="h-5 w-5 text-muted-foreground" />
@@ -410,7 +411,7 @@ export default function SubscriptionPage() {
                                 {recentPayments.map((payment: any) => (
                                     <div
                                         key={payment.id}
-                                        className="flex items-center justify-between py-2 border-b border-border/50 last:border-0"
+                                        className="flex items-center justify-between py-2 border-b border-slate-100 dark:border-white/[0.08] last:border-0"
                                     >
                                         <div className="flex items-center gap-3">
                                             <div className={cn(

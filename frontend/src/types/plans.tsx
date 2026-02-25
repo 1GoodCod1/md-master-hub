@@ -10,7 +10,6 @@ export type PlanUI = {
   highlight: boolean;
   tariffType: PaidTariff | null;
   icon?: React.ReactNode;
-  minPlan?: PlanName; 
 };
 
 export const plans: readonly PlanUI[] = [
@@ -53,6 +52,8 @@ export const plans: readonly PlanUI[] = [
         'Up to 15 photos',
         'Auto-boost profile',
         'Advanced analytics',
+        'Availability status & leads limit',
+        'Export leads & analytics (CSV, Excel, PDF)',
         'Telegram / WhatsApp button',
       ],
       highlight: false,

@@ -151,6 +151,7 @@ export interface ForecastData {
 }
 
 export interface AdvancedAnalyticsResponse extends MasterAnalyticsResponse {
+  bookingsCount?: number;
   conversion: ConversionMetrics;
   trends: TrendAnalysis;
   comparison: ComparisonData;

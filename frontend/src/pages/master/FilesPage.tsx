@@ -77,19 +77,23 @@ export default function FilesPage() {
   if (photos.isError) return <ErrorState error={photos.error} onRetry={photos.refetch} />;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
-      <PageHeader title={t('files.title')} subtitle={t('files.subtitle', { limit })} />
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8 lg:px-8">
+      <div className="mb-8">
+        <PageHeader title={t('files.title')} subtitle={t('files.subtitle', { limit })} />
+      </div>
 
-      <Card className="mb-6 overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
-          <div>
-            <div className="flex items-center gap-2">
-              <CloudUpload className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
-              <h2 className="text-lg font-bold">{t('files.upload')}</h2>
+      <Card className="mb-6 overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
+        <div className="border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-blue-500/10 p-2 text-blue-600 dark:text-blue-500">
+              <CloudUpload className="size-5" />
             </div>
-            <p className="mt-1 text-sm text-muted-foreground">{t('files.uploadSubtitle')}</p>
+            <div>
+              <h2 className="text-lg font-semibold text-foreground tracking-tight">{t('files.upload')}</h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">{t('files.uploadSubtitle')}</p>
+            </div>
           </div>
-          <Button asChild disabled={up.isLoading || reached || !isVerified} className="border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
+          <Button asChild disabled={up.isLoading || reached || !isVerified} className="border-0 font-semibold bg-amber-600 text-white shadow-md transition-all hover:bg-amber-700 hover:shadow-lg dark:bg-amber-600 dark:hover:bg-amber-500">
             <label className="flex cursor-pointer items-center gap-2">
               <CloudUpload className="size-4" />
               {!isVerified
@@ -109,8 +113,8 @@ export default function FilesPage() {
             </label>
           </Button>
         </div>
-        <CardContent className="px-4 py-4 sm:px-6">
-          <Alert className="rounded-lg">
+        <CardContent className="p-6">
+          <Alert className="rounded-lg border-slate-100 dark:border-white/[0.06] bg-slate-50/50 dark:bg-white/[0.04]">
             <AlertDescription className="space-y-1">
               <p>• {t('files.onlyImagesRule')}</p>
               <p>• {t('files.galleryLimitRule', { limit, current: items.length })}</p>
@@ -120,15 +124,19 @@ export default function FilesPage() {
         </CardContent>
       </Card>
 
-      <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
-        <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
-          <ImageIcon className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
-          <div>
-            <h2 className="text-lg font-bold">{t('files.myGallery')}</h2>
-            <p className="text-sm text-muted-foreground">{t('files.myGallerySubtitle')}</p>
+      <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
+        <div className="border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-500">
+              <ImageIcon className="size-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-foreground tracking-tight">{t('files.myGallery')}</h2>
+              <p className="mt-0.5 text-sm text-muted-foreground">{t('files.myGallerySubtitle')}</p>
+            </div>
           </div>
         </div>
-        <CardContent className="px-4 py-6 sm:px-6">
+        <CardContent className="p-6">
           {!items.length ? (
             <EmptyState
               title={t('files.noPhotosYet')}

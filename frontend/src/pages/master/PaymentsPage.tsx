@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CreditCard, DollarSign, Clock, Calendar, Filter } from 'lucide-react';
+import { CreditCard, DollarSign, Clock, Calendar } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { usePaymentsMyQuery } from '@/features/payments/paymentsApi';
 import { LoadingState, ErrorState } from '@/components/common/States';
@@ -76,20 +76,24 @@ export default function PaymentsPage() {
   const getTariffTypeLabel = (type: string) => t(`payments.tariff.${type.toLowerCase()}`);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 md:py-8">
-      <PageHeader title={t('payments.title')} subtitle={t('payments.subtitle')} />
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8 lg:px-8">
+      <div className="mb-8">
+        <PageHeader title={t('payments.title')} subtitle={t('payments.subtitle')} />
+      </div>
 
-      <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border dark:border-white/[0.08] bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-2">
-            <Filter className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />
-            <h2 className="text-lg font-bold text-foreground">{t('payments.myPayments')}</h2>
+      <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
+        <div className="border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-500">
+              <CreditCard className="size-5" />
+            </div>
+            <h2 className="text-lg font-semibold text-foreground tracking-tight">{t('payments.myPayments')}</h2>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
               <Label className="sr-only">{t('payments.status')}</Label>
               <Select value={statusFilter} onValueChange={(v) => setStatusFilter(v as PaymentFilterStatus)}>
-                <SelectTrigger className="min-w-[180px] rounded-lg">
+                <SelectTrigger className="min-w-[180px] rounded-lg border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.06]">
                   <SelectValue placeholder={t('payments.status')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -105,7 +109,7 @@ export default function PaymentsPage() {
             <div className="flex items-center gap-2">
               <Label className="sr-only">{t('payments.sortBy')}</Label>
               <Select value={sortOrder} onValueChange={(v) => setSortOrder(v as SortOrderNewestOldest)}>
-                <SelectTrigger className="min-w-[180px] rounded-lg">
+                <SelectTrigger className="min-w-[180px] rounded-lg border-slate-200 dark:border-white/[0.08] bg-white dark:bg-white/[0.06]">
                   <SelectValue placeholder={t('payments.sortBy')} />
                 </SelectTrigger>
                 <SelectContent>
@@ -117,7 +121,7 @@ export default function PaymentsPage() {
           </div>
         </div>
 
-        <CardContent className="px-4 py-6 sm:px-6">
+        <CardContent className="p-6">
           {filteredAndSortedItems.length === 0 ? (
             <EmptyState title={t('payments.noPaymentsYet')} description={t('payments.noPaymentsDescription')} />
           ) : (
@@ -125,7 +129,7 @@ export default function PaymentsPage() {
               {filteredAndSortedItems.map((payment) => (
                 <Card
                   key={payment.id}
-                  className="border-border dark:border-white/[0.08] transition-all duration-200 hover:border-amber-500/50 hover:shadow-md"
+                  className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/30 dark:backdrop-blur-sm shadow-[0_2px_10px_-3px_rgba(6,81,237,0.06)] hover:shadow-[0_6px_24px_rgb(0,0,0,0.06)] dark:shadow-none dark:hover:bg-white/[0.03] transition-all duration-300"
                 >
                   <CardContent className="space-y-4 p-4 sm:p-6">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -149,7 +153,7 @@ export default function PaymentsPage() {
                       <StatusChip kind="payment" value={payment?.status} />
                     </div>
 
-                    <Separator />
+                    <Separator className="bg-slate-100 dark:bg-white/[0.08]" />
 
                     <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                       {payment?.paidAt && (

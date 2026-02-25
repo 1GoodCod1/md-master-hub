@@ -44,6 +44,44 @@ export class LeadsService {
       premiumPaymentSessionId,
     } = createLeadDto;
 
+    const clientId: string | null =
+      authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
+
+    let resolvedClientName = clientName?.trim() || null;
+    let resolvedClientPhone = clientPhone?.trim() || null;
+
+    // If client is authenticated, prefer data from their profile
+    if (clientId) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: clientId },
+        select: { firstName: true, lastName: true, phone: true },
+      });
+
+      if (user) {
+        if (!resolvedClientName) {
+          const full = [user.firstName, user.lastName]
+            .filter(Boolean)
+            .join(' ')
+            .trim();
+          if (full) resolvedClientName = full;
+        }
+        if (!resolvedClientPhone && user.phone) {
+          resolvedClientPhone = user.phone;
+        }
+      }
+    }
+
+    // If phone is still missing, we cannot create a lead
+    if (!resolvedClientPhone) {
+      throw new BadRequestException(
+        'Client phone number is missing. Please add it in your profile.',
+      );
+    }
+
+    // Propagate resolved values back to DTO for spam checks and downstream services
+    createLeadDto.clientPhone = resolvedClientPhone;
+    createLeadDto.clientName = resolvedClientName ?? undefined;
+
     // 1. Валидация (Мастер, Права, Файлы)
     const master = await this.validationService.validateCreate(
       masterId,
@@ -60,27 +98,9 @@ export class LeadsService {
     }
 
     // 4. Определение clientId и расчет Spam Score
-    const clientId: string | null =
-      authUser?.id && authUser?.role === 'CLIENT' ? authUser.id : null;
     const spamScore = isPremium
       ? 0
       : this.spamService.calculateSpamScore(createLeadDto);
-
-    // 4.0. Если clientName пусто и клиент залогинен — взять имя из профиля User
-    let resolvedClientName = clientName?.trim() || null;
-    if (!resolvedClientName && clientId) {
-      const user = await this.prisma.user.findUnique({
-        where: { id: clientId },
-        select: { firstName: true, lastName: true },
-      });
-      if (user) {
-        const full = [user.firstName, user.lastName]
-          .filter(Boolean)
-          .join(' ')
-          .trim();
-        if (full) resolvedClientName = full;
-      }
-    }
 
     // 4.1. Проверка на существующую открытую заявку от этого клиента к этому мастеру
     if (clientId) {
@@ -104,7 +124,7 @@ export class LeadsService {
     const lead = await this.prisma.lead.create({
       data: {
         masterId,
-        clientPhone,
+        clientPhone: resolvedClientPhone,
         clientName: resolvedClientName,
         clientId,
         message,
@@ -163,8 +183,8 @@ export class LeadsService {
       master.user.phone,
       {
         leadId: lead.id,
-        clientName,
-        clientPhone,
+        clientName: resolvedClientName || undefined,
+        clientPhone: resolvedClientPhone,
         message,
         isPremium,
       },
@@ -191,8 +211,8 @@ export class LeadsService {
     try {
       await this.inAppNotifications.notifyNewLead(master.userId, {
         leadId: lead.id,
-        clientName: clientName || undefined,
-        clientPhone,
+        clientName: resolvedClientName || undefined,
+        clientPhone: resolvedClientPhone,
         masterId,
       });
     } catch (err) {

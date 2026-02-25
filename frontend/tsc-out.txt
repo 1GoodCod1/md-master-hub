@@ -1,0 +1,2 @@
+﻿src/pages/master/DashboardPage.tsx(196,22): error TS2304: Cannot find name 'leadsToday'.
+src/pages/master/DashboardPage.tsx(198,22): error TS2304: Cannot find name 'leadsToday'.

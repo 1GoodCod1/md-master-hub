@@ -11,7 +11,7 @@ import {
   AlertCircle,
   Filter,
 } from 'lucide-react';
-import { useEffect } from 'react';
+
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -102,91 +102,209 @@ export default function LeadDetailsPage() {
     (typeof lead?.clientName === 'string' && lead.clientName.trim()) || fromClient || String(t('leads.client'));
 
   const sectionHeader = (icon: React.ReactNode, title: string, subtitle: string) => (
-    <div className="flex items-center gap-2 border-b border-border bg-gradient-to-br from-amber-500/10 to-orange-500/10 dark:from-amber-600/15 dark:to-orange-600/15 px-4 py-4 sm:px-6">
-      {icon}
+    <div className="flex items-center gap-3 border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5">
+      <div className="rounded-lg bg-amber-500/10 p-2 text-amber-600 dark:text-amber-500">
+        {icon}
+      </div>
       <div>
-        <h2 className="text-base font-bold">{title}</h2>
-        <p className="text-sm text-muted-foreground">{subtitle}</p>
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">{title}</h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">{subtitle}</p>
       </div>
     </div>
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 md:py-8">
-      <PageHeader
-        title={t('leads.leadDetailsTitle', { id: String(lead?.id ?? '').slice(0, 8) })}
-        subtitle={lead?.createdAt ? formatDateTimeString(lead.createdAt as string, getLocaleFromLanguage(i18n.language)) : ''}
-        crumbs={[
-          { label: t('dashboard.title'), to: '/dashboard' },
-          { label: t('leads.title'), to: '/dashboard/leads' },
-          { label: t('leads.details') },
-        ]}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button onClick={handleOpenChat} disabled={isCreatingChat} className="gap-2 border-0 font-semibold bg-amber-600 text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-xl dark:bg-amber-700 dark:hover:bg-amber-600">
-              {isCreatingChat ? (
-                <Loader2 className="size-4 animate-spin" />
-              ) : (
-                <MessageCircle className="size-4" />
-              )}
-              {existingConversation ? t('leads.openChat') : t('leads.startChat')}
-            </Button>
-            <Button asChild className="gap-2 border-0 font-semibold bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40">
-              <RouterLink to="/dashboard/leads">
-                <ArrowLeft className="size-4" />
-                {t('common.back')}
-              </RouterLink>
-            </Button>
-          </div>
-        }
-      />
+    <div className="mx-auto max-w-6xl px-4 py-6 md:py-8 lg:px-8">
+      <div className="mb-8">
+        <PageHeader
+          title={t('leads.leadDetailsTitle', { id: String(lead?.id ?? '').slice(0, 8) })}
+          subtitle={lead?.createdAt ? formatDateTimeString(lead.createdAt as string, getLocaleFromLanguage(i18n.language)) : ''}
+          crumbs={[
+            { label: t('dashboard.title'), to: '/dashboard' },
+            { label: t('leads.title'), to: '/dashboard/leads' },
+            { label: t('leads.details') },
+          ]}
+          actions={
+            <div className="flex flex-wrap items-center gap-3">
+              <Button asChild className="gap-2 border border-slate-200 bg-white font-semibold text-slate-700 shadow-sm transition-all hover:bg-slate-50 hover:text-slate-900 dark:border-white/[0.08] dark:bg-transparent dark:text-amber-400 dark:hover:bg-white/[0.05]">
+                <RouterLink to="/dashboard/leads">
+                  <ArrowLeft className="size-4" />
+                  {t('common.back')}
+                </RouterLink>
+              </Button>
+              <Button onClick={handleOpenChat} disabled={isCreatingChat} className="gap-2 border-0 font-semibold bg-amber-600 text-white shadow-md transition-all hover:-translate-y-0.5 hover:bg-amber-700 hover:shadow-lg dark:bg-amber-700 dark:hover:bg-amber-600">
+                {isCreatingChat ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <MessageCircle className="size-4" />
+                )}
+                {existingConversation ? t('leads.openChat') : t('leads.startChat')}
+              </Button>
+            </div>
+          }
+        />
+      </div>
 
-      <div className="grid gap-6 md:grid-cols-1">
-        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
-          {sectionHeader(
-            <User className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
-            t('leads.client'),
-            t('leads.contactDetails')
-          )}
-          <CardContent className="space-y-4 px-4 py-6 sm:px-6">
-            <div>
-              <h3 className="text-xl font-bold">{String(clientName)}</h3>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Phone className="size-4 opacity-70" />
-                <span>{String(lead?.clientPhone ?? '—')}</span>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8">
+        {/* Main Content Column */}
+        <div className="lg:col-span-8 flex flex-col gap-6 md:gap-8">
+          <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
+            {sectionHeader(
+              <User className="size-5" />,
+              t('leads.client'),
+              t('leads.contactDetails')
+            )}
+            <CardContent className="space-y-5 px-6 py-6 sm:px-8">
+              <div>
+                <h3 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2">{String(clientName)}</h3>
+                <div className="flex items-center gap-2 text-slate-600 dark:text-slate-400 font-medium group cursor-pointer hover:text-amber-600 dark:hover:text-amber-400 transition-colors w-max">
+                  <Phone className="size-4 opacity-70 group-hover:opacity-100 transition-opacity" />
+                  <span>{String(lead?.clientPhone ?? '—')}</span>
+                </div>
               </div>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusChip kind="lead" value={status as string} />
-              {typeof lead?.spamScore === 'number' && (
-                <Badge variant="secondary" className="font-semibold">
-                  {String(t('leads.spamScore', { score: lead.spamScore }))}
-                </Badge>
+
+              <div className="pt-2 max-w-sm">
+                <LeadStatusProgress status={status as string} />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
+            {sectionHeader(
+              <MessageSquare className="size-5" />,
+              t('leads.message'),
+              t('leads.clientRequest')
+            )}
+            <CardContent className="px-6 py-6 sm:px-8">
+              <div className="rounded-xl border border-slate-100 dark:border-white/[0.08] bg-slate-50/50 dark:bg-white/[0.04] p-5 shadow-inner">
+                <p className="whitespace-pre-wrap font-medium leading-relaxed text-slate-700 dark:text-slate-300 text-lg">
+                  {String(lead?.message ?? '—')}
+                </p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300">
+            {sectionHeader(
+              <Paperclip className="size-5" />,
+              t('leads.files'),
+              t('leads.attachmentsCount', { current: files.length, limit: 10 })
+            )}
+            <CardContent className="px-6 py-6 sm:px-8">
+              {files.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-8 text-center bg-slate-50/50 dark:bg-white/[0.04] rounded-xl border border-dashed border-slate-200 dark:border-white/[0.12]">
+                  <Paperclip className="size-8 text-slate-400 dark:text-slate-600 mb-3 opacity-50" />
+                  <p className="font-medium text-slate-500 dark:text-slate-400">{t('leads.noFilesAttached')}</p>
+                </div>
+              ) : (
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-2">
+                  {files.map((x: unknown) => {
+                    const item = x as { file?: Record<string, unknown>; id?: string };
+                    const f = item?.file ?? item;
+                    const file = f as { path?: string; mimetype?: string; filename?: string; size?: number; id?: string };
+                    const url = mediaUrl(file?.path);
+                    const isImage =
+                      typeof file?.mimetype === 'string'
+                        ? file.mimetype.startsWith('image/')
+                        : /\.(png|jpe?g|webp|gif)$/i.test(String(file?.path));
+
+                    return (
+                      <Card key={file?.id ?? item?.id} className="overflow-hidden border border-slate-200 dark:border-white/[0.08] transition-all duration-300 hover:border-amber-500/50 hover:shadow-lg group">
+                        {isImage ? (
+                          <button
+                            type="button"
+                            className="block w-full cursor-pointer border-0 bg-slate-100 dark:bg-neutral-900 p-0 overflow-hidden relative"
+                            onClick={() => window.open(url, '_blank')}
+                          >
+                            <img
+                              src={url}
+                              alt={file?.filename ?? 'file'}
+                              className="h-48 w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                            />
+                            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors duration-300" />
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="flex h-48 w-full items-center justify-center bg-slate-50 dark:bg-muted/50 transition-colors hover:bg-slate-100 dark:hover:bg-muted"
+                            onClick={() => window.open(url, '_blank')}
+                          >
+                            <div className="flex flex-col items-center gap-2">
+                              <Paperclip className="size-12 text-slate-400 dark:text-muted-foreground opacity-60" />
+                              <span className="max-w-[220px] truncate px-4 text-sm font-medium text-slate-600 dark:text-muted-foreground" title={file?.filename}>
+                                {file?.filename ?? 'Attachment'}
+                              </span>
+                            </div>
+                          </button>
+                        )}
+                        <div className="space-y-3 p-4 bg-white dark:bg-black/40">
+                          <div>
+                            <p className="truncate text-[15px] font-bold text-slate-900 dark:text-slate-100" title={file?.filename}>
+                              {file?.filename ?? 'Attachment'}
+                            </p>
+                            <p className="text-[13px] font-medium text-slate-500 dark:text-muted-foreground mt-0.5">
+                              {typeof file?.size === 'number' ? `${Math.round(file.size / 1024)} KB` : '—'}
+                            </p>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              className="flex-1 gap-1 border-0 font-semibold bg-amber-600 text-white shadow-sm transition-all hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600"
+                              onClick={() => window.open(url, '_blank')}
+                            >
+                              <ExternalLink className="size-3.5" />
+                              {t('common.open')}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="gap-1 font-semibold border-slate-200 dark:border-white/[0.1] hover:bg-slate-50 dark:hover:bg-white/[0.05]"
+                              onClick={() => {
+                                navigator.clipboard.writeText(url);
+                                toast.success(t('common.copied'));
+                              }}
+                            >
+                              <Copy className="size-3.5" />
+                              {t('common.copy')}
+                            </Button>
+                          </div>
+                        </div>
+                      </Card>
+                    );
+                  })}
+                </div>
               )}
-            </div>
+            </CardContent>
+          </Card>
+        </div>
 
-            <div className="pt-2 max-w-sm">
-              <LeadStatusProgress status={status as string} />
-            </div>
-          </CardContent>
-        </Card>
+        {/* Sidebar Column */}
+        <div className="lg:col-span-4 flex flex-col gap-6 md:gap-8">
+          <Card className="overflow-hidden border-transparent dark:border-white/[0.08] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.06)] dark:shadow-none transition-all duration-300 sticky top-6">
+            {sectionHeader(
+              <Filter className="size-5" />,
+              t('leads.management'),
+              t('leads.manageStatusSubtitle')
+            )}
+            <CardContent className="space-y-6 px-6 py-6 sm:px-8">
 
-        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
-          {sectionHeader(
-            <Filter className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
-            t('leads.management'),
-            t('leads.manageStatusSubtitle', 'Управление статусом и действиями')
-          )}
-          <CardContent className="space-y-4 px-4 py-6 sm:px-6">
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="space-y-1.5 flex-1 min-w-[200px]">
-                <h4 className="text-sm font-bold">{t('leads.currentStatus')}</h4>
+              <div className="flex flex-wrap items-center gap-3 bg-slate-50 dark:bg-white/[0.02] p-4 rounded-xl border border-slate-100 dark:border-white/[0.05]">
+                <StatusChip kind="lead" value={status as string} />
+                {typeof lead?.spamScore === 'number' && (
+                  <Badge variant="secondary" className="font-semibold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-400 border-0">
+                    {String(t('leads.spamScore', { score: lead.spamScore }))}
+                  </Badge>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-sm font-bold text-slate-700 dark:text-slate-300">{t('leads.currentStatus')}</h4>
                 <Select
                   value={(status as LeadStatus) ?? 'NEW'}
                   onValueChange={(v) => onChangeStatus(v as LeadStatus)}
                   disabled={isUpdatingStatus || isClosed}
                 >
-                  <SelectTrigger className="w-full sm:max-w-xs rounded-lg">
+                  <SelectTrigger className="w-full rounded-xl border-slate-200 dark:border-white/[0.12] bg-white dark:bg-black/40 dark:backdrop-blur-xl shadow-sm hover:border-slate-300 transition-colors h-11">
                     <SelectValue placeholder={t('leads.setStatus')} />
                   </SelectTrigger>
                   <SelectContent>
@@ -198,131 +316,31 @@ export default function LeadDetailsPage() {
                   </SelectContent>
                 </Select>
                 {isClosed && (
-                  <p className="text-xs text-muted-foreground italic pt-1">
-                    {t('leads.statusLocked', 'Этот лид закрыт, изменение статуса невозможно')}
+                  <p className="text-sm text-slate-500 dark:text-slate-400 italic pt-2 font-medium">
+                    {t('leads.statusLocked')}
                   </p>
                 )}
               </div>
 
               {!isClosed && (
-                <Button
-                  variant="destructive"
-                  onClick={() => {
-                    if (window.confirm(t('leads.confirmSpam'))) {
-                      onChangeStatus('SPAM');
-                    }
-                  }}
-                  className="gap-2 shadow-lg"
-                >
-                  <AlertCircle className="size-4" />
-                  {t('leads.markAsSpam', 'Пометить как спам')}
-                </Button>
+                <div className="pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      if (window.confirm(t('leads.confirmSpam'))) {
+                        onChangeStatus('SPAM');
+                      }
+                    }}
+                    className="w-full gap-2 border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100 hover:text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-400 dark:hover:bg-rose-900/50 shadow-sm font-semibold h-11 transition-colors"
+                  >
+                    <AlertCircle className="size-4" />
+                    {t('leads.markAsSpam')}
+                  </Button>
+                </div>
               )}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
-          {sectionHeader(
-            <MessageSquare className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
-            t('leads.message'),
-            t('leads.clientRequest')
-          )}
-          <CardContent className="px-4 py-6 sm:px-6">
-            <div className="rounded-lg border border-border bg-muted/30 p-4">
-              <p className="whitespace-pre-wrap font-medium leading-relaxed">
-                {String(lead?.message ?? '—')}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="overflow-hidden border-border dark:border-white/[0.08] shadow-sm">
-          {sectionHeader(
-            <Paperclip className="size-5 text-amber-600 dark:text-amber-500 opacity-80" />,
-            t('leads.files'),
-            t('leads.attachmentsCount', { current: files.length, limit: 10 })
-          )}
-          <CardContent className="px-4 py-6 sm:px-6">
-            {files.length === 0 ? (
-              <p className="italic text-muted-foreground">{t('leads.noFilesAttached')}</p>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {files.map((x: unknown) => {
-                  const item = x as { file?: Record<string, unknown>; id?: string };
-                  const f = item?.file ?? item;
-                  const file = f as { path?: string; mimetype?: string; filename?: string; size?: number; id?: string };
-                  const url = mediaUrl(file?.path);
-                  const isImage =
-                    typeof file?.mimetype === 'string'
-                      ? file.mimetype.startsWith('image/')
-                      : /\.(png|jpe?g|webp|gif)$/i.test(String(file?.path));
-
-                  return (
-                    <Card key={file?.id ?? item?.id} className="overflow-hidden border-border dark:border-white/[0.08] transition-all hover:border-amber-500/50 hover:shadow-md">
-                      {isImage ? (
-                        <button
-                          type="button"
-                          className="block w-full cursor-pointer border-0 bg-transparent p-0"
-                          onClick={() => window.open(url, '_blank')}
-                        >
-                          <img
-                            src={url}
-                            alt={file?.filename ?? 'file'}
-                            className="h-44 w-full object-cover transition-transform hover:scale-[1.02]"
-                          />
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          className="flex h-44 w-full items-center justify-center bg-muted/50 transition-colors hover:bg-muted"
-                          onClick={() => window.open(url, '_blank')}
-                        >
-                          <div className="flex flex-col items-center gap-1">
-                            <Paperclip className="size-10 text-muted-foreground opacity-50" />
-                            <span className="max-w-[220px] truncate text-xs text-muted-foreground" title={file?.filename}>
-                              {file?.filename ?? 'Attachment'}
-                            </span>
-                          </div>
-                        </button>
-                      )}
-                      <div className="space-y-2 p-3">
-                        <p className="truncate text-sm font-bold" title={file?.filename}>
-                          {file?.filename ?? 'Attachment'}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {typeof file?.size === 'number' ? `${Math.round(file.size / 1024)} KB` : '—'}
-                        </p>
-                        <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            className="gap-1 border-0 font-semibold bg-amber-600 text-white shadow-sm transition-all hover:bg-amber-700 dark:bg-amber-700 dark:hover:bg-amber-600"
-                            onClick={() => window.open(url, '_blank')}
-                          >
-                            <ExternalLink className="size-3.5" />
-                            {t('common.open')}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="gap-1 font-semibold"
-                            onClick={() => {
-                              navigator.clipboard.writeText(url);
-                              toast.success(t('common.copied'));
-                            }}
-                          >
-                            <Copy className="size-3.5" />
-                            {t('common.copyLink')}
-                          </Button>
-                        </div>
-                      </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

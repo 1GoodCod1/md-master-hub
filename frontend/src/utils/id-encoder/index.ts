@@ -1,4 +1,9 @@
-const SECRET = import.meta.env.VITE_ID_ENCRYPTION_SECRET || 'mm-secret-2024';
+const SECRET = (import.meta.env.VITE_ID_ENCRYPTION_SECRET as string)?.trim();
+if (!SECRET) {
+  throw new Error(
+    'VITE_ID_ENCRYPTION_SECRET must be set in .env. Add: VITE_ID_ENCRYPTION_SECRET=<your-secret>',
+  );
+}
 
 export function encodeId(id: string): string {
   try {
@@ -20,7 +25,7 @@ export function decodeId(encoded: string): string | null {
 
     if (secret !== SECRET || !id) return null;
     return id;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

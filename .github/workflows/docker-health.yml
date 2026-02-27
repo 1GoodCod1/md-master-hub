@@ -34,6 +34,7 @@ jobs:
           VITE_WS_URL=ws://localhost:4000
           VITE_ENV=development
           VITE_USE_HTTPONLY=true
+          VITE_ID_ENCRYPTION_SECRET=test-encryption-secret-32chars
           EOF
 
       - name: Start full stack

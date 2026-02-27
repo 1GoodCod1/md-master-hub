@@ -48,14 +48,24 @@ describe('LoginService', () => {
     },
   } as unknown as jest.Mocked<CacheService>;
 
+  const lockout = {
+    checkLocked: jest.fn().mockResolvedValue(undefined),
+    recordFailed: jest.fn().mockResolvedValue(undefined),
+    clearLockout: jest.fn().mockResolvedValue(undefined),
+  };
+
   let service: LoginService;
 
   beforeEach(() => {
     jest.clearAllMocks();
+    lockout.checkLocked.mockResolvedValue(undefined);
+    lockout.recordFailed.mockResolvedValue(undefined);
+    lockout.clearLockout.mockResolvedValue(undefined);
     service = new LoginService(
       prisma as unknown as PrismaService,
       tokenService,
       cache,
+      lockout as never,
     );
   });
 
@@ -81,6 +91,10 @@ describe('LoginService', () => {
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
 
+    expect(lockout.recordFailed).toHaveBeenCalledWith(
+      'user@example.com',
+      '127.0.0.1',
+    );
     expect(prisma.loginHistory.create).toHaveBeenCalledWith({
       data: expect.objectContaining({
         userId: 'u1',
@@ -150,6 +164,10 @@ describe('LoginService', () => {
       }),
     });
 
+    expect(lockout.clearLockout).toHaveBeenCalledWith(
+      'user@example.com',
+      '127.0.0.1',
+    );
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(cache.del).toHaveBeenCalledWith('user:u1:profile');
     expect(cache.del).toHaveBeenCalledWith('user:u1:master-profile');

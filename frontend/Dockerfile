@@ -7,10 +7,13 @@ WORKDIR /app
 ARG VITE_API_URL=http://localhost:4000
 ARG VITE_WS_URL=ws://localhost:4000
 ARG VITE_ENV=production
+# Required: must match backend ID_ENCRYPTION_SECRET (default for CI only)
+ARG VITE_ID_ENCRYPTION_SECRET=test-encryption-secret-32chars
 
 ENV VITE_API_URL=$VITE_API_URL \
     VITE_WS_URL=$VITE_WS_URL \
-    VITE_ENV=$VITE_ENV
+    VITE_ENV=$VITE_ENV \
+    VITE_ID_ENCRYPTION_SECRET=$VITE_ID_ENCRYPTION_SECRET
 
 # Copy dependency files for better layer caching
 COPY package*.json ./

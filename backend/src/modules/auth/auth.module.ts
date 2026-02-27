@@ -17,6 +17,7 @@ import { RegistrationService } from './services/registration.service';
 import { PasswordResetService } from './services/password-reset.service';
 import { LoginService } from './services/login.service';
 import { RefreshCookieService } from './services/refresh-cookie.service';
+import { AuthLockoutService } from './services/auth-lockout.service';
 
 @Module({
   imports: [
@@ -49,6 +50,7 @@ import { RefreshCookieService } from './services/refresh-cookie.service';
     PasswordResetService,
     LoginService,
     RefreshCookieService,
+    AuthLockoutService,
   ],
   exports: [AuthService],
 })

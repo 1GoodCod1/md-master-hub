@@ -71,6 +71,7 @@ jobs:
           cache-to: type=gha,mode=max
           build-args: |
             NODE_ENV=production
+            VITE_ID_ENCRYPTION_SECRET=test-encryption-secret-32chars
 
       - name: Test Docker image (${{ matrix.service }})
         run: |

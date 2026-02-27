@@ -12,6 +12,7 @@ import { Prisma, SenderType } from '@prisma/client';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import { isOutOfHours } from './utils/is-out-of-hours.util';
 import { CacheService } from '../shared/cache/cache.service';
+import { sanitizeStrict } from '../shared/utils/sanitize-html.util';
 
 /** Minimal user for chat - HTTP has full JwtUser, WebSocket has { id, role } */
 type ChatUser = Pick<JwtUser, 'id' | 'role'>;
@@ -422,12 +423,14 @@ export class ChatService {
         ? 'MASTER'
         : 'CLIENT';
 
+    const sanitizedContent = sanitizeStrict(dto.content?.trim() ?? '');
+
     const message: MessageWithFiles = await this.prisma.message.create({
       data: {
         conversationId,
         senderId: user.id,
         senderType,
-        content: dto.content,
+        content: sanitizedContent,
         files: dto.fileIds?.length
           ? {
               create: dto.fileIds.map((fileId) => ({

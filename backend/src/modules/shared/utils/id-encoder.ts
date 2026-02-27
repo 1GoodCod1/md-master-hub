@@ -3,10 +3,16 @@
  * Использует base64url кодирование с секретом
  * Простая реализация для совместимости с frontend
  *
- * В production установите переменную окружения ID_ENCRYPTION_SECRET
+ * ОБЯЗАТЕЛЬНО: установите ID_ENCRYPTION_SECRET в .env (dev и prod).
+ * Генерация: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
  */
 
-const SECRET = process.env.ID_ENCRYPTION_SECRET || 'mm-secret-2024';
+const SECRET = process.env.ID_ENCRYPTION_SECRET?.trim();
+if (!SECRET) {
+  throw new Error(
+    'ID_ENCRYPTION_SECRET must be set. Add to .env: ID_ENCRYPTION_SECRET=<32-char-secret>',
+  );
+}
 
 /**
  * Кодирование ID в безопасный формат для URL

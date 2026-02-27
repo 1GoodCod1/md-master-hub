@@ -8,6 +8,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import { LoginDto } from '../dto/login.dto';
 import { TokenService } from './token.service';
 import { CacheService } from '../../shared/cache/cache.service';
+import { AuthLockoutService } from './auth-lockout.service';
 
 @Injectable()
 export class LoginService {
@@ -15,6 +16,7 @@ export class LoginService {
     private readonly prisma: PrismaService,
     private readonly tokenService: TokenService,
     private readonly cache: CacheService,
+    private readonly lockout: AuthLockoutService,
   ) {}
 
   /**
@@ -22,6 +24,9 @@ export class LoginService {
    */
   async login(loginDto: LoginDto, ipAddress?: string, userAgent?: string) {
     const { email, password } = loginDto;
+
+    // 0. Проверка блокировки (account lockout после 5 неудачных попыток)
+    await this.lockout.checkLocked(email, ipAddress);
 
     // 1. Поиск пользователя
     const user = await this.prisma.user.findUnique({
@@ -39,6 +44,7 @@ export class LoginService {
     // 3. Валидация пароля и логирование неудачных попыток
     if (!user || !(await bcrypt.compare(password, user.password))) {
       if (user) {
+        await this.lockout.recordFailed(email, ipAddress);
         await this.logLoginAttempt(
           user.id,
           false,
@@ -46,6 +52,8 @@ export class LoginService {
           userAgent,
           'Invalid password',
         );
+      } else if (ipAddress) {
+        await this.lockout.recordFailed(undefined, ipAddress);
       }
       throw new UnauthorizedException('Invalid credentials');
     }
@@ -61,6 +69,9 @@ export class LoginService {
       );
       throw new UnauthorizedException('Account is banned');
     }
+
+    // 4a. Сброс блокировки при успешном входе
+    await this.lockout.clearLockout(email, ipAddress);
 
     // 5. Генерация токенов
     const accessToken = this.tokenService.generateAccessToken(user);

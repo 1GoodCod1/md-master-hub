@@ -1,3 +1,4 @@
+process.env.ID_ENCRYPTION_SECRET = 'test-encryption-secret-32chars!!';
 import {
   encodeId,
   decodeId,

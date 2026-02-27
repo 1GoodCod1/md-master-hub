@@ -58,4 +58,15 @@ describe('Bookings API (e2e)', () => {
         endTime: new Date(Date.now() + 3600000).toISOString(),
       })
       .expect(401));
+
+  it('GET /bookings/master/:masterId returns bookings or requires auth', async () => {
+    if (!masterId) return;
+    const res = await request(app.getHttpServer()).get(
+      `/bookings/master/${masterId}`,
+    );
+    expect([200, 401]).toContain(res.status);
+  });
+
+  it('GET /bookings/my-bookings requires auth', () =>
+    request(app.getHttpServer()).get('/bookings/my-bookings').expect(401));
 });

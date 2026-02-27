@@ -57,4 +57,20 @@ describe('App API (e2e)', () => {
         const body = res.body as Record<string, unknown>;
         expect(body.status).toBe('alive');
       }));
+
+  it('GET /version returns version info', () =>
+    request(app.getHttpServer())
+      .get('/version')
+      .expect(200)
+      .expect((res) => {
+        const body = res.body as Record<string, unknown>;
+        expect(body).toBeDefined();
+      }));
+
+  it('GET /readiness returns readiness status', () =>
+    request(app.getHttpServer())
+      .get('/readiness')
+      .expect((res) => {
+        expect([200, 503]).toContain(res.status);
+      }));
 });

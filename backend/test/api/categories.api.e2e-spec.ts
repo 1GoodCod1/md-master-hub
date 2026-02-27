@@ -26,4 +26,29 @@ describe('Categories API (e2e)', () => {
       .expect((res) => {
         expect(Array.isArray(res.body)).toBe(true);
       }));
+
+  it('GET /categories/:id returns category when exists', async () => {
+    const listRes = await request(app.getHttpServer()).get('/categories');
+    const list = listRes.body as unknown[];
+    if (
+      list.length > 0 &&
+      list[0] &&
+      typeof list[0] === 'object' &&
+      'id' in list[0]
+    ) {
+      const id = (list[0] as { id: string }).id;
+      await request(app.getHttpServer()).get(`/categories/${id}`).expect(200);
+    }
+  });
+
+  it('GET /categories/stats/overview returns stats or requires auth', () =>
+    request(app.getHttpServer())
+      .get('/categories/stats/overview')
+      .expect((res) => expect([200, 401]).toContain(res.status)));
+
+  it('POST /categories requires auth', () =>
+    request(app.getHttpServer())
+      .post('/categories')
+      .send({ name: 'Test', slug: 'test' })
+      .expect(401));
 });

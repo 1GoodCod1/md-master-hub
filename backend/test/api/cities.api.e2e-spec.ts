@@ -26,4 +26,29 @@ describe('Cities API (e2e)', () => {
       .expect((res) => {
         expect(Array.isArray(res.body)).toBe(true);
       }));
+
+  it('GET /cities/:id returns city when exists', async () => {
+    const listRes = await request(app.getHttpServer()).get('/cities');
+    const list = listRes.body as unknown[];
+    if (
+      list.length > 0 &&
+      list[0] &&
+      typeof list[0] === 'object' &&
+      'id' in list[0]
+    ) {
+      const id = (list[0] as { id: string }).id;
+      await request(app.getHttpServer()).get(`/cities/${id}`).expect(200);
+    }
+  });
+
+  it('GET /cities/stats/overview returns stats or requires auth', () =>
+    request(app.getHttpServer())
+      .get('/cities/stats/overview')
+      .expect((res) => expect([200, 401]).toContain(res.status)));
+
+  it('POST /cities requires auth', () =>
+    request(app.getHttpServer())
+      .post('/cities')
+      .send({ name: 'Test', slug: 'test' })
+      .expect(401));
 });

@@ -95,6 +95,19 @@ describe('Auth API (e2e)', () => {
         .expect(401));
   });
 
+  describe('GET /auth/early-bird-status', () => {
+    it('returns early bird status', () =>
+      request(app.getHttpServer()).get('/auth/early-bird-status').expect(200));
+  });
+
+  describe('POST /auth/forgot-password', () => {
+    it('accepts valid email', () =>
+      request(app.getHttpServer())
+        .post('/auth/forgot-password')
+        .send({ email: testEmail })
+        .expect((res) => expect([200, 202, 404]).toContain(res.status)));
+  });
+
   describe('GET /auth/me', () => {
     let token: string;
 

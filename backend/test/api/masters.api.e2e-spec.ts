@@ -39,4 +39,33 @@ describe('Masters API (e2e)', () => {
 
   it('GET /masters/landing-stats returns stats', () =>
     request(app.getHttpServer()).get('/masters/landing-stats').expect(200));
+
+  it('GET /masters/popular returns list', () =>
+    request(app.getHttpServer()).get('/masters/popular').expect(200));
+
+  it('GET /masters/new returns list', () =>
+    request(app.getHttpServer()).get('/masters/new').expect(200));
+
+  it('GET /masters/profile/me requires auth', () =>
+    request(app.getHttpServer()).get('/masters/profile/me').expect(401));
+
+  it('GET /masters/:slug returns master when exists', async () => {
+    const listRes = await request(app.getHttpServer()).get('/masters?limit=1');
+    const body = listRes.body as unknown;
+    const list = Array.isArray(body)
+      ? body
+      : ((body as Record<string, unknown>)?.items ??
+        (body as Record<string, unknown>)?.data ??
+        []);
+    if (
+      Array.isArray(list) &&
+      list[0] &&
+      typeof list[0] === 'object' &&
+      'slug' in list[0]
+    ) {
+      const slug = (list[0] as { slug: string }).slug;
+      if (slug)
+        await request(app.getHttpServer()).get(`/masters/${slug}`).expect(200);
+    }
+  });
 });

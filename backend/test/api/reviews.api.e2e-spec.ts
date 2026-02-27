@@ -69,4 +69,18 @@ describe('Reviews API (e2e)', () => {
     if (clientToken) req = req.set('Authorization', `Bearer ${clientToken}`);
     await req.expect(clientToken ? 200 : 401);
   });
+
+  it('GET /reviews/stats/:masterId returns stats or requires auth', async () => {
+    if (!masterId) return;
+    const res = await request(app.getHttpServer()).get(
+      `/reviews/stats/${masterId}`,
+    );
+    expect([200, 401]).toContain(res.status);
+  });
+
+  it('POST /reviews requires auth', () =>
+    request(app.getHttpServer())
+      .post('/reviews')
+      .send({ masterId, rating: 5, text: 'Test' })
+      .expect(401));
 });

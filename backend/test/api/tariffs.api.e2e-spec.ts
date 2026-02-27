@@ -24,4 +24,24 @@ describe('Tariffs API (e2e)', () => {
 
   it('GET /tariffs/active returns active', () =>
     request(app.getHttpServer()).get('/tariffs/active').expect(200));
+
+  it('GET /tariffs/:id returns tariff when exists', async () => {
+    const listRes = await request(app.getHttpServer()).get('/tariffs');
+    const list = listRes.body as unknown[];
+    if (
+      list.length > 0 &&
+      list[0] &&
+      typeof list[0] === 'object' &&
+      'id' in list[0]
+    ) {
+      const id = (list[0] as { id: string }).id;
+      await request(app.getHttpServer()).get(`/tariffs/${id}`).expect(200);
+    }
+  });
+
+  it('POST /tariffs requires auth', () =>
+    request(app.getHttpServer())
+      .post('/tariffs')
+      .send({ name: 'Test', price: 10 })
+      .expect(401));
 });

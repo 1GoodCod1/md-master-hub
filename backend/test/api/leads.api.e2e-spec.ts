@@ -84,4 +84,7 @@ describe('Leads API (e2e)', () => {
       expect(resBody.id).toBeDefined();
     }
   });
+
+  it('GET /leads/stats requires auth', () =>
+    request(app.getHttpServer()).get('/leads/stats').expect(401));
 });

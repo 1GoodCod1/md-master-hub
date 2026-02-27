@@ -107,27 +107,56 @@ export default function DashboardPage() {
   const analyticsResponse = analytics.data as any;
   const rawChartData = extractItems(analyticsResponse?.data ?? analyticsResponse);
 
+  const toLocalDayKey = (value: unknown): string => {
+    if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+      return value;
+    }
+
+    const date = value instanceof Date ? value : new Date(String(value ?? ''));
+    if (Number.isNaN(date.getTime())) return '';
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
+  const formatDayLabel = (dayKey: string): string => {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) {
+      const [year, month, day] = dayKey.split('-').map(Number);
+      return formatDateShort(new Date(year, month - 1, day), locale);
+    }
+    return formatDateShort(dayKey, locale);
+  };
+
+  const todayKey = toLocalDayKey(new Date());
   let hasAppliedToday = false;
-  const chartData = rawChartData.map((item: any) => {
-    const itemDateStr = item?.date ? formatDateShort(item.date, locale) : '';
-    const todayStr = formatDateShort(new Date(), locale);
-    const isToday = itemDateStr === todayStr;
-    if (isToday) hasAppliedToday = true;
+  const chartData = rawChartData
+    .map((item: any) => {
+      const dayKey = toLocalDayKey(item?.date);
+      const isToday = dayKey !== '' && dayKey === todayKey;
+      if (isToday) hasAppliedToday = true;
 
-    const baseViews = item?.viewsCount ?? item?.views ?? 0;
-    const baseLeads = item?.leadsCount ?? item?.leads ?? 0;
+      const baseViews = Number(item?.viewsCount ?? item?.views ?? 0);
+      const baseLeads = Number(item?.leadsCount ?? item?.leads ?? 0);
 
-    return {
-      date: itemDateStr,
-      views: isToday ? Math.max(baseViews, viewsToday) : baseViews,
-      leads: isToday ? Math.max(baseLeads, leadsToday) : baseLeads,
-    };
-  });
+      return {
+        dayKey,
+        date: dayKey ? formatDayLabel(dayKey) : '',
+        views: isToday ? Math.max(baseViews, viewsToday) : baseViews,
+        leads: isToday ? Math.max(baseLeads, leadsToday) : baseLeads,
+      };
+    })
+    .filter((item) => item.dayKey !== '')
+    .sort((a, b) => a.dayKey.localeCompare(b.dayKey))
+    .slice(-14);
 
   // If today isn't in the chart data at all but we have data for today, append it
   if (!hasAppliedToday && (viewsToday > 0 || leadsToday > 0)) {
+    const todayLabel = formatDayLabel(todayKey);
     chartData.push({
-      date: formatDateShort(new Date(), locale),
+      dayKey: todayKey,
+      date: todayLabel,
       views: viewsToday,
       leads: leadsToday,
     });

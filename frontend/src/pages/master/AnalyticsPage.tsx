@@ -14,6 +14,7 @@ import { useMastersMyProfileQuery } from '@/features/masters/mastersApi';
 import { useAppSelector } from '@/app/hooks';
 import { selectPlan } from '@/features/auth/selectors';
 import { exportService } from '@/features/export/exportApi';
+import { extractItems } from '@/utils/data';
 import { LoadingState, ErrorState } from '@/components/common/States';
 import { LineChartCard } from '@/components/ui/LineChartCard';
 import { BarChartCard } from '@/components/ui/BarChartCard';
@@ -71,17 +72,26 @@ export default function AnalyticsPage() {
       ? data.topSources
       : [];
 
-  const rawData = analyticsData?.data ?? data?.data;
-  const chartData: ChartDataItem[] = Array.isArray(rawData)
-    ? rawData.map((item: Record<string, unknown>) => ({
-      date: String(item.date ?? ''),
-      leads: Number(item.leadsCount ?? 0),
-      views: Number(item.viewsCount ?? 0),
-      reviews: Number(item.reviewsCount ?? 0),
-      revenue: Number(item.revenue ?? 0),
-      rating: Number(item.rating ?? 0),
-    }))
-    : [];
+  const readNumber = (obj: Record<string, unknown>, keys: string[]): number => {
+    for (const key of keys) {
+      const value = obj[key];
+      if (typeof value === 'number') return value;
+      if (typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Number(value))) {
+        return Number(value);
+      }
+    }
+    return 0;
+  };
+
+  const rawData = extractItems<Record<string, unknown>>(analyticsData?.data ?? data?.data ?? analyticsData ?? data);
+  const chartData: ChartDataItem[] = rawData.map((item) => ({
+    date: String(item.date ?? ''),
+    leads: readNumber(item, ['leadsCount', 'leads', 'totalLeads']),
+    views: readNumber(item, ['viewsCount', 'views', 'totalViews']),
+    reviews: readNumber(item, ['reviewsCount', 'reviews', 'totalReviews']),
+    revenue: readNumber(item, ['revenue', 'totalRevenue']),
+    rating: readNumber(item, ['rating', 'avgRating']),
+  }));
 
   const sectionHeader = (icon: React.ReactNode, title: string, subtitle: string) => (
     <div className="border-b border-slate-100 dark:border-white/[0.08] bg-slate-50/80 dark:bg-white/[0.04] px-6 py-5">
@@ -147,26 +157,26 @@ export default function AnalyticsPage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <StatCard
               title={t('analyticsPage.totalLeads', 'Всего лидов')}
-              value={Number(summary.totalLeads) || 0}
+              value={readNumber(summary, ['totalLeads', 'leadsCount', 'leads'])}
               trend={trends?.leadsTrend as 'up' | 'down' | 'stable' | undefined}
               changePercent={trends?.leadsChangePercent as number | undefined}
               icon={<TrendingUp className="size-5 text-amber-600 dark:text-amber-500 opacity-70" />}
             />
             <StatCard
               title={t('analyticsPage.totalViews', 'Просмотры')}
-              value={Number(summary.totalViews) || 0}
+              value={readNumber(summary, ['totalViews', 'viewsCount', 'views'])}
               trend={trends?.viewsTrend as 'up' | 'down' | 'stable' | undefined}
               changePercent={trends?.viewsChangePercent as number | undefined}
               icon={<Eye className="size-5 text-blue-500 opacity-70 dark:text-blue-400" />}
             />
             <StatCard
               title={t('analyticsPage.totalReviews', 'Отзывы')}
-              value={Number(summary.totalReviews) || 0}
+              value={readNumber(summary, ['totalReviews', 'reviewsCount', 'reviews'])}
               icon={<Star className="size-5 text-amber-500 opacity-70 dark:text-amber-400" />}
             />
             <StatCard
               title={t('analyticsPage.totalRevenue', 'Выручка')}
-              value={`${Number(summary.totalRevenue) || 0} MDL`}
+              value={`${readNumber(summary, ['totalRevenue', 'revenue'])} MDL`}
               trend={trends?.revenueTrend as 'up' | 'down' | 'stable' | undefined}
               changePercent={trends?.revenueChangePercent as number | undefined}
               icon={<DollarSign className="size-5 text-emerald-600 opacity-70 dark:text-emerald-400" />}
@@ -187,14 +197,14 @@ export default function AnalyticsPage() {
             <div className="grid gap-4 md:grid-cols-4">
               <div className="flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-white/[0.04] rounded-xl border border-slate-100 dark:border-white/[0.08]">
                 <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.views', 'Просмотры')}</span>
-                <span className="text-2xl font-black">{Number(summary?.totalViews ?? 0)}</span>
+                <span className="text-2xl font-black">{readNumber(summary, ['totalViews', 'viewsCount', 'views'])}</span>
               </div>
               <div className="flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-white/[0.04] rounded-xl border border-slate-100 dark:border-white/[0.08] relative">
                 <div className="absolute -left-2 top-1/2 -translate-y-1/2 bg-primary text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white z-10">
                   {Number((conversion as any).viewsToLeads || 0).toFixed(1)}%
                 </div>
                 <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.leads', 'Лиды')}</span>
-                <span className="text-2xl font-black">{Number(summary?.totalLeads ?? 0)}</span>
+                <span className="text-2xl font-black">{readNumber(summary, ['totalLeads', 'leadsCount', 'leads'])}</span>
               </div>
               <div className="flex flex-col items-center justify-center p-4 bg-slate-50/80 dark:bg-white/[0.04] rounded-xl border border-slate-100 dark:border-white/[0.08] relative">
                 <div className="absolute -left-2 top-1/2 -translate-y-1/2 bg-amber-500 text-[10px] font-bold px-1.5 py-0.5 rounded-full text-white z-10">
@@ -208,7 +218,7 @@ export default function AnalyticsPage() {
                   {Number((conversion as any).bookingsToReviews || 0).toFixed(1)}%
                 </div>
                 <span className="text-xs text-muted-foreground uppercase font-bold tracking-wider mb-1">{t('analyticsPage.reviews', 'Отзывы')}</span>
-                <span className="text-2xl font-black">{Number(summary?.totalReviews ?? 0)}</span>
+                <span className="text-2xl font-black">{readNumber(summary, ['totalReviews', 'reviewsCount', 'reviews'])}</span>
               </div>
             </div>
           </CardContent>

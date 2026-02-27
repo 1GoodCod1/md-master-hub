@@ -5,7 +5,7 @@ import { PrismaService } from '../../shared/database/prisma.service';
 
 @Injectable()
 export class PaymentsQueryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   /**
    * Получить список платежей мастера
@@ -47,7 +47,7 @@ export class PaymentsQueryService {
 
   /**
    * Проверить статус платежа за премиум-лид
-   * @param sessionId ID сессии Stripe
+   * @param sessionId ID сессии платежа
    */
   async checkPremiumLeadPayment(sessionId: string) {
     const payment = await this.prisma.payment.findFirst({

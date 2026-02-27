@@ -11,6 +11,10 @@ import { CacheService } from '../shared/cache/cache.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { Category } from '@prisma/client';
+import {
+  buildCursorQuery,
+  buildPaginatedResponse,
+} from '../shared/pagination/cursor-pagination';
 
 /**
  * Сервис управления категориями услуг.
@@ -23,7 +27,7 @@ export class CategoriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) {}
+  ) { }
 
   /**
    * Получение всех категорий с учетом фильтров.
@@ -88,10 +92,20 @@ export class CategoriesService {
   }
 
   /**
-   * Получение активных мастеров в конкретной категории с пагинацией.
+   * Получение активных мастеров в конкретной категории с cursor-based пагинацией.
    */
-  async getMasters(categoryId: string, page: number = 1, limit: number = 20) {
-    const where = {
+  async getMasters(
+    categoryId: string,
+    options: {
+      page?: number;
+      limit?: number;
+      cursor?: string;
+    } = {},
+  ) {
+    const { page = 1, limit: rawLimit = 20, cursor } = options;
+    const limit = Math.min(100, Math.max(1, Number(rawLimit) || 20));
+
+    const baseWhere: Prisma.MasterWhereInput = {
       categoryId,
       user: {
         isBanned: false,
@@ -99,10 +113,17 @@ export class CategoriesService {
       },
     };
 
-    const [category, masters, total] = await Promise.all([
+    const queryParams = buildCursorQuery(
+      baseWhere as Record<string, unknown>,
+      cursor,
+      page,
+      limit,
+    );
+
+    const [category, rawMasters, total] = await Promise.all([
       this.findOne(categoryId),
       this.prisma.master.findMany({
-        where,
+        where: queryParams.where as Prisma.MasterWhereInput,
         include: {
           category: true,
           city: true,
@@ -114,20 +135,24 @@ export class CategoriesService {
             },
           },
         },
-        orderBy: { rating: 'desc' },
-        skip: (page - 1) * limit,
-        take: limit,
+        orderBy: [{ rating: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+        take: queryParams.take,
+        skip: queryParams.skip,
       }),
-      this.prisma.master.count({ where }),
+      this.prisma.master.count({ where: baseWhere }),
     ]);
+
+    const paginated = buildPaginatedResponse(
+      rawMasters as Array<{ id: string; createdAt: Date }>,
+      total,
+      limit,
+      queryParams.usedCursor,
+    );
 
     return {
       category,
-      masters,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
+      masters: paginated.items,
+      meta: paginated.meta,
     };
   }
 
@@ -200,47 +225,56 @@ export class CategoriesService {
 
   /**
    * Получение расширенной статистики по всем категориям.
+   * Оптимизировано: используем агрегации вместо загрузки всех мастеров в память.
    */
   async getStatistics() {
-    const categories = await this.prisma.category.findMany({
-      include: {
-        _count: {
-          select: { masters: true },
-        },
-        masters: {
-          select: {
-            rating: true,
-            leadsCount: true,
-          },
-        },
-      },
-      orderBy: {
-        masters: {
-          _count: 'desc',
-        },
-      },
-    });
+    const cacheKey = this.cache.buildKey([
+      'cache',
+      'categories',
+      'statistics',
+    ]);
 
-    return categories.map((category) => ({
-      id: category.id,
-      name: category.name,
-      mastersCount: category._count.masters,
-      isActive: category.isActive,
-      avgRating: this.calculateAverageRating(category.masters),
-      totalLeads: category.masters.reduce((sum, m) => sum + m.leadsCount, 0),
-    }));
+    return this.cache.getOrSet(
+      cacheKey,
+      async () => {
+        // Single efficient query instead of loading all masters into memory
+        type CategoryStatRow = {
+          categoryId: string;
+          name: string;
+          isActive: boolean;
+          mastersCount: bigint;
+          avgRating: number | null;
+          totalLeads: bigint;
+        };
+
+        const stats = await this.prisma.$queryRaw<CategoryStatRow[]>`
+          SELECT
+            c."id" AS "categoryId",
+            c."name",
+            c."isActive",
+            COUNT(m."id")::bigint AS "mastersCount",
+            ROUND(AVG(m."rating")::numeric, 1)::float8 AS "avgRating",
+            COALESCE(SUM(m."leadsCount"), 0)::bigint AS "totalLeads"
+          FROM "categories" c
+          LEFT JOIN "masters" m ON m."categoryId" = c."id"
+          GROUP BY c."id", c."name", c."isActive"
+          ORDER BY COUNT(m."id") DESC
+        `;
+
+        return stats.map((row) => ({
+          id: row.categoryId,
+          name: row.name,
+          mastersCount: Number(row.mastersCount),
+          isActive: row.isActive,
+          avgRating: row.avgRating ?? 0,
+          totalLeads: Number(row.totalLeads),
+        }));
+      },
+      this.cache.ttl.categories,
+    );
   }
 
   // ==================== Вспомогательные методы (Private) ====================
-
-  /**
-   * Расчет среднего рейтинга мастеров в категории.
-   */
-  private calculateAverageRating(masters: Array<{ rating: number }>): number {
-    if (masters.length === 0) return 0;
-    const total = masters.reduce((sum, m) => sum + m.rating, 0);
-    return Math.round((total / masters.length) * 10) / 10;
-  }
 
   /**
    * Удаление кеша конкретной категории.
@@ -255,6 +289,7 @@ export class CategoriesService {
   private async invalidateGlobalCaches() {
     await Promise.all([
       this.cache.invalidate('cache:categories:all:*'),
+      this.cache.invalidate('cache:categories:statistics:*'),
       this.cache.invalidate('cache:search:masters:*'),
       this.cache.del(this.cache.keys.categoriesAll()),
     ]);

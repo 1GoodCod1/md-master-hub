@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import Stripe from 'stripe';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { MastersPinsService } from '../../masters/services/masters-pins.service';
 import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
@@ -16,140 +15,102 @@ export class PaymentsWebhookService {
     private readonly pinsService: MastersPinsService,
     private readonly inAppNotifications: InAppNotificationService,
     private readonly cache: CacheService,
-  ) {}
+  ) { }
 
   /**
-   * Обработка успешного завершения сессии (checkout.session.completed)
-   * @param session Объект сессии Stripe
+   * Завершение оплаты по MIA callback (orderId = payment.id)
+   * Обрабатывает как тарифы, так и пины.
    */
-  async handleCheckoutCompleted(session: Stripe.Checkout.Session) {
-    const metadata = session.metadata;
-    if (!metadata) throw new Error('No metadata in session');
+  async completeMiaTariffPayment(orderId: string) {
+    const payment = await this.prisma.payment.findUnique({
+      where: { id: orderId },
+    });
+    if (!payment || payment.status !== PaymentStatus.PENDING) return;
+    const meta =
+      (payment.metadata as {
+        provider?: string;
+        days?: number;
+        type?: string;
+        pinType?: string;
+        categoryId?: string | null;
+        cityId?: string | null;
+        paymentType?: string;
+        photoPackage?: number;
+      }) || {};
+    if (meta.provider !== 'MIA') return;
 
-    const {
-      masterId,
-      tariffType,
-      days,
-      pinType,
-      categoryId,
-      cityId,
-      paymentType,
-      photoPackage,
-    } = metadata;
-
-    // 1. Обновляем статус платежа в БД
-    await this.prisma.payment.updateMany({
-      where: { stripeSession: session.id },
-      data: {
-        status: PaymentStatus.SUCCESS,
-        stripeId: session.payment_intent as string,
-        paidAt: new Date(),
-      },
+    await this.prisma.payment.update({
+      where: { id: orderId },
+      data: { status: PaymentStatus.SUCCESS, paidAt: new Date() },
     });
 
-    // 2. Выполняем действия в зависимости от типа платежа
-    if (paymentType === 'EXTRA_PHOTOS' && photoPackage) {
-      await this.handleExtraPhotosUpdate(masterId, parseInt(photoPackage));
+    const days = meta.days ?? 30;
+
+    // Handle extra photos payments
+    if (meta.paymentType === 'EXTRA_PHOTOS' && meta.photoPackage) {
+      await this.handleExtraPhotosUpdate(payment.masterId, meta.photoPackage);
       return;
     }
 
-    if (paymentType === 'PREMIUM_LEAD') {
-      // Для лидов платеж уже помечен как успешный, дальнейшие действия в модуле Leads
+    // Handle premium lead payments
+    if (meta.paymentType === 'PREMIUM_LEAD') {
       return;
     }
 
-    if (pinType === 'category' || pinType === 'city') {
-      await this.pinsService.createPin(masterId, {
-        categoryId: categoryId || undefined,
-        cityId: cityId || undefined,
-        days: parseInt(days || '30'),
+    // Handle pin payments
+    if (meta.type === 'pin' && (meta.pinType === 'category' || meta.pinType === 'city')) {
+      await this.pinsService.createPin(payment.masterId, {
+        categoryId: meta.categoryId || undefined,
+        cityId: meta.cityId || undefined,
+        days,
       });
-    } else if (tariffType) {
-      await this.updateMasterTariff(
-        masterId,
-        tariffType as TariffType,
-        parseInt(days || '30'),
-      );
-    }
 
-    // In-app уведомление мастеру и админам об успешной оплате
-    try {
-      const master = await this.prisma.master.findUnique({
-        where: { id: masterId },
-        select: { userId: true },
-      });
-      if (master && tariffType) {
-        const amount =
-          typeof session.amount_total === 'number'
-            ? (session.amount_total / 100).toString()
-            : '0';
-        await this.inAppNotifications.notifyPaymentSuccess(master.userId, {
-          paymentId: session.id,
-          tariffType,
-          amount,
-        });
-      } else if (master) {
-        await this.inAppNotifications.notify({
-          userId: master.userId,
-          category: NotificationCategory.PAYMENT_SUCCESS,
-          title: 'Оплата прошла успешно',
-          message: 'Оплата подтверждена',
-          metadata: { masterId, tariffType, sessionId: session.id },
-        });
-      }
-    } catch (e) {
-      const msg = e instanceof Error ? e.message : String(e);
-      this.logger.warn(`Failed to send in-app payment notification: ${msg}`);
-    }
-  }
-
-  /**
-   * Обработка истечения срока сессии
-   * @param session Объект сессии
-   */
-  async handleCheckoutExpired(session: Stripe.Checkout.Session) {
-    await this.prisma.payment.updateMany({
-      where: { stripeSession: session.id },
-      data: { status: PaymentStatus.FAILED },
-    });
-  }
-
-  /**
-   * Обработка неудачного платежа
-   * @param paymentIntent Объект платежного намерения
-   */
-  async handlePaymentFailed(paymentIntent: Stripe.PaymentIntent) {
-    const sessionId = paymentIntent.metadata?.session_id;
-    const masterId = paymentIntent.metadata?.masterId;
-    if (sessionId) {
-      await this.prisma.payment.updateMany({
-        where: { stripeSession: sessionId },
-        data: { status: PaymentStatus.FAILED },
-      });
-    }
-
-    // In-app уведомление мастеру о неудачном платеже
-    if (masterId) {
+      // Notify master about successful pin purchase
       try {
         const master = await this.prisma.master.findUnique({
-          where: { id: masterId },
+          where: { id: payment.masterId },
           select: { userId: true },
         });
         if (master) {
           await this.inAppNotifications.notify({
             userId: master.userId,
-            category: NotificationCategory.PAYMENT_FAILED,
-            title: 'Ошибка оплаты',
-            message: 'Платёж не прошёл. Пожалуйста, попробуйте ещё раз.',
-            metadata: { masterId, sessionId },
-            priority: 'high',
+            category: NotificationCategory.PAYMENT_SUCCESS,
+            title: 'Оплата закрепления прошла успешно',
+            message: `Закрепление в ${meta.pinType === 'category' ? 'категории' : 'городе'} активировано на ${days} дней`,
+            metadata: { masterId: payment.masterId, pinType: meta.pinType },
           });
         }
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
-        this.logger.warn(
-          `Failed to send in-app payment failed notification: ${msg}`,
-        );
+        this.logger.warn(`Failed to send pin payment notification: ${msg}`);
+      }
+      return;
+    }
+
+    // Handle tariff payments
+    if (payment.tariffType) {
+      await this.updateMasterTariff(
+        payment.masterId,
+        String(payment.tariffType),
+        days,
+      );
+
+      // Notify master about successful tariff payment
+      try {
+        const master = await this.prisma.master.findUnique({
+          where: { id: payment.masterId },
+          select: { userId: true },
+        });
+        if (master) {
+          await this.inAppNotifications.notifyPaymentSuccess(master.userId, {
+            paymentId: orderId,
+            tariffType: String(payment.tariffType),
+            amount: String(payment.amount),
+          });
+        }
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        this.logger.warn(`Failed to send in-app payment notification: ${msg}`);
       }
     }
   }
@@ -217,31 +178,6 @@ export class PaymentsWebhookService {
         `Failed to invalidate caches after tariff change: ${msg}`,
       );
     }
-  }
-
-  /**
-   * Завершение оплаты по MIA callback (orderId = payment.id)
-   */
-  async completeMiaTariffPayment(orderId: string) {
-    const payment = await this.prisma.payment.findUnique({
-      where: { id: orderId },
-    });
-    if (!payment || payment.status !== PaymentStatus.PENDING) return;
-    const meta =
-      (payment.metadata as { provider?: string; days?: number }) || {};
-    if (meta.provider !== 'MIA') return;
-
-    await this.prisma.payment.update({
-      where: { id: orderId },
-      data: { status: PaymentStatus.SUCCESS, paidAt: new Date() },
-    });
-
-    const days = meta.days ?? 30;
-    await this.updateMasterTariff(
-      payment.masterId,
-      String(payment.tariffType),
-      days,
-    );
   }
 
   /**

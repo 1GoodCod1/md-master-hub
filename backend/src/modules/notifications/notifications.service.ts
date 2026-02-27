@@ -26,7 +26,7 @@ export class NotificationsService {
     private readonly queryService: NotificationsQueryService,
     private readonly actionService: NotificationsActionService,
     private readonly senderService: NotificationsSenderService,
-  ) {}
+  ) { }
 
   /**
    * Получить уведомления пользователя
@@ -34,8 +34,9 @@ export class NotificationsService {
   async getUserNotifications(
     userId: string,
     options: {
-      page: number;
-      limit: number;
+      page?: number;
+      limit?: number;
+      cursor?: string;
       unreadOnly?: boolean;
       category?: NotificationCategory;
       type?: NotificationType;

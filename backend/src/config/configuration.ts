@@ -41,13 +41,7 @@ export default () => ({
     secret: process.env.ID_ENCRYPTION_SECRET || '',
   },
 
-  stripe: {
-    secretKey: process.env.STRIPE_SECRET_KEY || '',
-    webhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
-    priceBasic: process.env.STRIPE_PRICE_BASIC || '',
-    priceVip: process.env.STRIPE_PRICE_VIP || '',
-    pricePremium: process.env.STRIPE_PRICE_PREMIUM || '',
-  },
+
 
   /** MIA / MAIB QR payments (clientId + clientSecret → Bearer token; then create QR) */
   mia: {

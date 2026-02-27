@@ -17,7 +17,7 @@ export class CacheWarmingService implements OnModuleInit {
     private readonly categoriesService: CategoriesService,
     private readonly citiesService: CitiesService,
     private readonly tariffsService: TariffsService,
-  ) {}
+  ) { }
 
   /**
    * Выполняется при старте приложения
@@ -47,6 +47,8 @@ export class CacheWarmingService implements OnModuleInit {
       this.warmCategoriesAndCities(),
       // Тарифы - страница планов
       this.warmTariffs(),
+      // Landing stats - hero section
+      this.warmLandingStats(),
     ]);
   }
 
@@ -69,6 +71,7 @@ export class CacheWarmingService implements OnModuleInit {
         this.warmCategoriesAndCities(),
         this.warmTariffs(),
         this.warmTopMasters(),
+        this.warmLandingStats(),
       ]);
 
       const duration = Date.now() - startTime;
@@ -252,5 +255,17 @@ export class CacheWarmingService implements OnModuleInit {
   async warmCacheManual() {
     this.logger.log('Manual cache warming triggered');
     await this.warmCache();
+  }
+
+  /**
+   * Предзагрузка статистики лендинга
+   */
+  private async warmLandingStats() {
+    try {
+      await this.mastersService.getLandingStats();
+      this.logger.debug('Landing stats cache warmed');
+    } catch (error) {
+      this.logger.error('Failed to warm landing stats cache', error);
+    }
   }
 }

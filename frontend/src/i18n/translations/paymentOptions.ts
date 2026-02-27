@@ -8,10 +8,6 @@ export const paymentOptions = {
       pay: 'Pay',
       comingSoon: 'Coming soon',
       loading: 'Loading...',
-      stripe: {
-        title: 'Card (Stripe)',
-        description: 'Pay with Visa, Mastercard or other card via Stripe.',
-      },
       mia: {
         title: 'MIA',
         description: 'Pay through MIA payment system.',
@@ -49,10 +45,6 @@ export const paymentOptions = {
       pay: 'Оплатить',
       comingSoon: 'Скоро',
       loading: 'Загрузка...',
-      stripe: {
-        title: 'Картой (Stripe)',
-        description: 'Оплата картой Visa, Mastercard через Stripe.',
-      },
       mia: {
         title: 'MIA',
         description: 'Оплата через платёжную систему MIA.',
@@ -90,10 +82,6 @@ export const paymentOptions = {
       pay: 'Plătește',
       comingSoon: 'În curând',
       loading: 'Se încarcă...',
-      stripe: {
-        title: 'Card (Stripe)',
-        description: 'Plătește cu Visa, Mastercard sau alt card prin Stripe.',
-      },
       mia: {
         title: 'MIA',
         description: 'Plată prin sistemul de plăți MIA.',

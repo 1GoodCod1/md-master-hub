@@ -5,64 +5,83 @@ import type {
   NotificationType,
   Prisma,
 } from '@prisma/client';
+import {
+  buildCursorQuery,
+  buildPaginatedResponse,
+} from '../../shared/pagination/cursor-pagination';
 
 @Injectable()
 export class NotificationsQueryService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) { }
 
   /**
-   * Получить список уведомлений пользователя с пагинацией
-   * @param userId ID пользователя
-   * @param options Опции пагинации и фильтрации
+   * Получить список уведомлений пользователя с cursor-based пагинацией.
    */
   async getUserNotifications(
     userId: string,
     options: {
-      page: number;
-      limit: number;
+      page?: number;
+      limit?: number;
+      cursor?: string;
       unreadOnly?: boolean;
       category?: NotificationCategory;
       type?: NotificationType;
     },
   ) {
-    const { page, limit, unreadOnly, category, type } = options;
-    const skip = (page - 1) * limit;
+    const {
+      page,
+      limit: rawLimit = 50,
+      cursor,
+      unreadOnly,
+      category,
+      type,
+    } = options;
 
-    const where: Prisma.NotificationWhereInput = { userId };
+    const limit = Math.min(100, Math.max(1, Number(rawLimit) || 50));
+
+    const baseWhere: Prisma.NotificationWhereInput = { userId };
     if (unreadOnly) {
-      where.readAt = null;
+      baseWhere.readAt = null;
     }
     if (category) {
-      where.category = category;
+      baseWhere.category = category;
     }
     if (type) {
-      where.type = type;
+      baseWhere.type = type;
     }
 
-    const [notifications, total] = await Promise.all([
+    const queryParams = buildCursorQuery(
+      baseWhere as Record<string, unknown>,
+      cursor,
+      page,
+      limit,
+    );
+
+    const [rawNotifications, total] = await Promise.all([
       this.prisma.notification.findMany({
-        where,
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: limit,
+        where: queryParams.where as Prisma.NotificationWhereInput,
+        orderBy: queryParams.orderBy as Prisma.NotificationOrderByWithRelationInput[],
+        take: queryParams.take,
+        skip: queryParams.skip,
       }),
-      this.prisma.notification.count({ where }),
+      this.prisma.notification.count({ where: baseWhere }),
     ]);
 
+    const paginated = buildPaginatedResponse(
+      rawNotifications as Array<{ id: string; createdAt: Date }>,
+      total,
+      limit,
+      queryParams.usedCursor,
+    );
+
     return {
-      data: notifications,
-      meta: {
-        total,
-        page,
-        limit,
-        totalPages: Math.ceil(total / limit),
-      },
+      data: paginated.items,
+      meta: paginated.meta,
     };
   }
 
   /**
    * Получить количество непрочитанных уведомлений
-   * @param userId ID пользователя
    */
   async getUnreadCount(userId: string) {
     const [total, byCategory] = await Promise.all([

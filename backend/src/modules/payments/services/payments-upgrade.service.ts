@@ -4,15 +4,15 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
-import { PaymentsStripeService } from './payments-stripe.service';
+import { PaymentsMiaService } from './payments-mia.service';
 import { getEffectiveTariff } from '../../../common/helpers/plans';
 
 @Injectable()
 export class PaymentsUpgradeService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly stripeService: PaymentsStripeService,
-  ) {}
+    private readonly miaService: PaymentsMiaService,
+  ) { }
 
   /**
    * Подтверждение отложенного апгрейда (Переход VIP -> PREMIUM)
@@ -46,8 +46,8 @@ export class PaymentsUpgradeService {
       );
     }
 
-    // Создаем сессию оплаты для PREMIUM
-    const result = await this.stripeService.createTariffCheckout(
+    // Создаем сессию оплаты через MIA для PREMIUM
+    const result = await this.miaService.createTariffQrPayment(
       { masterId: master.id, tariffType: master.pendingUpgradeTo },
       userId,
     );

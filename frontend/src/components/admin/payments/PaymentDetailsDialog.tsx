@@ -23,6 +23,8 @@ type PaymentDetailsPayment = {
   tariffType?: string | null;
   plan?: string | null;
   type?: string | null;
+  sessionId?: string | null;
+  /** @deprecated DB field name */
   stripeSessionId?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
@@ -133,7 +135,7 @@ export default function PaymentDetailsDialog({
               </div>
               {payment.stripeSessionId && (
                 <div>
-                  <p className="text-muted-foreground mb-0.5">Stripe Session ID</p>
+                  <p className="text-muted-foreground mb-0.5">Session ID</p>
                   <p className="font-medium font-mono text-xs">{payment.stripeSessionId.slice(0, 30)}...</p>
                 </div>
               )}

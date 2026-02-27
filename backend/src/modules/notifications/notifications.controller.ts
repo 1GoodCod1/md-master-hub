@@ -25,12 +25,13 @@ import type { NotificationCategory, NotificationType } from '@prisma/client';
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class NotificationsController {
-  constructor(private readonly notificationsService: NotificationsService) {}
+  constructor(private readonly notificationsService: NotificationsService) { }
 
   @Get()
-  @ApiOperation({ summary: 'Получить уведомления пользователя' })
+  @ApiOperation({ summary: 'Получить уведомления пользователя (cursor-paginated)' })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
   @ApiQuery({ name: 'unreadOnly', required: false, type: Boolean })
   @ApiQuery({
     name: 'category',
@@ -48,13 +49,15 @@ export class NotificationsController {
     @GetUser() user: JwtUser,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
     @Query('unreadOnly') unreadOnly?: string,
     @Query('category') category?: string,
     @Query('type') type?: string,
   ) {
     return this.notificationsService.getUserNotifications(user.id, {
-      page: page ? Number(page) : 1,
-      limit: limit ? Number(limit) : 50,
+      page: page ? Number(page) : undefined,
+      limit: limit ? Math.min(100, Math.max(1, Number(limit) || 50)) : 50,
+      cursor,
       unreadOnly: unreadOnly === 'true',
       category: category as NotificationCategory | undefined,
       type: type as NotificationType | undefined,

@@ -9,25 +9,39 @@ import { PrismaService } from '../../shared/database/prisma.service';
 import type { JwtUser } from '../../../common/interfaces/jwt-user.interface';
 import { CacheService } from '../../shared/cache/cache.service';
 import { decodeId } from '../../shared/utils/id-encoder';
+import {
+  buildCursorQuery,
+  buildPaginatedResponse,
+  type PaginatedResult,
+} from '../../shared/pagination/cursor-pagination';
 
 /**
  * Сервис для получения данных по лидам (Query-часть)
+ * Поддерживает cursor-based пагинацию для всех списочных методов.
  */
 @Injectable()
 export class LeadsQueryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) {}
+  ) { }
 
   /**
-   * Получение всех лидов в зависимости от роли
+   * Получение лидов в зависимости от роли с cursor-based пагинацией.
    */
-  async findAll(authUser: JwtUser, status?: string) {
+  async findAll(
+    authUser: JwtUser,
+    options: {
+      status?: string;
+      limit?: number;
+      cursor?: string;
+      page?: number;
+    } = {},
+  ) {
     if (authUser.role === 'CLIENT') {
       const userId = authUser.id;
       const phone = authUser.phone || '';
-      return this.findAllForClient(userId, phone, status);
+      return this.findAllForClient(userId, phone, options);
     }
 
     const masterId = authUser.masterProfile?.id;
@@ -35,45 +49,80 @@ export class LeadsQueryService {
       throw new BadRequestException('Master profile not found');
     }
 
-    return this.findAllForMaster(masterId, status);
+    return this.findAllForMaster(masterId, options);
   }
 
-  private async findAllForMaster(masterId: string, status?: string) {
-    const cacheKey = this.cache.keys.masterLeads(masterId, status || null, 1);
+  private async findAllForMaster(
+    masterId: string,
+    options: {
+      status?: string;
+      limit?: number;
+      cursor?: string;
+      page?: number;
+    } = {},
+  ): Promise<PaginatedResult<unknown>> {
+    const {
+      status,
+      limit: rawLimit = 20,
+      cursor,
+      page,
+    } = options;
+
+    const limit = Math.min(100, Math.max(1, Number(rawLimit) || 20));
+    const cacheKey = this.cache.keys.masterLeads(masterId, status || null, page || 1);
 
     return this.cache.getOrSet(
       cacheKey,
       async () => {
-        const where: Prisma.LeadWhereInput = { masterId };
-        if (status) where.status = status as LeadStatus;
+        const baseWhere: Prisma.LeadWhereInput = { masterId };
+        if (status) baseWhere.status = status as LeadStatus;
 
-        return this.prisma.lead.findMany({
-          where,
-          orderBy: { createdAt: 'desc' },
-          include: {
-            files: {
-              include: {
-                file: {
-                  select: {
-                    id: true,
-                    path: true,
-                    mimetype: true,
-                    filename: true,
+        const queryParams = buildCursorQuery(
+          baseWhere as Record<string, unknown>,
+          cursor,
+          page,
+          limit,
+        );
+
+        const [rawLeads, total] = await Promise.all([
+          this.prisma.lead.findMany({
+            where: queryParams.where as Prisma.LeadWhereInput,
+            orderBy: queryParams.orderBy as Prisma.LeadOrderByWithRelationInput[],
+            take: queryParams.take,
+            skip: queryParams.skip,
+            include: {
+              files: {
+                include: {
+                  file: {
+                    select: {
+                      id: true,
+                      path: true,
+                      mimetype: true,
+                      filename: true,
+                    },
                   },
                 },
               },
-            },
-            master: {
-              select: {
-                id: true,
-                slug: true,
-                user: { select: { firstName: true, lastName: true } },
-                category: { select: { id: true, name: true } },
-                city: { select: { id: true, name: true } },
+              master: {
+                select: {
+                  id: true,
+                  slug: true,
+                  user: { select: { firstName: true, lastName: true } },
+                  category: { select: { id: true, name: true } },
+                  city: { select: { id: true, name: true } },
+                },
               },
             },
-          },
-        });
+          }),
+          this.prisma.lead.count({ where: baseWhere }),
+        ]);
+
+        return buildPaginatedResponse(
+          rawLeads as Array<{ id: string; createdAt: Date }>,
+          total,
+          limit,
+          queryParams.usedCursor,
+        );
       },
       this.cache.ttl.leads,
     );
@@ -82,42 +131,75 @@ export class LeadsQueryService {
   private async findAllForClient(
     userId: string,
     clientPhone: string,
-    status?: string,
-  ) {
-    const where: Prisma.LeadWhereInput = {
+    options: {
+      status?: string;
+      limit?: number;
+      cursor?: string;
+      page?: number;
+    } = {},
+  ): Promise<PaginatedResult<unknown>> {
+    const {
+      status,
+      limit: rawLimit = 20,
+      cursor,
+      page,
+    } = options;
+
+    const limit = Math.min(100, Math.max(1, Number(rawLimit) || 20));
+
+    const baseWhere: Prisma.LeadWhereInput = {
       OR: [{ clientId: userId }, { clientPhone }],
     };
-    if (status) where.status = status as LeadStatus;
+    if (status) baseWhere.status = status as LeadStatus;
 
-    return this.prisma.lead.findMany({
-      where,
-      orderBy: { createdAt: 'desc' },
-      include: {
-        files: {
-          include: {
-            file: {
-              select: { id: true, path: true, mimetype: true, filename: true },
-            },
-          },
-        },
-        master: {
-          select: {
-            id: true,
-            slug: true,
-            user: {
-              select: {
-                firstName: true,
-                lastName: true,
-                phone: true,
-                email: true,
+    const queryParams = buildCursorQuery(
+      baseWhere as Record<string, unknown>,
+      cursor,
+      page,
+      limit,
+    );
+
+    const [rawLeads, total] = await Promise.all([
+      this.prisma.lead.findMany({
+        where: queryParams.where as Prisma.LeadWhereInput,
+        orderBy: queryParams.orderBy as Prisma.LeadOrderByWithRelationInput[],
+        take: queryParams.take,
+        skip: queryParams.skip,
+        include: {
+          files: {
+            include: {
+              file: {
+                select: { id: true, path: true, mimetype: true, filename: true },
               },
             },
-            category: { select: { id: true, name: true } },
-            city: { select: { id: true, name: true } },
+          },
+          master: {
+            select: {
+              id: true,
+              slug: true,
+              user: {
+                select: {
+                  firstName: true,
+                  lastName: true,
+                  phone: true,
+                  email: true,
+                },
+              },
+              category: { select: { id: true, name: true } },
+              city: { select: { id: true, name: true } },
+            },
           },
         },
-      },
-    });
+      }),
+      this.prisma.lead.count({ where: baseWhere }),
+    ]);
+
+    return buildPaginatedResponse(
+      rawLeads as Array<{ id: string; createdAt: Date }>,
+      total,
+      limit,
+      queryParams.usedCursor,
+    );
   }
 
   /**
@@ -175,7 +257,7 @@ export class LeadsQueryService {
   }
 
   /**
-   * Статистика лидов
+   * Статистика лидов — оптимизировано через groupBy вместо 5 отдельных count-запросов.
    */
   async getStats(authUser: JwtUser) {
     const masterId = authUser.masterProfile?.id;
@@ -183,19 +265,28 @@ export class LeadsQueryService {
       throw new BadRequestException('Master profile not found');
     }
 
-    const [total, newLeads, inProgress, closed, spam] = await Promise.all([
+    const [total, statusGroups] = await Promise.all([
       this.prisma.lead.count({ where: { masterId } }),
-      this.prisma.lead.count({ where: { masterId, status: 'NEW' } }),
-      this.prisma.lead.count({ where: { masterId, status: 'IN_PROGRESS' } }),
-      this.prisma.lead.count({
-        where: { masterId, status: LeadStatus.CLOSED },
+      this.prisma.lead.groupBy({
+        by: ['status'],
+        where: { masterId },
+        _count: true,
       }),
-      this.prisma.lead.count({ where: { masterId, status: 'SPAM' } }),
     ]);
+
+    const statusMap: Record<string, number> = {};
+    for (const g of statusGroups) {
+      statusMap[g.status] = g._count;
+    }
 
     return {
       total,
-      byStatus: { newLeads, inProgress, closed, spam },
+      byStatus: {
+        newLeads: statusMap['NEW'] || 0,
+        inProgress: statusMap['IN_PROGRESS'] || 0,
+        closed: statusMap[LeadStatus.CLOSED] || 0,
+        spam: statusMap['SPAM'] || 0,
+      },
     };
   }
 }

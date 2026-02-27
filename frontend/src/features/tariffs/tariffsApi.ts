@@ -12,7 +12,6 @@ export interface Tariff {
   price: string;
   amount: number;
   days: number;
-  stripePriceId?: string;
   description?: string;
   features: string[];
   isActive: boolean;
@@ -27,14 +26,13 @@ export interface CreateTariffDto {
   price: string;
   amount: number;
   days?: number;
-  stripePriceId?: string;
   description?: string;
   features: string[];
   isActive?: boolean;
   sortOrder?: number;
 }
 
-export interface UpdateTariffDto extends Partial<CreateTariffDto> {}
+export interface UpdateTariffDto extends Partial<CreateTariffDto> { }
 
 export const tariffsApi = api.injectEndpoints({
   endpoints: (build) => ({

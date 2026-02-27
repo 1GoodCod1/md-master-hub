@@ -25,7 +25,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 @ApiTags('Categories')
 @Controller('categories')
 export class CategoriesController {
-  constructor(private readonly categoriesService: CategoriesService) {}
+  constructor(private readonly categoriesService: CategoriesService) { }
 
   @Get()
   @ApiOperation({ summary: 'Get all categories' })
@@ -45,19 +45,23 @@ export class CategoriesController {
   }
 
   @Get(':id/masters')
-  @ApiOperation({ summary: 'Get masters in category' })
+  @ApiOperation({ summary: 'Get masters in category (cursor-paginated)' })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
   async getMasters(
     @Param('id') id: string,
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
   ) {
-    const pageNum = page ? Math.max(1, parseInt(page, 10) || 1) : 1;
-    const limitNum = limit
-      ? Math.min(100, Math.max(1, parseInt(limit, 10) || 20))
-      : 20;
-    return this.categoriesService.getMasters(id, pageNum, limitNum);
+    return this.categoriesService.getMasters(id, {
+      page: page ? Math.max(1, parseInt(page, 10) || 1) : 1,
+      limit: limit
+        ? Math.min(100, Math.max(1, parseInt(limit, 10) || 20))
+        : 20,
+      cursor,
+    });
   }
 
   @Post()

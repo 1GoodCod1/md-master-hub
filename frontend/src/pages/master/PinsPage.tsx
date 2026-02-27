@@ -1,13 +1,17 @@
 import { useState } from 'react';
-import { MapPin, FolderOpen, Trash2, Plus, Pin, BarChart3 } from 'lucide-react';
+import { MapPin, FolderOpen, Trash2, Plus, Pin, BarChart3, Wallet } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
+import { useNavigate } from 'react-router-dom';
 import {
   useGetMyPinsQuery,
   useGetPinStatsQuery,
   useDeletePinMutation,
   useCreatePinCheckoutMutation,
 } from '@/features/masters/pinsApi';
+import {
+  usePaymentsSimulateMiaSandboxMutation,
+} from '@/features/payments/paymentsApi';
 import { useMastersFiltersQuery } from '@/features/masters/mastersApi';
 import { unwrapList } from '@/utils/data';
 import { getTranslatedCityName, getTranslatedCategoryName } from '@/utils/translateCityCategory';
@@ -62,6 +66,7 @@ function pickNumber(obj: unknown, key: string): number {
 
 export default function PinsPage() {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
   const locale = getLocaleFromLanguage(i18n.language);
   const [openDialog, setOpenDialog] = useState(false);
   const [pinType, setPinType] = useState<'category' | 'city'>('category');
@@ -69,12 +74,14 @@ export default function PinsPage() {
   const [selectedCityId, setSelectedCityId] = useState('');
   const [days, setDays] = useState(30);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [miaState, setMiaState] = useState<{ qrUrl: string; paymentId: string } | null>(null);
 
   const { data: pinsData, isLoading: pinsLoading, error: pinsError } = useGetMyPinsQuery();
   const { data: stats } = useGetPinStatsQuery();
   const { data: filters, isLoading: filtersLoading } = useMastersFiltersQuery();
   const [deletePin] = useDeletePinMutation();
   const [createCheckout, { isLoading: checkoutLoading }] = useCreatePinCheckoutMutation();
+  const [simulateMia, { isLoading: simulateLoading }] = usePaymentsSimulateMiaSandboxMutation();
 
   const handleCreatePin = async () => {
     try {
@@ -84,21 +91,54 @@ export default function PinsPage() {
         days,
       }).unwrap();
 
-      const url =
-        isRecord(result) && typeof result.url === 'string'
-          ? result.url
-          : isRecord(result) && isRecord(result.data) && typeof result.data.url === 'string'
-            ? result.data.url
+      // MIA returns qrUrl + paymentId
+      const qrUrl =
+        isRecord(result) && typeof result.qrUrl === 'string'
+          ? result.qrUrl
+          : isRecord(result) && isRecord(result.data) && typeof result.data.qrUrl === 'string'
+            ? result.data.qrUrl
             : undefined;
 
-      if (url) {
-        window.location.href = url;
+      const paymentId =
+        isRecord(result) && typeof result.paymentId === 'string'
+          ? result.paymentId
+          : isRecord(result) && isRecord(result.data) && typeof result.data.paymentId === 'string'
+            ? result.data.paymentId
+            : '';
+
+      if (qrUrl) {
+        setOpenDialog(false);
+        setMiaState({ qrUrl, paymentId });
       } else {
-        toast.error('Failed to create checkout session');
+        // Fallback: old-style redirect URL
+        const url =
+          isRecord(result) && typeof result.url === 'string'
+            ? result.url
+            : isRecord(result) && isRecord(result.data) && typeof result.data.url === 'string'
+              ? result.data.url
+              : undefined;
+        if (url) {
+          window.location.href = url;
+        } else {
+          toast.error(t('pins.checkoutFailed', 'Failed to create checkout session'));
+        }
       }
     } catch (err: unknown) {
       const msg = err && typeof err === 'object' && 'data' in err && (err as { data?: { message?: string } }).data?.message;
-      toast.error((msg as string) || 'Failed to create pin');
+      toast.error((msg as string) || t('pins.checkoutFailed', 'Failed to create pin'));
+    }
+  };
+
+  const handleSandboxSimulate = async () => {
+    if (!miaState?.paymentId) return;
+    try {
+      await simulateMia({ paymentId: miaState.paymentId }).unwrap();
+      toast.success(t('paymentOptions.sandboxSimulateSuccess', 'Payment simulated successfully'));
+      setMiaState(null);
+      navigate('/plans/checkout/success', { replace: true });
+    } catch (e: unknown) {
+      const err = e as { data?: { message?: string }; message?: string } | undefined;
+      toast.error(err?.data?.message || err?.message || t('paymentOptions.sandboxSimulateFailed', 'Simulation failed'));
     }
   };
 
@@ -114,7 +154,7 @@ export default function PinsPage() {
   };
 
   if (pinsLoading) return <LoadingState label="Loading pins..." />;
-  if (pinsError) return <ErrorState error={pinsError as Error} onRetry={() => {}} />;
+  if (pinsError) return <ErrorState error={pinsError as Error} onRetry={() => { }} />;
 
   const activePins: PinItem[] = Array.isArray(pinsData) ? pinsData : [];
   const statsRaw = stats as unknown;
@@ -149,10 +189,10 @@ export default function PinsPage() {
           subtitle={t('pins.subtitle', 'Закрепите свой профиль в топ-3 результатов поиска')}
           actions={
             <Button onClick={() => setOpenDialog(true)} className="gap-2 border-0 font-semibold bg-amber-600 text-white shadow-md transition-all hover:bg-amber-700 hover:shadow-lg dark:bg-amber-600 dark:hover:bg-amber-500">
-            <Plus className="size-4" />
-            {t('pins.create', 'Создать закрепление')}
-          </Button>
-        }
+              <Plus className="size-4" />
+              {t('pins.create', 'Создать закрепление')}
+            </Button>
+          }
         />
       </div>
 
@@ -243,6 +283,7 @@ export default function PinsPage() {
         </Card>
       </div>
 
+      {/* Create Pin Dialog */}
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -334,6 +375,11 @@ export default function PinsPage() {
                 ({price} MDL/мес)
               </AlertDescription>
             </Alert>
+
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Wallet className="size-4" />
+              <span>{t('pins.paymentMethod', 'Оплата через MIA')}</span>
+            </div>
           </div>
           <DialogFooter>
             <Button onClick={() => setOpenDialog(false)} className="border-0 bg-amber-50 text-amber-700 shadow-sm transition-all hover:bg-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:hover:bg-amber-800/40">
@@ -350,6 +396,43 @@ export default function PinsPage() {
               {checkoutLoading ? t('common.loading', 'Загрузка...') : t('pins.pay', 'Оплатить')}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* MIA QR Payment Dialog */}
+      <Dialog open={Boolean(miaState)} onOpenChange={(open) => !open && setMiaState(null)}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>{t('paymentOptions.mia.title', 'MIA')}</DialogTitle>
+          </DialogHeader>
+          {miaState && (
+            <div className="flex flex-col items-center gap-6">
+              <p className="text-sm text-muted-foreground text-center">
+                {t('paymentOptions.mia.scanWithMia', 'Отсканируйте QR-код в приложении MIA для оплаты.')}
+              </p>
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(miaState.qrUrl)}`}
+                alt="QR code for MIA payment"
+                className="rounded-lg border border-border"
+                width={200}
+                height={200}
+              />
+              <Button asChild variant="outline" size="sm" className="w-full">
+                <a href={miaState.qrUrl} target="_blank" rel="noopener noreferrer">
+                  {t('paymentOptions.mia.openLink', 'Открыть страницу оплаты')}
+                </a>
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="w-full"
+                disabled={simulateLoading}
+                onClick={handleSandboxSimulate}
+              >
+                {simulateLoading ? t('paymentOptions.loading', 'Загрузка...') : t('paymentOptions.sandboxSimulate', 'Протестировать (Sandbox)')}
+              </Button>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 

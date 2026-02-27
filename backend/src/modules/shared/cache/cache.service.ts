@@ -11,7 +11,7 @@ export class CacheService {
   private readonly logger = new Logger(CacheService.name);
   private readonly defaultTTL = 300; // 5 minutes
 
-  constructor(private readonly redis: RedisService) {}
+  constructor(private readonly redis: RedisService) { }
 
   /**
    * Get value from cache
@@ -357,5 +357,7 @@ export class CacheService {
     popularMasters: 600, // 10 minutes
     newMasters: 300, // 5 minutes
     searchFilters: 3600, // 1 hour
+    landingStats: 600, // 10 minutes
+    notifications: 60, // 1 minute (frequently changing)
   };
 }

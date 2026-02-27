@@ -23,7 +23,6 @@ const Schema = Yup.object({
   price: Yup.string().trim().required('Required'),
   amount: Yup.number().positive().required('Required'),
   days: Yup.number().positive().optional(),
-  stripePriceId: Yup.string().optional(),
   description: Yup.string().optional(),
   features: Yup.array().of(Yup.string()).min(1, 'At least one feature required').required('Required'),
   isActive: Yup.boolean().optional(),
@@ -62,23 +61,23 @@ export default function UpsertDialog({
           </DialogTitle>
         </DialogHeader>
         <Formik
-        initialValues={initial}
-        enableReinitialize
-        validationSchema={Schema}
-        onSubmit={async (values, helpers) => {
-          try {
-            const features = featuresText.split('\n').filter((f) => f.trim());
-            await onSubmit({ ...values, features });
-            helpers.setSubmitting(false);
-            onClose();
-          } catch {
-            helpers.setSubmitting(false);
-          }
-        }}
-      >
-        {({ values, isSubmitting, submitForm, setFieldValue, setFieldTouched, errors, touched }) => (
-          <>
-            <div className="flex flex-col gap-4 py-2 max-h-[70vh] overflow-y-auto">
+          initialValues={initial}
+          enableReinitialize
+          validationSchema={Schema}
+          onSubmit={async (values, helpers) => {
+            try {
+              const features = featuresText.split('\n').filter((f) => f.trim());
+              await onSubmit({ ...values, features });
+              helpers.setSubmitting(false);
+              onClose();
+            } catch {
+              helpers.setSubmitting(false);
+            }
+          }}
+        >
+          {({ values, isSubmitting, submitForm, setFieldValue, setFieldTouched, errors, touched }) => (
+            <>
+              <div className="flex flex-col gap-4 py-2 max-h-[70vh] overflow-y-auto">
                 <FormikTextField label="Name" name="name" placeholder="VIP Plan" />
                 <FormikSelect
                   label="Type"
@@ -93,7 +92,7 @@ export default function UpsertDialog({
                 <FormikTextField label="Price (display)" name="price" placeholder="199 MDL / month" />
                 <FormikTextField label="Amount (numeric)" name="amount" type="number" placeholder="199" />
                 <FormikTextField label="Days" name="days" type="number" placeholder="30" />
-                <FormikTextField label="Stripe Price ID" name="stripePriceId" placeholder="price_xxx" />
+
                 <FormikTextarea
                   label="Description"
                   name="description"
@@ -130,18 +129,18 @@ export default function UpsertDialog({
                   />
                   <Label htmlFor="tariff-active">Active</Label>
                 </div>
-            </div>
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
-                Cancel
-              </Button>
-              <Button onClick={submitForm} disabled={isSubmitting}>
-                {mode === 'create' ? 'Create' : 'Save'}
-              </Button>
-            </DialogFooter>
-          </>
-        )}
-      </Formik>
+              </div>
+              <DialogFooter className="gap-2 sm:gap-0">
+                <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
+                  Cancel
+                </Button>
+                <Button onClick={submitForm} disabled={isSubmitting}>
+                  {mode === 'create' ? 'Create' : 'Save'}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </Formik>
       </DialogContent>
     </Dialog>
   );

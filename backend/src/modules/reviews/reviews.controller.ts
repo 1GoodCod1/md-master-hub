@@ -31,7 +31,7 @@ import { ReviewStatus } from '@prisma/client';
 @ApiTags('Reviews')
 @Controller('reviews')
 export class ReviewsController {
-  constructor(private readonly reviewsService: ReviewsService) {}
+  constructor(private readonly reviewsService: ReviewsService) { }
 
   @Get('can-create/:masterId')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -58,13 +58,27 @@ export class ReviewsController {
   }
 
   @Get('master/:masterId')
-  @ApiOperation({ summary: 'Get reviews for master' })
+  @ApiOperation({ summary: 'Get reviews for master (cursor-paginated)' })
   @ApiQuery({ name: 'status', required: false, enum: ReviewStatus })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'sortOrder', required: false, enum: ['asc', 'desc'] })
   async findAllForMaster(
     @Param('masterId') masterId: string,
     @Query('status') status?: string,
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
+    @Query('page') page?: string,
+    @Query('sortOrder') sortOrder?: 'asc' | 'desc',
   ) {
-    return this.reviewsService.findAllForMaster(masterId, status);
+    return this.reviewsService.findAllForMaster(masterId, {
+      status,
+      limit: limit ? Math.min(100, Math.max(1, Number(limit) || 20)) : 20,
+      cursor,
+      page: page ? Number(page) : undefined,
+      sortOrder,
+    });
   }
 
   @Get('stats/:masterId')
@@ -105,11 +119,24 @@ export class ReviewsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get reviews for authenticated master' })
-  async getMyReviews(@Req() req: RequestWithUser) {
+  @ApiOperation({ summary: 'Get reviews for authenticated master (cursor-paginated)' })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  async getMyReviews(
+    @Req() req: RequestWithUser,
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
+    @Query('page') page?: string,
+  ) {
     const masterId = req.user.masterProfile?.id;
     if (!masterId) throw new BadRequestException('Master profile not found');
-    return this.reviewsService.findAllForMaster(masterId, ReviewStatus.VISIBLE);
+    return this.reviewsService.findAllForMaster(masterId, {
+      status: ReviewStatus.VISIBLE,
+      limit: limit ? Math.min(100, Math.max(1, Number(limit) || 20)) : 20,
+      cursor,
+      page: page ? Number(page) : undefined,
+    });
   }
 
   // ============================================

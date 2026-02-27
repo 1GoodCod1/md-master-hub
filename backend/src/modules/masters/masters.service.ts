@@ -6,6 +6,7 @@ import {
 import { LeadStatus, VerificationStatus } from '../../common/constants';
 import type { RequestWithOptionalUser } from '../../common/decorators/get-user.decorator';
 import { PrismaService } from '../shared/database/prisma.service';
+import { CacheService } from '../shared/cache/cache.service';
 import { SearchMastersDto } from './dto/search-masters.dto';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ActivityEvent } from '../recommendations/events/activity.events';
@@ -29,6 +30,7 @@ import type { UpdateAutoresponderSettingsDto } from './dto/update-autoresponder-
 export class MastersService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly cache: CacheService,
     private readonly searchService: MastersSearchService,
     private readonly profileService: MastersProfileService,
     private readonly photosService: MastersPhotosService,
@@ -36,7 +38,7 @@ export class MastersService {
     private readonly tariffService: MastersTariffService,
     private readonly pinsService: MastersPinsService,
     private readonly eventEmitter: EventEmitter2,
-  ) {}
+  ) { }
 
   // ==================== ПОИСК И ФИЛЬТРАЦИЯ ====================
 
@@ -330,8 +332,7 @@ export class MastersService {
 
   /**
    * Публичная статистика для лендинга (hero): верифицированные мастера, закрытые заявки, средний рейтинг.
-   * verifiedMastersCount — все верифицированные мастера.
-   * verifiedOnlineMastersCount — верифицированные + онлайн (для баннера «активны сейчас»).
+   * Кешируется для снижения нагрузки — данные обновляются каждые 10 минут.
    */
   async getLandingStats(): Promise<{
     verifiedMastersCount: number;
@@ -340,6 +341,18 @@ export class MastersService {
     averageRating: number;
     support24_7: true;
   }> {
+    const cacheKey = 'cache:landing:stats';
+
+    const cached = await this.cache.get<{
+      verifiedMastersCount: number;
+      verifiedOnlineMastersCount: number;
+      completedProjectsCount: number;
+      averageRating: number;
+      support24_7: true;
+    }>(cacheKey);
+
+    if (cached) return cached;
+
     const verifiedWhere = {
       OR: [
         { user: { isVerified: true } },
@@ -369,13 +382,19 @@ export class MastersService {
       ratingAgg._avg.rating != null
         ? Math.round(ratingAgg._avg.rating * 10) / 10
         : 4.9;
-    return {
+
+    const result = {
       verifiedMastersCount,
       verifiedOnlineMastersCount,
       completedProjectsCount,
       averageRating,
-      support24_7: true,
+      support24_7: true as const,
     };
+
+    // Cache for 10 minutes
+    await this.cache.set(cacheKey, result, 600);
+
+    return result;
   }
 
   async getStats(userId: string) {

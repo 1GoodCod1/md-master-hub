@@ -28,6 +28,8 @@ export const pins = {
       pay: 'Pay',
       deleteConfirm: 'Delete pin?',
       deleteMessage: 'Are you sure you want to delete this pin?',
+      paymentMethod: 'Payment via MIA',
+      checkoutFailed: 'Failed to create checkout session',
     },
   },
   ru: {
@@ -59,6 +61,8 @@ export const pins = {
       pay: 'Оплатить',
       deleteConfirm: 'Удалить закрепление?',
       deleteMessage: 'Вы уверены, что хотите удалить это закрепление?',
+      paymentMethod: 'Оплата через MIA',
+      checkoutFailed: 'Ошибка создания платежа',
     },
   },
   ro: {
@@ -90,6 +94,8 @@ export const pins = {
       pay: 'Plătește',
       deleteConfirm: 'Ștergi fixarea?',
       deleteMessage: 'Sigur vrei să ștergi această fixare?',
+      paymentMethod: 'Plată prin MIA',
+      checkoutFailed: 'Eroare la crearea plății',
     },
   },
 };

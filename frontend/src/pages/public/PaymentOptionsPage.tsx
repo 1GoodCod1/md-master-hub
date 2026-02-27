@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
-import { CreditCard, Wallet, Building2, ArrowLeft } from 'lucide-react';
+import { Wallet, Building2, ArrowLeft } from 'lucide-react';
 import { usePaymentOptionsPage } from '@/hooks/payments/usePaymentOptionsPage';
 import { usePaymentsSimulateMiaSandboxMutation } from '@/features/payments/paymentsApi';
 import { LoadingState } from '@/components/common/States';
@@ -27,9 +27,7 @@ export default function PaymentOptionsPage() {
     planLabel,
     planPrice,
     isPendingUpgrade,
-    onPayWithStripe,
     onPayWithMia,
-    checkoutLoading,
     miaLoading,
     isReady,
     isLoadingProfile,
@@ -116,16 +114,7 @@ export default function PaymentOptionsPage() {
           </CardContent>
         </Card>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <PaymentMethodCard
-            icon={<CreditCard className="h-5 w-5" />}
-            title={t('paymentOptions.stripe.title')}
-            description={t('paymentOptions.stripe.description')}
-            buttonLabel={t('paymentOptions.pay')}
-            loadingLabel={t('paymentOptions.loading')}
-            loading={checkoutLoading}
-            onClick={onPayWithStripe}
-          />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <PaymentMethodCard
             icon={<Wallet className="h-5 w-5" />}
             title={t('paymentOptions.mia.title')}

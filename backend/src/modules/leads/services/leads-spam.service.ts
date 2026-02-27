@@ -8,7 +8,7 @@ export class LeadsSpamService {
   constructor(
     private readonly redis: RedisService,
     private readonly recaptchaService: RecaptchaService,
-  ) {}
+  ) { }
 
   /**
    * Проверка защиты от спама (reCAPTCHA, Rate Limiting)
@@ -74,7 +74,7 @@ export class LeadsSpamService {
     if (message.length > 500) score += 5;
 
     const phonePattern = /^(\+373|0)\d{8}$/;
-    if (!phonePattern.test(dto.clientPhone)) {
+    if (!dto.clientPhone || !phonePattern.test(dto.clientPhone)) {
       score += 10;
     }
 

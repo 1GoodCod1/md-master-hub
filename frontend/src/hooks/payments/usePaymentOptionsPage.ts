@@ -6,9 +6,7 @@ import { useAppSelector } from '@/app/hooks';
 import { selectIsAuthed, selectRole } from '@/features/auth/selectors';
 import { useMastersMyProfileQuery } from '@/features/masters/mastersApi';
 import {
-  usePaymentsCreateCheckoutMutation,
   usePaymentsCreateMiaCheckoutMutation,
-  usePaymentsConfirmPendingUpgradeMutation,
 } from '@/features/payments/paymentsApi';
 import type { PaidTariff } from '@/features/auth/plan';
 
@@ -65,13 +63,10 @@ export function usePaymentOptionsPage() {
   const myProfile = useMastersMyProfileQuery(undefined, { skip: !isMaster });
   const myMasterId: string | null = getMyMasterIdFromProfile(myProfile.data);
 
-  const [createCheckout, checkoutCreateState] = usePaymentsCreateCheckoutMutation();
   const [createMiaCheckout, miaCheckoutState] = usePaymentsCreateMiaCheckoutMutation();
-  const [confirmPendingUpgrade, confirmState] = usePaymentsConfirmPendingUpgradeMutation();
 
   const planKey: PaidTariff | null = isPendingUpgrade ? (planFromQuery ?? 'PREMIUM') : planFromQuery;
   const planLabel = planKey ? t(`plans.${planKey.toLowerCase()}.name`) : '';
-  const checkoutLoading = checkoutCreateState.isLoading || confirmState.isLoading;
   const miaLoading = miaCheckoutState.isLoading;
 
   useEffect(() => {
@@ -87,43 +82,6 @@ export function usePaymentOptionsPage() {
       navigate('/plans', { replace: true });
     }
   }, [isAuthed, isMaster, isPendingUpgrade, planFromQuery, navigate]);
-
-  const onPayWithStripe = async () => {
-    if (isPendingUpgrade) {
-      try {
-        const res = await confirmPendingUpgrade().unwrap();
-        if (res.url) {
-          window.location.href = res.url;
-          return;
-        }
-        toast.error(t('plans.noCheckoutUrl'));
-      } catch (e: unknown) {
-        toast.error(getErrorMessage(e) ?? t('plans.confirmFailed'));
-      }
-      return;
-    }
-
-    if (!myMasterId || !planKey) {
-      toast.error(t('plans.profileNotLoaded'));
-      return;
-    }
-    try {
-      const res = await createCheckout({ masterId: myMasterId, tariffType: planKey }).unwrap();
-      if (res.pendingUpgrade === true) {
-        toast.success(t('plans.pendingUpgradeCreated'));
-        myProfile.refetch();
-        navigate('/plans', { replace: true });
-        return;
-      }
-      if (res.url) {
-        window.location.href = res.url;
-        return;
-      }
-      toast.error(t('plans.noCheckoutUrl'));
-    } catch (e: unknown) {
-      toast.error(getErrorMessage(e) ?? t('plans.checkoutFailed'));
-    }
-  };
 
   const onPayWithMia = async (): Promise<{ qrUrl: string; paymentId: string } | null> => {
     if (isPendingUpgrade) return null;
@@ -152,9 +110,7 @@ export function usePaymentOptionsPage() {
     planLabel,
     planPrice: planKey ? t(`plans.${planKey.toLowerCase()}.price`) : '',
     isPendingUpgrade,
-    onPayWithStripe,
     onPayWithMia,
-    checkoutLoading,
     miaLoading,
     isReady: isMaster && (isPendingUpgrade || (planFromQuery && VALID_PLANS.includes(planFromQuery))),
     isLoadingProfile: isMaster && myProfile.isLoading,

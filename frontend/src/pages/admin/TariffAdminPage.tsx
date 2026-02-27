@@ -134,28 +134,28 @@ export default function TariffAdminPage() {
       <SectionCard title={t('admin.tariffs.title')} subtitle={t('admin.tariffs.subtitle')}>
         <Card className="border">
           <CardContent className="p-4">
-          <BulkActions
-            bulkIdsLength={bulkIds.length}
-            onCreate={() => setCreateOpen(true)}
-            onBulkDelete={handleBulkDelete}
-          />
+            <BulkActions
+              bulkIdsLength={bulkIds.length}
+              onCreate={() => setCreateOpen(true)}
+              onBulkDelete={handleBulkDelete}
+            />
 
-          <PaginatedDataGrid
-            data={q.data}
-            loading={q.isFetching}
-            error={q.error}
-            page={1}
-            limit={100}
-            columns={columns as any}
-            onPageChange={() => {}}
-            height={620}
-            dataGridProps={{
-              checkboxSelection: true,
-              disableRowSelectionOnClick: true,
-              rowSelectionModel: selection,
-              onRowSelectionModelChange: (m) => setSelection(m),
-            }}
-          />
+            <PaginatedDataGrid
+              data={q.data}
+              loading={q.isFetching}
+              error={q.error}
+              page={1}
+              limit={100}
+              columns={columns as any}
+              onPageChange={() => { }}
+              height={620}
+              dataGridProps={{
+                checkboxSelection: true,
+                disableRowSelectionOnClick: true,
+                rowSelectionModel: selection,
+                onRowSelectionModelChange: (m) => setSelection(m),
+              }}
+            />
           </CardContent>
         </Card>
 
@@ -168,7 +168,6 @@ export default function TariffAdminPage() {
             price: '',
             amount: 0,
             days: 30,
-            stripePriceId: '',
             description: '',
             features: [],
             isActive: true,
@@ -187,10 +186,9 @@ export default function TariffAdminPage() {
             price: editRow?.price ?? '',
             amount: Number(editRow?.amount) ?? 0,
             days: editRow?.days ?? 30,
-            stripePriceId: editRow?.stripePriceId ?? '',
             description: editRow?.description ?? '',
-            features: Array.isArray(editRow?.features) 
-              ? editRow.features 
+            features: Array.isArray(editRow?.features)
+              ? editRow.features
               : (typeof editRow?.features === 'string' ? JSON.parse(editRow.features) : []),
             isActive: Boolean(editRow?.isActive),
             sortOrder: (editRow?.sortOrder ?? 0) as any,

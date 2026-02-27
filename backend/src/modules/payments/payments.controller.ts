@@ -6,14 +6,12 @@ import {
   Param,
   UseGuards,
   Req,
-  Headers,
   BadRequestException,
 } from '@nestjs/common';
 import {
   ApiTags,
   ApiOperation,
   ApiBearerAuth,
-  ApiHeader,
 } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service';
 import { CreatePaymentDto } from './dto/create-payment.dto';
@@ -28,28 +26,14 @@ import { GetUser } from '../../common/decorators/get-user.decorator';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 import type {
   RequestWithOptionalUser,
-  RequestWithUser,
 } from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Payments')
 @Controller('payments')
 export class PaymentsController {
-  constructor(private readonly paymentsService: PaymentsService) {}
+  constructor(private readonly paymentsService: PaymentsService) { }
 
-  @Post('create-checkout')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('MASTER')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create Stripe checkout session for tariff' })
-  async createCheckout(
-    @Body() createPaymentDto: CreatePaymentDto,
-    @GetUser() user: JwtUser,
-  ) {
-    return this.paymentsService.createCheckoutSession(
-      createPaymentDto,
-      user.id,
-    );
-  }
+  // ==================== MIA PAYMENTS ====================
 
   @Post('create-mia-checkout')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -57,6 +41,18 @@ export class PaymentsController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create MIA QR payment for tariff' })
   async createMiaCheckout(
+    @Body() createPaymentDto: CreatePaymentDto,
+    @GetUser() user: JwtUser,
+  ) {
+    return this.paymentsService.createMiaCheckout(createPaymentDto, user.id);
+  }
+
+  @Post('create-checkout')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('MASTER')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'Create MIA QR payment for tariff (alias)' })
+  async createCheckout(
     @Body() createPaymentDto: CreatePaymentDto,
     @GetUser() user: JwtUser,
   ) {
@@ -90,11 +86,13 @@ export class PaymentsController {
     );
   }
 
+  // ==================== PIN PAYMENTS ====================
+
   @Post('create-pin-checkout')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create Stripe checkout session for pin' })
+  @ApiOperation({ summary: 'Create MIA QR payment for pin' })
   async createPinCheckout(
     @Body() createPinDto: CreatePinPaymentDto,
     @GetUser() user: JwtUser,
@@ -102,19 +100,7 @@ export class PaymentsController {
     return this.paymentsService.createPinCheckoutSession(createPinDto, user.id);
   }
 
-  @Post('webhook')
-  @ApiOperation({ summary: 'Stripe webhook endpoint' })
-  @ApiHeader({ name: 'stripe-signature', required: true })
-  async handleWebhook(
-    @Headers('stripe-signature') signature: string,
-    @Req() req: RequestWithUser & { rawBody?: Buffer },
-  ) {
-    const raw = req.rawBody;
-    if (!raw || !Buffer.isBuffer(raw)) {
-      throw new BadRequestException('Webhook requires raw body');
-    }
-    return this.paymentsService.handleWebhook(raw, signature);
-  }
+  // ==================== QUERY & STATS ====================
 
   @Get('master/:masterId')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -151,6 +137,8 @@ export class PaymentsController {
     return this.paymentsService.getPaymentsForMaster(masterId, user);
   }
 
+  // ==================== UPGRADES ====================
+
   @Post('confirm-pending-upgrade')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER')
@@ -180,6 +168,8 @@ export class PaymentsController {
   async cancelTariffAtPeriodEnd(@GetUser() user: JwtUser) {
     return this.paymentsService.cancelTariffAtPeriodEnd(user.id);
   }
+
+  // ==================== EXTRA FEATURES ====================
 
   @Post('create-extra-photos-checkout')
   @UseGuards(JwtAuthGuard, RolesGuard)

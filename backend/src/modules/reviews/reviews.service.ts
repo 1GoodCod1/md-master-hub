@@ -14,7 +14,7 @@ export class ReviewsService {
   constructor(
     private readonly actionService: ReviewsActionService,
     private readonly queryService: ReviewsQueryService,
-  ) {}
+  ) { }
 
   /**
    * Оставить новый отзыв о мастере
@@ -28,10 +28,19 @@ export class ReviewsService {
   }
 
   /**
-   * Получить список всех отзывов мастера
+   * Получить список всех отзывов мастера с cursor-based пагинацией
    */
-  async findAllForMaster(masterId: string, status?: string) {
-    return this.queryService.findAllForMaster(masterId, status);
+  async findAllForMaster(
+    masterId: string,
+    options: {
+      status?: string;
+      limit?: number;
+      cursor?: string;
+      page?: number;
+      sortOrder?: 'asc' | 'desc';
+    } = {},
+  ) {
+    return this.queryService.findAllForMaster(masterId, options);
   }
 
   /**

@@ -31,7 +31,7 @@ import type { RequestWithUser } from '../../common/decorators/get-user.decorator
 @ApiTags('Leads')
 @Controller('leads')
 export class LeadsController {
-  constructor(private readonly leadsService: LeadsService) {}
+  constructor(private readonly leadsService: LeadsService) { }
 
   @Post()
   @Throttle({ default: { limit: 3, ttl: 60000 } })
@@ -71,11 +71,25 @@ export class LeadsController {
   @Roles('MASTER', 'ADMIN', 'CLIENT')
   @ApiBearerAuth()
   @ApiOperation({
-    summary: 'Get leads for authenticated user (master or client)',
+    summary: 'Get leads for authenticated user (cursor-paginated)',
   })
   @ApiQuery({ name: 'status', required: false })
-  async findAll(@GetUser() user: JwtUser, @Query('status') status?: string) {
-    return this.leadsService.findAll(user, status);
+  @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'cursor', required: false, type: String })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  async findAll(
+    @GetUser() user: JwtUser,
+    @Query('status') status?: string,
+    @Query('limit') limit?: string,
+    @Query('cursor') cursor?: string,
+    @Query('page') page?: string,
+  ) {
+    return this.leadsService.findAll(user, {
+      status,
+      limit: limit ? Math.min(100, Math.max(1, Number(limit) || 20)) : 20,
+      cursor,
+      page: page ? Number(page) : undefined,
+    });
   }
 
   @Patch(':id/status')

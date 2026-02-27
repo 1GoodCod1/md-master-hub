@@ -25,7 +25,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 @ApiTags('Categories')
 @Controller('categories')
 export class CategoriesController {
-  constructor(private readonly categoriesService: CategoriesService) { }
+  constructor(private readonly categoriesService: CategoriesService) {}
 
   @Get()
   @ApiOperation({ summary: 'Get all categories' })
@@ -57,9 +57,7 @@ export class CategoriesController {
   ) {
     return this.categoriesService.getMasters(id, {
       page: page ? Math.max(1, parseInt(page, 10) || 1) : 1,
-      limit: limit
-        ? Math.min(100, Math.max(1, parseInt(limit, 10) || 20))
-        : 20,
+      limit: limit ? Math.min(100, Math.max(1, parseInt(limit, 10) || 20)) : 20,
       cursor,
     });
   }

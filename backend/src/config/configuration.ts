@@ -41,8 +41,6 @@ export default () => ({
     secret: process.env.ID_ENCRYPTION_SECRET || '',
   },
 
-
-
   /** MIA / MAIB QR payments (clientId + clientSecret → Bearer token; then create QR) */
   mia: {
     clientId: process.env.MIA_CLIENT_ID || '',

@@ -8,7 +8,7 @@ export class LeadsSpamService {
   constructor(
     private readonly redis: RedisService,
     private readonly recaptchaService: RecaptchaService,
-  ) { }
+  ) {}
 
   /**
    * Проверка защиты от спама (reCAPTCHA, Rate Limiting)

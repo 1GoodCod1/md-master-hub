@@ -31,7 +31,7 @@ import { ReviewStatus } from '@prisma/client';
 @ApiTags('Reviews')
 @Controller('reviews')
 export class ReviewsController {
-  constructor(private readonly reviewsService: ReviewsService) { }
+  constructor(private readonly reviewsService: ReviewsService) {}
 
   @Get('can-create/:masterId')
   @UseGuards(JwtAuthGuard, RolesGuard)
@@ -119,7 +119,9 @@ export class ReviewsController {
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('MASTER')
   @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get reviews for authenticated master (cursor-paginated)' })
+  @ApiOperation({
+    summary: 'Get reviews for authenticated master (cursor-paginated)',
+  })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'cursor', required: false, type: String })
   @ApiQuery({ name: 'page', required: false, type: Number })

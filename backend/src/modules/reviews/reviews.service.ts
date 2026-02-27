@@ -14,7 +14,7 @@ export class ReviewsService {
   constructor(
     private readonly actionService: ReviewsActionService,
     private readonly queryService: ReviewsQueryService,
-  ) { }
+  ) {}
 
   /**
    * Оставить новый отзыв о мастере

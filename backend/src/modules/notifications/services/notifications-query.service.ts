@@ -12,7 +12,7 @@ import {
 
 @Injectable()
 export class NotificationsQueryService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Получить список уведомлений пользователя с cursor-based пагинацией.
@@ -60,7 +60,8 @@ export class NotificationsQueryService {
     const [rawNotifications, total] = await Promise.all([
       this.prisma.notification.findMany({
         where: queryParams.where as Prisma.NotificationWhereInput,
-        orderBy: queryParams.orderBy as Prisma.NotificationOrderByWithRelationInput[],
+        orderBy:
+          queryParams.orderBy as Prisma.NotificationOrderByWithRelationInput[],
         take: queryParams.take,
         skip: queryParams.skip,
       }),

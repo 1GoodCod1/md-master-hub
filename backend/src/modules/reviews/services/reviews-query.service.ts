@@ -14,7 +14,7 @@ export class ReviewsQueryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Получить список отзывов для конкретного мастера с cursor-based пагинацией.
@@ -67,7 +67,8 @@ export class ReviewsQueryService {
         const [rawReviews, total] = await Promise.all([
           this.prisma.review.findMany({
             where: queryParams.where as Prisma.ReviewWhereInput,
-            orderBy: queryParams.orderBy as Prisma.ReviewOrderByWithRelationInput[],
+            orderBy:
+              queryParams.orderBy as Prisma.ReviewOrderByWithRelationInput[],
             take: queryParams.take,
             skip: queryParams.skip,
             include: {

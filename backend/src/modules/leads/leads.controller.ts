@@ -31,7 +31,7 @@ import type { RequestWithUser } from '../../common/decorators/get-user.decorator
 @ApiTags('Leads')
 @Controller('leads')
 export class LeadsController {
-  constructor(private readonly leadsService: LeadsService) { }
+  constructor(private readonly leadsService: LeadsService) {}
 
   @Post()
   @Throttle({ default: { limit: 3, ttl: 60000 } })

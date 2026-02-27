@@ -17,7 +17,7 @@ export class CacheWarmingService implements OnModuleInit {
     private readonly categoriesService: CategoriesService,
     private readonly citiesService: CitiesService,
     private readonly tariffsService: TariffsService,
-  ) { }
+  ) {}
 
   /**
    * Выполняется при старте приложения

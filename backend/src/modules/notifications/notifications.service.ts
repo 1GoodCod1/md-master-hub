@@ -26,7 +26,7 @@ export class NotificationsService {
     private readonly queryService: NotificationsQueryService,
     private readonly actionService: NotificationsActionService,
     private readonly senderService: NotificationsSenderService,
-  ) { }
+  ) {}
 
   /**
    * Получить уведомления пользователя

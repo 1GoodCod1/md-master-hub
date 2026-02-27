@@ -24,7 +24,7 @@ export class LeadsQueryService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Получение лидов в зависимости от роли с cursor-based пагинацией.
@@ -61,15 +61,14 @@ export class LeadsQueryService {
       page?: number;
     } = {},
   ): Promise<PaginatedResult<unknown>> {
-    const {
-      status,
-      limit: rawLimit = 20,
-      cursor,
-      page,
-    } = options;
+    const { status, limit: rawLimit = 20, cursor, page } = options;
 
     const limit = Math.min(100, Math.max(1, Number(rawLimit) || 20));
-    const cacheKey = this.cache.keys.masterLeads(masterId, status || null, page || 1);
+    const cacheKey = this.cache.keys.masterLeads(
+      masterId,
+      status || null,
+      page || 1,
+    );
 
     return this.cache.getOrSet(
       cacheKey,
@@ -87,7 +86,8 @@ export class LeadsQueryService {
         const [rawLeads, total] = await Promise.all([
           this.prisma.lead.findMany({
             where: queryParams.where as Prisma.LeadWhereInput,
-            orderBy: queryParams.orderBy as Prisma.LeadOrderByWithRelationInput[],
+            orderBy:
+              queryParams.orderBy as Prisma.LeadOrderByWithRelationInput[],
             take: queryParams.take,
             skip: queryParams.skip,
             include: {
@@ -138,12 +138,7 @@ export class LeadsQueryService {
       page?: number;
     } = {},
   ): Promise<PaginatedResult<unknown>> {
-    const {
-      status,
-      limit: rawLimit = 20,
-      cursor,
-      page,
-    } = options;
+    const { status, limit: rawLimit = 20, cursor, page } = options;
 
     const limit = Math.min(100, Math.max(1, Number(rawLimit) || 20));
 
@@ -169,7 +164,12 @@ export class LeadsQueryService {
           files: {
             include: {
               file: {
-                select: { id: true, path: true, mimetype: true, filename: true },
+                select: {
+                  id: true,
+                  path: true,
+                  mimetype: true,
+                  filename: true,
+                },
               },
             },
           },

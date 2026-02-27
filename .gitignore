@@ -24,6 +24,11 @@ backend/uploads/
 backend/backups/
 backend/temp/
 
+# --- Playwright ---
+playwright-report/
+test-results/
+blob-report/
+
 # --- Frontend Specific (Safety Net) ---
 frontend/node_modules/
 frontend/dist/

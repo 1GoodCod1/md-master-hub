@@ -12,7 +12,7 @@ export class PaymentsUpgradeService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly miaService: PaymentsMiaService,
-  ) { }
+  ) {}
 
   /**
    * Подтверждение отложенного апгрейда (Переход VIP -> PREMIUM)

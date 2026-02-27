@@ -29,4 +29,4 @@ import { NotificationsModule } from '../notifications/notifications.module';
   ],
   exports: [PaymentsService],
 })
-export class PaymentsModule { }
+export class PaymentsModule {}

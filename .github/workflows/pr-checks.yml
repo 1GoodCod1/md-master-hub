@@ -149,6 +149,73 @@ jobs:
         working-directory: ./${{ matrix.workspace }}
         run: npm run lint
 
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: test_db
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npm run prisma:generate
+
+      - name: Run unit tests
+        run: npm run test
+
+      - name: Run database migrations
+        env:
+          DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
+        run: npx prisma migrate deploy
+
+      - name: Run API E2E tests
+        env:
+          DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          JWT_ACCESS_SECRET: test-secret-key-for-ci
+          JWT_REFRESH_SECRET: test-refresh-secret-key-for-ci
+          ID_ENCRYPTION_SECRET: test-encryption-secret-32chars
+        run: npm run test:api
+
   docker-compose-validation:
     name: Validate Docker Compose
     runs-on: ubuntu-latest
@@ -190,7 +257,7 @@ jobs:
   pr-comment:
     name: PR Comment with Build Info
     runs-on: ubuntu-latest
-    needs: [docker-build-test, security-scan, code-quality]
+    needs: [docker-build-test, security-scan, code-quality, backend-tests]
     if: always()
 
     steps:
@@ -216,6 +283,7 @@ jobs:
             | Docker Build Test | ${{ needs.docker-build-test.result == 'success' && '✅ Passed' || '❌ Failed' }} |
             | Security Scan | ${{ needs.security-scan.result == 'success' && '✅ Passed' || '❌ Failed' }} |
             | Code Quality | ${{ needs.code-quality.result == 'success' && '✅ Passed' || '❌ Failed' }} |
+            | Backend Tests | ${{ needs.backend-tests.result == 'success' && '✅ Passed' || '❌ Failed' }} |
             
             Updated: ${new Date().toUTCString()}`;
             

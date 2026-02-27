@@ -16,28 +16,28 @@
 // ---------------------------------------------------------------------------
 
 export interface CursorPayload {
-    /** ISO-8601 timestamp of the last item the client received */
-    createdAt: string;
-    /** Primary ID of that item (tie-breaker for rows with identical createdAt) */
-    id: string;
+  /** ISO-8601 timestamp of the last item the client received */
+  createdAt: string;
+  /** Primary ID of that item (tie-breaker for rows with identical createdAt) */
+  id: string;
 }
 
 export interface PaginationMeta {
-    total: number;
-    limit: number;
-    /** null when no more pages */
-    nextCursor: string | null;
-    /** Previous cursor for bi-directional paging (optional) */
-    prevCursor?: string | null;
-    /** For backwards-compat: current page (cursor mode always uses 1) */
-    page: number;
-    totalPages: number;
-    hasMore: boolean;
+  total: number;
+  limit: number;
+  /** null when no more pages */
+  nextCursor: string | null;
+  /** Previous cursor for bi-directional paging (optional) */
+  prevCursor?: string | null;
+  /** For backwards-compat: current page (cursor mode always uses 1) */
+  page: number;
+  totalPages: number;
+  hasMore: boolean;
 }
 
 export interface PaginatedResult<T> {
-    items: T[];
-    meta: PaginationMeta;
+  items: T[];
+  meta: PaginationMeta;
 }
 
 // ---------------------------------------------------------------------------
@@ -45,23 +45,26 @@ export interface PaginatedResult<T> {
 // ---------------------------------------------------------------------------
 
 export function encodeCursor(payload: CursorPayload): string {
-    return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
+  return Buffer.from(JSON.stringify(payload), 'utf8').toString('base64url');
 }
 
-export function decodeCursor(token: string | null | undefined): CursorPayload | null {
-    if (!token) return null;
-    try {
-        const json = Buffer.from(token, 'base64url').toString('utf8');
-        const parsed: unknown = JSON.parse(json);
-        if (typeof parsed !== 'object' || parsed === null) return null;
-        const obj = parsed as Record<string, unknown>;
-        if (typeof obj.createdAt !== 'string' || typeof obj.id !== 'string') return null;
-        const dt = new Date(obj.createdAt);
-        if (Number.isNaN(dt.getTime())) return null;
-        return { createdAt: obj.createdAt, id: obj.id };
-    } catch {
-        return null;
-    }
+export function decodeCursor(
+  token: string | null | undefined,
+): CursorPayload | null {
+  if (!token) return null;
+  try {
+    const json = Buffer.from(token, 'base64url').toString('utf8');
+    const parsed: unknown = JSON.parse(json);
+    if (typeof parsed !== 'object' || parsed === null) return null;
+    const obj = parsed as Record<string, unknown>;
+    if (typeof obj.createdAt !== 'string' || typeof obj.id !== 'string')
+      return null;
+    const dt = new Date(obj.createdAt);
+    if (Number.isNaN(dt.getTime())) return null;
+    return { createdAt: obj.createdAt, id: obj.id };
+  } catch {
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -78,24 +81,24 @@ export function decodeCursor(token: string | null | undefined): CursorPayload | 
  *   `(createdAt > cursor.createdAt) OR (createdAt = cursor.createdAt AND id > cursor.id)`
  */
 export function applyCursorToWhere<TWhere extends Record<string, unknown>>(
-    where: TWhere,
-    cursor: CursorPayload,
-    order: 'asc' | 'desc' = 'desc',
+  where: TWhere,
+  cursor: CursorPayload,
+  order: 'asc' | 'desc' = 'desc',
 ): TWhere {
-    const dt = new Date(cursor.createdAt);
-    const comparator = order === 'desc' ? 'lt' : 'gt';
+  const dt = new Date(cursor.createdAt);
+  const comparator = order === 'desc' ? 'lt' : 'gt';
 
-    return {
-        AND: [
-            where,
-            {
-                OR: [
-                    { createdAt: { [comparator]: dt } },
-                    { createdAt: dt, id: { [comparator]: cursor.id } },
-                ],
-            },
+  return {
+    AND: [
+      where,
+      {
+        OR: [
+          { createdAt: { [comparator]: dt } },
+          { createdAt: dt, id: { [comparator]: cursor.id } },
         ],
-    } as unknown as TWhere;
+      },
+    ],
+  } as unknown as TWhere;
 }
 
 // ---------------------------------------------------------------------------
@@ -110,36 +113,36 @@ export function applyCursorToWhere<TWhere extends Record<string, unknown>>(
  * data exists and is used to derive `nextCursor`.
  */
 export function buildPaginatedResponse<
-    T extends { id: string; createdAt: Date },
+  T extends { id: string; createdAt: Date },
 >(
-    rawItems: T[],
-    total: number,
-    limit: number,
-    usedCursor: boolean,
+  rawItems: T[],
+  total: number,
+  limit: number,
+  usedCursor: boolean,
 ): PaginatedResult<T> {
-    const hasMore = rawItems.length > limit;
-    const items = hasMore ? rawItems.slice(0, limit) : rawItems;
+  const hasMore = rawItems.length > limit;
+  const items = hasMore ? rawItems.slice(0, limit) : rawItems;
 
-    const lastItem = items[items.length - 1];
-    const nextCursor =
-        hasMore && lastItem
-            ? encodeCursor({
-                id: lastItem.id,
-                createdAt: lastItem.createdAt.toISOString(),
-            })
-            : null;
+  const lastItem = items[items.length - 1];
+  const nextCursor =
+    hasMore && lastItem
+      ? encodeCursor({
+          id: lastItem.id,
+          createdAt: lastItem.createdAt.toISOString(),
+        })
+      : null;
 
-    return {
-        items,
-        meta: {
-            total,
-            limit,
-            nextCursor,
-            page: usedCursor ? 1 : 1,
-            totalPages: Math.ceil(total / limit),
-            hasMore,
-        },
-    };
+  return {
+    items,
+    meta: {
+      total,
+      limit,
+      nextCursor,
+      page: usedCursor ? 1 : 1,
+      totalPages: Math.ceil(total / limit),
+      hasMore,
+    },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -151,9 +154,9 @@ export function buildPaginatedResponse<
  * Always includes `id` as a tie-breaker.
  */
 export function cursorOrderBy(
-    order: 'asc' | 'desc' = 'desc',
+  order: 'asc' | 'desc' = 'desc',
 ): Array<Record<string, 'asc' | 'desc'>> {
-    return [{ createdAt: order }, { id: order }];
+  return [{ createdAt: order }, { id: order }];
 }
 
 // ---------------------------------------------------------------------------
@@ -161,10 +164,10 @@ export function cursorOrderBy(
 // ---------------------------------------------------------------------------
 
 export interface CursorQueryParams {
-    where: Record<string, unknown>;
-    orderBy: Array<Record<string, 'asc' | 'desc'>>;
-    take: number;
-    skip?: number;
+  where: Record<string, unknown>;
+  orderBy: Array<Record<string, 'asc' | 'desc'>>;
+  take: number;
+  skip?: number;
 }
 
 /**
@@ -172,33 +175,33 @@ export interface CursorQueryParams {
  * returns the Prisma query params to use.
  */
 export function buildCursorQuery(
-    baseWhere: Record<string, unknown>,
-    cursor: string | null | undefined,
-    page: number | undefined,
-    limit: number,
-    order: 'asc' | 'desc' = 'desc',
+  baseWhere: Record<string, unknown>,
+  cursor: string | null | undefined,
+  page: number | undefined,
+  limit: number,
+  order: 'asc' | 'desc' = 'desc',
 ): CursorQueryParams & { usedCursor: boolean } {
-    const decoded = decodeCursor(cursor);
-    const usedCursor = Boolean(cursor && decoded);
+  const decoded = decodeCursor(cursor);
+  const usedCursor = Boolean(cursor && decoded);
 
-    const where = usedCursor
-        ? applyCursorToWhere(baseWhere, decoded!, order)
-        : baseWhere;
+  const where = usedCursor
+    ? applyCursorToWhere(baseWhere, decoded!, order)
+    : baseWhere;
 
-    const orderBy = cursorOrderBy(order);
+  const orderBy = cursorOrderBy(order);
 
-    if (usedCursor) {
-        // Fetch limit+1 to determine hasMore
-        return { where, orderBy, take: limit + 1, usedCursor };
-    }
+  if (usedCursor) {
+    // Fetch limit+1 to determine hasMore
+    return { where, orderBy, take: limit + 1, usedCursor };
+  }
 
-    // Offset-based fallback for first page or when no cursor
-    const pageNum = Math.max(1, Number(page) || 1);
-    return {
-        where,
-        orderBy,
-        take: limit + 1,
-        skip: (pageNum - 1) * limit,
-        usedCursor: false,
-    };
+  // Offset-based fallback for first page or when no cursor
+  const pageNum = Math.max(1, Number(page) || 1);
+  return {
+    where,
+    orderBy,
+    take: limit + 1,
+    skip: (pageNum - 1) * limit,
+    usedCursor: false,
+  };
 }

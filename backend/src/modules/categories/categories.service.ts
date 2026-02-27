@@ -27,7 +27,7 @@ export class CategoriesService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Получение всех категорий с учетом фильтров.
@@ -228,11 +228,7 @@ export class CategoriesService {
    * Оптимизировано: используем агрегации вместо загрузки всех мастеров в память.
    */
   async getStatistics() {
-    const cacheKey = this.cache.buildKey([
-      'cache',
-      'categories',
-      'statistics',
-    ]);
+    const cacheKey = this.cache.buildKey(['cache', 'categories', 'statistics']);
 
     return this.cache.getOrSet(
       cacheKey,

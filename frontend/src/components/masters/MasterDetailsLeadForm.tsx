@@ -31,7 +31,6 @@ interface MasterDetailsLeadFormProps {
   leadSubmission: LeadSubmissionState;
   isMasterAvailable: boolean;
   availabilityStatus: string;
-  onShowPremium?: () => void;
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {

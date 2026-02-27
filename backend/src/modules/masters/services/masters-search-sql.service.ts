@@ -118,45 +118,15 @@ export class MastersSearchSqlService {
         ? Prisma.sql`WHERE ${Prisma.join(whereClauses, ' AND ')}`
         : Prisma.empty;
 
-    // Строим SQL для пинов
-    const pinRankSql = this.buildPinRankSql(now, categoryId, cityId);
-
-    // Строим SQL для тарифов
     const tariffRankSql = this.buildTariffRankSql(now);
-
-    // Строим SQL для сортировки
     const sortSql = this.buildSortSql(sortBy, sortOrder);
 
-    // Левый джойн для пинов (если есть активный пин для категории/города)
-    const pinJoinConditions: Prisma.Sql[] = [
-      Prisma.sql`mp."masterId" = m."id"`,
-      Prisma.sql`mp."expiresAt" > ${now}`,
-    ];
-
-    if (categoryId) {
-      pinJoinConditions.push(
-        Prisma.sql`(mp."categoryId" = ${categoryId} OR mp."categoryId" IS NULL)`,
-      );
-    }
-    if (cityId) {
-      pinJoinConditions.push(
-        Prisma.sql`(mp."cityId" = ${cityId} OR mp."cityId" IS NULL)`,
-      );
-    }
-
-    const pinJoinClause = Prisma.sql`
-      LEFT JOIN "master_pins" mp ON ${Prisma.join(pinJoinConditions, ' AND ')}
-    `;
-
-    // Финальный запрос
     const query = Prisma.sql`
       SELECT m."id"
       FROM "masters" m
       INNER JOIN "users" u ON u."id" = m."userId"
-      ${pinJoinClause}
       ${whereClause}
       ORDER BY
-        (${pinRankSql}) DESC,
         (${tariffRankSql}) DESC,
         ${sortSql}
       LIMIT ${take}
@@ -165,15 +135,6 @@ export class MastersSearchSqlService {
 
     const result = await this.prisma.$queryRaw<Array<{ id: string }>>(query);
     return result.map((r) => r.id);
-  }
-
-  private buildPinRankSql(_now: Date, _categoryId?: string, _cityId?: string) {
-    return Prisma.sql`
-      CASE
-        WHEN mp."id" IS NOT NULL THEN 1000.0
-        ELSE 0.0
-      END
-    `;
   }
 
   private buildTariffRankSql(now: Date) {

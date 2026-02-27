@@ -256,7 +256,6 @@ model Master {
   reviews        Review[]
   payments       Payment[]
   analytics      MasterAnalytics[]
-  pins           MasterPin[]
   favorites      Favorite[]
   bookings       Booking[]
   reports        Report[]
@@ -440,7 +439,6 @@ model Category {
   updatedAt   DateTime @updatedAt
 
   masters     Master[]
-  pins         MasterPin[]
 
   @@map("categories")
 }
@@ -454,7 +452,6 @@ model City {
   updatedAt DateTime @updatedAt
 
   masters   Master[]
-  pins       MasterPin[]
 
   @@map("cities")
 }
@@ -702,25 +699,6 @@ model PasswordResetToken {
   @@index([token])
   @@index([expiresAt])
   @@map("password_reset_tokens")
-}
-
-model MasterPin {
-  id            String      @id @default(uuid())
-  masterId      String
-  master        Master      @relation(fields: [masterId], references: [id], onDelete: Cascade)
-  categoryId    String?
-  category      Category?   @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  cityId        String?
-  city          City?       @relation(fields: [cityId], references: [id], onDelete: Cascade)
-  expiresAt     DateTime
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-
-  @@index([masterId])
-  @@index([categoryId])
-  @@index([cityId])
-  @@index([expiresAt])
-  @@map("master_pins")
 }
 
 model Favorite {

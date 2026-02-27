@@ -65,7 +65,6 @@ export class TasksService {
     await Promise.all([
       this.maintenanceTasks.updateMasterRatings(),
       this.tariffTasks.autoBoostMasters(),
-      this.tariffTasks.cleanupExpiredPins(),
     ]);
   }
 }

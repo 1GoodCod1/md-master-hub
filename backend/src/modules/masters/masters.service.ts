@@ -15,7 +15,6 @@ import { MastersProfileService } from './services/masters-profile.service';
 import { MastersPhotosService } from './services/masters-photos.service';
 import { MastersStatsService } from './services/masters-stats.service';
 import { MastersTariffService } from './services/masters-tariff.service';
-import { MastersPinsService } from './services/masters-pins.service';
 import { decodeId } from '../shared/utils/id-encoder';
 import { UpdateAvailabilityStatusDto } from './dto/update-availability-status.dto';
 import { UpdateScheduleSettingsDto } from './dto/update-schedule-settings.dto';
@@ -36,9 +35,8 @@ export class MastersService {
     private readonly photosService: MastersPhotosService,
     private readonly statsService: MastersStatsService,
     private readonly tariffService: MastersTariffService,
-    private readonly pinsService: MastersPinsService,
     private readonly eventEmitter: EventEmitter2,
-  ) { }
+  ) {}
 
   // ==================== ПОИСК И ФИЛЬТРАЦИЯ ====================
 
@@ -552,33 +550,6 @@ export class MastersService {
       days,
       onInvalidate,
     );
-  }
-
-  // ==================== ПИНИ (ЗАКРЕПЛЕНИЯ) ====================
-
-  async getMyPins(userId: string) {
-    return this.pinsService.getMyPins(userId);
-  }
-
-  async getPinStats(userId: string) {
-    return this.pinsService.getPinStats(userId);
-  }
-
-  async createPin(
-    userId: string,
-    createPinDto: {
-      categoryId?: string;
-      cityId?: string;
-      days: number;
-      amount: number;
-    },
-  ) {
-    const master = await this.profileService.getProfile(userId);
-    return this.pinsService.createPin(master.id, createPinDto);
-  }
-
-  async deletePin(userId: string, pinId: string) {
-    return this.pinsService.deletePin(userId, pinId);
   }
 
   // ==================== ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ ====================

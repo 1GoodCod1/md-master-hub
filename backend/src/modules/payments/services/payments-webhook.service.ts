@@ -1,9 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../../shared/database/prisma.service';
-import { MastersPinsService } from '../../masters/services/masters-pins.service';
 import { InAppNotificationService } from '../../notifications/services/in-app-notification.service';
 import { CacheService } from '../../shared/cache/cache.service';
-import { NotificationCategory, TariffType } from '@prisma/client';
+import { TariffType } from '@prisma/client';
 import { PaymentStatus } from '../../../common/constants';
 
 @Injectable()
@@ -12,10 +11,9 @@ export class PaymentsWebhookService {
 
   constructor(
     private readonly prisma: PrismaService,
-    private readonly pinsService: MastersPinsService,
     private readonly inAppNotifications: InAppNotificationService,
     private readonly cache: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Завершение оплаты по MIA callback (orderId = payment.id)
@@ -45,47 +43,6 @@ export class PaymentsWebhookService {
     });
 
     const days = meta.days ?? 30;
-
-    // Handle extra photos payments
-    if (meta.paymentType === 'EXTRA_PHOTOS' && meta.photoPackage) {
-      await this.handleExtraPhotosUpdate(payment.masterId, meta.photoPackage);
-      return;
-    }
-
-    // Handle premium lead payments
-    if (meta.paymentType === 'PREMIUM_LEAD') {
-      return;
-    }
-
-    // Handle pin payments
-    if (meta.type === 'pin' && (meta.pinType === 'category' || meta.pinType === 'city')) {
-      await this.pinsService.createPin(payment.masterId, {
-        categoryId: meta.categoryId || undefined,
-        cityId: meta.cityId || undefined,
-        days,
-      });
-
-      // Notify master about successful pin purchase
-      try {
-        const master = await this.prisma.master.findUnique({
-          where: { id: payment.masterId },
-          select: { userId: true },
-        });
-        if (master) {
-          await this.inAppNotifications.notify({
-            userId: master.userId,
-            category: NotificationCategory.PAYMENT_SUCCESS,
-            title: 'Оплата закрепления прошла успешно',
-            message: `Закрепление в ${meta.pinType === 'category' ? 'категории' : 'городе'} активировано на ${days} дней`,
-            metadata: { masterId: payment.masterId, pinType: meta.pinType },
-          });
-        }
-      } catch (e) {
-        const msg = e instanceof Error ? e.message : String(e);
-        this.logger.warn(`Failed to send pin payment notification: ${msg}`);
-      }
-      return;
-    }
 
     // Handle tariff payments
     if (payment.tariffType) {
@@ -178,18 +135,5 @@ export class PaymentsWebhookService {
         `Failed to invalidate caches after tariff change: ${msg}`,
       );
     }
-  }
-
-  /**
-   * Обновление лимита фото
-   */
-  private async handleExtraPhotosUpdate(
-    masterId: string,
-    photoPackage: number,
-  ) {
-    await this.prisma.master.update({
-      where: { id: masterId },
-      data: { extraPhotosCount: { increment: photoPackage } },
-    });
   }
 }

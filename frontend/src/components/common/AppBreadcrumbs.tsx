@@ -94,10 +94,6 @@ const pathToCrumbs: Record<
     { label: t('dashboard.title'), to: '/dashboard' },
     { label: t('dashboard.analytics') },
   ],
-  '/dashboard/pins': (t) => [
-    { label: t('dashboard.title'), to: '/dashboard' },
-    { label: t('dashboard.pins') },
-  ],
   '/dashboard/promotions': (t) => [
     { label: t('dashboard.title'), to: '/dashboard' },
     { label: t('dashboard.promotions') },

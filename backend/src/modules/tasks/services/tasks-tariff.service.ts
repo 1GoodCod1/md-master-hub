@@ -242,18 +242,4 @@ export class TasksTariffService {
       );
     }
   }
-
-  /**
-   * Очистка истекших закреплений
-   */
-  async cleanupExpiredPins() {
-    const now = new Date();
-    const deleted = await this.prisma.masterPin.deleteMany({
-      where: { expiresAt: { lt: now } },
-    });
-
-    if (deleted.count > 0) {
-      this.logger.log(`Cleaned up ${deleted.count} expired master pins`);
-    }
-  }
 }

@@ -94,34 +94,6 @@ export const paymentsApi = api.injectEndpoints({
       transformResponse: (raw: unknown) =>
         unwrapEnvelope<{ message?: string; tariffExpiresAt?: string }>(raw),
     }),
-    paymentsCreatePremiumLeadCheckout: build.mutation<
-      { url: string; sessionId: string },
-      { masterId: string; amount: number }
-    >({
-      query: (body) => ({ url: '/payments/create-premium-lead-checkout', method: 'POST', data: body }),
-      invalidatesTags: ['Payments'],
-      transformResponse: (raw: unknown) => {
-        const unwrapped = unwrapEnvelope<unknown>(raw);
-        if (isObject(unwrapped)) {
-          const url = typeof unwrapped.url === 'string' ? unwrapped.url : '';
-          const sessionId =
-            typeof unwrapped.sessionId === 'string' ? unwrapped.sessionId : '';
-          return { url, sessionId };
-        }
-        return { url: '', sessionId: '' };
-      },
-    }),
-    paymentsCheckPremiumLeadPayment: build.query<unknown, { sessionId: string }>({
-      query: ({ sessionId }) => ({ url: `/payments/check-premium-lead-payment/${sessionId}`, method: 'GET' }),
-    }),
-    paymentsExtraPhotosCheckout: build.mutation<unknown, { masterId: string; package: number }>({
-      query: (body) => ({ url: '/payments/extra-photos-checkout', method: 'POST', data: body }),
-      invalidatesTags: ['Payments', 'Master'],
-    }),
-    paymentsPinCheckout: build.mutation<unknown, { categoryId?: string; cityId?: string; days: number }>({
-      query: (body) => ({ url: '/payments/pin-checkout', method: 'POST', data: body }),
-      invalidatesTags: ['Payments', 'Pins'],
-    }),
   }),
 });
 
@@ -135,8 +107,4 @@ export const {
   usePaymentsConfirmPendingUpgradeMutation,
   usePaymentsCancelPendingUpgradeMutation,
   usePaymentsCancelTariffAtPeriodEndMutation,
-  usePaymentsCreatePremiumLeadCheckoutMutation,
-  usePaymentsCheckPremiumLeadPaymentQuery,
-  usePaymentsExtraPhotosCheckoutMutation,
-  usePaymentsPinCheckoutMutation,
 } = paymentsApi;

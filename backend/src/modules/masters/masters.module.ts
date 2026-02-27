@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { MastersService } from './masters.service';
-import { MastersPinsService } from './services/masters-pins.service';
 import { MastersController } from './masters.controller';
 import { PortfolioController } from './portfolio.controller';
 import { PrismaModule } from '../shared/database/prisma.module';
@@ -21,7 +20,6 @@ import { MastersAvailabilityService } from './services/masters-availability.serv
   controllers: [MastersController, SearchController, PortfolioController],
   providers: [
     MastersService,
-    MastersPinsService,
     MastersSearchService,
     MastersSearchSqlService,
     MastersProfileService,
@@ -31,6 +29,6 @@ import { MastersAvailabilityService } from './services/masters-availability.serv
     PortfolioService,
     MastersAvailabilityService,
   ],
-  exports: [MastersService, MastersPinsService, MastersAvailabilityService],
+  exports: [MastersService, MastersAvailabilityService],
 })
 export class MastersModule {}

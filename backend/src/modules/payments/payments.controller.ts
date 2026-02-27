@@ -5,33 +5,21 @@ import {
   Body,
   Param,
   UseGuards,
-  Req,
   BadRequestException,
 } from '@nestjs/common';
-import {
-  ApiTags,
-  ApiOperation,
-  ApiBearerAuth,
-} from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiBearerAuth } from '@nestjs/swagger';
 import { PaymentsService } from './payments.service';
 import { CreatePaymentDto } from './dto/create-payment.dto';
-import { CreatePinPaymentDto } from './dto/create-pin-payment.dto';
-import { CreateExtraPhotosPaymentDto } from './dto/create-extra-photos-payment.dto';
-import { CreatePremiumLeadPaymentDto } from './dto/create-premium-lead-payment.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
-import { OptionalJwtAuthGuard } from '../../common/guards/optional-jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { GetUser } from '../../common/decorators/get-user.decorator';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
-import type {
-  RequestWithOptionalUser,
-} from '../../common/decorators/get-user.decorator';
 
 @ApiTags('Payments')
 @Controller('payments')
 export class PaymentsController {
-  constructor(private readonly paymentsService: PaymentsService) { }
+  constructor(private readonly paymentsService: PaymentsService) {}
 
   // ==================== MIA PAYMENTS ====================
 
@@ -84,20 +72,6 @@ export class PaymentsController {
       body.paymentId,
       user.id,
     );
-  }
-
-  // ==================== PIN PAYMENTS ====================
-
-  @Post('create-pin-checkout')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('MASTER')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create MIA QR payment for pin' })
-  async createPinCheckout(
-    @Body() createPinDto: CreatePinPaymentDto,
-    @GetUser() user: JwtUser,
-  ) {
-    return this.paymentsService.createPinCheckoutSession(createPinDto, user.id);
   }
 
   // ==================== QUERY & STATS ====================
@@ -167,35 +141,5 @@ export class PaymentsController {
   })
   async cancelTariffAtPeriodEnd(@GetUser() user: JwtUser) {
     return this.paymentsService.cancelTariffAtPeriodEnd(user.id);
-  }
-
-  // ==================== EXTRA FEATURES ====================
-
-  @Post('create-extra-photos-checkout')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('MASTER')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create checkout session for extra photos' })
-  async createExtraPhotosCheckout(
-    @Body() dto: CreateExtraPhotosPaymentDto,
-    @GetUser() user: JwtUser,
-  ) {
-    return this.paymentsService.createExtraPhotosCheckout(dto, user.id);
-  }
-
-  @Post('create-premium-lead-checkout')
-  @UseGuards(OptionalJwtAuthGuard)
-  @ApiOperation({ summary: 'Create checkout session for premium lead' })
-  async createPremiumLeadCheckout(
-    @Body() dto: CreatePremiumLeadPaymentDto,
-    @Req() req: RequestWithOptionalUser,
-  ) {
-    return this.paymentsService.createPremiumLeadCheckout(dto, req.user?.id);
-  }
-
-  @Get('check-premium-lead-payment/:sessionId')
-  @ApiOperation({ summary: 'Check premium lead payment status' })
-  async checkPremiumLeadPayment(@Param('sessionId') sessionId: string) {
-    return this.paymentsService.checkPremiumLeadPayment(sessionId);
   }
 }

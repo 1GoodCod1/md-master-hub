@@ -39,10 +39,10 @@ const ReviewsPage = lazy(() => import('@/pages/master/ReviewsPage'));
 const PaymentsPage = lazy(() => import('@/pages/master/PaymentsPage'));
 const AnalyticsPage = lazy(() => import('@/pages/master/AnalyticsPage'));
 const FilesPage = lazy(() => import('@/pages/master/FilesPage'));
+const PortfolioPage = lazy(() => import('@/pages/master/PortfolioPage'));
 const MasterSecuritySettingsPage = lazy(() => import('@/pages/master/SecuritySettingsPage'));
 const NotificationsSettingsPage = lazy(() => import('@/pages/master/NotificationsSettingsPage'));
 const VerificationPage = lazy(() => import('@/pages/master/VerificationPage'));
-const PinsPage = lazy(() => import('@/pages/master/PinsPage'));
 const PromotionsPage = lazy(() => import('@/pages/master/PromotionsPage'));
 const ServicesPage = lazy(() => import('@/pages/master/ServicesPage'));
 const BookingsPage = lazy(() => import('@/pages/master/BookingsPage'));
@@ -139,10 +139,10 @@ export const router = createBrowserRouter([
                 element: <PlanRoute min="VIP" />,
                 children: [{ path: 'analytics', element: <LazyPage><AnalyticsPage /></LazyPage> }],
               },
-              { path: 'pins', element: <LazyPage><PinsPage /></LazyPage> },
               { path: 'promotions', element: <LazyPage><PromotionsPage /></LazyPage> },
               { path: 'bookings', element: <LazyPage><BookingsPage /></LazyPage> },
               { path: 'files', element: <LazyPage><FilesPage /></LazyPage> },
+              { path: 'portfolio', element: <LazyPage><PortfolioPage /></LazyPage> },
               { path: 'security', element: <LazyPage><MasterSecuritySettingsPage /></LazyPage> },
               { path: 'notifications', element: <LazyPage><NotificationsSettingsPage /></LazyPage> },
               { path: 'verification', element: <LazyPage><VerificationPage /></LazyPage> },

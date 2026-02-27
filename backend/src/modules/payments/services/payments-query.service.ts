@@ -1,11 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Injectable } from '@nestjs/common';
 import { PaymentStatus } from '../../../common/constants';
 import { PrismaService } from '../../shared/database/prisma.service';
 
 @Injectable()
 export class PaymentsQueryService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * Получить список платежей мастера
@@ -42,32 +41,6 @@ export class PaymentsQueryService {
       totalPayments,
       totalRevenue: totalRevenue._sum.amount || 0,
       recentPayments,
-    };
-  }
-
-  /**
-   * Проверить статус платежа за премиум-лид
-   * @param sessionId ID сессии платежа
-   */
-  async checkPremiumLeadPayment(sessionId: string) {
-    const payment = await this.prisma.payment.findFirst({
-      where: {
-        stripeSession: sessionId,
-        metadata: {
-          path: ['paymentType'],
-          equals: 'PREMIUM_LEAD',
-        } satisfies Prisma.JsonNullableFilter,
-      },
-    });
-
-    if (!payment) throw new NotFoundException('Premium lead payment not found');
-
-    return {
-      paymentId: payment.id,
-      masterId: payment.masterId,
-      status: payment.status,
-      isPremium: true,
-      amount: payment.amount,
     };
   }
 }

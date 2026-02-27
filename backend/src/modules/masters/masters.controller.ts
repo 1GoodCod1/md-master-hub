@@ -1,7 +1,6 @@
 import {
   Controller,
   Get,
-  Post,
   Put,
   Patch,
   Delete,
@@ -22,7 +21,6 @@ import { MastersService } from './masters.service';
 import { UpdateMasterDto } from './dto/update-master.dto';
 import { SearchMastersDto } from './dto/search-masters.dto';
 import { SetMasterAvatarDto } from './dto/set-avatar.dto';
-import { CreatePinDto } from './dto/create-pin.dto';
 import { UpdateOnlineStatusDto } from './dto/update-online-status.dto';
 import { UpdateAvailabilityStatusDto } from './dto/update-availability-status.dto';
 import { UpdateNotificationSettingsDto } from './dto/update-notification-settings.dto';
@@ -310,45 +308,5 @@ export class MastersController {
     @Req() req: RequestWithOptionalUser,
   ): Promise<unknown> {
     return this.mastersService.findOne(slugOrId, req, true);
-  }
-
-  // Pins endpoints
-  @Get('pins/me')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('MASTER', 'ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get my active pins' })
-  async getMyPins(@GetUser() user: JwtUser) {
-    return this.mastersService.getMyPins(user.id);
-  }
-
-  @Get('pins/me/stats')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('MASTER', 'ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Get pin statistics' })
-  async getPinStats(@GetUser() user: JwtUser) {
-    return this.mastersService.getPinStats(user.id);
-  }
-
-  @Post('pins')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('MASTER', 'ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Create a pin (after payment)' })
-  async createPin(
-    @GetUser() user: JwtUser,
-    @Body() createPinDto: CreatePinDto,
-  ) {
-    return this.mastersService.createPin(user.id, createPinDto);
-  }
-
-  @Delete('pins/:id')
-  @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('MASTER', 'ADMIN')
-  @ApiBearerAuth()
-  @ApiOperation({ summary: 'Delete a pin' })
-  async deletePin(@GetUser() user: JwtUser, @Param('id') pinId: string) {
-    return this.mastersService.deletePin(user.id, pinId);
   }
 }

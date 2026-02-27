@@ -14,7 +14,6 @@ import { auth } from './auth';
 import { masters } from './masters';
 import { masterDetails } from './masterDetails';
 import { dashboard } from './dashboard';
-import { pins } from './pins';
 import { profile } from './profile';
 import { leads } from './leads';
 import { reviews } from './reviews';
@@ -44,6 +43,7 @@ import { subscription } from './subscription';
 import { citiesCategories } from './citiesCategories';
 import { promotionsPage } from './promotionsPage';
 import { servicesPage } from './servicesPage';
+import { portfolio } from './portfolio';
 
 const modules = [
   app,
@@ -61,7 +61,6 @@ const modules = [
   masters,
   masterDetails,
   dashboard,
-  pins,
   profile,
   leads,
   reviews,
@@ -91,6 +90,7 @@ const modules = [
   citiesCategories,
   promotionsPage,
   servicesPage,
+  portfolio,
 ];
 
 export const resources = {

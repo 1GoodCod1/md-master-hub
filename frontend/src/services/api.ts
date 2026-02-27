@@ -219,7 +219,6 @@ export const api = createApi({
     'Admin',
     'Files',
     'Analytics',
-    'Pins',
     'Bookings',
     'Reports',
     'Favorites',

@@ -8,7 +8,6 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../shared/database/prisma.service';
 import { TariffsService } from '../../tariffs/tariffs.service';
 import { CreatePaymentDto } from '../dto/create-payment.dto';
-import { CreatePinPaymentDto } from '../dto/create-pin-payment.dto';
 import { TariffType } from '@prisma/client';
 import { PaymentStatus } from '../../../common/constants';
 import { getEffectiveTariff } from '../../../common/helpers/plans';
@@ -85,7 +84,7 @@ export class PaymentsMiaService {
     private readonly configService: ConfigService,
     private readonly tariffsService: TariffsService,
     private readonly webhookService: PaymentsWebhookService,
-  ) { }
+  ) {}
 
   /** MIA API доступен (для реальных платежей и test-pay). В sandbox terminalId необязателен. */
   private isMiaApiConfigured(): boolean {
@@ -164,7 +163,7 @@ export class PaymentsMiaService {
         !master.tariffExpiresAt ||
         new Date(master.tariffExpiresAt).getTime() <= Date.now() ||
         new Date(master.tariffExpiresAt).getTime() - Date.now() <=
-        2 * 24 * 60 * 60 * 1000;
+          2 * 24 * 60 * 60 * 1000;
       if (!canUpgrade)
         throw new BadRequestException(
           'Upgrade to PREMIUM available only when VIP expires soon.',
@@ -295,173 +294,6 @@ export class PaymentsMiaService {
           provider: 'MIA',
           qrId: qrData.result.qrId,
           days,
-        } as object,
-      },
-    });
-
-    return {
-      qrUrl: qrData.result.url,
-      qrId: qrData.result.qrId,
-      orderId: payment.id,
-      paymentId: payment.id,
-    };
-  }
-
-  /**
-   * Create MIA QR payment for pin (category or city).
-   */
-  async createPinQrPayment(dto: CreatePinPaymentDto, userId: string) {
-    const { categoryId, cityId, days } = dto;
-
-    const master = await this.prisma.master.findUnique({
-      where: { userId },
-    });
-    if (!master) throw new NotFoundException('Master profile not found');
-
-    const pinType = categoryId ? 'category' : 'city';
-    const pricePerMonth = pinType === 'category' ? 149 : 199;
-    const totalAmount = Math.ceil((pricePerMonth * days) / 30);
-
-    const sandbox = this.configService.get<boolean>('mia.sandbox');
-    const frontendUrl =
-      this.configService.get<string>('frontendUrl')?.replace(/\/$/, '') ||
-      'http://localhost:3000';
-
-    // Sandbox without MIA config: mock payment
-    if (sandbox && !this.isMiaApiConfigured()) {
-      const payment = await this.prisma.payment.create({
-        data: {
-          masterId: master.id,
-          userId,
-          amount: totalAmount,
-          currency: 'MDL',
-          tariffType: 'BASIC',
-          status: PaymentStatus.PENDING,
-          metadata: {
-            provider: 'MIA',
-            type: 'pin',
-            pinType,
-            categoryId: categoryId || null,
-            cityId: cityId || null,
-            days,
-            qrId: '',
-          } as object,
-        },
-      });
-      await this.prisma.payment.update({
-        where: { id: payment.id },
-        data: {
-          metadata: {
-            provider: 'MIA',
-            type: 'pin',
-            pinType,
-            categoryId: categoryId || null,
-            cityId: cityId || null,
-            days,
-            qrId: payment.id,
-          } as object,
-        },
-      });
-      return {
-        qrUrl: `${frontendUrl}/plans/checkout/success?orderId=${payment.id}`,
-        qrId: payment.id,
-        orderId: payment.id,
-        paymentId: payment.id,
-      };
-    }
-
-    const terminalIdRaw = this.configService
-      .get<string>('mia.terminalId')
-      ?.trim();
-    const terminalId = terminalIdRaw || (sandbox ? 'P011111' : undefined);
-    const apiUrl = this.configService.get<string>('apiUrl')?.replace(/\/$/, '');
-    const missing: string[] = [];
-    if (!terminalId) missing.push('MIA_TERMINAL_ID');
-    if (!apiUrl) missing.push('API_URL');
-    if (!frontendUrl) missing.push('FRONTEND_URL');
-    if (missing.length > 0) {
-      throw new BadRequestException(
-        `MIA or app URL not configured. Set in .env: ${missing.join(', ')}`,
-      );
-    }
-
-    const expiresAt = new Date();
-    expiresAt.setFullYear(expiresAt.getFullYear() + 1);
-
-    const payment = await this.prisma.payment.create({
-      data: {
-        masterId: master.id,
-        userId,
-        amount: totalAmount,
-        currency: 'MDL',
-        tariffType: 'BASIC',
-        status: PaymentStatus.PENDING,
-        metadata: {
-          provider: 'MIA',
-          type: 'pin',
-          pinType,
-          categoryId: categoryId || null,
-          cityId: cityId || null,
-          days,
-        } as object,
-      },
-    });
-
-    const token = await this.getAccessToken();
-    const baseUrl = this.configService
-      .get<string>('mia.baseUrl')
-      ?.replace(/\/$/, '');
-    const createQrPath =
-      this.configService.get<string>('mia.createQrPath') || '/v1/qr/create';
-    const createUrl = `${baseUrl}${createQrPath.startsWith('/') ? createQrPath : `/${createQrPath}`}`;
-
-    const description =
-      pinType === 'category'
-        ? `Закрепление в категории на ${days} дней`
-        : `Закрепление в городе на ${days} дней`;
-
-    const body: MiaCreateQrRequest = {
-      type: 'Dynamic',
-      expiresAt: expiresAt.toISOString(),
-      amountType: 'Fixed',
-      amount: totalAmount,
-      currency: 'MDL',
-      description,
-      orderId: payment.id,
-      callbackUrl: `${apiUrl}/payments/mia-callback`,
-      redirectUrl: `${frontendUrl}/plans/checkout/success?orderId=${payment.id}`,
-      terminalId: terminalId as string,
-    };
-
-    const qrRes = await fetch(createUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(body),
-    });
-
-    const qrData = (await qrRes.json()) as MiaCreateQrResponse;
-    if (!qrData.ok || !qrData.result?.url) {
-      await this.prisma.payment.update({
-        where: { id: payment.id },
-        data: { status: PaymentStatus.FAILED },
-      });
-      throw new BadRequestException(
-        qrData?.result
-          ? 'MIA QR creation failed'
-          : 'MIA payment is not configured',
-      );
-    }
-
-    await this.prisma.payment.update({
-      where: { id: payment.id },
-      data: {
-        metadata: {
-          ...((payment.metadata as object) || {}),
-          provider: 'MIA',
-          qrId: qrData.result.qrId,
         } as object,
       },
     });

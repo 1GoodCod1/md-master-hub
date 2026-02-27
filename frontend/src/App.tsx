@@ -11,7 +11,7 @@ import { connectSocket, disconnectSocket } from '@/services/socket';
 
 const REFETCH_TAGS_ON_RECONNECT: readonly string[] = [
   'Me', 'Masters', 'Master', 'Leads', 'Reviews', 'Payments', 'Categories', 'Cities',
-  'Favorites', 'Recommendations', 'Tariffs', 'Verification', 'Bookings', 'Analytics', 'Pins', 'Files',
+  'Favorites', 'Recommendations', 'Tariffs', 'Verification', 'Bookings', 'Analytics', 'Files',
 ];
 
 export function App() {

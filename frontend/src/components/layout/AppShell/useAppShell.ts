@@ -82,7 +82,7 @@ export function useAppShell() {
     document.body.addEventListener('scroll', onScroll, { passive: true });
     const main = document.querySelector('main');
     main?.addEventListener('scroll', onScroll, { passive: true });
-    const interval = setInterval(scheduleUpdate, 120);
+    const interval = setInterval(scheduleUpdate, 400);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);

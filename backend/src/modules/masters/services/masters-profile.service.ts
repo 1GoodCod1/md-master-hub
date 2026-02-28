@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from '@nestjs/common';
 import type { UpdateMasterDto } from '../dto/update-master.dto';
 import { ReviewStatus } from '../../../common/constants';
 import { Prisma } from '@prisma/client';
@@ -232,6 +236,8 @@ export class MastersProfileService {
     return master;
   }
 
+  private readonly PROFILE_EDIT_COOLDOWN_DAYS = 15;
+
   async updateProfile(
     userId: string,
     updateDto: UpdateMasterDto & { firstName?: string; lastName?: string },
@@ -241,6 +247,19 @@ export class MastersProfileService {
       include: { user: { select: { firstName: true, lastName: true } } },
     });
     if (!master) throw new NotFoundException('Master not found');
+
+    if (master.profileLastEditedAt) {
+      const daysSince = Math.floor(
+        (Date.now() - master.profileLastEditedAt.getTime()) /
+          (1000 * 60 * 60 * 24),
+      );
+      if (daysSince < this.PROFILE_EDIT_COOLDOWN_DAYS) {
+        const daysLeft = this.PROFILE_EDIT_COOLDOWN_DAYS - daysSince;
+        throw new ForbiddenException(
+          `Profile can be edited once every ${this.PROFILE_EDIT_COOLDOWN_DAYS} days. Try again in ${daysLeft} days.`,
+        );
+      }
+    }
 
     const oldSlug = master.slug;
     const { firstName, lastName, ...masterFields } = updateDto;

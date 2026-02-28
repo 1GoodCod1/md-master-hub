@@ -79,6 +79,8 @@ html {
   /* Prevent horizontal pull-to-refresh overflow on mobile */
   overscroll-behavior-x: none;
   overflow-y: auto;
+  /* Prevent scroll jump when content changes (browser scroll anchoring) */
+  overflow-anchor: auto;
 }
 
 html,
@@ -88,6 +90,8 @@ body {
   height: 100%;
   /* Prevent horizontal scroll on any device */
   overflow-x: hidden;
+  /* Avoid smooth scroll interfering with programmatic updates */
+  scroll-behavior: auto;
 }
 
 body {
@@ -110,6 +114,7 @@ body {
   padding-left: env(safe-area-inset-left, 0);
   padding-right: env(safe-area-inset-right, 0);
   overflow-x: hidden;
+  overflow-anchor: auto;
 }
 
 ::-webkit-scrollbar {

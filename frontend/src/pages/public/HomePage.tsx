@@ -2,24 +2,21 @@ import { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAppSelector } from '@/app/hooks';
-import { useMastersPopularQuery, useMastersNewQuery } from '@/features/masters/mastersApi';
+import { useMastersPopularQuery } from '@/features/masters/mastersApi';
 import { usePromotionsActiveQuery } from '@/features/promotions/promotionsApi';
 import { selectIsAuthed } from '@/features/auth/selectors';
 import { HeroSection } from '@/components/home/HeroSection';
-import { QuickFiltersSection } from '@/components/home/QuickFiltersSection';
 import { PopularCategoriesSection } from '@/components/home/PopularCategoriesSection';
 import { MastersGridSection } from '@/components/home/MastersGridSection';
 import { HowItWorksSection } from '@/components/home/HowItWorksSection';
-import { Flame, UserPlus } from 'lucide-react';
+import { Flame } from 'lucide-react';
 
 export default function HomePage() {
   const { t } = useTranslation();
   const isAuthed = useAppSelector(selectIsAuthed);
   const popular = useMastersPopularQuery({ limit: 5 });
-  const newest = useMastersNewQuery({ limit: 6 });
   const { data: activePromotions = [] } = usePromotionsActiveQuery({ limit: 50 });
 
-  const newestList = (newest.data ?? []).slice(0, 6);
   const popularList = (popular.data ?? []).slice(0, 5);
 
   const promotionDiscountByMasterId = useMemo(() => {
@@ -67,26 +64,7 @@ export default function HomePage() {
 
           <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
 
-          <MastersGridSection
-            title={t('home.newMasters')}
-            masters={newestList}
-            isLoading={newest.isLoading}
-            isError={newest.isError}
-            error={newest.error}
-            onRetry={newest.refetch}
-            icon={UserPlus}
-            horizontalScroll
-            sectionBadge="new"
-            promotionDiscountByMasterId={promotionDiscountByMasterId}
-          />
-
-          <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
-
           <HowItWorksSection />
-
-          <div className="border-b border-slate-200 dark:border-white/[0.08] my-6 md:my-8" />
-
-          <QuickFiltersSection />
         </div>
       </section>
     </motion.main>

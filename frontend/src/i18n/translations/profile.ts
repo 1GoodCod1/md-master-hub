@@ -25,7 +25,7 @@ export const profile = {
       lockedMessageMonthly:
         'You can edit your profile maximum {{count}} times per month. You have reached the limit. Only description can be changed.',
       lockedMessageDays:
-        'You can edit your profile maximum {{maxPerMonth}} times per month (once every 15 days). You can edit again in {{days}} days. Only description can be changed.',
+        'You can edit your profile maximum {{maxPerMonth}} times per month (once every 15 days). You can edit again in {{days}} days.',
       manageServicesLink: 'Manage services and prices →',
       services: {
         title: 'Services & price list',
@@ -68,7 +68,7 @@ export const profile = {
       lockedMessageMonthly:
         'Вы можете редактировать профиль максимум {{count}} раза в месяц. Вы достигли лимита. Только описание можно изменить.',
       lockedMessageDays:
-        'Вы можете редактировать профиль максимум {{maxPerMonth}} раза в месяц (раз в 15 дней). Вы сможете редактировать снова через {{days}} дней. Только описание можно изменить.',
+        'Вы можете редактировать профиль максимум {{maxPerMonth}} раза в месяц (раз в 15 дней). Вы сможете редактировать снова через {{days}} дней.',
       manageServicesLink: 'Управление услугами и ценами →',
       services: {
         title: 'Услуги и прайс',
@@ -111,7 +111,7 @@ export const profile = {
       lockedMessageMonthly:
         'Poți edita profilul maxim {{count}} ori pe lună. Ai atins limita. Doar descrierea poate fi modificată.',
       lockedMessageDays:
-        'Poți edita profilul maxim {{maxPerMonth}} ori pe lună (o dată la 15 zile). Poți edita din nou în {{days}} zile. Doar descrierea poate fi modificată.',
+        'Poți edita profilul maxim {{maxPerMonth}} ori pe lună (o dată la 15 zile). Poți edita din nou în {{days}} zile.',
       manageServicesLink: 'Gestionează serviciile și prețurile →',
       services: {
         title: 'Servicii și listă de prețuri',

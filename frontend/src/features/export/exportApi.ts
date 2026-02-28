@@ -25,13 +25,13 @@ async function downloadFile(url: string, filename: string, accessToken?: string)
 export const exportService = {
   async exportLeadsCSV(masterId: string, accessToken?: string) {
     const url = `${env.apiUrl}/export/leads/csv/${masterId}`;
-    const filename = `leads_${masterId}_${new Date().toISOString().split('T')[0]}.csv`;
+    const filename = `leads_export_${new Date().toISOString().split('T')[0]}.csv`;
     await downloadFile(url, filename, accessToken);
   },
 
   async exportLeadsExcel(masterId: string, accessToken?: string) {
     const url = `${env.apiUrl}/export/leads/excel/${masterId}`;
-    const filename = `leads_${masterId}_${new Date().toISOString().split('T')[0]}.xlsx`;
+    const filename = `leads_export_${new Date().toISOString().split('T')[0]}.xlsx`;
     await downloadFile(url, filename, accessToken);
   },
 

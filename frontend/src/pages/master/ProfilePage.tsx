@@ -172,7 +172,13 @@ export default function ProfilePage() {
                     </div>
                   </div>
                   <CardContent className="p-6">
-                    <FormikTextarea name="description" label={t('profile.description')} rows={8} className="w-full text-base" />
+                    <FormikTextarea
+                      name="description"
+                      label={t('profile.description')}
+                      rows={8}
+                      className="w-full text-base"
+                      disabled={!!isLocked}
+                    />
                   </CardContent>
                 </Card>
               </div>
@@ -241,7 +247,7 @@ export default function ProfilePage() {
                   <CardContent className="p-6 flex flex-col gap-4">
                     <Button
                       type="submit"
-                      disabled={upd.isLoading}
+                      disabled={!!isLocked || upd.isLoading}
                       size="lg"
                       className="w-full relative group overflow-hidden border-0 bg-amber-600 text-white shadow-md transition-all hover:bg-amber-700 hover:shadow-lg dark:bg-amber-600 dark:hover:bg-amber-500"
                     >

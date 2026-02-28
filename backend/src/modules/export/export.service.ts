@@ -10,6 +10,39 @@ import PDFDocument from 'pdfkit';
 import { Response } from 'express';
 import type { JwtUser } from '../../common/interfaces/jwt-user.interface';
 
+/** RFC 4180 compliant CSV escape */
+function csvEscape(val: string): string {
+  const str = String(val ?? '')
+    .replace(/\r?\n/g, ' ')
+    .trim();
+  if (
+    str.includes(',') ||
+    str.includes('"') ||
+    str.includes('\n') ||
+    str.includes('\r')
+  ) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str || '""';
+}
+
+const LEADS_EXPORT_COLUMNS = [
+  '№',
+  'Lead ID',
+  'Created At',
+  'Updated At',
+  'Status',
+  'Client Name',
+  'Client Phone',
+  'Client Email',
+  'Message',
+  'Is Premium',
+  'Spam Score',
+  'Attachments Count',
+  'Master Category',
+  'Master City',
+] as const;
+
 @Injectable()
 export class ExportService {
   constructor(private readonly prisma: PrismaService) {}
@@ -41,7 +74,7 @@ export class ExportService {
   }
 
   /**
-   * Экспорт лидов в CSV
+   * Профессиональный экспорт лидов в CSV (RFC 4180, UTF-8 BOM)
    */
   async exportLeadsToCSV(
     masterId: string,
@@ -50,58 +83,61 @@ export class ExportService {
   ): Promise<void> {
     await this.validateExportAccess(masterId, user);
 
-    const leads = await this.prisma.lead.findMany({
-      where: { masterId },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        files: {
-          include: {
-            file: true,
-          },
+    const [leads, master] = await Promise.all([
+      this.prisma.lead.findMany({
+        where: { masterId },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          files: true,
+          client: { select: { email: true } },
         },
-      },
-    });
+      }),
+      this.prisma.master.findUnique({
+        where: { id: masterId },
+        include: {
+          category: { select: { name: true } },
+          city: { select: { name: true } },
+        },
+      }),
+    ]);
 
-    const filename = `leads_${masterId}_${new Date().toISOString().split('T')[0]}.csv`;
+    const categoryName = master?.category?.name ?? '';
+    const cityName = master?.city?.name ?? '';
+
+    const filename = `leads_export_${new Date().toISOString().split('T')[0]}.csv`;
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
 
-    // CSV Header
-    const headers = [
-      'ID',
-      'Client Phone',
-      'Client Name',
-      'Message',
-      'Status',
-      'Is Premium',
-      'Spam Score',
-      'Created At',
-      'Files Count',
-    ];
     res.write('\uFEFF'); // BOM for UTF-8
-    res.write(headers.join(',') + '\n');
+    res.write(LEADS_EXPORT_COLUMNS.map(csvEscape).join(',') + '\r\n');
 
-    // CSV Rows
-    leads.forEach((lead) => {
+    leads.forEach((lead, idx) => {
       const row = [
+        (idx + 1).toString(),
         lead.id,
-        `"${lead.clientPhone}"`,
-        `"${lead.clientName || ''}"`,
-        `"${lead.message.replace(/"/g, '""')}"`,
+        lead.createdAt.toISOString(),
+        lead.updatedAt.toISOString(),
         lead.status,
+        lead.clientName ?? '',
+        lead.clientPhone,
+        (lead.client && 'email' in lead.client
+          ? (lead.client as { email: string }).email
+          : '') || '',
+        lead.message,
         lead.isPremium ? 'Yes' : 'No',
         lead.spamScore.toString(),
-        lead.createdAt.toISOString(),
         lead.files.length.toString(),
+        categoryName,
+        cityName,
       ];
-      res.write(row.join(',') + '\n');
+      res.write(row.map(csvEscape).join(',') + '\r\n');
     });
 
     res.end();
   }
 
   /**
-   * Экспорт лидов в Excel
+   * Профессиональный экспорт лидов в Excel (шаблон: Info + Leads)
    */
   async exportLeadsToExcel(
     masterId: string,
@@ -110,58 +146,135 @@ export class ExportService {
   ): Promise<void> {
     await this.validateExportAccess(masterId, user);
 
-    const leads = await this.prisma.lead.findMany({
-      where: { masterId },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        files: {
-          include: {
-            file: true,
-          },
+    const [leads, master] = await Promise.all([
+      this.prisma.lead.findMany({
+        where: { masterId },
+        orderBy: { createdAt: 'desc' },
+        include: {
+          files: true,
+          client: { select: { email: true } },
         },
-      },
-    });
+      }),
+      this.prisma.master.findUnique({
+        where: { id: masterId },
+        include: {
+          user: true,
+          category: { select: { name: true } },
+          city: { select: { name: true } },
+        },
+      }),
+    ]);
+
+    if (!master) {
+      throw new BadRequestException('Master not found');
+    }
 
     const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet('Leads');
+    workbook.creator = 'MoldMasters';
+    workbook.created = new Date();
 
-    // Headers
-    worksheet.columns = [
-      { header: 'ID', key: 'id', width: 36 },
-      { header: 'Client Phone', key: 'clientPhone', width: 15 },
+    // ----- Sheet 1: Report Info -----
+    const infoSheet = workbook.addWorksheet('Report Info', {
+      properties: { tabColor: { argb: 'FFB45309' } },
+    });
+    const masterName =
+      `${master.user.firstName ?? ''} ${master.user.lastName ?? ''}`.trim() ||
+      'Master';
+    const exportDate = new Date().toISOString();
+    infoSheet.columns = [
+      { key: 'label', width: 22 },
+      { key: 'value', width: 50 },
+    ];
+    infoSheet.addRow({ label: 'Report Type', value: 'Leads Export' });
+    infoSheet.addRow({ label: 'Master', value: masterName });
+    infoSheet.addRow({
+      label: 'Category',
+      value: master.category?.name ?? '-',
+    });
+    infoSheet.addRow({ label: 'City', value: master.city?.name ?? '-' });
+    infoSheet.addRow({ label: 'Export Date', value: exportDate });
+    infoSheet.addRow({ label: 'Total Leads', value: leads.length });
+    infoSheet.addRow({ label: '', value: '' });
+    infoSheet.addRow({ label: 'Column Legend', value: '' });
+    LEADS_EXPORT_COLUMNS.forEach((col, i) => {
+      infoSheet.addRow({ label: `  ${i + 1}. ${col}`, value: '' });
+    });
+    infoSheet.getRow(1).font = { bold: true, size: 12 };
+    infoSheet.getColumn(1).eachCell({ includeEmpty: true }, (cell, row) => {
+      if (row <= 6) cell.font = { bold: true };
+    });
+
+    // ----- Sheet 2: Leads Data -----
+    const leadsSheet = workbook.addWorksheet('Leads', {
+      properties: { tabColor: { argb: 'FF217346' } },
+      views: [{ state: 'frozen', ySplit: 1 }],
+    });
+
+    const HEADER_ROW = 1;
+    const colDefs: { header: string; key: string; width: number }[] = [
+      { header: '№', key: 'rowNum', width: 6 },
+      { header: 'Lead ID', key: 'id', width: 38 },
+      { header: 'Created At', key: 'createdAt', width: 22 },
+      { header: 'Updated At', key: 'updatedAt', width: 22 },
+      { header: 'Status', key: 'status', width: 14 },
       { header: 'Client Name', key: 'clientName', width: 20 },
-      { header: 'Message', key: 'message', width: 50 },
-      { header: 'Status', key: 'status', width: 15 },
+      { header: 'Client Phone', key: 'clientPhone', width: 16 },
+      { header: 'Client Email', key: 'clientEmail', width: 26 },
+      { header: 'Message', key: 'message', width: 45 },
       { header: 'Is Premium', key: 'isPremium', width: 12 },
       { header: 'Spam Score', key: 'spamScore', width: 12 },
-      { header: 'Created At', key: 'createdAt', width: 20 },
-      { header: 'Files Count', key: 'filesCount', width: 12 },
+      { header: 'Attachments Count', key: 'filesCount', width: 18 },
+      { header: 'Master Category', key: 'categoryName', width: 20 },
+      { header: 'Master City', key: 'cityName', width: 18 },
     ];
+    leadsSheet.columns = colDefs;
 
-    // Style header
-    worksheet.getRow(1).font = { bold: true };
-    worksheet.getRow(1).fill = {
+    leadsSheet.getRow(HEADER_ROW).font = { bold: true };
+    leadsSheet.getRow(HEADER_ROW).fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FFE0E0E0' },
+      fgColor: { argb: 'FFE8E8E8' },
+    };
+    leadsSheet.getRow(HEADER_ROW).alignment = {
+      wrapText: true,
+      vertical: 'middle',
+    };
+    leadsSheet.autoFilter = {
+      from: { row: 1, column: 1 },
+      to: { row: 1, column: colDefs.length },
     };
 
-    // Data rows
-    leads.forEach((lead) => {
-      worksheet.addRow({
+    const categoryName = master.category?.name ?? '';
+    const cityName = master.city?.name ?? '';
+
+    leads.forEach((lead, idx) => {
+      const clientEmail =
+        lead.client && 'email' in lead.client
+          ? (lead.client as { email: string }).email
+          : '';
+      leadsSheet.addRow({
+        rowNum: idx + 1,
         id: lead.id,
-        clientPhone: lead.clientPhone,
-        clientName: lead.clientName || '',
-        message: lead.message,
+        createdAt: lead.createdAt,
+        updatedAt: lead.updatedAt,
         status: lead.status,
+        clientName: lead.clientName ?? '',
+        clientPhone: lead.clientPhone,
+        clientEmail,
+        message: lead.message,
         isPremium: lead.isPremium ? 'Yes' : 'No',
         spamScore: lead.spamScore,
-        createdAt: lead.createdAt.toISOString(),
         filesCount: lead.files.length,
+        categoryName,
+        cityName,
       });
     });
 
-    const filename = `leads_${masterId}_${new Date().toISOString().split('T')[0]}.xlsx`;
+    // Date format for Created At, Updated At
+    leadsSheet.getColumn(3).numFmt = 'yyyy-mm-dd hh:mm:ss';
+    leadsSheet.getColumn(4).numFmt = 'yyyy-mm-dd hh:mm:ss';
+
+    const filename = `leads_export_${new Date().toISOString().split('T')[0]}.xlsx`;
     res.setHeader(
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
